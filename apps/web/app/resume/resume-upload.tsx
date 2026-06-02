@@ -6,7 +6,7 @@ import { useState } from "react";
 import { analyseResume, getJobRecommendations, seedSampleJobs, type JobRecommendation, type ResumeProfile } from "@/lib/api";
 import { fileSizeBucket, trackEvent } from "@/lib/telemetry";
 
-const EMPTY_RECOMMENDATIONS_MESSAGE = "Resume analysed successfully, but there are no open jobs available to recommend yet.";
+const EMPTY_RECOMMENDATIONS_MESSAGE = "Resume analysed successfully, but no open jobs are loaded yet.";
 const isDevelopment = process.env.NODE_ENV !== "production";
 
 export function ResumeUpload() {
@@ -127,7 +127,7 @@ export function ResumeUpload() {
           <h2 className="text-xl font-semibold">Recommended jobs</h2>
           <div className="mt-4 rounded-lg border border-dashed p-5">
             <p className="font-medium">{EMPTY_RECOMMENDATIONS_MESSAGE}</p>
-            <p className="mt-2 text-sm text-muted-foreground">Run <code className="rounded bg-muted px-1 py-0.5">make seed</code> or ingest jobs, then analyse again.</p>
+            <p className="mt-2 text-sm text-muted-foreground">Run <code className="rounded bg-muted px-1 py-0.5">make seed-api</code> or <code className="rounded bg-muted px-1 py-0.5">make demo</code>, then analyse again.</p>
             {recommendationMessage ? <p className="mt-2 text-sm text-muted-foreground">{recommendationMessage}</p> : null}
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <Link className="text-sm font-semibold text-primary hover:underline" href="/jobs">

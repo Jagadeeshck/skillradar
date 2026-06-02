@@ -163,15 +163,25 @@ def classify_existing_job(job_id: int, db: Session = Depends(get_db)) -> JobClas
 @router.post("/seed", response_model=list[JobRead], status_code=status.HTTP_201_CREATED)
 def seed_jobs(db: Session = Depends(get_db)) -> list[Job]:
     seeded_jobs: list[Job] = []
-    for payload in sample_jobs():
-        existing = db.query(Job).filter(Job.title == payload["title"], Company.name == payload["company_name"]).join(Company).first()
+    for seed_payload in sample_jobs():
+        payload = dict(seed_payload)
+        company_name = str(payload.pop("company_name")).strip()
+        title = str(payload["title"]).strip()
+        existing = (
+            db.query(Job)
+            .join(Company)
+            .filter(Job.title.ilike(title), Company.name.ilike(company_name))
+            .first()
+        )
         if existing:
             existing.status = "open"
+            for field, value in payload.items():
+                setattr(existing, field, value)
             with capture_span("job classification", "skillradar.classifier"):
                 _apply_classification(db, existing, classify_job(existing.title, existing.description))
             seeded_jobs.append(existing)
             continue
-        company = _get_or_create_company(db, str(payload.pop("company_name")))
+        company = _get_or_create_company(db, company_name)
         payload["status"] = "open"
         job = Job(**payload, company_id=company.id)
         db.add(job)

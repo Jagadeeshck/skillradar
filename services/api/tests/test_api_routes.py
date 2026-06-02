@@ -149,3 +149,59 @@ def test_recommendations_returns_empty_message_when_no_open_jobs(client: TestCli
     body = response.json()
     assert body["recommendations"] == []
     assert body["message"] == "No open jobs are available yet. Seed or ingest jobs to generate recommendations."
+
+
+def test_seed_endpoint_creates_open_sample_jobs(client: TestClient) -> None:
+    response = client.post("/seed")
+
+    assert response.status_code == 201
+    jobs = response.json()
+    assert len(jobs) == 10
+    assert {job["status"] for job in jobs} == {"open"}
+
+    listed = client.get("/jobs")
+    assert listed.status_code == 200
+    assert len(listed.json()) == 10
+
+
+def test_seed_endpoint_is_idempotent_by_company_and_title(client: TestClient) -> None:
+    first = client.post("/seed")
+    second = client.post("/seed")
+
+    assert first.status_code == 201
+    assert second.status_code == 201
+    first_jobs = first.json()
+    second_jobs = second.json()
+    assert len(first_jobs) == 10
+    assert len(second_jobs) == 10
+    assert {job["id"] for job in first_jobs} == {job["id"] for job in second_jobs}
+
+    listed = client.get("/jobs")
+    assert listed.status_code == 200
+    listed_jobs = listed.json()
+    assert len(listed_jobs) == 10
+    assert len({(job["company"]["name"], job["title"]) for job in listed_jobs}) == 10
+
+
+def test_recommendations_return_matches_after_seeding_sample_jobs(client: TestClient) -> None:
+    seed = client.post("/seed")
+    assert seed.status_code == 201
+
+    resume = client.post(
+        "/resume/analyse",
+        files={
+            "file": (
+                "resume.txt",
+                b"Senior Platform Engineer with Kubernetes Terraform AWS Docker Python Elasticsearch and CI/CD experience.",
+                "text/plain",
+            )
+        },
+    ).json()
+
+    response = client.post("/recommendations/jobs", json={"resume_profile_id": resume["profile"]["id"], "limit": 5})
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["recommendations"]
+    assert body["recommendations"][0]["match_score"] > 0
+    assert body["recommendations"][0]["job"]["status"] == "open"

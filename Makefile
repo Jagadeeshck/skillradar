@@ -1,15 +1,19 @@
-.PHONY: help dev dev-observability down api web seed test lint format logs-api logs-agent smoke-test web-typecheck web-build
+.PHONY: help dev dev-observability demo down api web seed seed-api test lint format logs-api logs-web logs-elasticsearch logs-agent ps smoke-test web-typecheck web-build
 
 help:
 	@echo "SkillRadar local commands"
 	@echo "  make dev     Start local Docker Compose stack"
+	@echo "  make demo    Start Docker services, seed data, and verify local demo"
 	@echo "  make dev-observability Start stack with optional Elastic Agent overlay"
 	@echo "  make logs-api Follow API container logs"
+	@echo "  make logs-web Follow web container logs"
+	@echo "  make logs-elasticsearch Follow Elasticsearch container logs"
 	@echo "  make logs-agent Follow Elastic Agent container logs"
 	@echo "  make down    Stop local Docker Compose stack"
 	@echo "  make api     Run FastAPI locally from services/api"
 	@echo "  make web     Run Next.js locally from apps/web"
-	@echo "  make seed    Seed 10 realistic sample jobs"
+	@echo "  make seed    Seed 10 realistic sample jobs inside the API container"
+	@echo "  make seed-api Seed sample jobs via the running API"
 	@echo "  make test    Run backend tests"
 	@echo "  make smoke-test Run local API/Elasticsearch smoke checks"
 	@echo "  make web-typecheck Run frontend TypeScript checks"
@@ -17,6 +21,9 @@ help:
 
 dev:
 	docker compose up --build
+
+demo:
+	./scripts/start-local-demo.sh
 
 dev-observability:
 	docker compose -f docker-compose.yml -f docker-compose.elastic-agent.yml up --build
@@ -31,13 +38,25 @@ web:
 	cd apps/web && npm run dev
 
 seed:
-	cd services/api && python -m app.scripts.seed
+	docker compose exec api python -m app.scripts.seed
+
+seed-api:
+	curl -X POST http://localhost:8000/seed
 
 test:
 	cd services/api && python -m pytest
 
 logs-api:
 	docker compose logs -f api
+
+logs-web:
+	docker compose logs -f web
+
+logs-elasticsearch:
+	docker compose logs -f elasticsearch
+
+ps:
+	docker compose ps
 
 logs-agent:
 	docker compose -f docker-compose.yml -f docker-compose.elastic-agent.yml logs -f elastic-agent
