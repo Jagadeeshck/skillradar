@@ -1,4 +1,4 @@
-.PHONY: help dev down api web test lint format
+.PHONY: help dev down api web seed test lint format
 
 help:
 	@echo "SkillRadar local commands"
@@ -6,7 +6,8 @@ help:
 	@echo "  make down    Stop local Docker Compose stack"
 	@echo "  make api     Run FastAPI locally from services/api"
 	@echo "  make web     Run Next.js locally from apps/web"
-	@echo "  make test    Run backend tests placeholder"
+	@echo "  make seed    Seed 10 realistic sample jobs"
+	@echo "  make test    Run backend tests"
 
 dev:
 	docker compose up --build
@@ -19,6 +20,9 @@ api:
 
 web:
 	cd apps/web && npm run dev
+
+seed:
+	cd services/api && python -m app.scripts.seed
 
 test:
 	cd services/api && python -m pytest

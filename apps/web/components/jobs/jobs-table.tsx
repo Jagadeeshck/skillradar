@@ -1,47 +1,91 @@
-"use client";
+import Link from "next/link";
 
+import type { Job } from "@/lib/api";
 import { Card } from "@/components/ui/card";
 
-type JobRow = {
-  id: string;
-  title: string;
-  company: string;
-  location: string;
-  remotePolicy: string;
-  roleFamily: string;
-  matchScore: number;
-  skills: string[];
-};
-
-const jobs: JobRow[] = [
-  { id: "1", title: "Senior Platform Engineer", company: "HashiCorp", location: "Remote, US", remotePolicy: "Remote", roleFamily: "Platform Engineering", matchScore: 91, skills: ["Terraform", "Kubernetes", "Go"] },
-  { id: "2", title: "Search Infrastructure Engineer", company: "Elastic", location: "Amsterdam, NL", remotePolicy: "Hybrid", roleFamily: "Search/Elasticsearch/OpenSearch", matchScore: 87, skills: ["Elasticsearch", "Kibana", "Python"] },
-  { id: "3", title: "Data Platform Engineer", company: "Databricks", location: "San Francisco, US", remotePolicy: "On-site", roleFamily: "Data Engineering", matchScore: 82, skills: ["Spark", "Databricks", "AWS"] },
+const filters = [
+  { name: "keyword", label: "Keyword" },
+  { name: "city", label: "City" },
+  { name: "country", label: "Country" },
+  { name: "skill", label: "Skill" },
+  { name: "role_family", label: "Role family" },
+  { name: "remote_policy", label: "Remote policy" },
+  { name: "company", label: "Company" },
+  { name: "min_skillradar_score", label: "Min score" },
 ];
 
-const filters = ["keyword", "city", "country", "remote policy", "company size", "skill", "role family", "match score"];
-
-export function JobsTable() {
+export function JobsTable({ jobs, searchParams }: { jobs: Job[]; searchParams: Record<string, string | string[] | undefined> }) {
   return (
     <div className="space-y-4">
-      <Card className="grid gap-3 md:grid-cols-4">
-        {filters.map((filter) => <input key={filter} className="rounded-lg border px-3 py-2 text-sm" placeholder={`Filter by ${filter}`} />)}
+      <Card>
+        <form className="grid gap-3 md:grid-cols-4">
+          {filters.map((filter) => (
+            <input
+              key={filter.name}
+              className="rounded-lg border px-3 py-2 text-sm"
+              name={filter.name}
+              placeholder={filter.label}
+              defaultValue={fieldValue(searchParams[filter.name])}
+            />
+          ))}
+          <button className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground" type="submit">
+            Apply filters
+          </button>
+          <Link className="rounded-lg border px-4 py-2 text-center text-sm font-semibold" href="/jobs">
+            Clear
+          </Link>
+        </form>
       </Card>
       <Card className="overflow-hidden p-0">
         <table className="w-full text-left text-sm">
           <thead className="bg-muted text-muted-foreground">
-            <tr><th className="p-4">Role</th><th>Company</th><th>Location</th><th>Role family</th><th>Skills</th><th className="pr-4 text-right">Match</th></tr>
+            <tr>
+              <th className="p-4">Role</th>
+              <th>Company</th>
+              <th>Location</th>
+              <th>Role family</th>
+              <th>Skills</th>
+              <th className="pr-4 text-right">SkillRadar</th>
+            </tr>
           </thead>
           <tbody>
             {jobs.map((job) => (
-              <tr key={job.id} className="border-t">
-                <td className="p-4 font-medium"><a href={`/jobs/${job.id}`} className="text-primary hover:underline">{job.title}</a><div className="text-xs text-muted-foreground">{job.remotePolicy}</div></td>
-                <td>{job.company}</td><td>{job.location}</td><td>{job.roleFamily}</td><td>{job.skills.join(", ")}</td><td className="pr-4 text-right font-semibold">{job.matchScore}%</td>
+              <tr key={job.id} className="border-t align-top">
+                <td className="p-4 font-medium">
+                  <Link href={`/jobs/${job.id}`} className="text-primary hover:underline">
+                    {job.title}
+                  </Link>
+                  <div className="text-xs text-muted-foreground">{job.remote_policy ?? "Policy not listed"}</div>
+                </td>
+                <td>{job.company?.name ?? "Unknown"}</td>
+                <td>{[job.city, job.country].filter(Boolean).join(", ") || "Not listed"}</td>
+                <td>{job.role_family ?? "Unclassified"}</td>
+                <td className="max-w-xs">
+                  <div className="flex flex-wrap gap-1 py-3">
+                    {job.skills.slice(0, 5).map((jobSkill) => (
+                      <span key={jobSkill.id} className="rounded-full bg-muted px-2 py-1 text-xs">
+                        {jobSkill.skill.name}
+                      </span>
+                    ))}
+                  </div>
+                </td>
+                <td className="pr-4 text-right font-semibold">{job.skillradar_score}%</td>
               </tr>
             ))}
+            {jobs.length === 0 ? (
+              <tr>
+                <td className="p-6 text-center text-muted-foreground" colSpan={6}>
+                  No jobs match those filters. Try running `make seed` or clearing your filters.
+                </td>
+              </tr>
+            ) : null}
           </tbody>
         </table>
       </Card>
     </div>
   );
+}
+
+function fieldValue(value: string | string[] | undefined): string {
+  return Array.isArray(value) ? value[0] ?? "" : value ?? "";
 }

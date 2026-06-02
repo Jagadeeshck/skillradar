@@ -25,43 +25,6 @@ class CompanyRead(CompanyBase):
     model_config = ConfigDict(from_attributes=True)
 
 
-class JobBase(BaseModel):
-    company_id: int | None = None
-    source: str = "manual"
-    external_job_id: str | None = None
-    title: str
-    description: str
-    city: str | None = None
-    country: str | None = None
-    remote_policy: str | None = None
-    seniority: str | None = None
-    employment_type: str | None = None
-    salary_min: float | None = None
-    salary_max: float | None = None
-    currency: str | None = None
-    posted_date: date | None = None
-    closed_date: date | None = None
-    status: str = "open"
-    apply_url: str | None = None
-    first_seen_at: datetime | None = None
-    last_seen_at: datetime | None = None
-    content_hash: str | None = None
-    role_family: str | None = None
-    skillradar_score: int = Field(default=0, ge=0, le=100)
-
-
-class JobCreate(JobBase):
-    pass
-
-
-class JobRead(JobBase):
-    id: int
-    created_at: datetime
-    updated_at: datetime
-
-    model_config = ConfigDict(from_attributes=True)
-
-
 class SkillBase(BaseModel):
     name: str
     category: str | None = None
@@ -88,8 +51,61 @@ class JobSkillBase(BaseModel):
 
 class JobSkillRead(JobSkillBase):
     id: int
+    skill: SkillRead
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class JobBase(BaseModel):
+    company_id: int | None = None
+    source: str = "manual"
+    external_job_id: str | None = None
+    title: str
+    description: str
+    city: str | None = None
+    country: str | None = None
+    remote_policy: str | None = None
+    seniority: str | None = None
+    employment_type: str | None = None
+    salary_min: float | None = None
+    salary_max: float | None = None
+    currency: str | None = None
+    posted_date: date | None = None
+    closed_date: date | None = None
+    status: str = "open"
+    apply_url: str | None = None
+    first_seen_at: datetime | None = None
+    last_seen_at: datetime | None = None
+    content_hash: str | None = None
+    role_family: str | None = None
+    skillradar_score: int = Field(default=0, ge=0, le=100)
+
+
+class JobCreate(JobBase):
+    company_name: str | None = None
+
+
+class JobRead(JobBase):
+    id: int
+    created_at: datetime
+    updated_at: datetime
+    company: CompanyRead | None = None
+    skills: list[JobSkillRead] = Field(default_factory=list)
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class JobClassificationResponse(BaseModel):
+    job: JobRead
+    message: str = "Job classified successfully."
+
+
+class DashboardStats(BaseModel):
+    total_jobs: int
+    core_tech_roles: int
+    remote_jobs: int
+    top_hiring_companies: list[dict[str, int | str]]
+    jobs_by_role_family: list[dict[str, int | str]]
 
 
 class ResumeProfileBase(BaseModel):
