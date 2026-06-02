@@ -100,8 +100,14 @@ class JobClassificationResponse(BaseModel):
     message: str = "Job classified successfully."
 
 
+class JobCountResponse(BaseModel):
+    total_jobs: int
+    open_jobs: int
+
+
 class DashboardStats(BaseModel):
     total_jobs: int
+    open_jobs: int
     core_tech_roles: int
     remote_jobs: int
     top_hiring_companies: list[dict[str, int | str]]

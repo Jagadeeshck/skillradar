@@ -3,15 +3,27 @@
 import Link from "next/link";
 import { useState } from "react";
 
-import { analyseResume, getJobRecommendations, type JobRecommendation, type ResumeProfile } from "@/lib/api";
+import { analyseResume, getJobRecommendations, seedSampleJobs, type JobRecommendation, type ResumeProfile } from "@/lib/api";
 import { fileSizeBucket, trackEvent } from "@/lib/telemetry";
+
+const EMPTY_RECOMMENDATIONS_MESSAGE = "Resume analysed successfully, but there are no open jobs available to recommend yet.";
+const isDevelopment = process.env.NODE_ENV !== "production";
 
 export function ResumeUpload() {
   const [file, setFile] = useState<File | null>(null);
   const [profile, setProfile] = useState<ResumeProfile | null>(null);
   const [recommendations, setRecommendations] = useState<JobRecommendation[]>([]);
+  const [recommendationMessage, setRecommendationMessage] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [isSeeding, setIsSeeding] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  async function loadRecommendations(resumeProfileId: number) {
+    const matches = await getJobRecommendations(resumeProfileId);
+    setRecommendations(matches.recommendations);
+    setRecommendationMessage(matches.message);
+    void trackEvent("recommendations.viewed", { recommendation_count: matches.recommendations.length }, "/resume");
+  }
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -22,6 +34,7 @@ export function ResumeUpload() {
     setIsLoading(true);
     setError(null);
     setRecommendations([]);
+    setRecommendationMessage(null);
     const fileMetadata = {
       file_type: file.name.split(".").pop()?.toLowerCase() ?? file.type,
       file_size_bucket: fileSizeBucket(file.size),
@@ -31,9 +44,7 @@ export function ResumeUpload() {
       const analysis = await analyseResume(file);
       setProfile(analysis.profile);
       void trackEvent("resume.upload.completed", { ...fileMetadata, skills_count: analysis.extracted_skills.length }, "/resume");
-      const matches = await getJobRecommendations(analysis.profile.id);
-      setRecommendations(matches.recommendations);
-      void trackEvent("recommendations.viewed", { recommendation_count: matches.recommendations.length }, "/resume");
+      await loadRecommendations(analysis.profile.id);
     } catch (err) {
       void trackEvent("resume.upload.failed", fileMetadata, "/resume");
       setError(err instanceof Error ? err.message : "Resume analysis failed.");
@@ -41,6 +52,22 @@ export function ResumeUpload() {
       setIsLoading(false);
     }
   }
+
+  async function onLoadSampleJobs() {
+    if (!profile) return;
+    setIsSeeding(true);
+    setError(null);
+    try {
+      await seedSampleJobs();
+      await loadRecommendations(profile.id);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not load sample jobs.");
+    } finally {
+      setIsSeeding(false);
+    }
+  }
+
+  const showEmptyRecommendations = profile && recommendations.length === 0 && !isLoading;
 
   return (
     <div className="space-y-6">
@@ -90,6 +117,32 @@ export function ResumeUpload() {
                 </span>
               ))}
               {profile.extracted_skills.length === 0 ? <p className="text-sm text-muted-foreground">No taxonomy skills detected.</p> : null}
+            </div>
+          </div>
+        </section>
+      ) : null}
+
+      {showEmptyRecommendations ? (
+        <section className="rounded-xl border bg-card p-6">
+          <h2 className="text-xl font-semibold">Recommended jobs</h2>
+          <div className="mt-4 rounded-lg border border-dashed p-5">
+            <p className="font-medium">{EMPTY_RECOMMENDATIONS_MESSAGE}</p>
+            <p className="mt-2 text-sm text-muted-foreground">Run <code className="rounded bg-muted px-1 py-0.5">make seed</code> or ingest jobs, then analyse again.</p>
+            {recommendationMessage ? <p className="mt-2 text-sm text-muted-foreground">{recommendationMessage}</p> : null}
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <Link className="text-sm font-semibold text-primary hover:underline" href="/jobs">
+                View jobs
+              </Link>
+              {isDevelopment ? (
+                <button
+                  className="rounded-lg border px-4 py-2 text-sm font-semibold disabled:opacity-60"
+                  type="button"
+                  disabled={isSeeding}
+                  onClick={onLoadSampleJobs}
+                >
+                  {isSeeding ? "Loading sample jobs…" : "Load sample jobs"}
+                </button>
+              ) : null}
             </div>
           </div>
         </section>

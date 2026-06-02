@@ -24,6 +24,7 @@ export type Job = {
 
 export type DashboardStats = {
   total_jobs: number;
+  open_jobs: number;
   core_tech_roles: number;
   remote_jobs: number;
   top_hiring_companies: { company: string; job_count: number }[];
@@ -101,6 +102,8 @@ export type JobRecommendationResponse = {
   message: string;
 };
 
+export type SeedJobsResponse = Job[];
+
 export async function analyseResume(file: File): Promise<ResumeAnalyseResponse> {
   const formData = new FormData();
   formData.set("file", file);
@@ -119,5 +122,13 @@ export async function getJobRecommendations(resumeProfileId: number): Promise<Jo
     body: JSON.stringify({ resume_profile_id: resumeProfileId }),
   });
   if (!response.ok) throw new Error(`Job recommendations failed: ${response.status}`);
+  return response.json();
+}
+
+export async function seedSampleJobs(): Promise<SeedJobsResponse> {
+  const response = await fetch(`${BROWSER_API_URL}/seed`, {
+    method: "POST",
+  });
+  if (!response.ok) throw new Error(`Sample job seeding failed: ${response.status}`);
   return response.json();
 }

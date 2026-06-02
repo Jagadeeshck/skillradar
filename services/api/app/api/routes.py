@@ -16,6 +16,7 @@ from app.schemas import (
     DashboardStats,
     JobClassificationResponse,
     JobCreate,
+    JobCountResponse,
     JobRead,
     JobRecommendationRequest,
     JobRecommendationResponse,
@@ -105,6 +106,13 @@ def list_jobs(
     return query.order_by(Job.created_at.desc()).limit(100).all()
 
 
+@router.get("/jobs/count", response_model=JobCountResponse)
+def count_jobs(db: Session = Depends(get_db)) -> JobCountResponse:
+    total_jobs = db.query(func.count(Job.id)).scalar() or 0
+    open_jobs = db.query(func.count(Job.id)).filter(Job.status.ilike("open")).scalar() or 0
+    return JobCountResponse(total_jobs=total_jobs, open_jobs=open_jobs)
+
+
 @router.get("/jobs/{job_id}", response_model=JobRead)
 def get_job(job_id: int, db: Session = Depends(get_db)) -> Job:
     job = _get_job_or_404(db, job_id)
@@ -158,9 +166,13 @@ def seed_jobs(db: Session = Depends(get_db)) -> list[Job]:
     for payload in sample_jobs():
         existing = db.query(Job).filter(Job.title == payload["title"], Company.name == payload["company_name"]).join(Company).first()
         if existing:
+            existing.status = "open"
+            with capture_span("job classification", "skillradar.classifier"):
+                _apply_classification(db, existing, classify_job(existing.title, existing.description))
             seeded_jobs.append(existing)
             continue
         company = _get_or_create_company(db, str(payload.pop("company_name")))
+        payload["status"] = "open"
         job = Job(**payload, company_id=company.id)
         db.add(job)
         db.flush()
@@ -178,6 +190,7 @@ def seed_jobs(db: Session = Depends(get_db)) -> list[Job]:
 @router.get("/dashboard/stats", response_model=DashboardStats)
 def dashboard_stats(db: Session = Depends(get_db)) -> DashboardStats:
     total_jobs = db.query(func.count(Job.id)).scalar() or 0
+    open_jobs = db.query(func.count(Job.id)).filter(Job.status.ilike("open")).scalar() or 0
     core_tech_roles = db.query(func.count(Job.id)).filter(Job.role_family.isnot(None), Job.role_family != "Software Engineering").scalar() or 0
     remote_jobs = db.query(func.count(Job.id)).filter(Job.remote_policy.ilike("%remote%")).scalar() or 0
     top_companies = (
@@ -196,6 +209,7 @@ def dashboard_stats(db: Session = Depends(get_db)) -> DashboardStats:
     )
     return DashboardStats(
         total_jobs=total_jobs,
+        open_jobs=open_jobs,
         core_tech_roles=core_tech_roles,
         remote_jobs=remote_jobs,
         top_hiring_companies=[{"company": name, "job_count": count} for name, count in top_companies],
@@ -276,6 +290,21 @@ def recommend_jobs(payload: JobRecommendationRequest, db: Session = Depends(get_
         .limit(250)
         .all()
     )
+    if not jobs:
+        with capture_span("job recommendation persistence", "skillradar.recommendation"):
+            db.query(JobRecommendation).filter(JobRecommendation.resume_profile_id == profile.id).delete()
+            db.commit()
+        emit_recommendations_generated(
+            recommendations_count=0,
+            match_score_avg=0.0,
+            target_roles=target_roles,
+            source="api",
+        )
+        return JobRecommendationResponse(
+            recommendations=[],
+            message="No open jobs are available yet. Seed or ingest jobs to generate recommendations.",
+        )
+
     with capture_span("job recommendation scoring", "skillradar.recommendation"):
         scored = [_score_recommendation(job, resume_skills, target_roles, seniority) for job in jobs]
         ranked = sorted(scored, key=lambda item: item["match_score"], reverse=True)[: payload.limit]
