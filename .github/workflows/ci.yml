@@ -1,0 +1,17 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  placeholder:
+    name: Scaffold validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Show repository structure
+        run: find . -maxdepth 3 -type f | sort
+      - name: CI placeholder
+        run: echo "Add API tests, frontend linting, and build checks as dependencies are locked."

@@ -1,0 +1,129 @@
+from datetime import date, datetime
+
+from sqlalchemy import Boolean, Date, DateTime, Float, ForeignKey, Integer, Numeric, String, Text, func
+from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.db.base import Base
+
+
+class TimestampMixin:
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+
+class Company(TimestampMixin, Base):
+    __tablename__ = "companies"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    name: Mapped[str] = mapped_column(String(255), nullable=False, unique=True, index=True)
+    website: Mapped[str | None] = mapped_column(String(500))
+    career_url: Mapped[str | None] = mapped_column(String(500))
+    industry: Mapped[str | None] = mapped_column(String(150))
+    hq_country: Mapped[str | None] = mapped_column(String(100))
+    company_size: Mapped[str | None] = mapped_column(String(100))
+    revenue_rank: Mapped[int | None] = mapped_column(Integer)
+
+    jobs: Mapped[list["Job"]] = relationship(back_populates="company")
+
+
+class Job(TimestampMixin, Base):
+    __tablename__ = "jobs"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    company_id: Mapped[int | None] = mapped_column(ForeignKey("companies.id"), index=True)
+    source: Mapped[str] = mapped_column(String(100), nullable=False, default="manual")
+    external_job_id: Mapped[str | None] = mapped_column(String(255), index=True)
+    title: Mapped[str] = mapped_column(String(255), nullable=False, index=True)
+    description: Mapped[str] = mapped_column(Text, nullable=False)
+    city: Mapped[str | None] = mapped_column(String(150), index=True)
+    country: Mapped[str | None] = mapped_column(String(100), index=True)
+    remote_policy: Mapped[str | None] = mapped_column(String(100), index=True)
+    seniority: Mapped[str | None] = mapped_column(String(100))
+    employment_type: Mapped[str | None] = mapped_column(String(100))
+    salary_min: Mapped[float | None] = mapped_column(Numeric(12, 2))
+    salary_max: Mapped[float | None] = mapped_column(Numeric(12, 2))
+    currency: Mapped[str | None] = mapped_column(String(10))
+    posted_date: Mapped[date | None] = mapped_column(Date)
+    closed_date: Mapped[date | None] = mapped_column(Date)
+    status: Mapped[str] = mapped_column(String(50), default="open", index=True)
+    apply_url: Mapped[str | None] = mapped_column(String(800))
+    first_seen_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    last_seen_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    content_hash: Mapped[str | None] = mapped_column(String(128), index=True)
+    role_family: Mapped[str | None] = mapped_column(String(150), index=True)
+    skillradar_score: Mapped[int] = mapped_column(Integer, default=0)
+
+    company: Mapped[Company | None] = relationship(back_populates="jobs")
+    skills: Mapped[list["JobSkill"]] = relationship(back_populates="job")
+    recommendations: Mapped[list["JobRecommendation"]] = relationship(back_populates="job")
+
+
+class Skill(Base):
+    __tablename__ = "skills"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    name: Mapped[str] = mapped_column(String(150), unique=True, nullable=False, index=True)
+    category: Mapped[str | None] = mapped_column(String(100))
+
+    jobs: Mapped[list["JobSkill"]] = relationship(back_populates="skill")
+
+
+class JobSkill(Base):
+    __tablename__ = "job_skills"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    job_id: Mapped[int] = mapped_column(ForeignKey("jobs.id"), nullable=False, index=True)
+    skill_id: Mapped[int] = mapped_column(ForeignKey("skills.id"), nullable=False, index=True)
+    confidence: Mapped[float] = mapped_column(Float, default=0.0)
+    evidence_text: Mapped[str | None] = mapped_column(Text)
+    is_required: Mapped[bool] = mapped_column(Boolean, default=False)
+    is_core: Mapped[bool] = mapped_column(Boolean, default=False)
+
+    job: Mapped[Job] = relationship(back_populates="skills")
+    skill: Mapped[Skill] = relationship(back_populates="jobs")
+
+
+class ResumeProfile(Base):
+    __tablename__ = "resume_profiles"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    original_filename: Mapped[str | None] = mapped_column(String(255))
+    extracted_text: Mapped[str | None] = mapped_column(Text)
+    summary: Mapped[str | None] = mapped_column(Text)
+    seniority: Mapped[str | None] = mapped_column(String(100))
+    target_roles: Mapped[list[str]] = mapped_column(JSONB, default=list)
+    extracted_skills: Mapped[list[str]] = mapped_column(JSONB, default=list)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    recommendations: Mapped[list["JobRecommendation"]] = relationship(back_populates="resume_profile")
+
+
+class JobRecommendation(Base):
+    __tablename__ = "job_recommendations"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    resume_profile_id: Mapped[int] = mapped_column(ForeignKey("resume_profiles.id"), nullable=False, index=True)
+    job_id: Mapped[int] = mapped_column(ForeignKey("jobs.id"), nullable=False, index=True)
+    match_score: Mapped[float] = mapped_column(Float, default=0.0)
+    match_summary: Mapped[str | None] = mapped_column(Text)
+    missing_skills: Mapped[list[str]] = mapped_column(JSONB, default=list)
+    recommended_actions: Mapped[list[str]] = mapped_column(JSONB, default=list)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    resume_profile: Mapped[ResumeProfile] = relationship(back_populates="recommendations")
+    job: Mapped[Job] = relationship(back_populates="recommendations")
+
+
+class IngestionRun(Base):
+    __tablename__ = "ingestion_runs"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    source: Mapped[str] = mapped_column(String(100), nullable=False, index=True)
+    status: Mapped[str] = mapped_column(String(50), nullable=False, default="pending")
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    jobs_found: Mapped[int] = mapped_column(Integer, default=0)
+    jobs_created: Mapped[int] = mapped_column(Integer, default=0)
+    jobs_updated: Mapped[int] = mapped_column(Integer, default=0)
+    error_message: Mapped[str | None] = mapped_column(Text)
