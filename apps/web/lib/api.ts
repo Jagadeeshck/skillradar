@@ -58,3 +58,61 @@ async function fetchJson<T>(path: string): Promise<T> {
   if (!response.ok) throw new Error(`API request failed: ${response.status}`);
   return response.json();
 }
+
+export type ResumeProfile = {
+  id: number;
+  original_filename: string | null;
+  extracted_text: string | null;
+  summary: string | null;
+  seniority: string | null;
+  target_roles: string[];
+  extracted_skills: string[];
+  created_at: string;
+};
+
+export type ResumeAnalyseResponse = {
+  profile: ResumeProfile;
+  summary: string;
+  extracted_skills: string[];
+  seniority: string | null;
+  target_roles: string[];
+  message: string;
+};
+
+export type JobRecommendation = {
+  id: number;
+  resume_profile_id: number;
+  job_id: number;
+  match_score: number;
+  match_summary: string | null;
+  missing_skills: string[];
+  recommended_actions: string[];
+  created_at: string;
+  job: Job | null;
+};
+
+export type JobRecommendationResponse = {
+  recommendations: JobRecommendation[];
+  message: string;
+};
+
+export async function analyseResume(file: File): Promise<ResumeAnalyseResponse> {
+  const formData = new FormData();
+  formData.set("file", file);
+  const response = await fetch(`${API_URL}/resume/analyse`, {
+    method: "POST",
+    body: formData,
+  });
+  if (!response.ok) throw new Error(`Resume analysis failed: ${response.status}`);
+  return response.json();
+}
+
+export async function getJobRecommendations(resumeProfileId: number): Promise<JobRecommendationResponse> {
+  const response = await fetch(`${API_URL}/recommendations/jobs`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ resume_profile_id: resumeProfileId }),
+  });
+  if (!response.ok) throw new Error(`Job recommendations failed: ${response.status}`);
+  return response.json();
+}
