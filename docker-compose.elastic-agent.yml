@@ -10,7 +10,7 @@ services:
       FLEET_ENROLL: ${FLEET_ENROLL:-0}
       FLEET_URL: ${FLEET_URL:-}
       FLEET_ENROLLMENT_TOKEN: ${FLEET_ENROLLMENT_TOKEN:-}
-      ELASTICSEARCH_HOSTS: ${ELASTICSEARCH_HOSTS:-http://elasticsearch:9200}
+      ELASTICSEARCH_HOSTS: ${ELASTICSEARCH_HOSTS:-http://elasticsearch:9201}
       KIBANA_HOST: ${KIBANA_HOST:-http://kibana:5601}
     depends_on:
       - elasticsearch
