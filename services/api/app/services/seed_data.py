@@ -101,5 +101,5 @@ def sample_jobs() -> list[dict[str, object]]:
     today = date.today()
     jobs: list[dict[str, object]] = []
     for index, job in enumerate(SAMPLE_JOBS):
-        jobs.append({**job, "posted_date": today - timedelta(days=index + 1), "employment_type": "Full-time"})
+        jobs.append({**job, "posted_date": today - timedelta(days=index + 1), "employment_type": "Full-time", "status": "open"})
     return jobs

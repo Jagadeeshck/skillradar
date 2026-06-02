@@ -68,10 +68,18 @@ def test_dashboard_stats_returns_expected_structure(client: TestClient, classifi
     assert response.status_code == 200
     body = response.json()
     assert body["total_jobs"] == 1
+    assert body["open_jobs"] == 1
     assert body["core_tech_roles"] == 1
     assert body["remote_jobs"] == 1
     assert body["top_hiring_companies"] == [{"company": "TestCo", "job_count": 1}]
     assert body["jobs_by_role_family"][0]["job_count"] == 1
+
+
+def test_get_jobs_count_returns_total_and_open_jobs(client: TestClient, classified_job) -> None:  # type: ignore[no-untyped-def]
+    response = client.get("/jobs/count")
+
+    assert response.status_code == 200
+    assert response.json() == {"total_jobs": 1, "open_jobs": 1}
 
 
 def test_resume_analyse_accepts_txt_file(client: TestClient) -> None:
@@ -121,3 +129,23 @@ def test_recommendations_returns_ranked_jobs_after_resume_profile_exists(client:
     assert len(recommendations) == 1
     assert recommendations[0]["job_id"] == classified_job.id
     assert recommendations[0]["match_score"] > 0
+
+
+def test_recommendations_returns_empty_message_when_no_open_jobs(client: TestClient) -> None:
+    resume = client.post(
+        "/resume/analyse",
+        files={
+            "file": (
+                "resume.txt",
+                b"Senior Platform Engineer. Kubernetes Terraform AWS Python Elasticsearch incident response.",
+                "text/plain",
+            )
+        },
+    ).json()
+
+    response = client.post("/recommendations/jobs", json={"resume_profile_id": resume["profile"]["id"], "limit": 5})
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["recommendations"] == []
+    assert body["message"] == "No open jobs are available yet. Seed or ingest jobs to generate recommendations."
