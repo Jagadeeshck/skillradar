@@ -136,6 +136,7 @@ class JobRecommendationBase(BaseModel):
 class JobRecommendationRead(JobRecommendationBase):
     id: int
     created_at: datetime
+    job: JobRead | None = None
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -157,24 +158,20 @@ class IngestionRunRead(IngestionRunBase):
     model_config = ConfigDict(from_attributes=True)
 
 
-class ResumeAnalyseRequest(BaseModel):
-    original_filename: str | None = None
-    resume_text: str
-
-
 class ResumeAnalyseResponse(BaseModel):
+    profile: ResumeProfileRead
     summary: str
     extracted_skills: list[str]
     seniority: str | None = None
-    message: str = "Resume parser placeholder completed with basic text analysis."
+    target_roles: list[str] = Field(default_factory=list)
+    message: str = "Resume analysed and stored locally."
 
 
 class JobRecommendationRequest(BaseModel):
-    resume_profile_id: int | None = None
-    resume_text: str | None = None
+    resume_profile_id: int
     limit: int = Field(default=10, ge=1, le=100)
 
 
 class JobRecommendationResponse(BaseModel):
     recommendations: list[JobRecommendationRead] = Field(default_factory=list)
-    message: str = "Job matching service placeholder; scoring will be implemented in the next MVP slice."
+    message: str = "Job recommendations ranked by resume match score."
