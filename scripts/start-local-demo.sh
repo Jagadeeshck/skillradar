@@ -1,0 +1,143 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+API_URL="${API_URL:-http://localhost:8000}"
+ELASTICSEARCH_URL="${ELASTICSEARCH_URL:-http://localhost:9201}"
+FAILURES=0
+LAST_BODY=""
+LAST_STATUS=""
+
+pass() {
+  printf 'PASS %s\n' "$1"
+}
+
+fail() {
+  printf 'FAIL %s\n' "$1" >&2
+  if [[ -n "${2:-}" ]]; then
+    printf '     %s\n' "$2" >&2
+  fi
+  FAILURES=$((FAILURES + 1))
+}
+
+request() {
+  local method="$1"
+  local url="$2"
+  local tmp_body
+  tmp_body="$(mktemp)"
+  LAST_STATUS="$(curl -sS -o "$tmp_body" -w '%{http_code}' -X "$method" "$url" || true)"
+  LAST_BODY="$(cat "$tmp_body")"
+  rm -f "$tmp_body"
+}
+
+json_count() {
+  python -c 'import json,sys; print(len(json.load(sys.stdin)))' 2>/dev/null <<<"$1" || echo 0
+}
+
+json_value() {
+  local path="$1"
+  python -c 'import json,sys
+path=sys.argv[1].split(".") if sys.argv[1] else []
+data=json.load(sys.stdin)
+for item in path:
+    data=data[int(item)] if isinstance(data, list) else data[item]
+print(data)' "$path" 2>/dev/null <<<"$2" || true
+}
+
+wait_for_url() {
+  local name="$1"
+  local url="$2"
+  local max_attempts="${3:-60}"
+  local attempt
+  printf 'Waiting for %s at %s ...\n' "$name" "$url"
+  for attempt in $(seq 1 "$max_attempts"); do
+    request GET "$url"
+    if [[ "$LAST_STATUS" == "200" ]]; then
+      pass "$name is reachable"
+      return 0
+    fi
+    sleep 2
+  done
+  fail "$name did not become ready" "last_status=$LAST_STATUS body=$LAST_BODY"
+  return 1
+}
+
+check_jobs() {
+  request GET "$API_URL/jobs"
+  local count
+  count="$(json_count "$LAST_BODY")"
+  if [[ "$LAST_STATUS" == "200" && "$count" -gt 0 ]]; then
+    pass "/jobs returned $count job(s)"
+  else
+    fail "/jobs returned jobs" "status=$LAST_STATUS body=$LAST_BODY"
+  fi
+}
+
+check_dashboard_stats() {
+  request GET "$API_URL/dashboard/stats"
+  local total_jobs open_jobs
+  total_jobs="$(json_value total_jobs "$LAST_BODY")"
+  open_jobs="$(json_value open_jobs "$LAST_BODY")"
+  if [[ "$LAST_STATUS" == "200" && "$total_jobs" =~ ^[0-9]+$ && "$open_jobs" =~ ^[0-9]+$ && "$total_jobs" -gt 0 && "$open_jobs" -gt 0 ]]; then
+    pass "/dashboard/stats reports total_jobs=$total_jobs and open_jobs=$open_jobs"
+  else
+    fail "/dashboard/stats reports seeded open jobs" "status=$LAST_STATUS body=$LAST_BODY"
+  fi
+}
+
+check_elasticsearch_indices() {
+  request GET "$ELASTICSEARCH_URL/_cat/indices?v"
+  if [[ "$LAST_STATUS" == "200" && "$LAST_BODY" == *"jobs-v1"* ]]; then
+    pass "Elasticsearch jobs-v1 index is listed"
+  else
+    fail "Elasticsearch jobs-v1 index is listed" "status=$LAST_STATUS body=$LAST_BODY"
+  fi
+
+  request GET "$ELASTICSEARCH_URL/jobs-v1/_search?pretty"
+  if [[ "$LAST_STATUS" == "200" && "$LAST_BODY" == *'"hits"'* ]]; then
+    pass "Elasticsearch jobs-v1 search returned hits payload"
+  else
+    fail "Elasticsearch jobs-v1 search" "status=$LAST_STATUS body=$LAST_BODY"
+  fi
+}
+
+printf 'Starting SkillRadar local demo...\n'
+
+if [[ ! -f .env ]]; then
+  cp .env.example .env
+  pass "Created .env from .env.example"
+else
+  pass ".env already exists"
+fi
+
+docker compose up -d --build
+pass "Docker Compose services started"
+
+wait_for_url "API health" "$API_URL/health"
+wait_for_url "Elasticsearch" "$ELASTICSEARCH_URL"
+
+request POST "$API_URL/seed"
+seed_count="$(json_count "$LAST_BODY")"
+if [[ "$LAST_STATUS" == "201" && "$seed_count" -gt 0 ]]; then
+  pass "Seeded sample jobs through API ($seed_count job(s) returned)"
+else
+  fail "Seed sample jobs through API" "status=$LAST_STATUS body=$LAST_BODY"
+fi
+
+check_jobs
+check_dashboard_stats
+check_elasticsearch_indices
+
+if [[ "$FAILURES" -gt 0 ]]; then
+  printf '\nSkillRadar local demo FAILED with %s check(s) failing.\n' "$FAILURES" >&2
+  exit 1
+fi
+
+cat <<'EOF_URLS'
+
+SkillRadar local demo PASS.
+
+Final URLs:
+  Web: http://localhost:3000
+  API docs: http://localhost:8000/docs
+  Elasticsearch: http://localhost:9201
+EOF_URLS
