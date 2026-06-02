@@ -1,0 +1,6 @@
+[project]
+name = "skillradar-ingestion"
+version = "0.1.0"
+description = "Job ingestion service for SkillRadar"
+requires-python = ">=3.12"
+dependencies = ["httpx>=0.27", "pydantic>=2.7", "beautifulsoup4>=4.12"]

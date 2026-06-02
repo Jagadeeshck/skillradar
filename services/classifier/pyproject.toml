@@ -1,0 +1,6 @@
+[project]
+name = "skillradar-classifier"
+version = "0.1.0"
+description = "Rule-based and future LLM job classification for SkillRadar"
+requires-python = ">=3.12"
+dependencies = ["pydantic>=2.7"]

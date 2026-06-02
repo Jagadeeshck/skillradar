@@ -1,0 +1,164 @@
+from datetime import date, datetime
+
+from pydantic import BaseModel, ConfigDict, Field
+
+
+class CompanyBase(BaseModel):
+    name: str
+    website: str | None = None
+    career_url: str | None = None
+    industry: str | None = None
+    hq_country: str | None = None
+    company_size: str | None = None
+    revenue_rank: int | None = None
+
+
+class CompanyCreate(CompanyBase):
+    pass
+
+
+class CompanyRead(CompanyBase):
+    id: int
+    created_at: datetime
+    updated_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class JobBase(BaseModel):
+    company_id: int | None = None
+    source: str = "manual"
+    external_job_id: str | None = None
+    title: str
+    description: str
+    city: str | None = None
+    country: str | None = None
+    remote_policy: str | None = None
+    seniority: str | None = None
+    employment_type: str | None = None
+    salary_min: float | None = None
+    salary_max: float | None = None
+    currency: str | None = None
+    posted_date: date | None = None
+    closed_date: date | None = None
+    status: str = "open"
+    apply_url: str | None = None
+    first_seen_at: datetime | None = None
+    last_seen_at: datetime | None = None
+    content_hash: str | None = None
+    role_family: str | None = None
+    skillradar_score: int = Field(default=0, ge=0, le=100)
+
+
+class JobCreate(JobBase):
+    pass
+
+
+class JobRead(JobBase):
+    id: int
+    created_at: datetime
+    updated_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class SkillBase(BaseModel):
+    name: str
+    category: str | None = None
+
+
+class SkillCreate(SkillBase):
+    pass
+
+
+class SkillRead(SkillBase):
+    id: int
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class JobSkillBase(BaseModel):
+    job_id: int
+    skill_id: int
+    confidence: float = Field(default=0.0, ge=0.0, le=1.0)
+    evidence_text: str | None = None
+    is_required: bool = False
+    is_core: bool = False
+
+
+class JobSkillRead(JobSkillBase):
+    id: int
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class ResumeProfileBase(BaseModel):
+    original_filename: str | None = None
+    extracted_text: str | None = None
+    summary: str | None = None
+    seniority: str | None = None
+    target_roles: list[str] = Field(default_factory=list)
+    extracted_skills: list[str] = Field(default_factory=list)
+
+
+class ResumeProfileRead(ResumeProfileBase):
+    id: int
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class JobRecommendationBase(BaseModel):
+    resume_profile_id: int
+    job_id: int
+    match_score: float = Field(default=0.0, ge=0.0, le=1.0)
+    match_summary: str | None = None
+    missing_skills: list[str] = Field(default_factory=list)
+    recommended_actions: list[str] = Field(default_factory=list)
+
+
+class JobRecommendationRead(JobRecommendationBase):
+    id: int
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class IngestionRunBase(BaseModel):
+    source: str
+    status: str = "pending"
+    started_at: datetime | None = None
+    completed_at: datetime | None = None
+    jobs_found: int = 0
+    jobs_created: int = 0
+    jobs_updated: int = 0
+    error_message: str | None = None
+
+
+class IngestionRunRead(IngestionRunBase):
+    id: int
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class ResumeAnalyseRequest(BaseModel):
+    original_filename: str | None = None
+    resume_text: str
+
+
+class ResumeAnalyseResponse(BaseModel):
+    summary: str
+    extracted_skills: list[str]
+    seniority: str | None = None
+    message: str = "Resume parser placeholder completed with basic text analysis."
+
+
+class JobRecommendationRequest(BaseModel):
+    resume_profile_id: int | None = None
+    resume_text: str | None = None
+    limit: int = Field(default=10, ge=1, le=100)
+
+
+class JobRecommendationResponse(BaseModel):
+    recommendations: list[JobRecommendationRead] = Field(default_factory=list)
+    message: str = "Job matching service placeholder; scoring will be implemented in the next MVP slice."
