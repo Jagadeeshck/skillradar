@@ -5,7 +5,7 @@ class Settings(BaseSettings):
     app_env: str = "local"
     database_url: str = "postgresql+psycopg://skillradar:skillradar@localhost:5432/skillradar"
     redis_url: str = "redis://localhost:6379/0"
-    elasticsearch_url: str = "http://localhost:9200"
+    elasticsearch_url: str = "http://localhost:9201"
 
     elastic_apm_enabled: bool = False
     elastic_apm_service_name: str = "skillradar-api"

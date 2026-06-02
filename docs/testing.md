@@ -35,7 +35,7 @@ make smoke-test
 Optional endpoints can be overridden:
 
 ```bash
-API_URL=http://localhost:8000 ELASTICSEARCH_URL=http://localhost:9200 ./scripts/smoke-test.sh
+API_URL=http://localhost:8000 ELASTICSEARCH_URL=http://localhost:9201 ./scripts/smoke-test.sh
 ```
 
 The smoke test checks API health, `x-request-id` propagation, sample job seeding, `/jobs`, `/dashboard/stats`, Elasticsearch reachability, the `jobs-v1` index, accepted frontend telemetry, and rejected invalid telemetry. It prints `PASS`/`FAIL` per check and exits non-zero on any failure.
@@ -45,7 +45,7 @@ The smoke test checks API health, `x-request-id` propagation, sample job seeding
 - **API health fails:** the API container may still be starting, Postgres may be unhealthy, or port `8000` may be in use.
 - **Seed jobs fails:** check API logs with `make logs-api`; database migrations/table creation may have failed.
 - **`jobs-v1` index missing:** the API creates the index on startup and when indexing jobs. Restart the API or run `make seed`, then retry.
-- **Elasticsearch unreachable:** wait for the Elasticsearch container to finish booting, or inspect it with `docker compose logs elasticsearch`.
+- **Elasticsearch unreachable:** wait for the Elasticsearch container to finish booting, or inspect it with `docker compose logs elasticsearch`. If testing from inside Docker, use `http://elasticsearch:9200`; if testing from the host machine, use `http://localhost:9201`.
 - **Frontend build fails:** run `npm install` in `apps/web` and then retry `npm run typecheck` before `npm run build`.
 - **Web container API fetches fail with `ECONNREFUSED 127.0.0.1:8000` or `ECONNREFUSED ::1:8000`:** the web container is trying to call `localhost`, which points to the web container itself instead of the FastAPI service. Set `API_INTERNAL_URL=http://api:8000` for Docker server-side Next.js fetches while keeping `NEXT_PUBLIC_API_URL=http://localhost:8000` for browser/client-side calls.
 
@@ -113,8 +113,8 @@ Expected events use `event.dataset=skillradar.business` and include safe actions
 After seeding jobs, verify Elasticsearch directly:
 
 ```bash
-curl -s http://localhost:9200/jobs-v1
-curl -s 'http://localhost:9200/jobs-v1/_search?pretty' \
+curl -s http://localhost:9201/jobs-v1
+curl -s 'http://localhost:9201/jobs-v1/_search?pretty' \
   -H 'Content-Type: application/json' \
   -d '{"query":{"match_all":{}},"size":3}'
 ```
