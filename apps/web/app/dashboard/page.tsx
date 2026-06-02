@@ -2,6 +2,8 @@ import { MetricCard } from "@/components/dashboard/metric-card";
 import { Card, CardTitle } from "@/components/ui/card";
 import { getDashboardStats } from "@/lib/api";
 
+export const dynamic = "force-dynamic";
+
 export default async function DashboardPage() {
   const stats = await getDashboardStats();
   const maxRoleCount = Math.max(...stats.jobs_by_role_family.map((item) => item.job_count), 1);

@@ -4,6 +4,8 @@ import { JobViewTracker } from "@/components/telemetry/job-view-tracker";
 import { Card, CardTitle } from "@/components/ui/card";
 import { getJob } from "@/lib/api";
 
+export const dynamic = "force-dynamic";
+
 export default async function JobDetailPage({ params }: { params: { id: string } }) {
   const job = await getJob(params.id);
   if (!job) notFound();
