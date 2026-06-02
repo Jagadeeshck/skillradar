@@ -5,6 +5,19 @@ API_URL="${API_URL:-http://localhost:8000}"
 HOST_ELASTICSEARCH_URL="${HOST_ELASTICSEARCH_URL:-http://localhost:9201}"
 DOCKER_ELASTICSEARCH_URL="${DOCKER_ELASTICSEARCH_URL:-http://elasticsearch:9201}"
 ELASTICSEARCH_URL="${ELASTICSEARCH_URL:-$HOST_ELASTICSEARCH_URL}"
+PYTHON_BIN="${PYTHON_BIN:-}"
+
+if [[ -z "$PYTHON_BIN" ]]; then
+  if command -v python3 >/dev/null 2>&1; then
+    PYTHON_BIN="python3"
+  elif command -v python >/dev/null 2>&1; then
+    PYTHON_BIN="python"
+  else
+    echo "FAIL Python is required for JSON validation. Install python3 or set PYTHON_BIN." >&2
+    exit 1
+  fi
+fi
+
 FAILURES=0
 LAST_BODY=""
 LAST_STATUS=""
@@ -32,17 +45,31 @@ request() {
 }
 
 json_count() {
-  python -c 'import json,sys; print(len(json.load(sys.stdin)))' 2>/dev/null <<<"$1" || echo 0
+  "$PYTHON_BIN" -c 'import json,sys
+try:
+    data = json.load(sys.stdin)
+except Exception:
+    raise SystemExit(1)
+print(len(data) if isinstance(data, list) else 0)' 2>/dev/null || {
+    printf 'WARN Could not parse JSON count from response\n' >&2
+    echo 0
+  }
 }
 
 json_value() {
   local path="$1"
-  python -c 'import json,sys
-path=sys.argv[1].split(".") if sys.argv[1] else []
-data=json.load(sys.stdin)
-for item in path:
-    data=data[int(item)] if isinstance(data, list) else data[item]
-print(data)' "$path" 2>/dev/null <<<"$2" || true
+  "$PYTHON_BIN" -c 'import json,sys
+path = sys.argv[1].split(".") if sys.argv[1] else []
+try:
+    data = json.load(sys.stdin)
+    for item in path:
+        data = data[int(item)] if isinstance(data, list) else data[item]
+except Exception:
+    raise SystemExit(1)
+print(data)' "$path" 2>/dev/null || {
+    printf 'WARN Could not parse JSON value for key %s from response\n' "$path" >&2
+    true
+  }
 }
 
 wait_for_url() {
@@ -83,7 +110,7 @@ PY_CHECK
 check_jobs() {
   request GET "$API_URL/jobs"
   local count
-  count="$(json_count "$LAST_BODY")"
+  count="$(json_count <<<"$LAST_BODY")"
   if [[ "$LAST_STATUS" == "200" && "$count" -gt 0 ]]; then
     pass "/jobs returned $count job(s)"
   else
@@ -94,8 +121,8 @@ check_jobs() {
 check_dashboard_stats() {
   request GET "$API_URL/dashboard/stats"
   local total_jobs open_jobs
-  total_jobs="$(json_value total_jobs "$LAST_BODY")"
-  open_jobs="$(json_value open_jobs "$LAST_BODY")"
+  total_jobs="$(json_value total_jobs <<<"$LAST_BODY")"
+  open_jobs="$(json_value open_jobs <<<"$LAST_BODY")"
   if [[ "$LAST_STATUS" == "200" && "$total_jobs" =~ ^[0-9]+$ && "$open_jobs" =~ ^[0-9]+$ && "$total_jobs" -gt 0 && "$open_jobs" -gt 0 ]]; then
     pass "/dashboard/stats reports total_jobs=$total_jobs and open_jobs=$open_jobs"
   else
@@ -136,7 +163,7 @@ wait_for_url "Elasticsearch" "$HOST_ELASTICSEARCH_URL"
 check_docker_elasticsearch "$DOCKER_ELASTICSEARCH_URL"
 
 request POST "$API_URL/seed"
-seed_count="$(json_count "$LAST_BODY")"
+seed_count="$(json_count <<<"$LAST_BODY")"
 if [[ "$LAST_STATUS" == "201" && "$seed_count" -gt 0 ]]; then
   pass "Seeded sample jobs through API ($seed_count job(s) returned)"
 else

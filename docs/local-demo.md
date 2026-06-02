@@ -74,6 +74,8 @@ If no open jobs are loaded, the resume page shows an empty state with a link to 
 ## Troubleshooting
 
 - If the dashboard has no jobs, run `make seed-api`.
+- If `make demo` reports false failures for seeding, `/jobs`, or dashboard stats even though API responses show jobs, check that `python3` is installed for the script's JSON validation.
+- To force the Python executable used by the demo JSON checks, run `PYTHON_BIN=python3 make demo`.
 - If seed fails from the host, use `docker compose exec api python -m app.scripts.seed`.
 - Host Elasticsearch is `http://localhost:9201`.
 - Container Elasticsearch is `http://elasticsearch:9201`.
