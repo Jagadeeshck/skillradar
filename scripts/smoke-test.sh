@@ -1,0 +1,157 @@
+#!/usr/bin/env bash
+set -u -o pipefail
+
+API_URL="${API_URL:-http://localhost:8000}"
+ELASTICSEARCH_URL="${ELASTICSEARCH_URL:-${ES_URL:-http://localhost:9200}}"
+REQUEST_ID="smoke-test-$(date +%s)"
+FAILURES=0
+LAST_BODY=""
+LAST_STATUS=""
+LAST_HEADERS=""
+
+pass() {
+  printf 'PASS %s\n' "$1"
+}
+
+fail() {
+  printf 'FAIL %s\n' "$1"
+  if [[ -n "${2:-}" ]]; then
+    printf '     %s\n' "$2"
+  fi
+  FAILURES=$((FAILURES + 1))
+}
+
+request() {
+  local method="$1"
+  local url="$2"
+  local body="${3:-}"
+  local tmp_body tmp_headers
+  tmp_body="$(mktemp)"
+  tmp_headers="$(mktemp)"
+  if [[ -n "$body" ]]; then
+    LAST_STATUS="$(curl -sS -o "$tmp_body" -D "$tmp_headers" -w '%{http_code}' -X "$method" -H 'Content-Type: application/json' -H "x-request-id: $REQUEST_ID" --data "$body" "$url" || true)"
+  else
+    LAST_STATUS="$(curl -sS -o "$tmp_body" -D "$tmp_headers" -w '%{http_code}' -X "$method" -H "x-request-id: $REQUEST_ID" "$url" || true)"
+  fi
+  LAST_BODY="$(cat "$tmp_body")"
+  LAST_HEADERS="$(cat "$tmp_headers")"
+  rm -f "$tmp_body" "$tmp_headers"
+}
+
+json_query() {
+  python -c 'import json,sys
+path=sys.argv[1].split(".") if sys.argv[1] else []
+data=json.load(sys.stdin)
+for item in path:
+    data=data[int(item)] if isinstance(data, list) else data[item]
+print(data)' "$1" 2>/dev/null <<<"$LAST_BODY"
+}
+
+check_api_health() {
+  request GET "$API_URL/health"
+  if [[ "$LAST_STATUS" == "200" ]] && [[ "$(json_query status)" == "ok" ]]; then
+    pass "API health returned ok"
+  else
+    fail "API health" "status=$LAST_STATUS body=$LAST_BODY"
+  fi
+}
+
+check_request_id_header() {
+  request GET "$API_URL/health"
+  if printf '%s\n' "$LAST_HEADERS" | tr -d '\r' | grep -qi "^x-request-id: $REQUEST_ID$"; then
+    pass "x-request-id response header returned"
+  else
+    fail "x-request-id response header" "headers=$(printf '%s' "$LAST_HEADERS" | tr '\n' ' ')"
+  fi
+}
+
+seed_jobs() {
+  request POST "$API_URL/seed" '{}'
+  local count
+  count="$(python -c 'import json,sys; print(len(json.load(sys.stdin)))' <<<"$LAST_BODY" 2>/dev/null || echo 0)"
+  if [[ "$LAST_STATUS" == "201" ]] && [[ "$count" -gt 0 ]]; then
+    pass "Seeded sample jobs ($count jobs returned)"
+  else
+    fail "Seed sample jobs" "status=$LAST_STATUS body=$LAST_BODY"
+  fi
+}
+
+check_jobs() {
+  request GET "$API_URL/jobs"
+  local count
+  count="$(python -c 'import json,sys; print(len(json.load(sys.stdin)))' <<<"$LAST_BODY" 2>/dev/null || echo 0)"
+  if [[ "$LAST_STATUS" == "200" ]] && [[ "$count" -gt 0 ]]; then
+    pass "/jobs returned jobs"
+  else
+    fail "/jobs returned jobs" "status=$LAST_STATUS body=$LAST_BODY"
+  fi
+}
+
+check_dashboard_stats() {
+  request GET "$API_URL/dashboard/stats"
+  local total_jobs
+  total_jobs="$(json_query total_jobs || echo 0)"
+  if [[ "$LAST_STATUS" == "200" ]] && [[ "$total_jobs" =~ ^[0-9]+$ ]] && [[ "$total_jobs" -gt 0 ]]; then
+    pass "/dashboard/stats total_jobs > 0"
+  else
+    fail "/dashboard/stats total_jobs > 0" "status=$LAST_STATUS body=$LAST_BODY"
+  fi
+}
+
+check_elasticsearch() {
+  request GET "$ELASTICSEARCH_URL"
+  if [[ "$LAST_STATUS" == "200" ]]; then
+    pass "Elasticsearch reachable"
+  else
+    fail "Elasticsearch reachable" "status=$LAST_STATUS body=$LAST_BODY"
+  fi
+}
+
+check_jobs_index() {
+  request GET "$ELASTICSEARCH_URL/jobs-v1"
+  if [[ "$LAST_STATUS" == "200" ]]; then
+    pass "jobs-v1 index exists"
+  else
+    fail "jobs-v1 index exists" "status=$LAST_STATUS body=$LAST_BODY"
+  fi
+}
+
+check_safe_telemetry() {
+  local payload
+  payload='{"event_name":"page.view","timestamp":"2026-06-02T00:00:00Z","session_id":"smoke-session-0001","page":"/smoke-test","attributes":{"smoke_test":true}}'
+  request POST "$API_URL/telemetry/events" "$payload"
+  if [[ "$LAST_STATUS" == "200" ]] && [[ "$(json_query status)" == "ok" ]]; then
+    pass "Safe frontend telemetry accepted"
+  else
+    fail "Safe frontend telemetry accepted" "status=$LAST_STATUS body=$LAST_BODY"
+  fi
+}
+
+check_invalid_telemetry() {
+  local payload
+  payload='{"event_name":"resume.text.dump","timestamp":"2026-06-02T00:00:00Z","session_id":"smoke-session-0001","attributes":{}}'
+  request POST "$API_URL/telemetry/events" "$payload"
+  if [[ "$LAST_STATUS" == "422" ]]; then
+    pass "Invalid frontend telemetry rejected with 422"
+  else
+    fail "Invalid frontend telemetry rejected with 422" "status=$LAST_STATUS body=$LAST_BODY"
+  fi
+}
+
+printf 'SkillRadar local smoke test\nAPI_URL=%s\nELASTICSEARCH_URL=%s\n\n' "$API_URL" "$ELASTICSEARCH_URL"
+check_api_health
+check_request_id_header
+seed_jobs
+check_jobs
+check_dashboard_stats
+check_elasticsearch
+check_jobs_index
+check_safe_telemetry
+check_invalid_telemetry
+
+if [[ "$FAILURES" -gt 0 ]]; then
+  printf '\nSmoke test failed: %s check(s) failed.\n' "$FAILURES"
+  exit 1
+fi
+
+printf '\nSmoke test passed.\n'

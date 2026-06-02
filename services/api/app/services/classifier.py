@@ -79,7 +79,7 @@ def _extract_skill(
     name: str, category: str, aliases: tuple[str, ...], original_text: str, normalized_text: str
 ) -> ExtractedSkill | None:
     for alias in aliases:
-        if re.search(rf"(?<![a-z0-9+#.]){re.escape(alias.strip())}(?![a-z0-9+#.])", normalized_text):
+        if re.search(rf"(?<![a-z0-9+#.]){re.escape(alias.strip())}(?![a-z0-9+#])", normalized_text):
             evidence = _evidence_snippet(original_text, alias.strip())
             required = bool(re.search(r"\b(required|must have|need|proficiency|required skills)\b", evidence.lower()))
             is_core = category in CORE_CATEGORIES

@@ -108,7 +108,7 @@ def extract_resume_skills(resume_text: str) -> list[ExtractedSkill]:
     for name, (category, aliases) in SKILL_CATALOG.items():
         for alias in aliases:
             alias_text = alias.strip()
-            if re.search(rf"(?<![a-z0-9+#.]){re.escape(alias_text)}(?![a-z0-9+#.])", normalized):
+            if re.search(rf"(?<![a-z0-9+#.]){re.escape(alias_text)}(?![a-z0-9+#])", normalized):
                 extracted.append(
                     ExtractedSkill(
                         name=name,
