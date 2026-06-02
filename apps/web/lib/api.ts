@@ -30,7 +30,12 @@ export type DashboardStats = {
   jobs_by_role_family: { role_family: string; job_count: number }[];
 };
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+const SERVER_API_URL =
+  process.env.API_INTERNAL_URL ??
+  process.env.NEXT_PUBLIC_API_URL ??
+  "http://localhost:8000";
+
+const BROWSER_API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
 export async function getJobs(filters?: Record<string, string | string[] | undefined>): Promise<Job[]> {
   const params = new URLSearchParams();
@@ -43,7 +48,7 @@ export async function getJobs(filters?: Record<string, string | string[] | undef
 }
 
 export async function getJob(id: string): Promise<Job | null> {
-  const response = await fetch(`${API_URL}/jobs/${id}`, { next: { revalidate: 0 } });
+  const response = await fetch(`${SERVER_API_URL}/jobs/${id}`, { next: { revalidate: 0 } });
   if (response.status === 404) return null;
   if (!response.ok) throw new Error(`API request failed: ${response.status}`);
   return response.json();
@@ -54,7 +59,7 @@ export async function getDashboardStats(): Promise<DashboardStats> {
 }
 
 async function fetchJson<T>(path: string): Promise<T> {
-  const response = await fetch(`${API_URL}${path}`, { next: { revalidate: 0 } });
+  const response = await fetch(`${SERVER_API_URL}${path}`, { next: { revalidate: 0 } });
   if (!response.ok) throw new Error(`API request failed: ${response.status}`);
   return response.json();
 }
@@ -99,7 +104,7 @@ export type JobRecommendationResponse = {
 export async function analyseResume(file: File): Promise<ResumeAnalyseResponse> {
   const formData = new FormData();
   formData.set("file", file);
-  const response = await fetch(`${API_URL}/resume/analyse`, {
+  const response = await fetch(`${BROWSER_API_URL}/resume/analyse`, {
     method: "POST",
     body: formData,
   });
@@ -108,7 +113,7 @@ export async function analyseResume(file: File): Promise<ResumeAnalyseResponse> 
 }
 
 export async function getJobRecommendations(resumeProfileId: number): Promise<JobRecommendationResponse> {
-  const response = await fetch(`${API_URL}/recommendations/jobs`, {
+  const response = await fetch(`${BROWSER_API_URL}/recommendations/jobs`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ resume_profile_id: resumeProfileId }),

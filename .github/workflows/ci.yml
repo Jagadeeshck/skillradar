@@ -62,3 +62,5 @@ jobs:
           echo "Smoke tests are documented in docs/testing.md."
           echo "They are intentionally not run in CI until Docker Compose services (API, PostgreSQL, Elasticsearch) are configured for this job."
           test -x scripts/smoke-test.sh
+      - name: Check Docker networking configuration
+        run: ./scripts/check-docker-networking-config.sh
