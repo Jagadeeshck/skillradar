@@ -2,7 +2,7 @@
 set -u -o pipefail
 
 API_URL="${API_URL:-http://localhost:8000}"
-ELASTICSEARCH_URL="${ELASTICSEARCH_URL:-${ES_URL:-http://localhost:9200}}"
+ELASTICSEARCH_URL="${ELASTICSEARCH_URL:-${ES_URL:-http://localhost:9201}}"
 REQUEST_ID="smoke-test-$(date +%s)"
 FAILURES=0
 LAST_BODY=""
