@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 
+import { JobViewTracker } from "@/components/telemetry/job-view-tracker";
 import { Card, CardTitle } from "@/components/ui/card";
 import { getJob } from "@/lib/api";
 
@@ -9,6 +10,7 @@ export default async function JobDetailPage({ params }: { params: { id: string }
 
   return (
     <div className="space-y-6">
+      <JobViewTracker jobId={job.id} skillradarScore={job.skillradar_score} skillsCount={job.skills.length} />
       <div>
         <p className="text-sm font-medium text-primary">{job.company?.name ?? "Unknown company"}</p>
         <h1 className="mt-2 text-3xl font-bold tracking-tight">{job.title}</h1>

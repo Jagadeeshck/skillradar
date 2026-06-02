@@ -1,8 +1,11 @@
-.PHONY: help dev down api web seed test lint format
+.PHONY: help dev dev-observability down api web seed test lint format logs-api logs-agent
 
 help:
 	@echo "SkillRadar local commands"
 	@echo "  make dev     Start local Docker Compose stack"
+	@echo "  make dev-observability Start stack with optional Elastic Agent overlay"
+	@echo "  make logs-api Follow API container logs"
+	@echo "  make logs-agent Follow Elastic Agent container logs"
 	@echo "  make down    Stop local Docker Compose stack"
 	@echo "  make api     Run FastAPI locally from services/api"
 	@echo "  make web     Run Next.js locally from apps/web"
@@ -11,6 +14,9 @@ help:
 
 dev:
 	docker compose up --build
+
+dev-observability:
+	docker compose -f docker-compose.yml -f docker-compose.elastic-agent.yml up --build
 
 down:
 	docker compose down
@@ -26,6 +32,12 @@ seed:
 
 test:
 	cd services/api && python -m pytest
+
+logs-api:
+	docker compose logs -f api
+
+logs-agent:
+	docker compose -f docker-compose.yml -f docker-compose.elastic-agent.yml logs -f elastic-agent
 
 lint:
 	cd apps/web && npm run lint

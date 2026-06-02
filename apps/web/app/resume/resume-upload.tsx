@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { analyseResume, getJobRecommendations, type JobRecommendation, type ResumeProfile } from "@/lib/api";
+import { fileSizeBucket, trackEvent } from "@/lib/telemetry";
 
 export function ResumeUpload() {
   const [file, setFile] = useState<File | null>(null);
@@ -21,12 +22,20 @@ export function ResumeUpload() {
     setIsLoading(true);
     setError(null);
     setRecommendations([]);
+    const fileMetadata = {
+      file_type: file.name.split(".").pop()?.toLowerCase() ?? file.type,
+      file_size_bucket: fileSizeBucket(file.size),
+    };
+    void trackEvent("resume.upload.started", fileMetadata, "/resume");
     try {
       const analysis = await analyseResume(file);
       setProfile(analysis.profile);
+      void trackEvent("resume.upload.completed", { ...fileMetadata, skills_count: analysis.extracted_skills.length }, "/resume");
       const matches = await getJobRecommendations(analysis.profile.id);
       setRecommendations(matches.recommendations);
+      void trackEvent("recommendations.viewed", { recommendation_count: matches.recommendations.length }, "/resume");
     } catch (err) {
+      void trackEvent("resume.upload.failed", fileMetadata, "/resume");
       setError(err instanceof Error ? err.message : "Resume analysis failed.");
     } finally {
       setIsLoading(false);
