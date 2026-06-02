@@ -45,7 +45,8 @@ The smoke test checks API health, `x-request-id` propagation, sample job seeding
 - **API health fails:** the API container may still be starting, Postgres may be unhealthy, or port `8000` may be in use.
 - **Seed jobs fails:** check API logs with `make logs-api`; database migrations/table creation may have failed.
 - **`jobs-v1` index missing:** the API creates the index on startup and when indexing jobs. Restart the API or run `make seed`, then retry.
-- **Elasticsearch unreachable:** wait for the Elasticsearch container to finish booting, or inspect it with `docker compose logs elasticsearch`. If testing from inside Docker, use `http://elasticsearch:9200`; if testing from the host machine, use `http://localhost:9201`.
+- **Elasticsearch unreachable:** wait for the Elasticsearch container to finish booting, or inspect it with `docker compose logs elasticsearch`. If testing from inside Docker, use `http://elasticsearch:9201`; if testing from the host machine, use `http://localhost:9201`.
+- **Elasticsearch is running but the API cannot index jobs:** check that `docker-compose.yml` sets `http.port: 9201`, `ports` is `"9201:9201"`, `ELASTICSEARCH_URL` is `http://elasticsearch:9201`, and host `curl` commands use `http://localhost:9201`.
 - **Frontend build fails:** run `npm install` in `apps/web` and then retry `npm run typecheck` before `npm run build`.
 - **Web container API fetches fail with `ECONNREFUSED 127.0.0.1:8000` or `ECONNREFUSED ::1:8000`:** the web container is trying to call `localhost`, which points to the web container itself instead of the FastAPI service. Set `API_INTERNAL_URL=http://api:8000` for Docker server-side Next.js fetches while keeping `NEXT_PUBLIC_API_URL=http://localhost:8000` for browser/client-side calls.
 

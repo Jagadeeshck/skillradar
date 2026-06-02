@@ -2,7 +2,9 @@
 set -euo pipefail
 
 API_URL="${API_URL:-http://localhost:8000}"
-ELASTICSEARCH_URL="${ELASTICSEARCH_URL:-http://localhost:9201}"
+HOST_ELASTICSEARCH_URL="${HOST_ELASTICSEARCH_URL:-http://localhost:9201}"
+DOCKER_ELASTICSEARCH_URL="${DOCKER_ELASTICSEARCH_URL:-http://elasticsearch:9201}"
+ELASTICSEARCH_URL="${ELASTICSEARCH_URL:-$HOST_ELASTICSEARCH_URL}"
 FAILURES=0
 LAST_BODY=""
 LAST_STATUS=""
@@ -61,6 +63,23 @@ wait_for_url() {
   return 1
 }
 
+check_docker_elasticsearch() {
+  local url="$1"
+  if docker compose exec -T api python - "$url" <<'PY_CHECK'
+import sys
+from urllib.request import urlopen
+
+url = sys.argv[1]
+with urlopen(url, timeout=5) as response:
+    raise SystemExit(0 if response.status == 200 else 1)
+PY_CHECK
+  then
+    pass "Docker/internal Elasticsearch is reachable at $url"
+  else
+    fail "Docker/internal Elasticsearch is reachable" "url=$url"
+  fi
+}
+
 check_jobs() {
   request GET "$API_URL/jobs"
   local count
@@ -113,7 +132,8 @@ docker compose up -d --build
 pass "Docker Compose services started"
 
 wait_for_url "API health" "$API_URL/health"
-wait_for_url "Elasticsearch" "$ELASTICSEARCH_URL"
+wait_for_url "Elasticsearch" "$HOST_ELASTICSEARCH_URL"
+check_docker_elasticsearch "$DOCKER_ELASTICSEARCH_URL"
 
 request POST "$API_URL/seed"
 seed_count="$(json_count "$LAST_BODY")"

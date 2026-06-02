@@ -76,7 +76,8 @@ If no open jobs are loaded, the resume page shows an empty state with a link to 
 - If the dashboard has no jobs, run `make seed-api`.
 - If seed fails from the host, use `docker compose exec api python -m app.scripts.seed`.
 - Host Elasticsearch is `http://localhost:9201`.
-- Container Elasticsearch is `http://elasticsearch:9200`.
+- Container Elasticsearch is `http://elasticsearch:9201`.
 - `API_INTERNAL_URL` must be `http://api:8000` in Docker.
 - `NEXT_PUBLIC_API_URL` must be `http://localhost:8000` for browser calls.
-- Do not change the API container Elasticsearch URL to `localhost:9201`; keep Docker-internal Elasticsearch as `http://elasticsearch:9200`.
+- Do not change the API container Elasticsearch URL to `localhost:9201`; keep Docker-internal Elasticsearch as `http://elasticsearch:9201`.
+- If Elasticsearch is running but the API cannot index jobs, check that `docker-compose.yml` sets `http.port: 9201`, `ports` is `"9201:9201"`, `ELASTICSEARCH_URL` is `http://elasticsearch:9201`, and host `curl` commands use `http://localhost:9201`.

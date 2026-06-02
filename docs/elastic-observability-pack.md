@@ -7,6 +7,7 @@ SkillRadar Milestone 4 uses Elastic as the observability platform. FastAPI trace
 - Elastic APM is disabled by default with `ELASTIC_APM_ENABLED=false` so local development works without Elastic Cloud, Fleet, or a local APM Server.
 - If APM is enabled but the server URL, token, or agent setup is invalid, the API logs a warning and continues to run.
 - The optional Docker overlay is started with `make dev-observability`; normal `make dev` does not require Elastic Agent.
+- Local host access to SkillRadar Elasticsearch uses `http://localhost:9201`; Docker-internal access, including API and Elastic Agent containers, uses `http://elasticsearch:9201`.
 
 ## Fleet policy
 
