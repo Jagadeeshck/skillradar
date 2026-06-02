@@ -47,6 +47,7 @@ The smoke test checks API health, `x-request-id` propagation, sample job seeding
 - **`jobs-v1` index missing:** the API creates the index on startup and when indexing jobs. Restart the API or run `make seed`, then retry.
 - **Elasticsearch unreachable:** wait for the Elasticsearch container to finish booting, or inspect it with `docker compose logs elasticsearch`.
 - **Frontend build fails:** run `npm install` in `apps/web` and then retry `npm run typecheck` before `npm run build`.
+- **Web container API fetches fail with `ECONNREFUSED 127.0.0.1:8000` or `ECONNREFUSED ::1:8000`:** the web container is trying to call `localhost`, which points to the web container itself instead of the FastAPI service. Set `API_INTERNAL_URL=http://api:8000` for Docker server-side Next.js fetches while keeping `NEXT_PUBLIC_API_URL=http://localhost:8000` for browser/client-side calls.
 
 ## Test APM disabled
 
