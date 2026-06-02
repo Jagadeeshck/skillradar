@@ -3,6 +3,8 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
+from app.core.apm import capture_span
+
 
 @dataclass(frozen=True)
 class ExtractedSkill:
@@ -63,13 +65,14 @@ CORE_CATEGORIES = {"Platform", "Cloud", "Data", "Search", "AI/ML", "Backend"}
 
 
 def classify_job(title: str, description: str) -> JobClassification:
-    text = f"{title}\n{description}"
-    normalized = f" {text.lower()} "
-    skills = [_extract_skill(name, category, aliases, text, normalized) for name, (category, aliases) in SKILL_CATALOG.items()]
-    extracted = sorted((skill for skill in skills if skill is not None), key=lambda item: (-item.is_core, item.name))
-    role_family = _classify_role_family(title, description, normalized, extracted)
-    skillradar_score = _score_job(extracted, role_family)
-    return JobClassification(skills=extracted, role_family=role_family, skillradar_score=skillradar_score)
+    with capture_span("job classification", "skillradar.classifier"):
+        text = f"{title}\n{description}"
+        normalized = f" {text.lower()} "
+        skills = [_extract_skill(name, category, aliases, text, normalized) for name, (category, aliases) in SKILL_CATALOG.items()]
+        extracted = sorted((skill for skill in skills if skill is not None), key=lambda item: (-item.is_core, item.name))
+        role_family = _classify_role_family(title, description, normalized, extracted)
+        skillradar_score = _score_job(extracted, role_family)
+        return JobClassification(skills=extracted, role_family=role_family, skillradar_score=skillradar_score)
 
 
 def _extract_skill(

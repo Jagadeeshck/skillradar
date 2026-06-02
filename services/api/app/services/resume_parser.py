@@ -5,6 +5,7 @@ import re
 from dataclasses import dataclass
 from html import escape
 
+from app.core.apm import capture_span
 from app.services.classifier import SKILL_CATALOG, ExtractedSkill
 
 SENIORITY_LEVELS = ["Graduate", "Junior", "Mid", "Senior", "Lead", "Principal", "Architect"]
@@ -84,9 +85,11 @@ class BasicResumeParser(ResumeParser):
 
     def analyse(self, resume_text: str, original_filename: str | None = None) -> ResumeAnalysis:
         cleaned_text = _normalize_resume_text(resume_text)
-        extracted_skills = extract_resume_skills(cleaned_text)
+        with capture_span("resume skill extraction", "skillradar.resume"):
+            extracted_skills = extract_resume_skills(cleaned_text)
         skill_names = [skill.name for skill in extracted_skills]
-        seniority = detect_seniority(cleaned_text)
+        with capture_span("resume seniority detection", "skillradar.resume"):
+            seniority = detect_seniority(cleaned_text)
         target_roles = detect_target_roles(cleaned_text, skill_names)
         summary = _build_summary(cleaned_text, seniority, target_roles, skill_names)
         return ResumeAnalysis(

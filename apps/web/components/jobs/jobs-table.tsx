@@ -1,6 +1,9 @@
+"use client";
+
 import Link from "next/link";
 
 import type { Job } from "@/lib/api";
+import { trackEvent } from "@/lib/telemetry";
 import { Card } from "@/components/ui/card";
 
 const filters = [
@@ -18,7 +21,10 @@ export function JobsTable({ jobs, searchParams }: { jobs: Job[]; searchParams: R
   return (
     <div className="space-y-4">
       <Card>
-        <form className="grid gap-3 md:grid-cols-4">
+        <form
+          className="grid gap-3 md:grid-cols-4"
+          onSubmit={() => void trackEvent("jobs.search", { filters_count: activeFiltersCount(searchParams) }, "/jobs")}
+        >
           {filters.map((filter) => (
             <input
               key={filter.name}
@@ -52,7 +58,17 @@ export function JobsTable({ jobs, searchParams }: { jobs: Job[]; searchParams: R
             {jobs.map((job) => (
               <tr key={job.id} className="border-t align-top">
                 <td className="p-4 font-medium">
-                  <Link href={`/jobs/${job.id}`} className="text-primary hover:underline">
+                  <Link
+                    href={`/jobs/${job.id}`}
+                    className="text-primary hover:underline"
+                    onClick={() =>
+                      void trackEvent("job.viewed", {
+                        job_id: job.id,
+                        skillradar_score: job.skillradar_score,
+                        skills_count: job.skills.length,
+                      })
+                    }
+                  >
                     {job.title}
                   </Link>
                   <div className="text-xs text-muted-foreground">{job.remote_policy ?? "Policy not listed"}</div>
@@ -88,4 +104,8 @@ export function JobsTable({ jobs, searchParams }: { jobs: Job[]; searchParams: R
 
 function fieldValue(value: string | string[] | undefined): string {
   return Array.isArray(value) ? value[0] ?? "" : value ?? "";
+}
+
+function activeFiltersCount(searchParams: Record<string, string | string[] | undefined>): number {
+  return Object.values(searchParams).filter((value) => (Array.isArray(value) ? Boolean(value[0]) : Boolean(value))).length;
 }

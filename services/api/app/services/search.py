@@ -7,8 +7,10 @@ from elasticsearch import Elasticsearch
 from elasticsearch.exceptions import ConnectionError as ElasticsearchConnectionError
 from elasticsearch.exceptions import NotFoundError, TransportError
 
+from app.core.apm import capture_span
 from app.core.config import settings
 from app.models import Job
+from app.services.observability import emit_elasticsearch_index_failure, emit_elasticsearch_index_success
 
 JOB_INDEX_NAME = "jobs-v1"
 JOB_INDEX_MAPPING: dict[str, Any] = {
@@ -47,10 +49,24 @@ class JobSearchIndexer:
 
     def index_job(self, job: Job) -> bool:
         try:
-            self.ensure_index()
-            self.client.index(index=JOB_INDEX_NAME, id=str(job.id), document=job_to_document(job))
+            with capture_span("Elasticsearch indexing", "db.elasticsearch"):
+                self.ensure_index()
+                self.client.index(index=JOB_INDEX_NAME, id=str(job.id), document=job_to_document(job))
+            emit_elasticsearch_index_success(
+                company=job.company.name if job.company else None,
+                role_family=job.role_family,
+                skillradar_score=job.skillradar_score,
+                skills_count=len(job.skills or []),
+                source=JOB_INDEX_NAME,
+            )
             return True
-        except (ElasticsearchConnectionError, TransportError):
+        except (ElasticsearchConnectionError, TransportError) as exc:
+            emit_elasticsearch_index_failure(
+                company=job.company.name if job.company else None,
+                role_family=job.role_family,
+                source=JOB_INDEX_NAME,
+                error_type=exc.__class__.__name__,
+            )
             return False
 
     def delete_job(self, job_id: int) -> bool:

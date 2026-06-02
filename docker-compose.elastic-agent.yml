@@ -1,0 +1,22 @@
+# Optional Elastic Agent/Fleet overlay for SkillRadar DataObs demos.
+# In a real DataObs deployment, enroll this agent into Fleet with FLEET_ENROLL=1,
+# FLEET_URL, and FLEET_ENROLLMENT_TOKEN from Kibana Fleet.
+# For local development this file is optional and is not required by normal `make dev`.
+services:
+  elastic-agent:
+    image: docker.elastic.co/elastic-agent/elastic-agent
+    user: root
+    environment:
+      FLEET_ENROLL: ${FLEET_ENROLL:-0}
+      FLEET_URL: ${FLEET_URL:-}
+      FLEET_ENROLLMENT_TOKEN: ${FLEET_ENROLLMENT_TOKEN:-}
+      ELASTICSEARCH_HOSTS: ${ELASTICSEARCH_HOSTS:-http://elasticsearch:9200}
+      KIBANA_HOST: ${KIBANA_HOST:-http://kibana:5601}
+    depends_on:
+      - elasticsearch
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+      - /sys/fs/cgroup:/hostfs/sys/fs/cgroup:ro
+      - /proc:/hostfs/proc:ro
+      - /:/hostfs:ro

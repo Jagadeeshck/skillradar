@@ -7,6 +7,17 @@ class Settings(BaseSettings):
     redis_url: str = "redis://localhost:6379/0"
     elasticsearch_url: str = "http://localhost:9200"
 
+    elastic_apm_enabled: bool = False
+    elastic_apm_service_name: str = "skillradar-api"
+    elastic_apm_server_url: str = "http://localhost:8200"
+    elastic_apm_secret_token: str = ""
+    elastic_apm_api_key: str = ""
+    elastic_apm_environment: str = "local"
+    elastic_apm_service_version: str = "0.1.0"
+    elastic_apm_transaction_sample_rate: float = 1.0
+    elastic_apm_capture_body: str = "off"
+    elastic_apm_capture_headers: bool = True
+
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
 

@@ -1,9 +1,14 @@
 from __future__ import annotations
 
+from datetime import datetime
+from typing import Any
+
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
+from pydantic import BaseModel, Field
 from sqlalchemy import func, or_
 from sqlalchemy.orm import Session, joinedload
 
+from app.core.apm import capture_span
 from app.db.session import get_db
 from app.models import Company, Job, JobRecommendation, JobSkill, ResumeProfile, Skill
 from app.schemas import (
@@ -19,14 +24,51 @@ from app.schemas import (
 from app.services.classifier import JobClassification, classify_job
 from app.services.resume_parser import BasicResumeParser, extract_resume_text
 from app.services.search import JobSearchIndexer
+from app.services.observability import (
+    emit_frontend_event,
+    emit_job_classified,
+    emit_job_created,
+    emit_recommendations_generated,
+    emit_resume_analysed,
+    emit_resume_uploaded,
+    validate_frontend_event_name,
+)
 from app.services.seed_data import sample_jobs
 
 router = APIRouter()
 
 
+class TelemetryEventPayload(BaseModel):
+    event_name: str = Field(min_length=3, max_length=80)
+    timestamp: datetime
+    session_id: str = Field(min_length=8, max_length=128)
+    user_id: str | None = Field(default=None, max_length=128)
+    page: str | None = Field(default=None, max_length=300)
+    attributes: dict[str, Any] = Field(default_factory=dict)
+
+
+class TelemetryEventResponse(BaseModel):
+    status: str
+
+
 @router.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok", "service": "skillradar-api"}
+
+
+@router.post("/telemetry/events", response_model=TelemetryEventResponse)
+def record_frontend_event(payload: TelemetryEventPayload) -> TelemetryEventResponse:
+    if not validate_frontend_event_name(payload.event_name):
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Unsupported telemetry event name")
+    emit_frontend_event(
+        event_name=payload.event_name,
+        timestamp=payload.timestamp,
+        session_id=payload.session_id,
+        user_id=payload.user_id,
+        page=payload.page,
+        attributes=payload.attributes,
+    )
+    return TelemetryEventResponse(status="ok")
 
 
 @router.get("/jobs", response_model=list[JobRead])
@@ -75,22 +117,38 @@ def create_job(payload: JobCreate, db: Session = Depends(get_db)) -> Job:
     if payload.company_name and job_data.get("company_id") is None:
         company = _get_or_create_company(db, payload.company_name)
         job_data["company_id"] = company.id
-    job = Job(**job_data)
-    db.add(job)
-    db.commit()
+    with capture_span("job creation", "skillradar.job"):
+        job = Job(**job_data)
+        db.add(job)
+        db.commit()
     job = _get_job_or_404(db, job.id)
     JobSearchIndexer().index_job(job)
+    emit_job_created(
+        company=job.company.name if job.company else payload.company_name,
+        role_family=job.role_family,
+        skillradar_score=job.skillradar_score,
+        skills_count=len(job.skills or []),
+        source="api",
+    )
     return job
 
 
 @router.post("/jobs/{job_id}/classify", response_model=JobClassificationResponse)
 def classify_existing_job(job_id: int, db: Session = Depends(get_db)) -> JobClassificationResponse:
     job = _get_job_or_404(db, job_id)
-    classification = classify_job(job.title, job.description)
+    with capture_span("job classification", "skillradar.classifier"):
+        classification = classify_job(job.title, job.description)
     _apply_classification(db, job, classification)
     db.commit()
     job = _get_job_or_404(db, job_id)
     JobSearchIndexer().index_job(job)
+    emit_job_classified(
+        company=job.company.name if job.company else None,
+        role_family=job.role_family,
+        skillradar_score=job.skillradar_score,
+        skills_count=len(job.skills or []),
+        source="api",
+    )
     return JobClassificationResponse(job=job)
 
 
@@ -106,7 +164,8 @@ def seed_jobs(db: Session = Depends(get_db)) -> list[Job]:
         job = Job(**payload, company_id=company.id)
         db.add(job)
         db.flush()
-        _apply_classification(db, job, classify_job(job.title, job.description))
+        with capture_span("job classification", "skillradar.classifier"):
+            _apply_classification(db, job, classify_job(job.title, job.description))
         seeded_jobs.append(job)
     db.commit()
     indexed_jobs = [_get_job_or_404(db, job.id) for job in seeded_jobs]
@@ -160,7 +219,8 @@ def get_company(company_id: int, db: Session = Depends(get_db)) -> Company:
 @router.post("/resume/analyse", response_model=ResumeAnalyseResponse)
 async def analyse_resume(file: UploadFile = File(...), db: Session = Depends(get_db)) -> ResumeAnalyseResponse:
     try:
-        resume_text = await extract_resume_text(file)
+        with capture_span("resume text extraction", "skillradar.resume"):
+            resume_text = await extract_resume_text(file)
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, detail=str(exc)) from exc
     except Exception as exc:
@@ -169,6 +229,7 @@ async def analyse_resume(file: UploadFile = File(...), db: Session = Depends(get
     if not resume_text.strip():
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Resume file did not contain extractable text.")
 
+    emit_resume_uploaded(resume_file_type=_file_type(file.filename, file.content_type), source="api")
     analysis = BasicResumeParser().analyse(resume_text, file.filename)
     profile = ResumeProfile(
         original_filename=analysis.original_filename,
@@ -183,6 +244,13 @@ async def analyse_resume(file: UploadFile = File(...), db: Session = Depends(get
     db.add(profile)
     db.commit()
     db.refresh(profile)
+    emit_resume_analysed(
+        skills_count=len(profile.extracted_skills or []),
+        resume_file_type=_file_type(file.filename, file.content_type),
+        resume_seniority=profile.seniority,
+        target_roles=profile.target_roles,
+        source="api",
+    )
     return ResumeAnalyseResponse(
         profile=profile,
         summary=profile.summary or "",
@@ -208,28 +276,43 @@ def recommend_jobs(payload: JobRecommendationRequest, db: Session = Depends(get_
         .limit(250)
         .all()
     )
-    scored = [_score_recommendation(job, resume_skills, target_roles, seniority) for job in jobs]
-    ranked = sorted(scored, key=lambda item: item["match_score"], reverse=True)[: payload.limit]
+    with capture_span("job recommendation scoring", "skillradar.recommendation"):
+        scored = [_score_recommendation(job, resume_skills, target_roles, seniority) for job in jobs]
+        ranked = sorted(scored, key=lambda item: item["match_score"], reverse=True)[: payload.limit]
 
-    db.query(JobRecommendation).filter(JobRecommendation.resume_profile_id == profile.id).delete()
-    db.flush()
-    recommendations: list[JobRecommendation] = []
-    for item in ranked:
-        recommendation = JobRecommendation(
-            resume_profile_id=profile.id,
-            job_id=item["job"].id,
-            match_score=item["match_score"],
-            match_summary=item["match_summary"],
-            missing_skills=item["missing_skills"],
-            recommended_actions=item["recommended_actions"],
-        )
-        db.add(recommendation)
+    with capture_span("job recommendation persistence", "skillradar.recommendation"):
+        db.query(JobRecommendation).filter(JobRecommendation.resume_profile_id == profile.id).delete()
         db.flush()
-        recommendation.job = item["job"]
-        recommendations.append(recommendation)
-    db.commit()
+        recommendations: list[JobRecommendation] = []
+        for item in ranked:
+            recommendation = JobRecommendation(
+                resume_profile_id=profile.id,
+                job_id=item["job"].id,
+                match_score=item["match_score"],
+                match_summary=item["match_summary"],
+                missing_skills=item["missing_skills"],
+                recommended_actions=item["recommended_actions"],
+            )
+            db.add(recommendation)
+            db.flush()
+            recommendation.job = item["job"]
+            recommendations.append(recommendation)
+        db.commit()
 
+    match_score_avg = round(sum(item.match_score for item in recommendations) / len(recommendations), 4) if recommendations else 0.0
+    emit_recommendations_generated(
+        recommendations_count=len(recommendations),
+        match_score_avg=match_score_avg,
+        target_roles=target_roles,
+        source="api",
+    )
     return JobRecommendationResponse(recommendations=recommendations)
+
+
+def _file_type(filename: str | None, content_type: str | None) -> str:
+    if filename and "." in filename:
+        return filename.rsplit(".", 1)[-1].lower()
+    return (content_type or "unknown").lower()[:80]
 
 
 def _job_query(db: Session):
