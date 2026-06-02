@@ -71,6 +71,19 @@ You should see the sample jobs, each with `status` set to `open`.
 
 If no open jobs are loaded, the resume page shows an empty state with a link to `/jobs` and instructions to run `make seed-api` or `make demo` before analysing again.
 
+## Optional local DataObs Fleet enrollment
+
+When using `docker-compose.elastic-agent.yml` with a local DataObs Fleet Server exposed over HTTP, configure Elastic Agent enrollment with the DataObs Fleet URL and enrollment token:
+
+```env
+FLEET_ENROLL=1
+FLEET_URL=http://host.docker.internal:8220
+FLEET_ENROLLMENT_TOKEN=<token>
+FLEET_INSECURE=true
+```
+
+`FLEET_INSECURE=true` is only for local POC Fleet Server endpoints that use HTTP. Production Fleet Server endpoints should use HTTPS and trusted certificates.
+
 ## Troubleshooting
 
 - If the dashboard has no jobs, run `make seed-api`.
