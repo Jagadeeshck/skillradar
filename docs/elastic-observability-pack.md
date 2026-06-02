@@ -53,6 +53,20 @@ Recommended Elastic integrations:
 
 For a Fleet-managed Elastic Agent, configure the Custom logs integration to read API container JSON logs and preserve JSON keys. Use processors to route events by `event.dataset` into the desired namespace/data stream. For production, use an explicit log path or container label selector for the SkillRadar API container instead of collecting all containers into the custom dataset.
 
+## Troubleshooting local Fleet enrollment
+
+### Error: `connection to fleet-server is insecure`
+
+Local DataObs POC environments may expose Fleet Server over plain HTTP, for example `http://host.docker.internal:8220`. Elastic Agent refuses insecure Fleet enrollment unless it is explicitly allowed.
+
+For local POC enrollment only, set:
+
+```env
+FLEET_INSECURE=true
+```
+
+Keep `FLEET_URL` pointed at the DataObs Fleet Server and keep using the Fleet enrollment token from Kibana. In production, do not rely on insecure enrollment; run Fleet Server over HTTPS with a trusted CA/certificate chain.
+
 ## Screenshots to capture for DataObs website
 
 - Elastic APM service map for SkillRadar.
