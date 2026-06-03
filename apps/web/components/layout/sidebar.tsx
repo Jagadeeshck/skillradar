@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { BarChart3, Briefcase, Building2, FileText, UserRound } from "lucide-react";
+import { BarChart3, Briefcase, Building2, DatabaseZap, FileText, UserRound } from "lucide-react";
 
 const nav = [
   { href: "/dashboard", label: "Dashboard", icon: BarChart3 },
   { href: "/jobs", label: "Jobs", icon: Briefcase },
+  { href: "/ingestion", label: "Ingestion", icon: DatabaseZap },
   { href: "/companies", label: "Companies", icon: Building2 },
   { href: "/resume", label: "Resume", icon: FileText },
   { href: "/profile", label: "Profile", icon: UserRound },

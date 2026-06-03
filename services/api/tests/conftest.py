@@ -79,7 +79,7 @@ def client(db_session, monkeypatch: pytest.MonkeyPatch) -> Generator:  # type: i
 
 @pytest.fixture
 def classified_job(db_session):  # type: ignore[no-untyped-def]
-    from app.api.routes import _apply_classification
+    from app.services.job_classification import apply_classification
     from app.models import Company, Job
     from app.services.classifier import classify_job
 
@@ -96,7 +96,7 @@ def classified_job(db_session):  # type: ignore[no-untyped-def]
     )
     db_session.add_all([company, job])
     db_session.flush()
-    _apply_classification(db_session, job, classify_job(job.title, job.description))
+    apply_classification(db_session, job, classify_job(job.title, job.description))
     db_session.commit()
     db_session.refresh(job)
     return job

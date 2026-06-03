@@ -22,6 +22,23 @@ export type Job = {
   skills: JobSkill[];
 };
 
+export type IngestionRun = {
+  id: number;
+  source: string;
+  status: string;
+  started_at: string | null;
+  completed_at: string | null;
+  jobs_found: number;
+  jobs_created: number;
+  jobs_updated: number;
+  error_message: string | null;
+};
+
+export type IngestionRunCreatePayload = {
+  source: "greenhouse" | "lever" | "remoteok";
+  config: Record<string, string>;
+};
+
 export type DashboardStats = {
   total_jobs: number;
   open_jobs: number;
@@ -130,5 +147,19 @@ export async function seedSampleJobs(): Promise<SeedJobsResponse> {
     method: "POST",
   });
   if (!response.ok) throw new Error(`Sample job seeding failed: ${response.status}`);
+  return response.json();
+}
+
+export async function getIngestionRuns(): Promise<IngestionRun[]> {
+  return fetchJson<IngestionRun[]>("/ingestion/runs");
+}
+
+export async function createIngestionRun(payload: IngestionRunCreatePayload): Promise<IngestionRun> {
+  const response = await fetch(`${BROWSER_API_URL}/ingestion/runs`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!response.ok) throw new Error(`Ingestion run failed: ${response.status}`);
   return response.json();
 }

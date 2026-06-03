@@ -10,11 +10,13 @@ from sqlalchemy.orm import Session, joinedload
 
 from app.core.apm import capture_span
 from app.db.session import get_db
-from app.models import Company, Job, JobRecommendation, JobSkill, ResumeProfile, Skill
+from app.models import Company, IngestionRun, Job, JobRecommendation, JobSkill, ResumeProfile, Skill
 from app.schemas import (
     CompanyRead,
     DashboardStats,
     JobClassificationResponse,
+    IngestionRunCreate,
+    IngestionRunRead,
     JobCreate,
     JobCountResponse,
     JobRead,
@@ -22,7 +24,8 @@ from app.schemas import (
     JobRecommendationResponse,
     ResumeAnalyseResponse,
 )
-from app.services.classifier import JobClassification, classify_job
+from app.services.classifier import classify_job
+from app.services.job_classification import apply_classification
 from app.services.resume_parser import BasicResumeParser, extract_resume_text
 from app.services.search import JobSearchIndexer
 from app.services.observability import (
@@ -35,6 +38,7 @@ from app.services.observability import (
     validate_frontend_event_name,
 )
 from app.services.seed_data import sample_jobs
+from app.services.ingestion.service import run_ingestion
 
 router = APIRouter()
 
@@ -146,7 +150,7 @@ def classify_existing_job(job_id: int, db: Session = Depends(get_db)) -> JobClas
     job = _get_job_or_404(db, job_id)
     with capture_span("job classification", "skillradar.classifier"):
         classification = classify_job(job.title, job.description)
-    _apply_classification(db, job, classification)
+    apply_classification(db, job, classification)
     db.commit()
     job = _get_job_or_404(db, job_id)
     JobSearchIndexer().index_job(job)
@@ -178,7 +182,7 @@ def seed_jobs(db: Session = Depends(get_db)) -> list[Job]:
             for field, value in payload.items():
                 setattr(existing, field, value)
             with capture_span("job classification", "skillradar.classifier"):
-                _apply_classification(db, existing, classify_job(existing.title, existing.description))
+                apply_classification(db, existing, classify_job(existing.title, existing.description))
             seeded_jobs.append(existing)
             continue
         company = _get_or_create_company(db, company_name)
@@ -187,7 +191,7 @@ def seed_jobs(db: Session = Depends(get_db)) -> list[Job]:
         db.add(job)
         db.flush()
         with capture_span("job classification", "skillradar.classifier"):
-            _apply_classification(db, job, classify_job(job.title, job.description))
+            apply_classification(db, job, classify_job(job.title, job.description))
         seeded_jobs.append(job)
     db.commit()
     indexed_jobs = [_get_job_or_404(db, job.id) for job in seeded_jobs]
@@ -195,6 +199,24 @@ def seed_jobs(db: Session = Depends(get_db)) -> list[Job]:
     for job in indexed_jobs:
         indexer.index_job(job)
     return indexed_jobs
+
+
+@router.post("/ingestion/runs", response_model=IngestionRunRead, status_code=status.HTTP_201_CREATED)
+def create_ingestion_run(payload: IngestionRunCreate, db: Session = Depends(get_db)) -> IngestionRun:
+    return run_ingestion(db, payload.source, payload.config)
+
+
+@router.get("/ingestion/runs", response_model=list[IngestionRunRead])
+def list_ingestion_runs(db: Session = Depends(get_db)) -> list[IngestionRun]:
+    return db.query(IngestionRun).order_by(IngestionRun.started_at.desc(), IngestionRun.id.desc()).limit(50).all()
+
+
+@router.get("/ingestion/runs/{run_id}", response_model=IngestionRunRead)
+def get_ingestion_run(run_id: int, db: Session = Depends(get_db)) -> IngestionRun:
+    run = db.get(IngestionRun, run_id)
+    if run is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Ingestion run not found")
+    return run
 
 
 @router.get("/dashboard/stats", response_model=DashboardStats)
@@ -375,35 +397,6 @@ def _get_or_create_company(db: Session, name: str) -> Company:
     return company
 
 
-def _get_or_create_skill(db: Session, name: str, category: str) -> Skill:
-    skill = db.query(Skill).filter(Skill.name.ilike(name)).first()
-    if skill:
-        if not skill.category and category:
-            skill.category = category
-        return skill
-    skill = Skill(name=name, category=category)
-    db.add(skill)
-    db.flush()
-    return skill
-
-
-def _apply_classification(db: Session, job: Job, classification: JobClassification) -> None:
-    job.role_family = classification.role_family
-    job.skillradar_score = classification.skillradar_score
-    db.query(JobSkill).filter(JobSkill.job_id == job.id).delete()
-    db.flush()
-    for extracted_skill in classification.skills:
-        skill = _get_or_create_skill(db, extracted_skill.name, extracted_skill.category)
-        db.add(
-            JobSkill(
-                job_id=job.id,
-                skill_id=skill.id,
-                confidence=extracted_skill.confidence,
-                evidence_text=extracted_skill.evidence_text,
-                is_required=extracted_skill.is_required,
-                is_core=extracted_skill.is_core,
-            )
-        )
 
 SENIORITY_RANK = {
     "Graduate": 1,
