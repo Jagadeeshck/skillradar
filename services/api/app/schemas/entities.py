@@ -1,4 +1,5 @@
 from datetime import date, datetime
+from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -156,6 +157,11 @@ class IngestionRunBase(BaseModel):
     jobs_created: int = 0
     jobs_updated: int = 0
     error_message: str | None = None
+
+
+class IngestionRunCreate(BaseModel):
+    source: str = Field(min_length=1, max_length=100)
+    config: dict[str, Any] = Field(default_factory=dict)
 
 
 class IngestionRunRead(IngestionRunBase):

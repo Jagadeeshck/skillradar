@@ -11,7 +11,7 @@ Job search is noisy. Search portals often optimize for keywords rather than actu
 ## MVP features
 
 - Resume analysis placeholder for extracting skills, seniority, and target roles.
-- Manual URL job ingestion structure with parser interfaces for Greenhouse, Lever, Ashby, SmartRecruiters, Workday, and generic HTML.
+- Public ATS job-feed ingestion for Greenhouse and Lever, optional respectful RemoteOK public API ingestion, run status tracking, classification, and best-effort Elasticsearch indexing.
 - Rule-based classifier for skill signals and role families.
 - FastAPI backend with jobs, companies, resume analysis, recommendations, SQLAlchemy models, Pydantic schemas, and Alembic migrations.
 - Next.js dashboard with shadcn/ui-style components, Tailwind CSS, a jobs table layout ready for TanStack Table, and dashboard cards ready for Recharts visualizations.
@@ -22,14 +22,14 @@ Job search is noisy. Search portals often optimize for keywords rather than actu
 ```text
 apps/web                 Next.js, TypeScript, Tailwind frontend
 services/api             FastAPI API, SQLAlchemy models, Pydantic schemas, Alembic
-services/ingestion       Job source parser interfaces and manual URL ingestion
+services/ingestion       Legacy parser scaffolding for future extraction
 services/classifier      Rule-based classifier and future LLM/matching interfaces
 packages/shared          Shared contracts and constants placeholder
 infra/docker             Local Dockerfiles
 docs                     Product and architecture notes
 ```
 
-The API stores structured job, company, skill, resume, recommendation, and ingestion run records in PostgreSQL. Redis is available for future Celery queues. Elasticsearch is available for future job search indexing and faceted search.
+The API stores structured job, company, skill, resume, recommendation, and ingestion run records in PostgreSQL. Ingestion runs can fetch public ATS feeds, normalize jobs, apply the existing classifier, and best-effort index into Elasticsearch. Redis is available for future Celery queues.
 
 ## Local development
 
@@ -57,12 +57,12 @@ Useful commands:
 make api      # Run FastAPI locally
 make web      # Run Next.js locally
 make down     # Stop Docker Compose
-make test     # Run backend tests placeholder
+make test     # Run backend tests
 ```
 
 ## Compliance note
 
-SkillRadar job-source integrations must respect source terms of service, robots policies, and applicable law. The MVP does not directly scrape restricted job boards such as Indeed, Glassdoor, or LinkedIn. Those sources require API access, partnerships, user-provided exports, or another explicit terms-compliant integration path.
+SkillRadar job-source integrations must respect source terms of service, robots policies, and applicable law. The MVP does not directly scrape restricted job boards such as Indeed, Glassdoor, Dice, or LinkedIn. Those sources require API access, partnerships, user-provided exports, or another explicit terms-compliant integration path. See `docs/job-feed-ingestion.md` for supported public ATS/API feeds and example calls.
 
 ## Data privacy note
 
@@ -70,9 +70,10 @@ Resumes are sensitive personal data. This local MVP stores resume-related data o
 
 ## Roadmap
 
-- Add production-grade migrations, seed data, and API tests.
-- Connect ingestion parsers to allowed job-board APIs and career-page integrations.
-- Index jobs in Elasticsearch with faceted search.
+- Add asynchronous ingestion queues, source-specific rate limits, and production-grade migrations.
+- Expand terms-compliant sources through licensed APIs such as TheirStack/Coresignal and other paid feeds.
+- Build skill market radar dashboards, rate trends, and application tracking.
+- Deepen Elasticsearch faceted search and ranking.
 - Add resume document extraction and structured profile enrichment.
 - Add explainable recommendation scoring and missing-skill action plans.
 - Add analytics dashboards for skill demand, hiring velocity, and company trends.
