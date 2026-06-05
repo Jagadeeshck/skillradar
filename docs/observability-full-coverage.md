@@ -121,3 +121,39 @@ Capture screenshots of:
 - No secrets/tokens in labels, logs, custom context, or errors.
 - Prefer hashed identifiers, e.g. `skillradar.resume_profile_id_hash`.
 - Keep labels low cardinality and place only non-sensitive aggregate metadata in custom context.
+
+## Troubleshooting APM transactions
+
+### Service map is visible but Transactions tab is sparse
+
+If the service map shows `skillradar-api` dependencies such as PostgreSQL or Elasticsearch but the APM Transactions tab does not clearly show API work, first generate deterministic traffic with the diagnostic transaction endpoint:
+
+```bash
+curl -X POST http://localhost:8000/observability/apm/test-transaction
+```
+
+The endpoint names the transaction `skillradar.apm.test_transaction` and emits stable spans for `db.test_query`, `redis.test_ping`, `elasticsearch.test_ping`, and `app.test_work`. It is safe for local/dev because it counts jobs, pings dependencies, writes only a non-sensitive short-lived Redis demo key, and does not capture request bodies or resume text.
+
+### Query `traces-apm*` directly
+
+Kibana UI filters can hide documents that are present in Elasticsearch. Query DataObs Elasticsearch directly when debugging:
+
+```bash
+DATAOBS_ELASTICSEARCH_URL=http://localhost:9200 \
+ELASTIC_PASSWORD=<dataobs-elastic-password> \
+./scripts/check-apm-data.sh
+```
+
+The script calls `/observability/apm/status`, triggers `/observability/apm/test-transaction` five times, calls `/jobs` and `/dashboard/stats`, and then checks `traces-apm*` for the SkillRadar service transaction and diagnostic spans.
+
+### Check `processor.event=transaction`
+
+APM trace data contains different processor event types. Use `processor.event: transaction` when looking for route-level entries such as `skillradar.apm.test_transaction`, `skillradar.jobs.list`, and `skillradar.dashboard.stats`. Use `processor.event: span` when looking for dependency spans such as `redis.test_ping`, `db.test_query`, and `elasticsearch.test_ping`.
+
+### Check the environment filter
+
+The API reports `ELASTIC_APM_ENVIRONMENT` in `/observability/apm/status`. Make sure Kibana's environment filter matches that value, for example `local`, or clear the environment filter while troubleshooting.
+
+### Redis appears only when app code calls Redis
+
+Elastic Agent Redis metrics can be healthy even when Redis is absent from the APM service map. Redis appears in APM traces only when SkillRadar application code actually performs Redis operations on a sampled transaction. Trigger `/observability/apm/test-transaction` to force a Redis ping plus safe demo set/get operations in the request path.

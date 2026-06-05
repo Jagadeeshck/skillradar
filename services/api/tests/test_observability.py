@@ -121,3 +121,34 @@ def test_apm_labels_do_not_send_raw_resume_text(monkeypatch) -> None:  # type: i
     assert raw_resume not in str(captured)
     assert "resume_text" not in captured
     assert captured["skillradar.skills_count"] == 3
+
+
+def test_apm_test_transaction_returns_safe_status(client, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    monkeypatch.setattr("app.api.routes.redis_ping", lambda: True)
+    monkeypatch.setattr("app.api.routes.redis_set_demo_key", lambda key, value, ttl_seconds=60: None)
+    monkeypatch.setattr("app.api.routes.redis_get_demo_key", lambda key: "skillradar-apm-demo")
+
+    response = client.post("/observability/apm/test-transaction")
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["status"] == "ok"
+    assert payload["postgres"] == "ok"
+    assert payload["redis"] == "ok"
+    assert payload["elasticsearch"] == "ok"
+    assert isinstance(payload["jobs_count"], int)
+
+
+def test_apm_test_transaction_degrades_when_redis_unavailable(client, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    def _raise_redis_error() -> bool:
+        raise RuntimeError("redis unavailable")
+
+    monkeypatch.setattr("app.api.routes.redis_ping", _raise_redis_error)
+
+    response = client.post("/observability/apm/test-transaction")
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["status"] == "ok"
+    assert payload["postgres"] == "ok"
+    assert payload["redis"] == "error"
