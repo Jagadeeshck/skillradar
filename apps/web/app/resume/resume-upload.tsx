@@ -23,6 +23,7 @@ export function ResumeUpload() {
     setRecommendations(matches.recommendations);
     setRecommendationMessage(matches.message);
     void trackEvent("recommendations.viewed", { recommendation_count: matches.recommendations.length }, "/resume");
+    void trackEvent("resume.analysis.viewed", { recommendation_count: matches.recommendations.length }, "/resume");
   }
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -156,7 +157,7 @@ export function ResumeUpload() {
               <article key={recommendation.id} className="rounded-lg border p-4">
                 <div className="flex flex-col gap-2 md:flex-row md:items-start md:justify-between">
                   <div>
-                    <Link className="text-lg font-semibold text-primary hover:underline" href={`/jobs/${recommendation.job_id}`}>
+                    <Link className="text-lg font-semibold text-primary hover:underline" href={`/jobs/${recommendation.job_id}`} onClick={() => void trackEvent("recommendation.clicked", { recommendation_id: recommendation.id, match_score_bucket: Math.round(recommendation.match_score * 10) * 10 }, "/resume")}>
                       {recommendation.job?.title ?? `Job #${recommendation.job_id}`}
                     </Link>
                     <p className="text-sm text-muted-foreground">{recommendation.job?.company?.name ?? "Unknown company"}</p>

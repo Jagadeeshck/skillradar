@@ -1,3 +1,3 @@
-from app.models.entities import Company, IngestionRun, Job, JobRecommendation, JobSkill, ResumeProfile, Skill
+from app.models.entities import Company, IngestionRun, Job, JobSource, JobRecommendation, JobSkill, ResumeProfile, Skill, SourceComplianceStatus, SourceProvider
 
-__all__ = ["Company", "IngestionRun", "Job", "JobRecommendation", "JobSkill", "ResumeProfile", "Skill"]
+__all__ = ["Company", "IngestionRun", "Job", "JobSource", "JobRecommendation", "JobSkill", "ResumeProfile", "Skill", "SourceComplianceStatus", "SourceProvider"]

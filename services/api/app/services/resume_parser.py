@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from html import escape
 
 from app.core.apm import capture_span
+from app.services.apm_observability import capture_observed_span
 from app.services.classifier import SKILL_CATALOG, ExtractedSkill
 
 SENIORITY_LEVELS = ["Graduate", "Junior", "Mid", "Senior", "Lead", "Principal", "Architect"]
@@ -61,17 +62,21 @@ class ResumeAnalysis:
 
 
 async def extract_resume_text(upload) -> str:
-    content = await upload.read()
+    with capture_observed_span("resume.extract.file", "skillradar.resume", {"skillradar.resume_file_type": (getattr(upload, "content_type", None) or "unknown")[:80]}):
+        content = await upload.read()
     filename = upload.filename or "resume"
     suffix = filename.rsplit(".", 1)[-1].lower() if "." in filename else ""
     content_type = (upload.content_type or "").lower()
 
     if suffix == "pdf" or content_type == "application/pdf":
-        return _extract_pdf_text(content)
+        with capture_observed_span("resume.extract.pdf", "skillradar.resume", {"skillradar.resume_file_type": "pdf", "skillradar.resume_size_bucket": _size_bucket(len(content))}):
+            return _extract_pdf_text(content)
     if suffix == "docx" or content_type == "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
-        return _extract_docx_text(content)
+        with capture_observed_span("resume.extract.docx", "skillradar.resume", {"skillradar.resume_file_type": "docx", "skillradar.resume_size_bucket": _size_bucket(len(content))}):
+            return _extract_docx_text(content)
     if suffix in {"txt", "text"} or content_type.startswith("text/"):
-        return _extract_txt_text(content)
+        with capture_observed_span("resume.extract.txt", "skillradar.resume", {"skillradar.resume_file_type": "txt", "skillradar.resume_size_bucket": _size_bucket(len(content))}):
+            return _extract_txt_text(content)
     raise ValueError("Unsupported resume format. Upload a PDF, DOCX, or TXT file.")
 
 
@@ -85,12 +90,13 @@ class BasicResumeParser(ResumeParser):
 
     def analyse(self, resume_text: str, original_filename: str | None = None) -> ResumeAnalysis:
         cleaned_text = _normalize_resume_text(resume_text)
-        with capture_span("resume skill extraction", "skillradar.resume"):
+        with capture_observed_span("resume.parser.detect_skills", "skillradar.resume", {}):
             extracted_skills = extract_resume_skills(cleaned_text)
         skill_names = [skill.name for skill in extracted_skills]
-        with capture_span("resume seniority detection", "skillradar.resume"):
+        with capture_observed_span("resume.parser.detect_seniority", "skillradar.resume", {"skillradar.skills_count": len(skill_names)}):
             seniority = detect_seniority(cleaned_text)
-        target_roles = detect_target_roles(cleaned_text, skill_names)
+        with capture_observed_span("resume.parser.detect_target_roles", "skillradar.resume", {"skillradar.skills_count": len(skill_names), "skillradar.seniority": seniority}):
+            target_roles = detect_target_roles(cleaned_text, skill_names)
         summary = _build_summary(cleaned_text, seniority, target_roles, skill_names)
         return ResumeAnalysis(
             original_filename=original_filename,
@@ -196,3 +202,15 @@ def _evidence_snippet(text: str, alias: str) -> str:
         if alias_pattern.search(sentence):
             return sentence.strip()[:300]
     return text.strip()[:300]
+
+
+def _size_bucket(size: int) -> str:
+    if size < 100_000:
+        return "lt_100kb"
+    if size < 500_000:
+        return "100kb_500kb"
+    if size < 1_000_000:
+        return "500kb_1mb"
+    if size < 5_000_000:
+        return "1mb_5mb"
+    return "gte_5mb"

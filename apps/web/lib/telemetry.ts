@@ -8,7 +8,15 @@ export type TelemetryEventName =
   | "resume.upload.started"
   | "resume.upload.completed"
   | "resume.upload.failed"
-  | "recommendations.viewed";
+  | "recommendations.viewed"
+  | "source.created"
+  | "ingestion.run.started"
+  | "ingestion.run.completed"
+  | "ingestion.run.failed"
+  | "job.search.filtered"
+  | "job.apply.clicked"
+  | "recommendation.clicked"
+  | "resume.analysis.viewed";
 
 type SafeAttributes = Record<string, string | number | boolean | null | string[] | number[]>;
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
+import { trackEvent } from "@/lib/telemetry";
 import { createIngestionRun, getIngestionRuns, type IngestionRun, type IngestionRunCreatePayload } from "@/lib/api";
 
 const sourceLabels: Record<IngestionRunCreatePayload["source"], string> = {
@@ -36,6 +37,7 @@ export default function IngestionPage() {
     setIsSubmitting(true);
     setStatusMessage(null);
     try {
+      await trackEvent("ingestion.run.started", { source });
       const config: Record<string, string> = {};
       if (source === "greenhouse") config.board_token = slug.trim();
       if (source === "lever") config.company = slug.trim();
@@ -43,9 +45,11 @@ export default function IngestionPage() {
       if (companyName.trim()) config.company_name = companyName.trim();
       const run = await createIngestionRun({ source, config });
       setStatusMessage(`Run ${run.id} ${run.status}: found ${run.jobs_found}, created ${run.jobs_created}, updated ${run.jobs_updated}.`);
+      await trackEvent("ingestion.run.completed", { source, status: run.status, jobs_found: run.jobs_found, jobs_created: run.jobs_created, jobs_updated: run.jobs_updated });
       await refreshRuns();
     } catch (error) {
       setStatusMessage(error instanceof Error ? error.message : "Could not start ingestion run.");
+      await trackEvent("ingestion.run.failed", { source });
     } finally {
       setIsSubmitting(false);
     }
