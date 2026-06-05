@@ -1,4 +1,5 @@
 from datetime import date, datetime
+from enum import StrEnum
 
 from sqlalchemy import Boolean, Date, DateTime, Float, ForeignKey, Integer, Numeric, String, Text, func
 from sqlalchemy.dialects.postgresql import JSONB
@@ -7,9 +8,47 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.db.base import Base
 
 
+class SourceProvider(StrEnum):
+    greenhouse = "greenhouse"
+    lever = "lever"
+    ashby = "ashby"
+    smartrecruiters = "smartrecruiters"
+    company_career = "company_career"
+    csv_import = "csv_import"
+    json_import = "json_import"
+    mock_linkedin = "mock_linkedin"
+    mock_indeed = "mock_indeed"
+    global_banks_watchlist = "global_banks_watchlist"
+
+
+class SourceComplianceStatus(StrEnum):
+    approved = "approved"
+    needs_review = "needs_review"
+    blocked = "blocked"
+    mock_only = "mock_only"
+
+
 class TimestampMixin:
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+
+class JobSource(TimestampMixin, Base):
+    __tablename__ = "job_sources"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    name: Mapped[str] = mapped_column(String(255), nullable=False, unique=True, index=True)
+    provider: Mapped[str] = mapped_column(String(100), nullable=False, index=True)
+    mode: Mapped[str] = mapped_column(String(100), nullable=False, index=True)
+    base_url: Mapped[str | None] = mapped_column(String(800))
+    country_scope: Mapped[str | None] = mapped_column(String(100))
+    global_scope: Mapped[bool] = mapped_column(Boolean, default=False)
+    enabled: Mapped[bool] = mapped_column(Boolean, default=False, index=True)
+    compliance_status: Mapped[str] = mapped_column(String(50), nullable=False, default="needs_review", index=True)
+    notes: Mapped[str | None] = mapped_column(Text)
+    last_run_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    last_success_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    last_failure_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class Company(TimestampMixin, Base):

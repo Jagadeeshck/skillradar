@@ -23,7 +23,7 @@ export function JobsTable({ jobs, searchParams }: { jobs: Job[]; searchParams: R
       <Card>
         <form
           className="grid gap-3 md:grid-cols-4"
-          onSubmit={() => void trackEvent("jobs.search", { filters_count: activeFiltersCount(searchParams) }, "/jobs")}
+          onSubmit={() => void trackEvent("job.search.filtered", { filters_count: activeFiltersCount(searchParams) }, "/jobs")}
         >
           {filters.map((filter) => (
             <input

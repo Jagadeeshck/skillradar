@@ -3,11 +3,20 @@ from __future__ import annotations
 from datetime import date
 from typing import Any
 
-from elasticsearch import Elasticsearch
-from elasticsearch.exceptions import ConnectionError as ElasticsearchConnectionError
-from elasticsearch.exceptions import NotFoundError, TransportError
+try:
+    from elasticsearch import Elasticsearch
+    from elasticsearch.exceptions import ConnectionError as ElasticsearchConnectionError
+    from elasticsearch.exceptions import NotFoundError, TransportError
+except Exception:  # pragma: no cover - keeps local tests importable when optional client is absent
+    class Elasticsearch:  # type: ignore[no-redef]
+        def __init__(self, *args: Any, **kwargs: Any) -> None:
+            raise RuntimeError("elasticsearch package is not installed")
 
-from app.core.apm import capture_span
+    ElasticsearchConnectionError = RuntimeError  # type: ignore[assignment]
+    NotFoundError = RuntimeError  # type: ignore[assignment]
+    TransportError = RuntimeError  # type: ignore[assignment]
+
+from app.services.apm_observability import capture_observed_span, record_exception, set_safe_labels
 from app.core.config import settings
 from app.models import Job
 from app.services.observability import emit_elasticsearch_index_failure, emit_elasticsearch_index_success
@@ -40,16 +49,19 @@ class JobSearchIndexer:
         self.client = client or get_elasticsearch_client()
 
     def ensure_index(self) -> bool:
+        labels = {"elasticsearch.index": JOB_INDEX_NAME}
         try:
-            if not self.client.indices.exists(index=JOB_INDEX_NAME):
-                self.client.indices.create(index=JOB_INDEX_NAME, **JOB_INDEX_MAPPING)
+            with capture_observed_span("elasticsearch.index.create", "db.elasticsearch", labels):
+                if not self.client.indices.exists(index=JOB_INDEX_NAME):
+                    self.client.indices.create(index=JOB_INDEX_NAME, **JOB_INDEX_MAPPING)
             return True
-        except (ElasticsearchConnectionError, TransportError):
+        except (ElasticsearchConnectionError, TransportError, RuntimeError) as exc:
+            record_exception(exc, {"elasticsearch.index": JOB_INDEX_NAME})
             return False
 
     def index_job(self, job: Job) -> bool:
         try:
-            with capture_span("Elasticsearch indexing", "db.elasticsearch"):
+            with capture_observed_span("elasticsearch.index.job", "db.elasticsearch", {"elasticsearch.index": JOB_INDEX_NAME, "skillradar.jobs_indexed": 1}):
                 self.ensure_index()
                 self.client.index(index=JOB_INDEX_NAME, id=str(job.id), document=job_to_document(job))
             emit_elasticsearch_index_success(
@@ -58,22 +70,49 @@ class JobSearchIndexer:
                 skillradar_score=job.skillradar_score,
                 skills_count=len(job.skills or []),
                 source=JOB_INDEX_NAME,
+                jobs_indexed=1,
             )
             return True
-        except (ElasticsearchConnectionError, TransportError) as exc:
+        except (ElasticsearchConnectionError, TransportError, RuntimeError) as exc:
             emit_elasticsearch_index_failure(
                 company=job.company.name if job.company else None,
                 role_family=job.role_family,
                 source=JOB_INDEX_NAME,
                 error_type=exc.__class__.__name__,
             )
+            record_exception(exc, {"elasticsearch.index": JOB_INDEX_NAME})
             return False
+
+    def index_jobs(self, jobs: list[Job]) -> dict[str, int]:
+        indexed = 0
+        failed = 0
+        with capture_observed_span("elasticsearch.index.batch", "db.elasticsearch", {"elasticsearch.index": JOB_INDEX_NAME, "skillradar.jobs_indexed": len(jobs)}):
+            for job in jobs:
+                if self.index_job(job):
+                    indexed += 1
+                else:
+                    failed += 1
+        return {"indexed": indexed, "failed": failed}
+
+    def search_jobs(self, query: str | None = None, size: int = 25) -> list[dict[str, Any]]:
+        labels = {"elasticsearch.index": JOB_INDEX_NAME, "skillradar.search_query_present": bool(query)}
+        try:
+            with capture_observed_span("elasticsearch.search.jobs", "db.elasticsearch", labels):
+                body = {"query": {"multi_match": {"query": query, "fields": ["title^2", "description", "company", "skills"]}}} if query else {"query": {"match_all": {}}}
+                response = self.client.search(index=JOB_INDEX_NAME, size=size, **body)
+                hits = response.get("hits", {}).get("hits", []) if isinstance(response, dict) else []
+                set_safe_labels({"skillradar.search_results_count": len(hits)})
+            return [hit.get("_source", {}) for hit in hits]
+        except (ElasticsearchConnectionError, TransportError, RuntimeError) as exc:
+            emit_elasticsearch_index_failure(source=JOB_INDEX_NAME, error_type=exc.__class__.__name__, operation="search")
+            record_exception(exc, {"elasticsearch.index": JOB_INDEX_NAME})
+            return []
 
     def delete_job(self, job_id: int) -> bool:
         try:
             self.client.options(ignore_status=[404]).delete(index=JOB_INDEX_NAME, id=str(job_id))
             return True
-        except (ElasticsearchConnectionError, NotFoundError, TransportError):
+        except (ElasticsearchConnectionError, NotFoundError, TransportError, RuntimeError):
             return False
 
 

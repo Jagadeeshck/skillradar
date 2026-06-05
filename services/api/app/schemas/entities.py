@@ -157,6 +157,8 @@ class IngestionRunBase(BaseModel):
     jobs_created: int = 0
     jobs_updated: int = 0
     error_message: str | None = None
+    mode: str | None = None
+    compliance_status: str | None = None
 
 
 class IngestionRunCreate(BaseModel):
@@ -187,3 +189,29 @@ class JobRecommendationRequest(BaseModel):
 class JobRecommendationResponse(BaseModel):
     recommendations: list[JobRecommendationRead] = Field(default_factory=list)
     message: str = "Job recommendations ranked by resume match score."
+
+class JobSourceBase(BaseModel):
+    name: str = Field(min_length=1, max_length=255)
+    provider: str = Field(min_length=1, max_length=100)
+    mode: str = Field(min_length=1, max_length=100)
+    base_url: str | None = None
+    country_scope: str | None = None
+    global_scope: bool = False
+    enabled: bool = False
+    compliance_status: str = "needs_review"
+    notes: str | None = None
+    last_run_at: datetime | None = None
+    last_success_at: datetime | None = None
+    last_failure_at: datetime | None = None
+
+
+class JobSourceCreate(JobSourceBase):
+    pass
+
+
+class JobSourceRead(JobSourceBase):
+    id: int
+    created_at: datetime
+    updated_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)

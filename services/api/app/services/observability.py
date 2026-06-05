@@ -14,6 +14,14 @@ _ALLOWED_FRONTEND_EVENTS = {
     "resume.upload.completed",
     "resume.upload.failed",
     "recommendations.viewed",
+    "source.created",
+    "ingestion.run.started",
+    "ingestion.run.completed",
+    "ingestion.run.failed",
+    "job.search.filtered",
+    "job.apply.clicked",
+    "recommendation.clicked",
+    "resume.analysis.viewed",
 }
 _BUSINESS_KEYS = {
     "company",
@@ -29,6 +37,11 @@ _BUSINESS_KEYS = {
     "jobs_found",
     "jobs_created",
     "jobs_updated",
+    "jobs_failed",
+    "jobs_parsed",
+    "provider",
+    "mode",
+    "reason",
 }
 _REDACTED_KEYS = {"resume_text", "raw_resume_text", "extracted_text", "text", "content", "file_contents", "secret", "token", "password"}
 
@@ -73,6 +86,38 @@ def emit_ingestion_run_failed(*, source: str | None = None, **extra: Any) -> Non
     _emit("ingestion.run.failed", level=logging.ERROR, source=source, **extra)
 
 
+
+def emit_ingestion_provider_fetch_started(*, source: str | None = None, provider: str | None = None, mode: str | None = None, **extra: Any) -> None:
+    _emit("ingestion.provider_fetch.started", event_category="ingestion", source=source, provider=provider, mode=mode, **extra)
+
+
+def emit_ingestion_provider_fetch_completed(*, source: str | None = None, provider: str | None = None, mode: str | None = None, jobs_found: int | None = None, **extra: Any) -> None:
+    _emit("ingestion.provider_fetch.completed", event_category="ingestion", source=source, provider=provider, mode=mode, jobs_found=jobs_found, **extra)
+
+
+def emit_ingestion_parse_completed(*, source: str | None = None, provider: str | None = None, mode: str | None = None, jobs_found: int | None = None, jobs_parsed: int | None = None, **extra: Any) -> None:
+    _emit("ingestion.parse.completed", event_category="ingestion", source=source, provider=provider, mode=mode, jobs_found=jobs_found, jobs_parsed=jobs_parsed, **extra)
+
+
+def emit_ingestion_dedupe_completed(*, source: str | None = None, provider: str | None = None, mode: str | None = None, jobs_found: int | None = None, jobs_parsed: int | None = None, **extra: Any) -> None:
+    _emit("ingestion.dedupe.completed", event_category="ingestion", source=source, provider=provider, mode=mode, jobs_found=jobs_found, jobs_parsed=jobs_parsed, **extra)
+
+
+def emit_ingestion_persist_completed(*, source: str | None = None, provider: str | None = None, mode: str | None = None, jobs_created: int | None = None, jobs_updated: int | None = None, jobs_failed: int | None = None, **extra: Any) -> None:
+    _emit("ingestion.persist.completed", event_category="ingestion", source=source, provider=provider, mode=mode, jobs_created=jobs_created, jobs_updated=jobs_updated, jobs_failed=jobs_failed, **extra)
+
+
+def emit_ingestion_index_completed(*, source: str | None = None, provider: str | None = None, mode: str | None = None, jobs_found: int | None = None, jobs_failed: int | None = None, **extra: Any) -> None:
+    _emit("ingestion.index.completed", event_category="ingestion", source=source, provider=provider, mode=mode, jobs_found=jobs_found, jobs_failed=jobs_failed, **extra)
+
+
+def emit_ingestion_source_blocked_for_compliance(*, source: str | None = None, provider: str | None = None, mode: str | None = None, reason: str | None = None, **extra: Any) -> None:
+    _emit("ingestion.source.blocked_for_compliance", level=logging.WARNING, event_category="ingestion", source=source, provider=provider, mode=mode, reason=reason, **extra)
+
+
+def emit_ingestion_source_failed(*, source: str | None = None, provider: str | None = None, mode: str | None = None, reason: str | None = None, **extra: Any) -> None:
+    _emit("ingestion.source.failed", level=logging.ERROR, event_category="ingestion", source=source, provider=provider, mode=mode, reason=reason, **extra)
+
 def emit_frontend_event(*, event_name: str, timestamp: datetime | None = None, session_id: str | None = None, user_id: str | None = None, page: str | None = None, attributes: dict[str, Any] | None = None) -> None:
     safe_attributes = _safe_attributes(attributes or {})
     payload = {
@@ -91,7 +136,10 @@ def validate_frontend_event_name(event_name: str) -> bool:
 
 
 def _emit(action: str, level: int = logging.INFO, **values: Any) -> None:
+    event_category = values.pop("event_category", None)
     ecs: dict[str, Any] = {"event.dataset": "skillradar.business", "event.action": action}
+    if event_category is not None:
+        ecs["event.category"] = event_category
     for key in _BUSINESS_KEYS:
         value = values.pop(key, None)
         if value is not None:

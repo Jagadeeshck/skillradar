@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 
+import { ApplyLink } from "@/components/telemetry/apply-link";
 import { JobViewTracker } from "@/components/telemetry/job-view-tracker";
 import { Card, CardTitle } from "@/components/ui/card";
 import { getJob } from "@/lib/api";
@@ -33,9 +34,7 @@ export default async function JobDetailPage({ params }: { params: { id: string }
         <Card>
           <CardTitle>Apply URL</CardTitle>
           {job.apply_url ? (
-            <a className="mt-3 block break-words text-sm font-medium text-primary hover:underline" href={job.apply_url}>
-              {job.apply_url}
-            </a>
+            <ApplyLink href={job.apply_url} jobId={job.id} />
           ) : (
             <p className="mt-3 text-sm text-muted-foreground">No apply URL provided.</p>
           )}

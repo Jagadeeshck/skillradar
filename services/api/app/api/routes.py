@@ -9,14 +9,17 @@ from sqlalchemy import func, or_
 from sqlalchemy.orm import Session, joinedload
 
 from app.core.apm import capture_span
+from app.services.apm_observability import capture_observed_span, stable_hash
 from app.db.session import get_db
-from app.models import Company, IngestionRun, Job, JobRecommendation, JobSkill, ResumeProfile, Skill
+from app.models import Company, IngestionRun, Job, JobRecommendation, JobSkill, JobSource, ResumeProfile, Skill
 from app.schemas import (
     CompanyRead,
     DashboardStats,
     JobClassificationResponse,
     IngestionRunCreate,
     IngestionRunRead,
+    JobSourceCreate,
+    JobSourceRead,
     JobCreate,
     JobCountResponse,
     JobRead,
@@ -35,10 +38,11 @@ from app.services.observability import (
     emit_recommendations_generated,
     emit_resume_analysed,
     emit_resume_uploaded,
+    emit_ingestion_source_blocked_for_compliance,
     validate_frontend_event_name,
 )
 from app.services.seed_data import sample_jobs
-from app.services.ingestion.service import run_ingestion
+from app.services.ingestion.service import run_ingestion, seed_global_banks_sources
 
 router = APIRouter()
 
@@ -201,6 +205,66 @@ def seed_jobs(db: Session = Depends(get_db)) -> list[Job]:
     return indexed_jobs
 
 
+@router.get("/sources", response_model=list[JobSourceRead])
+def list_sources(db: Session = Depends(get_db)) -> list[JobSource]:
+    return db.query(JobSource).order_by(JobSource.name.asc()).limit(250).all()
+
+
+@router.post("/sources", response_model=JobSourceRead, status_code=status.HTTP_201_CREATED)
+def create_source(payload: JobSourceCreate, db: Session = Depends(get_db)) -> JobSource:
+    source = JobSource(**payload.model_dump())
+    db.add(source)
+    db.commit()
+    db.refresh(source)
+    emit_frontend_event(event_name="source.created", session_id="api", page="/sources", attributes={"provider": source.provider, "mode": source.mode, "compliance_status": source.compliance_status})
+    return source
+
+
+@router.get("/sources/{source_id}", response_model=JobSourceRead)
+def get_source(source_id: int, db: Session = Depends(get_db)) -> JobSource:
+    source = db.get(JobSource, source_id)
+    if source is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Source not found")
+    return source
+
+
+@router.post("/sources/{source_id}/run", response_model=IngestionRunRead, status_code=status.HTTP_201_CREATED)
+def run_source(source_id: int, db: Session = Depends(get_db)) -> IngestionRun:
+    source = db.get(JobSource, source_id)
+    if source is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Source not found")
+    if source.compliance_status == "blocked":
+        emit_ingestion_source_blocked_for_compliance(source=source.name, provider=source.provider, mode=source.mode, reason="blocked_source")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Source is blocked for compliance review")
+    config = {"provider": source.provider, "mode": source.mode, "base_url": source.base_url, "company_name": source.name, "allowed": source.enabled}
+    return run_ingestion(db, source.provider, config)
+
+
+@router.post("/ingestion/runs/global-banks-poc", response_model=IngestionRunRead, status_code=status.HTTP_201_CREATED)
+def run_global_banks_poc(db: Session = Depends(get_db)) -> IngestionRun:
+    seed_global_banks_sources(db)
+    run = run_ingestion(db, "global_banks_watchlist", {"mode": "mock"})
+    run.mode = "mock"
+    run.compliance_status = "mock_only"
+    return run
+
+
+@router.post("/ingestion/runs/mock-linkedin", response_model=IngestionRunRead, status_code=status.HTTP_201_CREATED)
+def run_mock_linkedin(db: Session = Depends(get_db)) -> IngestionRun:
+    run = run_ingestion(db, "mock_linkedin", {"mode": "mock"})
+    run.mode = "mock"
+    run.compliance_status = "mock_only"  # response_model ignores this; retained for explicit route semantics.
+    return run
+
+
+@router.post("/ingestion/runs/mock-indeed", response_model=IngestionRunRead, status_code=status.HTTP_201_CREATED)
+def run_mock_indeed(db: Session = Depends(get_db)) -> IngestionRun:
+    run = run_ingestion(db, "mock_indeed", {"mode": "mock"})
+    run.mode = "mock"
+    run.compliance_status = "mock_only"
+    return run
+
+
 @router.post("/ingestion/runs", response_model=IngestionRunRead, status_code=status.HTTP_201_CREATED)
 def create_ingestion_run(payload: IngestionRunCreate, db: Session = Depends(get_db)) -> IngestionRun:
     return run_ingestion(db, payload.source, payload.config)
@@ -287,9 +351,10 @@ async def analyse_resume(file: UploadFile = File(...), db: Session = Depends(get
     )
     # TODO: Encrypt extracted resume text before persistence for non-local deployments.
     # TODO: Add retention policy controls, delete-profile endpoint, and explicit user consent tracking.
-    db.add(profile)
-    db.commit()
-    db.refresh(profile)
+    with capture_observed_span("resume.profile.persist", "skillradar.resume", {"skillradar.resume_file_type": _file_type(file.filename, file.content_type), "skillradar.skills_count": len(profile.extracted_skills or []), "skillradar.seniority": profile.seniority, "skillradar.target_role_count": len(profile.target_roles or [])}):
+        db.add(profile)
+        db.commit()
+        db.refresh(profile)
     emit_resume_analysed(
         skills_count=len(profile.extracted_skills or []),
         resume_file_type=_file_type(file.filename, file.content_type),
@@ -308,22 +373,24 @@ async def analyse_resume(file: UploadFile = File(...), db: Session = Depends(get
 
 @router.post("/recommendations/jobs", response_model=JobRecommendationResponse)
 def recommend_jobs(payload: JobRecommendationRequest, db: Session = Depends(get_db)) -> JobRecommendationResponse:
-    profile = db.get(ResumeProfile, payload.resume_profile_id)
+    with capture_observed_span("recommendation.load_profile", "skillradar.recommendation", {"skillradar.resume_profile_id_hash": stable_hash(payload.resume_profile_id)}):
+        profile = db.get(ResumeProfile, payload.resume_profile_id)
     if profile is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Resume profile not found")
 
     resume_skills = set(profile.extracted_skills or [])
     target_roles = profile.target_roles or []
     seniority = profile.seniority
-    jobs = (
-        _job_query(db)
+    with capture_observed_span("recommendation.load_candidate_jobs", "skillradar.recommendation", {"skillradar.resume_skills_count": len(resume_skills)}):
+        jobs = (
+            _job_query(db)
         .filter(Job.status.ilike("open"))
         .order_by(Job.skillradar_score.desc(), Job.created_at.desc())
         .limit(250)
         .all()
-    )
+        )
     if not jobs:
-        with capture_span("job recommendation persistence", "skillradar.recommendation"):
+        with capture_observed_span("recommendation.persist_results", "skillradar.recommendation", {"skillradar.resume_profile_id_hash": stable_hash(profile.id)}):
             db.query(JobRecommendation).filter(JobRecommendation.resume_profile_id == profile.id).delete()
             db.commit()
         emit_recommendations_generated(
@@ -337,11 +404,11 @@ def recommend_jobs(payload: JobRecommendationRequest, db: Session = Depends(get_
             message="No open jobs are available yet. Seed or ingest jobs to generate recommendations.",
         )
 
-    with capture_span("job recommendation scoring", "skillradar.recommendation"):
+    with capture_observed_span("recommendation.score_jobs", "skillradar.recommendation", {"skillradar.resume_profile_id_hash": stable_hash(profile.id), "skillradar.resume_skills_count": len(resume_skills), "skillradar.candidate_jobs_count": len(jobs)}):
         scored = [_score_recommendation(job, resume_skills, target_roles, seniority) for job in jobs]
         ranked = sorted(scored, key=lambda item: item["match_score"], reverse=True)[: payload.limit]
 
-    with capture_span("job recommendation persistence", "skillradar.recommendation"):
+    with capture_observed_span("recommendation.persist_results", "skillradar.recommendation", {"skillradar.resume_profile_id_hash": stable_hash(profile.id)}):
         db.query(JobRecommendation).filter(JobRecommendation.resume_profile_id == profile.id).delete()
         db.flush()
         recommendations: list[JobRecommendation] = []
@@ -367,7 +434,8 @@ def recommend_jobs(payload: JobRecommendationRequest, db: Session = Depends(get_
         target_roles=target_roles,
         source="api",
     )
-    return JobRecommendationResponse(recommendations=recommendations)
+    with capture_observed_span("recommendation.return_response", "skillradar.recommendation", {"skillradar.recommendations_count": len(recommendations), "skillradar.match_score_avg": match_score_avg}):
+        return JobRecommendationResponse(recommendations=recommendations)
 
 
 def _file_type(filename: str | None, content_type: str | None) -> str:
