@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { MetricCard } from "@/components/dashboard/metric-card";
 import { Card, CardTitle } from "@/components/ui/card";
 import { getDashboardStats } from "@/lib/api";
@@ -14,6 +15,7 @@ export default async function DashboardPage() {
         <p className="text-sm font-medium text-primary">Career intelligence workspace</p>
         <h1 className="mt-2 text-3xl font-bold tracking-tight">Find roles that match your real skills.</h1>
         <p className="mt-3 max-w-3xl text-muted-foreground">SkillRadar now stores, classifies, indexes, and visualizes local job data end-to-end.</p>
+        <Link href="/ingestion" className="mt-4 inline-flex rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white">Run ingestion demo</Link>
       </div>
       <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <MetricCard title="Total jobs" value={String(stats.total_jobs)} detail="Stored in PostgreSQL and indexed when Elasticsearch is available" />

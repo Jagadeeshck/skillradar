@@ -73,3 +73,51 @@ def test_business_events_do_not_log_raw_resume_text(caplog) -> None:  # type: ig
     rendered = "\n".join(record.getMessage() + json.dumps(getattr(record, "ecs", {}), default=str) for record in caplog.records)
     assert raw_resume not in rendered
     assert "skillradar.skills_count" in rendered
+
+
+def test_apm_status_returns_safe_config(client, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    class _Response:
+        status_code = 200
+
+    monkeypatch.setattr("app.api.routes.httpx.get", lambda url, timeout: _Response())
+
+    response = client.get("/observability/apm/status")
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["apm_service_name"] == "skillradar-api"
+    assert "secret" not in payload
+    assert "token" not in payload
+    assert "api_key" not in payload
+    assert payload["can_reach_apm_server"] is True
+
+
+def test_rum_env_vars_are_documented_and_disabled_by_default() -> None:
+    from pathlib import Path
+
+    env_example = Path("../../.env.example").resolve().read_text()
+
+    assert "NEXT_PUBLIC_ELASTIC_RUM_ENABLED=false" in env_example
+    assert "NEXT_PUBLIC_ELASTIC_RUM_SERVICE_NAME=skillradar-web" in env_example
+    assert "NEXT_PUBLIC_ELASTIC_RUM_SERVER_URL=http://localhost:8200" in env_example
+    assert "ELASTIC_APM_SERVER_URL=http://host.docker.internal:8200" in env_example
+
+
+def test_apm_labels_do_not_send_raw_resume_text(monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    import app.services.apm_observability as apm_observability
+
+    captured = {}
+
+    class _Apm:
+        @staticmethod
+        def label(**labels):  # type: ignore[no-untyped-def]
+            captured.update(labels)
+
+    monkeypatch.setattr(apm_observability, "_elasticapm", lambda: _Apm)
+    raw_resume = "raw private resume text"
+
+    apm_observability.set_safe_labels({"resume_text": raw_resume, "skillradar.skills_count": 3})
+
+    assert raw_resume not in str(captured)
+    assert "resume_text" not in captured
+    assert captured["skillradar.skills_count"] == 3

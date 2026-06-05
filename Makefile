@@ -1,4 +1,4 @@
-.PHONY: help dev dev-observability demo down api web seed seed-api test lint format logs-api logs-web logs-elasticsearch logs-agent ps smoke-test web-typecheck web-build
+.PHONY: help dev dev-observability demo demo-traffic down api web seed seed-api test lint format logs-api logs-web logs-elasticsearch logs-agent ps smoke-test web-typecheck web-build
 
 help:
 	@echo "SkillRadar local commands"
@@ -16,6 +16,7 @@ help:
 	@echo "  make seed-api Seed sample jobs via the running API"
 	@echo "  make test    Run backend tests"
 	@echo "  make smoke-test Run local API/Elasticsearch smoke checks"
+	@echo "  make demo-traffic Generate APM/RUM/ingestion demo API traffic"
 	@echo "  make web-typecheck Run frontend TypeScript checks"
 	@echo "  make web-build Build the frontend"
 
@@ -24,6 +25,9 @@ dev:
 
 demo:
 	./scripts/start-local-demo.sh
+
+demo-traffic:
+	./scripts/generate-observability-demo-traffic.sh
 
 dev-observability:
 	docker compose -f docker-compose.yml -f docker-compose.elastic-agent.yml up --build

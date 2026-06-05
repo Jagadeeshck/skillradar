@@ -13,4 +13,6 @@ class MockLinkedInProvider(StructuredListProvider):
             {"id": "linkedin-mock-1", "company_name": "LinkedIn Mock Bank", "title": "Mock Global Markets Platform Engineer", "description": "POC mock job requiring Python, Kafka, AWS and Kubernetes.", "city": "New York", "country": "US", "remote_policy": "hybrid", "apply_url": "https://example.com/mock/linkedin/1"},
             {"id": "linkedin-mock-2", "company_name": "LinkedIn Mock Bank", "title": "Mock Search Reliability Engineer", "description": "POC mock job requiring Elasticsearch, Java and observability.", "city": "London", "country": "UK", "remote_policy": "hybrid", "apply_url": "https://example.com/mock/linkedin/2"},
         ]
+        limit = int(config.get("limit") or len(jobs))
+        jobs = jobs[:limit]
         return SourceFetchResult(source="mock_linkedin", provider=self.provider_name, mode=mode, payload=jobs, jobs_found=len(jobs), metadata={"compliance_status": "mock_only"})
