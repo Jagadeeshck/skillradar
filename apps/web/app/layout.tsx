@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import "./globals.css";
 import { Sidebar } from "@/components/layout/sidebar";
 import { PageViewTracker } from "@/components/telemetry/page-view-tracker";
+import { RUMProvider } from "@/components/telemetry/rum-provider";
 
 export const metadata: Metadata = {
   title: "SkillRadar",
@@ -17,6 +18,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Sidebar />
           <main className="flex-1 p-6 lg:p-10">
             <Suspense fallback={null}>
+              <RUMProvider />
               <PageViewTracker />
             </Suspense>
             {children}

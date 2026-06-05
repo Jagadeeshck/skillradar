@@ -109,3 +109,13 @@ def current_apm_ids() -> dict[str, str]:
         return ids
     except Exception:
         return {}
+
+def set_transaction_name(name: str) -> None:
+    """Best-effort route-level Elastic APM transaction naming."""
+    if elasticapm is None:
+        return
+    try:
+        elasticapm.set_transaction_name(str(name)[:200])
+    except Exception:
+        logger.debug("Elastic APM transaction naming failed", exc_info=True)
+

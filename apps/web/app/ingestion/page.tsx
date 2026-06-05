@@ -1,28 +1,50 @@
 "use client";
 
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { trackEvent } from "@/lib/telemetry";
 import { createIngestionRun, getIngestionRuns, type IngestionRun, type IngestionRunCreatePayload } from "@/lib/api";
 
-const sourceLabels: Record<IngestionRunCreatePayload["source"], string> = {
-  greenhouse: "Greenhouse",
-  lever: "Lever",
-  remoteok: "RemoteOK",
+type PocFlow = {
+  key: string;
+  label: string;
+  description: string;
+  payload: IngestionRunCreatePayload;
 };
+
+const pocFlows: PocFlow[] = [
+  {
+    key: "global-banks",
+    label: "Run Global Banks POC",
+    description: "Seed terms-review watchlist companies and ingest a mock product feed for demo search and recommendations.",
+    payload: {
+      source: "global_banks_watchlist",
+      config: { provider: "global_banks_watchlist", mode: "mock", limit: 10 },
+    },
+  },
+  {
+    key: "mock-linkedin",
+    label: "Run Mock LinkedIn POC",
+    description: "Use a mock/approved-feed placeholder only. SkillRadar does not scrape LinkedIn live pages.",
+    payload: {
+      source: "mock_linkedin",
+      config: { provider: "mock_linkedin", mode: "mock", limit: 10 },
+    },
+  },
+  {
+    key: "mock-indeed",
+    label: "Run Mock Indeed POC",
+    description: "Use a mock/approved-feed placeholder only. SkillRadar does not scrape Indeed live pages.",
+    payload: {
+      source: "mock_indeed",
+      config: { provider: "mock_indeed", mode: "mock", limit: 10 },
+    },
+  },
+];
 
 export default function IngestionPage() {
   const [runs, setRuns] = useState<IngestionRun[]>([]);
-  const [source, setSource] = useState<IngestionRunCreatePayload["source"]>("greenhouse");
-  const [slug, setSlug] = useState("");
-  const [companyName, setCompanyName] = useState("");
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const slugLabel = useMemo(() => {
-    if (source === "greenhouse") return "Greenhouse board token";
-    if (source === "lever") return "Lever company slug";
-    return "RemoteOK tag (optional)";
-  }, [source]);
+  const [runningKey, setRunningKey] = useState<string | null>(null);
 
   async function refreshRuns() {
     setRuns(await getIngestionRuns());
@@ -32,64 +54,55 @@ export default function IngestionPage() {
     refreshRuns().catch((error) => setStatusMessage(error instanceof Error ? error.message : "Could not load ingestion runs."));
   }, []);
 
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setIsSubmitting(true);
+  async function runPoc(flow: PocFlow) {
+    setRunningKey(flow.key);
     setStatusMessage(null);
     try {
-      await trackEvent("ingestion.run.started", { source });
-      const config: Record<string, string> = {};
-      if (source === "greenhouse") config.board_token = slug.trim();
-      if (source === "lever") config.company = slug.trim();
-      if (source === "remoteok" && slug.trim()) config.tag = slug.trim();
-      if (companyName.trim()) config.company_name = companyName.trim();
-      const run = await createIngestionRun({ source, config });
+      await trackEvent("ingestion.run.started", { source: flow.payload.source, mode: String(flow.payload.config.mode) });
+      const run = await createIngestionRun(flow.payload);
       setStatusMessage(`Run ${run.id} ${run.status}: found ${run.jobs_found}, created ${run.jobs_created}, updated ${run.jobs_updated}.`);
-      await trackEvent("ingestion.run.completed", { source, status: run.status, jobs_found: run.jobs_found, jobs_created: run.jobs_created, jobs_updated: run.jobs_updated });
+      await trackEvent("ingestion.run.completed", { source: flow.payload.source, status: run.status, jobs_found: run.jobs_found, jobs_created: run.jobs_created, jobs_updated: run.jobs_updated });
       await refreshRuns();
     } catch (error) {
       setStatusMessage(error instanceof Error ? error.message : "Could not start ingestion run.");
-      await trackEvent("ingestion.run.failed", { source });
+      await trackEvent("ingestion.run.failed", { source: flow.payload.source });
     } finally {
-      setIsSubmitting(false);
+      setRunningKey(null);
     }
   }
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">Job feed ingestion</h1>
-        <p className="mt-2 text-muted-foreground">Fetch terms-compliant public ATS feeds and make jobs available to SkillRadar recommendations.</p>
+        <h1 className="text-3xl font-bold tracking-tight">Reliable ingestion demo flows</h1>
+        <p className="mt-2 max-w-3xl text-muted-foreground">
+          Trigger safe POC providers that persist, classify, deduplicate, and index jobs while emitting Elastic APM spans and business logs. LinkedIn and Indeed remain mock/approved-feed placeholders only.
+        </p>
       </div>
 
-      <form onSubmit={onSubmit} className="grid gap-4 rounded-xl border bg-white p-5 shadow-sm md:grid-cols-4">
-        <label className="space-y-2 text-sm font-medium text-slate-700">
-          Source
-          <select value={source} onChange={(event) => setSource(event.target.value as IngestionRunCreatePayload["source"])} className="w-full rounded-lg border px-3 py-2">
-            {Object.entries(sourceLabels).map(([value, label]) => (
-              <option key={value} value={value}>{label}</option>
-            ))}
-          </select>
-        </label>
-        <label className="space-y-2 text-sm font-medium text-slate-700 md:col-span-2">
-          {slugLabel}
-          <input value={slug} onChange={(event) => setSlug(event.target.value)} required={source !== "remoteok"} className="w-full rounded-lg border px-3 py-2" placeholder={source === "greenhouse" ? "elastic" : source === "lever" ? "example-company" : "contract"} />
-        </label>
-        <label className="space-y-2 text-sm font-medium text-slate-700">
-          Company name
-          <input value={companyName} onChange={(event) => setCompanyName(event.target.value)} className="w-full rounded-lg border px-3 py-2" placeholder="Elastic" />
-        </label>
-        <div className="md:col-span-4">
-          <button type="submit" disabled={isSubmitting} className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">
-            {isSubmitting ? "Running..." : "Run ingestion"}
-          </button>
-        </div>
-        {statusMessage && <p className="text-sm text-slate-700 md:col-span-4">{statusMessage}</p>}
-      </form>
+      <section className="grid gap-4 lg:grid-cols-3">
+        {pocFlows.map((flow) => (
+          <div key={flow.key} className="rounded-xl border bg-white p-5 shadow-sm">
+            <h2 className="text-lg font-semibold">{flow.label.replace("Run ", "")}</h2>
+            <p className="mt-2 min-h-20 text-sm text-muted-foreground">{flow.description}</p>
+            <button
+              type="button"
+              onClick={() => void runPoc(flow)}
+              disabled={runningKey !== null}
+              className="mt-4 w-full rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+            >
+              {runningKey === flow.key ? "Running..." : flow.label}
+            </button>
+          </div>
+        ))}
+      </section>
+
+      {statusMessage && <p className="rounded-lg border bg-white px-4 py-3 text-sm text-slate-700 shadow-sm">{statusMessage}</p>}
 
       <section className="rounded-xl border bg-white shadow-sm">
         <div className="border-b px-5 py-4">
           <h2 className="text-lg font-semibold">Recent ingestion runs</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Latest status from GET /ingestion/runs.</p>
         </div>
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y text-sm">

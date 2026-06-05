@@ -35,8 +35,8 @@ export type IngestionRun = {
 };
 
 export type IngestionRunCreatePayload = {
-  source: "greenhouse" | "lever" | "remoteok";
-  config: Record<string, string>;
+  source: "greenhouse" | "lever" | "remoteok" | "global_banks_watchlist" | "mock_linkedin" | "mock_indeed";
+  config: Record<string, string | number | boolean>;
 };
 
 export type DashboardStats = {

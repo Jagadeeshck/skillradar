@@ -2,14 +2,17 @@ from __future__ import annotations
 
 from datetime import datetime
 from typing import Any
+from urllib.parse import urlsplit, urlunsplit
 
+import httpx
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
 from pydantic import BaseModel, Field
 from sqlalchemy import func, or_
 from sqlalchemy.orm import Session, joinedload
 
-from app.core.apm import capture_span
+from app.core.apm import capture_span, set_transaction_name
 from app.services.apm_observability import capture_observed_span, stable_hash
+from app.core.config import settings
 from app.db.session import get_db
 from app.models import Company, IngestionRun, Job, JobRecommendation, JobSkill, JobSource, ResumeProfile, Skill
 from app.schemas import (
@@ -60,13 +63,50 @@ class TelemetryEventResponse(BaseModel):
     status: str
 
 
+class ApmStatusResponse(BaseModel):
+    apm_enabled: bool
+    apm_service_name: str
+    apm_server_url: str
+    apm_environment: str
+    apm_capture_body: str
+    apm_transaction_sample_rate: float
+    can_reach_apm_server: bool
+    error: str | None = None
+
+
 @router.get("/health")
 def health() -> dict[str, str]:
+    set_transaction_name("skillradar.health")
     return {"status": "ok", "service": "skillradar-api"}
+
+
+@router.get("/observability/apm/status", response_model=ApmStatusResponse)
+def apm_status() -> ApmStatusResponse:
+    set_transaction_name("skillradar.observability.apm.status")
+    can_reach = False
+    error: str | None = None
+    try:
+        response = httpx.get(settings.elastic_apm_server_url, timeout=1.5)
+        can_reach = response.status_code < 500
+        if not can_reach:
+            error = f"APM server returned HTTP {response.status_code}"
+    except Exception as exc:
+        error = exc.__class__.__name__
+    return ApmStatusResponse(
+        apm_enabled=settings.elastic_apm_enabled,
+        apm_service_name=settings.elastic_apm_service_name,
+        apm_server_url=_safe_url(settings.elastic_apm_server_url),
+        apm_environment=settings.elastic_apm_environment,
+        apm_capture_body=settings.elastic_apm_capture_body,
+        apm_transaction_sample_rate=settings.elastic_apm_transaction_sample_rate,
+        can_reach_apm_server=can_reach,
+        error=error,
+    )
 
 
 @router.post("/telemetry/events", response_model=TelemetryEventResponse)
 def record_frontend_event(payload: TelemetryEventPayload) -> TelemetryEventResponse:
+    set_transaction_name("skillradar.frontend.telemetry")
     if not validate_frontend_event_name(payload.event_name):
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Unsupported telemetry event name")
     emit_frontend_event(
@@ -92,6 +132,7 @@ def list_jobs(
     min_skillradar_score: int | None = Query(default=None, ge=0, le=100),
     db: Session = Depends(get_db),
 ) -> list[Job]:
+    set_transaction_name("skillradar.jobs.list")
     query = _job_query(db)
     if keyword:
         token = f"%{keyword}%"
@@ -123,12 +164,14 @@ def count_jobs(db: Session = Depends(get_db)) -> JobCountResponse:
 
 @router.get("/jobs/{job_id}", response_model=JobRead)
 def get_job(job_id: int, db: Session = Depends(get_db)) -> Job:
+    set_transaction_name("skillradar.jobs.get")
     job = _get_job_or_404(db, job_id)
     return job
 
 
 @router.post("/jobs", response_model=JobRead, status_code=status.HTTP_201_CREATED)
 def create_job(payload: JobCreate, db: Session = Depends(get_db)) -> Job:
+    set_transaction_name("skillradar.jobs.create")
     job_data = payload.model_dump(exclude={"company_name"})
     if payload.company_name and job_data.get("company_id") is None:
         company = _get_or_create_company(db, payload.company_name)
@@ -151,6 +194,7 @@ def create_job(payload: JobCreate, db: Session = Depends(get_db)) -> Job:
 
 @router.post("/jobs/{job_id}/classify", response_model=JobClassificationResponse)
 def classify_existing_job(job_id: int, db: Session = Depends(get_db)) -> JobClassificationResponse:
+    set_transaction_name("skillradar.jobs.classify")
     job = _get_job_or_404(db, job_id)
     with capture_span("job classification", "skillradar.classifier"):
         classification = classify_job(job.title, job.description)
@@ -170,6 +214,7 @@ def classify_existing_job(job_id: int, db: Session = Depends(get_db)) -> JobClas
 
 @router.post("/seed", response_model=list[JobRead], status_code=status.HTTP_201_CREATED)
 def seed_jobs(db: Session = Depends(get_db)) -> list[Job]:
+    set_transaction_name("skillradar.seed")
     seeded_jobs: list[Job] = []
     for seed_payload in sample_jobs():
         payload = dict(seed_payload)
@@ -242,8 +287,9 @@ def run_source(source_id: int, db: Session = Depends(get_db)) -> IngestionRun:
 
 @router.post("/ingestion/runs/global-banks-poc", response_model=IngestionRunRead, status_code=status.HTTP_201_CREATED)
 def run_global_banks_poc(db: Session = Depends(get_db)) -> IngestionRun:
+    set_transaction_name("skillradar.ingestion.run")
     seed_global_banks_sources(db)
-    run = run_ingestion(db, "global_banks_watchlist", {"mode": "mock"})
+    run = run_ingestion(db, "global_banks_watchlist", {"provider": "global_banks_watchlist", "mode": "mock", "limit": 10})
     run.mode = "mock"
     run.compliance_status = "mock_only"
     return run
@@ -251,7 +297,8 @@ def run_global_banks_poc(db: Session = Depends(get_db)) -> IngestionRun:
 
 @router.post("/ingestion/runs/mock-linkedin", response_model=IngestionRunRead, status_code=status.HTTP_201_CREATED)
 def run_mock_linkedin(db: Session = Depends(get_db)) -> IngestionRun:
-    run = run_ingestion(db, "mock_linkedin", {"mode": "mock"})
+    set_transaction_name("skillradar.ingestion.run")
+    run = run_ingestion(db, "mock_linkedin", {"provider": "mock_linkedin", "mode": "mock", "limit": 10})
     run.mode = "mock"
     run.compliance_status = "mock_only"  # response_model ignores this; retained for explicit route semantics.
     return run
@@ -259,7 +306,8 @@ def run_mock_linkedin(db: Session = Depends(get_db)) -> IngestionRun:
 
 @router.post("/ingestion/runs/mock-indeed", response_model=IngestionRunRead, status_code=status.HTTP_201_CREATED)
 def run_mock_indeed(db: Session = Depends(get_db)) -> IngestionRun:
-    run = run_ingestion(db, "mock_indeed", {"mode": "mock"})
+    set_transaction_name("skillradar.ingestion.run")
+    run = run_ingestion(db, "mock_indeed", {"provider": "mock_indeed", "mode": "mock", "limit": 10})
     run.mode = "mock"
     run.compliance_status = "mock_only"
     return run
@@ -267,11 +315,13 @@ def run_mock_indeed(db: Session = Depends(get_db)) -> IngestionRun:
 
 @router.post("/ingestion/runs", response_model=IngestionRunRead, status_code=status.HTTP_201_CREATED)
 def create_ingestion_run(payload: IngestionRunCreate, db: Session = Depends(get_db)) -> IngestionRun:
+    set_transaction_name("skillradar.ingestion.run")
     return run_ingestion(db, payload.source, payload.config)
 
 
 @router.get("/ingestion/runs", response_model=list[IngestionRunRead])
 def list_ingestion_runs(db: Session = Depends(get_db)) -> list[IngestionRun]:
+    set_transaction_name("skillradar.ingestion.list_runs")
     return db.query(IngestionRun).order_by(IngestionRun.started_at.desc(), IngestionRun.id.desc()).limit(50).all()
 
 
@@ -285,6 +335,7 @@ def get_ingestion_run(run_id: int, db: Session = Depends(get_db)) -> IngestionRu
 
 @router.get("/dashboard/stats", response_model=DashboardStats)
 def dashboard_stats(db: Session = Depends(get_db)) -> DashboardStats:
+    set_transaction_name("skillradar.dashboard.stats")
     total_jobs = db.query(func.count(Job.id)).scalar() or 0
     open_jobs = db.query(func.count(Job.id)).filter(Job.status.ilike("open")).scalar() or 0
     core_tech_roles = db.query(func.count(Job.id)).filter(Job.role_family.isnot(None), Job.role_family != "Software Engineering").scalar() or 0
@@ -328,6 +379,7 @@ def get_company(company_id: int, db: Session = Depends(get_db)) -> Company:
 
 @router.post("/resume/analyse", response_model=ResumeAnalyseResponse)
 async def analyse_resume(file: UploadFile = File(...), db: Session = Depends(get_db)) -> ResumeAnalyseResponse:
+    set_transaction_name("skillradar.resume.analyse")
     try:
         with capture_span("resume text extraction", "skillradar.resume"):
             resume_text = await extract_resume_text(file)
@@ -373,6 +425,7 @@ async def analyse_resume(file: UploadFile = File(...), db: Session = Depends(get
 
 @router.post("/recommendations/jobs", response_model=JobRecommendationResponse)
 def recommend_jobs(payload: JobRecommendationRequest, db: Session = Depends(get_db)) -> JobRecommendationResponse:
+    set_transaction_name("skillradar.recommendations.jobs")
     with capture_observed_span("recommendation.load_profile", "skillradar.recommendation", {"skillradar.resume_profile_id_hash": stable_hash(payload.resume_profile_id)}):
         profile = db.get(ResumeProfile, payload.resume_profile_id)
     if profile is None:
@@ -436,6 +489,18 @@ def recommend_jobs(payload: JobRecommendationRequest, db: Session = Depends(get_
     )
     with capture_observed_span("recommendation.return_response", "skillradar.recommendation", {"skillradar.recommendations_count": len(recommendations), "skillradar.match_score_avg": match_score_avg}):
         return JobRecommendationResponse(recommendations=recommendations)
+
+
+def _safe_url(url: str) -> str:
+    try:
+        parts = urlsplit(url)
+        host = parts.hostname or ""
+        netloc = host
+        if parts.port is not None:
+            netloc = f"{host}:{parts.port}"
+        return urlunsplit((parts.scheme, netloc, parts.path, "", ""))
+    except Exception:
+        return ""
 
 
 def _file_type(filename: str | None, content_type: str | None) -> str:

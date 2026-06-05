@@ -3,6 +3,7 @@
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 
+import { captureRouteTransaction } from "@/lib/rum";
 import { trackEvent } from "@/lib/telemetry";
 
 export function PageViewTracker() {
@@ -11,7 +12,9 @@ export function PageViewTracker() {
 
   useEffect(() => {
     const query = searchParams.toString();
-    void trackEvent("page.view", { has_query: Boolean(query) }, query ? `${pathname}?${query}` : pathname);
+    const page = query ? `${pathname}?${query}` : pathname;
+    captureRouteTransaction(pathname);
+    void trackEvent("page.view", { has_query: Boolean(query) }, page);
   }, [pathname, searchParams]);
 
   return null;

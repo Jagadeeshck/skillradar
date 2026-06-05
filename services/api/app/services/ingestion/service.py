@@ -50,7 +50,7 @@ def run_ingestion(db: Session, source: str, config: dict[str, Any]) -> Ingestion
     db.commit()
     db.refresh(run)
 
-    set_transaction_name("ingestion.run")
+    set_transaction_name("skillradar.ingestion.run")
     emit_ingestion_run_started(source=normalized_source, provider=provider_name, mode=str(config.get("mode") or "default"))
     labels = _labels(source=normalized_source, provider=provider_name, mode=str(config.get("mode") or "default"))
     set_safe_labels(labels)
@@ -96,7 +96,7 @@ def run_ingestion(db: Session, source: str, config: dict[str, Any]) -> Ingestion
                 emit_ingestion_persist_completed(source=normalized_source, provider=provider.provider_name, mode=mode_value, jobs_created=run.jobs_created, jobs_updated=run.jobs_updated, jobs_failed=0)
 
             with capture_observed_span("elasticsearch.index_jobs", "db.elasticsearch", _labels(source=normalized_source, provider=provider.provider_name, mode=mode_value, index_name=JOB_INDEX_NAME)):
-                index_result = indexer.index_jobs(indexed_jobs) if hasattr(indexer, "index_jobs") else _index_jobs_compat(indexer, indexed_jobs)
+                index_result = _index_jobs(indexer, indexed_jobs)
             emit_ingestion_index_completed(source=normalized_source, provider=provider.provider_name, mode=mode_value, jobs_found=index_result["indexed"], jobs_failed=index_result["failed"], index_name=JOB_INDEX_NAME)
 
             with capture_observed_span("ingestion.complete", "skillradar.ingestion", _labels(source=normalized_source, provider=provider.provider_name, mode=mode_value, jobs_created=run.jobs_created, jobs_updated=run.jobs_updated, duration_ms=_duration_ms(started), index_name=JOB_INDEX_NAME)):
@@ -134,6 +134,13 @@ def seed_global_banks_sources(db: Session) -> list[JobSource]:
         sources.append(source)
     db.commit()
     return sources
+
+
+def _index_jobs(indexer: JobSearchIndexer, jobs: list[Job]) -> dict[str, int]:
+    bulk_index = getattr(type(indexer), "index_jobs", None)
+    if callable(bulk_index):
+        return indexer.index_jobs(jobs)
+    return _index_jobs_compat(indexer, jobs)
 
 
 def _index_jobs_compat(indexer: JobSearchIndexer, jobs: list[Job]) -> dict[str, int]:

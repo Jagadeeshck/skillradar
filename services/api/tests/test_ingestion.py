@@ -168,3 +168,37 @@ def test_ingestion_runs_api_returns_status(client, monkeypatch: pytest.MonkeyPat
     assert created.json()["jobs_created"] == 1
     assert listed.status_code == 200
     assert listed.json()[0]["id"] == created.json()["id"]
+
+
+def test_mock_ingestion_creates_jobs_and_jobs_api_returns_them(client, monkeypatch: pytest.MonkeyPatch) -> None:  # type: ignore[no-untyped-def]
+    monkeypatch.setattr("app.services.ingestion.service.JobSearchIndexer", lambda: Mock(index_job=Mock(return_value=True)))
+
+    created = client.post("/ingestion/runs", json={"source": "mock_linkedin", "config": {"provider": "mock_linkedin", "mode": "mock", "limit": 10}})
+    listed_runs = client.get("/ingestion/runs")
+    listed_jobs = client.get("/jobs?keyword=Mock")
+
+    assert created.status_code == 201
+    assert created.json()["status"] == "completed"
+    assert created.json()["jobs_created"] >= 1
+    assert listed_runs.status_code == 200
+    assert listed_runs.json()[0]["id"] == created.json()["id"]
+    assert listed_jobs.status_code == 200
+    assert any(job["source"] == "mock_linkedin" for job in listed_jobs.json())
+
+
+def test_global_banks_poc_creates_classified_indexed_jobs(client, monkeypatch: pytest.MonkeyPatch) -> None:  # type: ignore[no-untyped-def]
+    index_mock = Mock(index_job=Mock(return_value=True))
+    monkeypatch.setattr("app.services.ingestion.service.JobSearchIndexer", lambda: index_mock)
+
+    created = client.post("/ingestion/runs/global-banks-poc")
+    jobs = client.get("/jobs?skill=Kubernetes")
+    stats = client.get("/dashboard/stats")
+
+    assert created.status_code == 201
+    assert created.json()["status"] == "completed"
+    assert created.json()["jobs_created"] >= 1
+    assert jobs.status_code == 200
+    assert any(job["source"] == "global_banks_watchlist" for job in jobs.json())
+    assert stats.status_code == 200
+    assert stats.json()["total_jobs"] >= created.json()["jobs_created"]
+    assert index_mock.index_job.call_count >= created.json()["jobs_created"]
