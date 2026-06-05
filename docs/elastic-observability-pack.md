@@ -20,13 +20,72 @@ Recommended Elastic integrations:
 3. **PostgreSQL integration** for database metrics and logs.
 4. **Redis integration** for cache/queue metrics and logs.
 5. **Elasticsearch integration** for cluster, index, indexing, and search metrics.
-6. **APM integration** for Elastic APM traces, service maps, service metrics, and APM logs.
-7. **Custom logs integration** for SkillRadar ECS JSON logs from the API container, split by dataset when possible:
+6. **Custom logs integration** for SkillRadar ECS JSON logs from the API container, split by dataset when possible:
    - `skillradar.api` for request/access logs.
    - `skillradar.business` for product and business telemetry events.
+7. **APM integration** for Elastic APM traces, service maps, service metrics, and APM logs.
 8. **Uptime/Synthetics later** for browser, frontend, and API availability checks.
 
-## Target data streams
+## Monitoring PostgreSQL, Redis, Docker, and Elasticsearch with one Elastic Agent container
+
+SkillRadar already runs one Fleet-managed Elastic Agent container through `docker-compose.elastic-agent.yml`. Use that same enrolled agent to collect metrics and logs for PostgreSQL, Redis, Docker containers, and the local SkillRadar Elasticsearch service. Do not install sidecar agents inside the `postgres` or `redis` containers.
+
+The Elastic Agent container joins the Compose network, so it can reach other Compose services by service name. Configure Fleet integrations with Docker-internal addresses, not host-loopback addresses:
+
+- PostgreSQL host from Elastic Agent: `postgres:5432`
+- Redis host from Elastic Agent: `redis:6379`
+- SkillRadar Elasticsearch host from Elastic Agent: `http://elasticsearch:9201`
+- Docker socket: `unix:///var/run/docker.sock`
+
+Do not use `localhost` in Fleet integration host settings from the Elastic Agent container. Inside that container, `localhost` means the agent container itself, not the PostgreSQL, Redis, Elasticsearch, or API containers. Use Compose service names for service integrations and the Unix socket path for Docker.
+
+### PostgreSQL integration settings
+
+Recommended local POC settings:
+
+- Host: `postgres:5432`
+- DSN alternative: `postgres://skillradar:skillradar@postgres:5432/skillradar?sslmode=disable`
+- Username: `skillradar`
+- Password: `skillradar`
+- Database: `skillradar`
+- Period: `10s`
+
+The local application user is acceptable for a local POC. For a narrower monitoring account, create an optional PostgreSQL monitoring user:
+
+```sql
+CREATE USER skillradar_monitor WITH PASSWORD 'skillradar_monitor';
+GRANT pg_monitor TO skillradar_monitor;
+GRANT CONNECT ON DATABASE skillradar TO skillradar_monitor;
+```
+
+For richer `pg_stat_*` metrics, grant `SELECT` on relevant `pg_stat` views and consider enabling `pg_stat_statements`, but avoid capturing sensitive resume text or raw query parameters.
+
+### Redis integration settings
+
+Recommended local POC settings:
+
+- Host: `redis:6379`
+- Password: empty for the local POC Redis container
+- Period: `10s`
+
+### Elasticsearch integration settings
+
+Recommended local POC settings:
+
+- Host: `http://elasticsearch:9201`
+- Security: disabled for the local POC SkillRadar Elasticsearch container
+- Period: `10s`
+
+### Docker integration settings
+
+Recommended local POC settings:
+
+- Docker socket path: `unix:///var/run/docker.sock`
+- Use the existing Elastic Agent Docker socket mount and container log mount from `docker-compose.elastic-agent.yml`:
+  - `/var/run/docker.sock:/var/run/docker.sock:ro`
+  - `/var/lib/docker/containers:/var/lib/docker/containers:ro`
+
+## Expected Kibana data streams
 
 - `traces-apm*`
 - `logs-apm*`
@@ -34,10 +93,12 @@ Recommended Elastic integrations:
 - `logs-skillradar.api-*`
 - `logs-skillradar.business-*`
 - `metrics-system*`
-- `metrics-docker*`
-- `metrics-postgresql*`
-- `metrics-redis*`
-- `metrics-elasticsearch*`
+- `metrics-postgresql.*`
+- `logs-postgresql.*`
+- `metrics-redis.*`
+- `metrics-docker.*`
+- `logs-docker.*`
+- `metrics-elasticsearch.*`
 
 ## SkillRadar ECS JSON log datasets
 
@@ -66,6 +127,49 @@ FLEET_INSECURE=true
 ```
 
 Keep `FLEET_URL` pointed at the DataObs Fleet Server and keep using the Fleet enrollment token from Kibana. In production, do not rely on insecure enrollment; run Fleet Server over HTTPS with a trusted CA/certificate chain.
+
+## Troubleshooting local service integrations
+
+Run these checks from the project root while the observability overlay is running.
+
+### PostgreSQL metrics are missing
+
+Verify that the Elastic Agent container can open a TCP connection to PostgreSQL over the Compose network:
+
+```bash
+docker compose exec elastic-agent sh -c 'nc -zv postgres 5432'
+```
+
+If the connection works but metrics are still missing, confirm that the PostgreSQL integration host is `postgres:5432` or that the DSN uses `postgres` as the hostname.
+
+### Redis metrics are missing
+
+Verify that the Elastic Agent container can open a TCP connection to Redis over the Compose network:
+
+```bash
+docker compose exec elastic-agent sh -c 'nc -zv redis 6379'
+```
+
+If the connection works but metrics are still missing, confirm that the Redis integration host is `redis:6379` and that the password is empty for the local POC.
+
+### Elasticsearch metrics are missing
+
+Verify that the Elastic Agent container can reach the SkillRadar Elasticsearch HTTP endpoint over the Compose network:
+
+```bash
+docker compose exec elastic-agent sh -c 'curl http://elasticsearch:9201'
+```
+
+If the request works but metrics are still missing, confirm that the Elasticsearch integration host is `http://elasticsearch:9201` and that security is disabled for the local POC.
+
+### Fleet settings use `localhost`
+
+If any Fleet integration uses `localhost`, change it to the Docker service name that the Elastic Agent container can resolve:
+
+- PostgreSQL: use `postgres:5432`, not `localhost:5432`.
+- Redis: use `redis:6379`, not `localhost:6379`.
+- SkillRadar Elasticsearch: use `http://elasticsearch:9201`, not `http://localhost:9201`.
+- Docker: use `unix:///var/run/docker.sock`, not a TCP localhost endpoint.
 
 ## Screenshots to capture for DataObs website
 
