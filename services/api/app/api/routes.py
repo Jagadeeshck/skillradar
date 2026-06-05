@@ -11,7 +11,7 @@ from sqlalchemy import func, or_
 from sqlalchemy.orm import Session, joinedload
 
 from app.core.apm import capture_span, set_transaction_name
-from app.services.apm_observability import capture_observed_span, stable_hash
+from app.services.apm_observability import capture_observed_span, record_exception, stable_hash
 from app.core.config import settings
 from app.db.session import get_db
 from app.models import Company, IngestionRun, Job, JobRecommendation, JobSkill, JobSource, ResumeProfile, Skill
@@ -30,10 +30,11 @@ from app.schemas import (
     JobRecommendationResponse,
     ResumeAnalyseResponse,
 )
+from app.services.cache import redis_get_demo_key, redis_ping, redis_set_demo_key
 from app.services.classifier import classify_job
 from app.services.job_classification import apply_classification
 from app.services.resume_parser import BasicResumeParser, extract_resume_text
-from app.services.search import JobSearchIndexer
+from app.services.search import JOB_INDEX_NAME, JobSearchIndexer
 from app.services.observability import (
     emit_frontend_event,
     emit_job_classified,
@@ -68,10 +69,17 @@ class ApmStatusResponse(BaseModel):
     apm_service_name: str
     apm_server_url: str
     apm_environment: str
-    apm_capture_body: str
     apm_transaction_sample_rate: float
     can_reach_apm_server: bool
     error: str | None = None
+
+
+class ApmTestTransactionResponse(BaseModel):
+    status: str
+    postgres: str
+    redis: str
+    elasticsearch: str
+    jobs_count: int
 
 
 @router.get("/health")
@@ -97,10 +105,82 @@ def apm_status() -> ApmStatusResponse:
         apm_service_name=settings.elastic_apm_service_name,
         apm_server_url=_safe_url(settings.elastic_apm_server_url),
         apm_environment=settings.elastic_apm_environment,
-        apm_capture_body=settings.elastic_apm_capture_body,
         apm_transaction_sample_rate=settings.elastic_apm_transaction_sample_rate,
         can_reach_apm_server=can_reach,
         error=error,
+    )
+
+
+@router.post("/observability/apm/test-transaction", response_model=ApmTestTransactionResponse)
+def apm_test_transaction(db: Session = Depends(get_db)) -> ApmTestTransactionResponse:
+    set_transaction_name("skillradar.apm.test_transaction")
+    postgres_status = "ok"
+    redis_status = "ok"
+    elasticsearch_status = "ok"
+    jobs_count = 0
+
+    try:
+        with capture_span(
+            "db.test_query",
+            "db.postgresql",
+            labels={"db.operation": "count", "db.table": "jobs"},
+        ):
+            jobs_count = db.query(func.count(Job.id)).scalar() or 0
+    except Exception as exc:
+        postgres_status = "error"
+        record_exception(exc, {"skillradar.apm_diagnostic": "postgres"})
+
+    try:
+        with capture_span(
+            "redis.test_ping",
+            "cache.redis",
+            labels={"redis.operation": "diagnostic"},
+        ):
+            redis_ping()
+            demo_key = "test-transaction"
+            demo_value = "skillradar-apm-demo"
+            redis_set_demo_key(demo_key, demo_value, ttl_seconds=60)
+            if redis_get_demo_key(demo_key) != demo_value:
+                redis_status = "error"
+    except Exception as exc:
+        redis_status = "error"
+        record_exception(exc, {"skillradar.apm_diagnostic": "redis"})
+
+    try:
+        with capture_span(
+            "elasticsearch.test_ping",
+            "db.elasticsearch",
+            labels={"elasticsearch.index": JOB_INDEX_NAME},
+        ):
+            client = JobSearchIndexer().client
+            if not client.ping():
+                elasticsearch_status = "error"
+            client.indices.exists(index=JOB_INDEX_NAME)
+    except Exception as exc:
+        elasticsearch_status = "error"
+        record_exception(
+            exc,
+            {"skillradar.apm_diagnostic": "elasticsearch", "elasticsearch.index": JOB_INDEX_NAME},
+        )
+
+    with capture_span(
+        "app.test_work",
+        "app",
+        labels={"skillradar.apm_diagnostic": "deterministic_work"},
+    ):
+        checksum = sum(index * index for index in range(1, 128))
+        if checksum != 690880:
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail="APM diagnostic calculation failed",
+            )
+
+    return ApmTestTransactionResponse(
+        status="ok",
+        postgres=postgres_status,
+        redis=redis_status,
+        elasticsearch=elasticsearch_status,
+        jobs_count=jobs_count,
     )
 
 
