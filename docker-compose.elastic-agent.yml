@@ -4,7 +4,7 @@
 # For local development this file is optional and is not required by normal `make dev`.
 services:
   elastic-agent:
-    image: docker.elastic.co/elastic-agent/elastic-agent
+    image: docker.elastic.co/elastic-agent/elastic-agent:9.4.2
     user: root
     environment:
       FLEET_ENROLL: ${FLEET_ENROLL:-0}
@@ -12,8 +12,8 @@ services:
       FLEET_ENROLLMENT_TOKEN: ${FLEET_ENROLLMENT_TOKEN:-}
       FLEET_INSECURE: ${FLEET_INSECURE:-true}
       # SkillRadar product Elasticsearch for local demos, not the DataObs observability backend.
-      ELASTICSEARCH_HOSTS: ${ELASTICSEARCH_HOSTS:-http://elasticsearch:9201}
-      KIBANA_HOST: ${KIBANA_HOST:-http://host.docker.internal:5601}
+      ELASTICSEARCH_HOSTS: ${ELASTICSEARCH_HOSTS:-http://dataobs-poc-es01:9200}
+      KIBANA_HOST: ${KIBANA_HOST:-http://dataobs-poc-kibana:5601}
     depends_on:
       - elasticsearch
     volumes:
@@ -22,3 +22,10 @@ services:
       - /sys/fs/cgroup:/hostfs/sys/fs/cgroup:ro
       - /proc:/hostfs/proc:ro
       - /:/hostfs:ro
+    networks:
+      - default
+      - dataobs-poc
+networks:
+  dataobs-poc:
+    external:
+      name: dataobs-poc

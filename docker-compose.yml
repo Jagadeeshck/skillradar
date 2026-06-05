@@ -14,7 +14,9 @@ services:
       - elasticsearch
     volumes:
       - ./services/api:/app
-
+    networks:
+      - default
+      - dataobs-poc
   web:
     build:
       context: ./apps/web
@@ -32,6 +34,9 @@ services:
     volumes:
       - ./apps/web:/app
       - /app/node_modules
+    networks:
+      - default
+      - dataobs-poc
 
   postgres:
     image: postgres:16-alpine
@@ -64,3 +69,9 @@ services:
 volumes:
   postgres_data:
   elasticsearch_data:
+
+networks:
+  default:
+  dataobs-poc:
+   external: true
+   name: dataobs-poc
