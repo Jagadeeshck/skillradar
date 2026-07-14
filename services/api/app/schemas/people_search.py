@@ -80,6 +80,7 @@ class CandidateSearchRequest(BaseModel):
     include_facets: bool = True
     facet_size: int = Field(default=20, ge=1, le=100)
     exact_total: bool = False
+    timeout_ms: int = Field(default=1200, ge=100, le=5000)
 
 
 class FacetBucket(BaseModel):
@@ -106,6 +107,7 @@ class CandidateSearchHit(BaseModel):
 
 class CandidateSearchResponse(BaseModel):
     took_ms: int
+    facet_took_ms: int | None = None
     timed_out: bool
     total: int
     total_relation: str
