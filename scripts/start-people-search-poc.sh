@@ -4,6 +4,7 @@ set -euo pipefail
 API_URL="${API_URL:-http://localhost:8000}"
 ELASTICSEARCH_URL="${ELASTICSEARCH_URL:-http://localhost:9201}"
 PYTHON_BIN="${PYTHON_BIN:-}"
+DATAOBS_NETWORK="${DATAOBS_NETWORK:-dataobs-poc}"
 
 if [[ -z "$PYTHON_BIN" ]]; then
   if command -v python3 >/dev/null 2>&1; then
@@ -81,6 +82,13 @@ if [[ ! -f .env ]]; then
   printf 'PASS Created .env from .env.example\n'
 else
   printf 'PASS .env already exists\n'
+fi
+
+if docker network inspect "$DATAOBS_NETWORK" >/dev/null 2>&1; then
+  printf 'PASS Docker network %s already exists\n' "$DATAOBS_NETWORK"
+else
+  docker network create "$DATAOBS_NETWORK" >/dev/null
+  printf 'PASS Created Docker network %s\n' "$DATAOBS_NETWORK"
 fi
 
 docker compose up -d --build
