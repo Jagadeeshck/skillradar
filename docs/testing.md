@@ -1,6 +1,6 @@
 # SkillRadar testing guide
 
-This guide covers the Milestone 5 local checks for backend tests, frontend verification, the Docker smoke test, and Elastic observability validation.
+This guide covers backend tests, frontend verification, Docker smoke checks, the recruiter people-search POC, and Elastic observability validation.
 
 ## Local test sequence
 
@@ -22,9 +22,11 @@ npm run build
 
 The API tests use the configured `TEST_DATABASE_URL`/`DATABASE_URL` and recreate the schema between tests. TODO: replace this MVP-compatible approach with per-test transaction rollbacks once route handlers stop committing directly.
 
+People-search unit coverage includes query construction, include/exclude and AND/OR logic, ranges, geo filtering, semantic-only and hybrid request shapes, separate hybrid facet execution, response parsing, and `search_after` cursors.
+
 ## Smoke test usage
 
-The smoke test assumes the API and Elasticsearch are already running locally:
+The standard smoke test assumes the API and Elasticsearch are already running locally:
 
 ```bash
 make dev
@@ -38,17 +40,115 @@ Optional endpoints can be overridden:
 API_URL=http://localhost:8000 ELASTICSEARCH_URL=http://localhost:9201 ./scripts/smoke-test.sh
 ```
 
-The smoke test checks API health, `x-request-id` propagation, sample job seeding, `/jobs`, `/dashboard/stats`, Elasticsearch reachability, the `jobs-v1` index, accepted frontend telemetry, and rejected invalid telemetry. It prints `PASS`/`FAIL` per check and exits non-zero on any failure.
+The standard smoke test checks API health, `x-request-id` propagation, sample job seeding, `/jobs`, `/dashboard/stats`, Elasticsearch reachability, the `jobs-v1` index, accepted frontend telemetry, and rejected invalid telemetry. It prints `PASS`/`FAIL` per check and exits non-zero on any failure.
+
+## People-search POC validation
+
+Run the complete local recruiter-search check:
+
+```bash
+make people-search-poc
+```
+
+The launcher:
+
+- starts the Docker Compose stack;
+- verifies API and Elasticsearch readiness;
+- verifies `GET /people-search/capabilities`;
+- verifies the physical `candidate-profiles-v1` index and `candidate-profiles` alias;
+- bulk-indexes four synthetic candidate records;
+- executes `POST /people-search/query`;
+- validates expected candidates and skill facets.
+
+The detailed manual procedure is in [`people-search-poc-start.md`](people-search-poc-start.md).
+
+### Verify candidate index and alias
+
+```bash
+curl -s 'http://localhost:9201/_cat/indices/candidate-profiles-v1?v'
+curl -s 'http://localhost:9201/_alias/candidate-profiles?pretty'
+```
+
+### Verify capabilities
+
+```bash
+curl -s 'http://localhost:8000/people-search/capabilities' | python3 -m json.tool
+```
+
+Expected values include:
+
+- `index: candidate-profiles`;
+- `pagination: search_after`;
+- keyword, faceted, geo, and hybrid-vector search modes;
+- include/exclude, AND/OR, exact, phrase, prefix, and fuzzy support.
+
+### Verify candidate search and facets
+
+```bash
+curl -s -X POST 'http://localhost:8000/people-search/query' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "query": "elasticsearch",
+    "skills": {
+      "include": ["Elasticsearch"],
+      "operator": "and",
+      "match_mode": "exact"
+    },
+    "countries": {
+      "include": ["UK"],
+      "operator": "or",
+      "match_mode": "exact"
+    },
+    "include_facets": true,
+    "facet_size": 10
+  }' | python3 -m json.tool
+```
+
+Expected result after `make people-search-poc`:
+
+- `timed_out` is `false`;
+- at least two synthetic candidates match;
+- `candidate-poc-001` and `candidate-poc-002` are present;
+- the skills facet contains an `elasticsearch` bucket.
+
+### Verify geo filtering
+
+```bash
+curl -s -X POST 'http://localhost:8000/people-search/query' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "geo_radius": {
+      "latitude": 51.5072,
+      "longitude": -0.1276,
+      "radius_miles": 50
+    },
+    "include_facets": true
+  }' | python3 -m json.tool
+```
+
+The London synthetic candidate should be returned. The Edinburgh, Manchester, and Berlin candidates should be outside this radius.
+
+### Verify pagination
+
+Use `page_size: 1`, capture `next_search_after`, and send the same query again with the returned three-value cursor. Do not invent cursor values for an assertion; use the exact values returned by the first request.
+
+### Hybrid-vector testing boundary
+
+The API accepts a 1,024-dimension semantic vector, and unit tests validate the Elasticsearch request shape. The synthetic POC data does not contain fake embeddings. A meaningful hybrid integration test requires a real versioned embedding model, deterministic profile text, indexed non-zero vectors, query vectors from the same model, and labelled relevance judgements.
 
 ## Common failures
 
 - **API health fails:** the API container may still be starting, Postgres may be unhealthy, or port `8000` may be in use.
 - **Seed jobs fails:** check API logs with `make logs-api`; database migrations/table creation may have failed.
 - **`jobs-v1` index missing:** the API creates the index on startup and when indexing jobs. Restart the API or run `make seed`, then retry.
-- **Elasticsearch unreachable:** wait for the Elasticsearch container to finish booting, or inspect it with `docker compose logs elasticsearch`. If testing from inside Docker, use `http://elasticsearch:9201`; if testing from the host machine, use `http://localhost:9201`.
-- **Elasticsearch is running but the API cannot index jobs:** check that `docker-compose.yml` sets `http.port: 9201`, `ports` is `"9201:9201"`, `ELASTICSEARCH_URL` is `http://elasticsearch:9201`, and host `curl` commands use `http://localhost:9201`.
-- **Frontend build fails:** run `npm install` in `apps/web` and then retry `npm run typecheck` before `npm run build`.
-- **Web container API fetches fail with `ECONNREFUSED 127.0.0.1:8000` or `ECONNREFUSED ::1:8000`:** the web container is trying to call `localhost`, which points to the web container itself instead of the FastAPI service. Set `API_INTERNAL_URL=http://api:8000` for Docker server-side Next.js fetches while keeping `NEXT_PUBLIC_API_URL=http://localhost:8000` for browser/client-side calls.
+- **`candidate-profiles-v1` or alias missing:** restart the API to rerun the startup bootstrap, then inspect API and Elasticsearch logs.
+- **People-search exact filters return no matches:** confirm denormalized root fields such as `skill_names`, `current_company_names`, `current_title_names`, `country`, and `city` are populated.
+- **People-search facets are empty:** confirm the root-level `.keyword` facet fields are present; nested histories alone do not drive common facets.
+- **People-search returns `503`:** inspect `docker compose logs api` and verify the API container can reach `http://elasticsearch:9201`.
+- **Elasticsearch unreachable:** wait for the Elasticsearch container to finish booting, or inspect it with `docker compose logs elasticsearch`. If testing from inside Docker, use `http://elasticsearch:9201`; from the host, use `http://localhost:9201`.
+- **Elasticsearch is running but the API cannot index:** check that `docker-compose.yml` sets `http.port: 9201`, `ports` is `"9201:9201"`, `ELASTICSEARCH_URL` is `http://elasticsearch:9201`, and host `curl` commands use `http://localhost:9201`.
+- **Frontend build fails:** run `npm install` in `apps/web` and retry `npm run typecheck` before `npm run build`.
+- **Web container API fetches fail with `ECONNREFUSED 127.0.0.1:8000` or `ECONNREFUSED ::1:8000`:** set `API_INTERNAL_URL=http://api:8000` for Docker server-side Next.js fetches while keeping `NEXT_PUBLIC_API_URL=http://localhost:8000` for browser/client calls.
 
 ## Test APM disabled
 
@@ -95,6 +195,8 @@ make logs-api
 
 Useful fields include `event.dataset`, `event.action`, `http.request.method`, `url.path`, `http.response.status_code`, `labels.request_id`, `service.name`, `trace.id`, and `transaction.id`.
 
+People-search observability must not log raw resume content, candidate emails, phone numbers, unrestricted query text, or full profile documents. Prefer bounded query classifications, feature flags, timing, result counts, timeout state, and anonymized relevance feedback.
+
 ## Check business events
 
 Trigger local business events:
@@ -124,4 +226,4 @@ Expected result: `jobs-v1` exists and documents contain job fields such as `titl
 
 ## CI behavior
 
-GitHub Actions run backend tests, frontend typecheck, and frontend build. The smoke test is documented and its script is checked for executability, but it is not run in CI until the job provisions the full Docker Compose stack with API, PostgreSQL, Redis, and Elasticsearch services.
+GitHub Actions run backend tests, frontend typecheck, and frontend build. The Docker smoke and POC launchers are documented but are not run in CI until a job provisions the full Docker Compose stack with API, PostgreSQL, Redis, and Elasticsearch services.
