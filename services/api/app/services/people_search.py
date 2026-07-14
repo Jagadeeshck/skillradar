@@ -19,15 +19,16 @@ CANDIDATE_INDEX_ALIAS = "candidate-profiles"
 EMBEDDING_DIMS = 1024
 
 
-def _searchable_text_field(*, autocomplete: bool = False) -> dict[str, Any]:
-    fields: dict[str, Any] = {
-        "keyword": {
-            "type": "keyword",
-            "normalizer": "folded_keyword",
-            "ignore_above": 512,
-            "eager_global_ordinals": True,
-        }
+def _searchable_text_field(*, autocomplete: bool = False, facet: bool = False) -> dict[str, Any]:
+    keyword: dict[str, Any] = {
+        "type": "keyword",
+        "normalizer": "folded_keyword",
+        "ignore_above": 512,
     }
+    if facet:
+        keyword["eager_global_ordinals"] = True
+
+    fields: dict[str, Any] = {"keyword": keyword}
     if autocomplete:
         fields["autocomplete"] = {
             "type": "text",
@@ -82,27 +83,27 @@ CANDIDATE_INDEX_DEFINITION: dict[str, Any] = {
             "summary": {"type": "text", "analyzer": "recruiter_text"},
             "search_text": {"type": "text", "analyzer": "recruiter_text"},
             "current_company": _searchable_text_field(autocomplete=True),
-            "current_company_names": _searchable_text_field(autocomplete=True),
-            "previous_company_names": _searchable_text_field(autocomplete=True),
+            "current_company_names": _searchable_text_field(autocomplete=True, facet=True),
+            "previous_company_names": _searchable_text_field(autocomplete=True, facet=True),
             "current_title": _searchable_text_field(autocomplete=True),
-            "current_title_names": _searchable_text_field(autocomplete=True),
-            "previous_title_names": _searchable_text_field(autocomplete=True),
+            "current_title_names": _searchable_text_field(autocomplete=True, facet=True),
+            "previous_title_names": _searchable_text_field(autocomplete=True, facet=True),
             "skills": _searchable_text_field(autocomplete=True),
-            "skill_names": _searchable_text_field(autocomplete=True),
-            "city": _searchable_text_field(autocomplete=True),
-            "state": _searchable_text_field(autocomplete=True),
-            "country": _searchable_text_field(autocomplete=True),
-            "school_names": _searchable_text_field(autocomplete=True),
-            "degree_names": _searchable_text_field(autocomplete=True),
-            "industries": _searchable_text_field(),
-            "certifications": _searchable_text_field(autocomplete=True),
-            "security_clearances": _searchable_text_field(),
-            "employment_types": _searchable_text_field(),
-            "languages": _searchable_text_field(),
-            "work_authorizations": _searchable_text_field(),
-            "work_modes": _searchable_text_field(),
-            "seniority": _searchable_text_field(),
-            "management_levels": _searchable_text_field(),
+            "skill_names": _searchable_text_field(autocomplete=True, facet=True),
+            "city": _searchable_text_field(autocomplete=True, facet=True),
+            "state": _searchable_text_field(autocomplete=True, facet=True),
+            "country": _searchable_text_field(autocomplete=True, facet=True),
+            "school_names": _searchable_text_field(autocomplete=True, facet=True),
+            "degree_names": _searchable_text_field(autocomplete=True, facet=True),
+            "industries": _searchable_text_field(facet=True),
+            "certifications": _searchable_text_field(autocomplete=True, facet=True),
+            "security_clearances": _searchable_text_field(facet=True),
+            "employment_types": _searchable_text_field(facet=True),
+            "languages": _searchable_text_field(facet=True),
+            "work_authorizations": _searchable_text_field(facet=True),
+            "work_modes": _searchable_text_field(facet=True),
+            "seniority": _searchable_text_field(facet=True),
+            "management_levels": _searchable_text_field(facet=True),
             "location": {"type": "geo_point"},
             "total_years_experience": {"type": "half_float"},
             "years_at_current_company": {"type": "half_float"},
@@ -221,61 +222,13 @@ _SOURCE_FIELDS = [
 
 
 def build_candidate_search_body(request: CandidateSearchRequest) -> dict[str, Any]:
-    bool_query: dict[str, list[dict[str, Any]]] = {
-        "must": [],
-        "filter": [],
-        "must_not": [],
-    }
+    bool_query = _build_bool_query(request)
+    has_lexical_query = bool(request.query and request.query.strip())
+    has_semantic_query = request.semantic_query_vector is not None
 
-    if request.query:
-        bool_query["must"].append(
-            {
-                "multi_match": {
-                    "query": request.query,
-                    "fields": [
-                        "current_title_names^6",
-                        "skill_names^5",
-                        "headline^4",
-                        "current_company_names^3",
-                        "previous_title_names^2",
-                        "previous_company_names^2",
-                        "search_text",
-                        "summary",
-                    ],
-                    "type": "best_fields",
-                    "operator": "and",
-                    "tie_breaker": 0.2,
-                    "boost": request.lexical_weight,
-                }
-            }
-        )
-
-    for request_field, index_field in _SELECTION_FIELDS:
-        selection = getattr(request, request_field)
-        _apply_selection(bool_query, index_field, selection)
-
-    for request_field, index_field in _RANGE_FIELDS:
-        range_filter = getattr(request, request_field)
-        if range_filter is not None:
-            bool_query["filter"].append(_range_clause(index_field, range_filter))
-
-    if request.geo_radius is not None:
-        bool_query["filter"].append(
-            {
-                "geo_distance": {
-                    "distance": f"{request.geo_radius.radius_miles}mi",
-                    "location": {
-                        "lat": request.geo_radius.latitude,
-                        "lon": request.geo_radius.longitude,
-                    },
-                }
-            }
-        )
-
-    bool_query = {key: value for key, value in bool_query.items() if value}
     body: dict[str, Any] = {
-        "query": {"bool": bool_query} if bool_query else {"match_all": {}},
         "size": request.page_size,
+        "timeout": f"{request.timeout_ms}ms",
         "track_total_hits": True if request.exact_total else 10_000,
         "_source": _SOURCE_FIELDS,
         "sort": [
@@ -295,10 +248,15 @@ def build_candidate_search_body(request: CandidateSearchRequest) -> dict[str, An
         },
     }
 
+    # A semantic-only search must not also send match_all/filter-only as a top-level
+    # query because top-level query and kNN clauses are combined as disjunctions.
+    if not has_semantic_query or has_lexical_query:
+        body["query"] = {"bool": bool_query} if bool_query else {"match_all": {}}
+
     if request.search_after is not None:
         body["search_after"] = request.search_after
 
-    if request.semantic_query_vector is not None:
+    if has_semantic_query:
         knn: dict[str, Any] = {
             "field": "profile_embedding",
             "query_vector": request.semantic_query_vector,
@@ -306,22 +264,105 @@ def build_candidate_search_body(request: CandidateSearchRequest) -> dict[str, An
             "num_candidates": max(request.page_size * 50, 1000),
             "boost": request.semantic_weight,
         }
-        if bool_query.get("filter") or bool_query.get("must_not"):
-            knn_filter: dict[str, Any] = {}
-            if bool_query.get("filter"):
-                knn_filter["filter"] = bool_query["filter"]
-            if bool_query.get("must_not"):
-                knn_filter["must_not"] = bool_query["must_not"]
-            knn["filter"] = {"bool": knn_filter}
+        knn_filter = _knn_filter(bool_query)
+        if knn_filter is not None:
+            knn["filter"] = knn_filter
         body["knn"] = knn
 
-    if request.include_facets:
-        body["aggs"] = {
-            name: {"terms": {"field": field, "size": request.facet_size, "shard_size": request.facet_size * 3}}
-            for name, field in _FACET_FIELDS.items()
-        }
+    # Hybrid facets are executed separately by CandidateSearchService so counts are
+    # based on hard filters and the lexical query rather than an approximate kNN set.
+    if request.include_facets and not has_semantic_query:
+        body["aggs"] = _facet_aggregations(request.facet_size)
 
     return body
+
+
+def build_candidate_facet_body(request: CandidateSearchRequest) -> dict[str, Any]:
+    facet_request = request.model_copy(
+        update={
+            "semantic_query_vector": None,
+            "include_facets": True,
+            "search_after": None,
+            "page_size": 1,
+        }
+    )
+    body = build_candidate_search_body(facet_request)
+    body["size"] = 0
+    body["track_total_hits"] = False
+    body.pop("_source", None)
+    body.pop("sort", None)
+    body.pop("highlight", None)
+    return body
+
+
+def _build_bool_query(request: CandidateSearchRequest) -> dict[str, list[dict[str, Any]]]:
+    bool_query: dict[str, list[dict[str, Any]]] = {
+        "must": [],
+        "filter": [],
+        "must_not": [],
+    }
+
+    if request.query and request.query.strip():
+        bool_query["must"].append(
+            {
+                "multi_match": {
+                    "query": request.query.strip(),
+                    "fields": [
+                        "current_title_names^6",
+                        "skill_names^5",
+                        "headline^4",
+                        "current_company_names^3",
+                        "previous_title_names^2",
+                        "previous_company_names^2",
+                        "search_text",
+                        "summary",
+                    ],
+                    "type": "best_fields",
+                    "operator": "and",
+                    "tie_breaker": 0.2,
+                    "boost": request.lexical_weight,
+                }
+            }
+        )
+
+    for request_field, index_field in _SELECTION_FIELDS:
+        _apply_selection(bool_query, index_field, getattr(request, request_field))
+
+    for request_field, index_field in _RANGE_FIELDS:
+        range_filter = getattr(request, request_field)
+        if range_filter is not None:
+            bool_query["filter"].append(_range_clause(index_field, range_filter))
+
+    if request.geo_radius is not None:
+        bool_query["filter"].append(
+            {
+                "geo_distance": {
+                    "distance": f"{request.geo_radius.radius_miles}mi",
+                    "location": {
+                        "lat": request.geo_radius.latitude,
+                        "lon": request.geo_radius.longitude,
+                    },
+                }
+            }
+        )
+
+    return {key: value for key, value in bool_query.items() if value}
+
+
+def _knn_filter(bool_query: dict[str, list[dict[str, Any]]]) -> dict[str, Any] | None:
+    clauses: dict[str, Any] = {}
+    if bool_query.get("filter"):
+        clauses["filter"] = bool_query["filter"]
+    if bool_query.get("must_not"):
+        clauses["must_not"] = bool_query["must_not"]
+    return {"bool": clauses} if clauses else None
+
+
+def _facet_aggregations(facet_size: int) -> dict[str, Any]:
+    return {
+        name: {"terms": {"field": field, "size": facet_size, "shard_size": facet_size * 3}}
+        for name, field in _FACET_FIELDS.items()
+    }
 
 
 def _apply_selection(
@@ -351,9 +392,28 @@ def _selection_clause(field: str, values: list[str], selection: SelectionFilter)
         elif selection.match_mode == TextMatchMode.phrase:
             clauses.append({"match_phrase": {field: value}})
         elif selection.match_mode == TextMatchMode.prefix:
-            clauses.append({"prefix": {keyword_field: {"value": value.casefold(), "case_insensitive": True}}})
+            clauses.append(
+                {
+                    "prefix": {
+                        keyword_field: {
+                            "value": value.casefold(),
+                            "case_insensitive": True,
+                        }
+                    }
+                }
+            )
         else:
-            clauses.append({"match": {field: {"query": value, "fuzziness": "AUTO", "operator": "and"}}})
+            clauses.append(
+                {
+                    "match": {
+                        field: {
+                            "query": value,
+                            "fuzziness": "AUTO",
+                            "operator": "and",
+                        }
+                    }
+                }
+            )
 
     if selection.operator == BooleanOperator.and_:
         return {"bool": {"must": clauses}}
@@ -385,34 +445,50 @@ class CandidateSearchService:
 
     def search(self, request: CandidateSearchRequest) -> CandidateSearchResponse:
         try:
-            raw_response = self.client.search(index=CANDIDATE_INDEX_ALIAS, **build_candidate_search_body(request))
+            hit_response = _response_body(
+                self.client.search(index=CANDIDATE_INDEX_ALIAS, **build_candidate_search_body(request))
+            )
+            facet_response: dict[str, Any] | None = None
+            if request.semantic_query_vector is not None and request.include_facets:
+                facet_response = _response_body(
+                    self.client.search(index=CANDIDATE_INDEX_ALIAS, **build_candidate_facet_body(request))
+                )
         except Exception as exc:
             raise RuntimeError("Candidate search is temporarily unavailable") from exc
 
-        response = raw_response.body if hasattr(raw_response, "body") else raw_response
-        hits_section = response.get("hits", {})
+        hits_section = hit_response.get("hits", {})
         raw_hits = hits_section.get("hits", [])
-        total_section = hits_section.get("total", {})
-        if isinstance(total_section, int):
-            total = total_section
-            total_relation = "eq"
-        else:
-            total = int(total_section.get("value", 0))
-            total_relation = str(total_section.get("relation", "eq"))
-
+        total, total_relation = _parse_total(hits_section.get("total", {}))
         hits = [_parse_hit(hit) for hit in raw_hits]
-        facets = _parse_facets(response.get("aggregations", {}))
+
+        facet_source = facet_response if facet_response is not None else hit_response
+        facets = _parse_facets(facet_source.get("aggregations", {}))
         next_search_after = hits[-1].sort if hits and len(hits) == request.page_size else None
 
         return CandidateSearchResponse(
-            took_ms=int(response.get("took", 0)),
-            timed_out=bool(response.get("timed_out", False)),
+            took_ms=int(hit_response.get("took", 0)),
+            facet_took_ms=int(facet_response.get("took", 0)) if facet_response is not None else None,
+            timed_out=bool(hit_response.get("timed_out", False))
+            or bool(facet_response and facet_response.get("timed_out", False)),
             total=total,
             total_relation=total_relation,
             hits=hits,
             facets=facets,
             next_search_after=next_search_after,
         )
+
+
+def _response_body(response: Any) -> dict[str, Any]:
+    body = response.body if hasattr(response, "body") else response
+    return body if isinstance(body, dict) else dict(body)
+
+
+def _parse_total(total_section: Any) -> tuple[int, str]:
+    if isinstance(total_section, int):
+        return total_section, "eq"
+    if isinstance(total_section, dict):
+        return int(total_section.get("value", 0)), str(total_section.get("relation", "eq"))
+    return 0, "eq"
 
 
 def _parse_hit(hit: dict[str, Any]) -> CandidateSearchHit:
@@ -440,7 +516,10 @@ def _parse_facets(aggregations: dict[str, Any]) -> dict[str, list[FacetBucket]]:
     for name, aggregation in aggregations.items():
         buckets = aggregation.get("buckets", []) if isinstance(aggregation, dict) else []
         facets[name] = [
-            FacetBucket(key=str(bucket.get("key_as_string", bucket.get("key", ""))), count=int(bucket.get("doc_count", 0)))
+            FacetBucket(
+                key=str(bucket.get("key_as_string", bucket.get("key", ""))),
+                count=int(bucket.get("doc_count", 0)),
+            )
             for bucket in buckets
         ]
     return facets
