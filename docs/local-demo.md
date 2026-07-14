@@ -1,8 +1,27 @@
-# Local demo startup
+# Local demos and POCs
 
-Use the local demo workflow when you want the full SkillRadar stack running with sample jobs, dashboard data, recommendations, and the Elasticsearch job index populated.
+SkillRadar currently has two local demonstration workflows:
 
-## Start the full local demo
+1. **Job intelligence demo** — sample jobs, dashboard data, resume analysis, recommendations, and the `jobs-v1` Elasticsearch index.
+2. **Recruiter people-search POC** — synthetic candidate profiles, the `candidate-profiles-v1` index, recruiter filters, facets, geo/range search, and `search_after` pagination.
+
+## Choose the workflow
+
+Run the job intelligence demo:
+
+```bash
+make demo
+```
+
+Run the recruiter people-search POC:
+
+```bash
+make people-search-poc
+```
+
+For the complete people-search walkthrough, request examples, limitations, and acceptance checklist, see [`people-search-poc-start.md`](people-search-poc-start.md).
+
+## Start the full job intelligence demo
 
 ```bash
 make demo
@@ -22,6 +41,31 @@ When it passes, open:
 - Web: <http://localhost:3000>
 - API docs: <http://localhost:8000/docs>
 - Elasticsearch: <http://localhost:9201>
+
+## Start the recruiter people-search POC
+
+```bash
+make people-search-poc
+```
+
+`make people-search-poc` runs `scripts/start-people-search-poc.sh`, which:
+
+1. Starts the same local Docker Compose stack.
+2. Waits for FastAPI and Elasticsearch.
+3. Verifies `GET /people-search/capabilities`.
+4. Verifies `candidate-profiles-v1` and the `candidate-profiles` alias.
+5. Indexes four synthetic candidate profiles.
+6. Calls `POST /people-search/query` with lexical, skill, country, experience, and facet requirements.
+7. Confirms expected candidates and skill facet buckets are returned.
+
+Useful endpoints:
+
+- Capabilities: <http://localhost:8000/people-search/capabilities>
+- Search API: `POST http://localhost:8000/people-search/query`
+- API docs: <http://localhost:8000/docs>
+- Candidate alias: <http://localhost:9201/_alias/candidate-profiles>
+
+The POC validates the current Phase 0 search foundation. It does not validate production ingestion, authentication, tenant isolation, deletion propagation, 200-million-profile scale, or production semantic relevance.
 
 ## Seed sample jobs
 
@@ -63,10 +107,34 @@ curl http://localhost:8000/jobs
 
 You should see the sample jobs, each with `status` set to `open`.
 
+## Verify people search manually
+
+After running `make people-search-poc`:
+
+```bash
+curl -s -X POST http://localhost:8000/people-search/query \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "skills": {
+      "include": ["Elasticsearch"],
+      "operator": "and",
+      "match_mode": "exact"
+    },
+    "countries": {
+      "include": ["UK"],
+      "operator": "or",
+      "match_mode": "exact"
+    },
+    "include_facets": true
+  }' | python3 -m json.tool
+```
+
+Expected results include synthetic profiles `candidate-poc-001` and `candidate-poc-002`, plus skill facet buckets.
+
 ## Verify recommendations
 
 1. Open <http://localhost:3000/resume>.
-2. Upload a resume file.
+2. Upload a safe synthetic resume file.
 3. SkillRadar analyses the resume and requests job recommendations from the seeded open jobs.
 
 If no open jobs are loaded, the resume page shows an empty state with a link to `/jobs` and instructions to run `make seed-api` or `make demo` before analysing again.
@@ -87,12 +155,15 @@ FLEET_INSECURE=true
 ## Troubleshooting
 
 - If the dashboard has no jobs, run `make seed-api`.
+- If the people-search POC fails before indexing, check `docker compose logs api` and `docker compose logs elasticsearch`.
+- If the candidate alias is missing, restart the API with `docker compose restart api` so the startup hook can recreate the local index and alias.
+- If exact candidate filters return no matches, confirm the denormalized fields such as `skill_names`, `current_company_names`, `current_title_names`, `country`, and `city` are populated.
 - If `make demo` reports false failures for seeding, `/jobs`, or dashboard stats even though API responses show jobs, check that `python3` is installed for the script's JSON validation.
-- To force the Python executable used by the demo JSON checks, run `PYTHON_BIN=python3 make demo`.
+- To force the Python executable used by either demo script, run `PYTHON_BIN=python3 make demo` or `PYTHON_BIN=python3 make people-search-poc`.
 - If seed fails from the host, use `docker compose exec api python -m app.scripts.seed`.
 - Host Elasticsearch is `http://localhost:9201`.
 - Container Elasticsearch is `http://elasticsearch:9201`.
 - `API_INTERNAL_URL` must be `http://api:8000` in Docker.
 - `NEXT_PUBLIC_API_URL` must be `http://localhost:8000` for browser calls.
 - Do not change the API container Elasticsearch URL to `localhost:9201`; keep Docker-internal Elasticsearch as `http://elasticsearch:9201`.
-- If Elasticsearch is running but the API cannot index jobs, check that `docker-compose.yml` sets `http.port: 9201`, `ports` is `"9201:9201"`, `ELASTICSEARCH_URL` is `http://elasticsearch:9201`, and host `curl` commands use `http://localhost:9201`.
+- If Elasticsearch is running but the API cannot index, check that `docker-compose.yml` sets `http.port: 9201`, `ports` is `"9201:9201"`, `ELASTICSEARCH_URL` is `http://elasticsearch:9201`, and host `curl` commands use `http://localhost:9201`.

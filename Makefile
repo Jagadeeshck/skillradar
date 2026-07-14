@@ -1,9 +1,10 @@
-.PHONY: help dev dev-observability demo demo-traffic down api web seed seed-api test lint format logs-api logs-web logs-elasticsearch logs-agent ps smoke-test check-apm-data web-typecheck web-build
+.PHONY: help dev dev-observability demo people-search-poc demo-traffic down api web seed seed-api test lint format logs-api logs-web logs-elasticsearch logs-agent ps smoke-test check-apm-data web-typecheck web-build
 
 help:
 	@echo "SkillRadar local commands"
 	@echo "  make dev     Start local Docker Compose stack"
-	@echo "  make demo    Start Docker services, seed data, and verify local demo"
+	@echo "  make demo    Start Docker services, seed job data, and verify the local job demo"
+	@echo "  make people-search-poc Start services, seed synthetic candidates, and verify recruiter search"
 	@echo "  make dev-observability Start stack with optional Elastic Agent overlay"
 	@echo "  make logs-api Follow API container logs"
 	@echo "  make logs-web Follow web container logs"
@@ -26,6 +27,9 @@ dev:
 
 demo:
 	./scripts/start-local-demo.sh
+
+people-search-poc:
+	bash ./scripts/start-people-search-poc.sh
 
 demo-traffic:
 	./scripts/generate-observability-demo-traffic.sh

@@ -17,6 +17,7 @@ Job search is noisy. Search portals often optimize for keywords rather than actu
 - Next.js dashboard with shadcn/ui-style components, Tailwind CSS, a jobs table layout ready for TanStack Table, and dashboard cards ready for Recharts visualizations.
 - PostgreSQL, Redis, and Elasticsearch local development services through Docker Compose.
 - Recruiter people-search API foundation with a dedicated candidate index, include/exclude Boolean filters, facets, geo/range filtering, hybrid vector input, and `search_after` pagination.
+- A repeatable local people-search POC using synthetic candidate records and recruiter-style verification queries.
 
 ## Architecture
 
@@ -27,12 +28,15 @@ services/ingestion       Legacy parser scaffolding for future extraction
 services/classifier      Rule-based classifier and future LLM/matching interfaces
 packages/shared          Shared contracts and constants placeholder
 infra/docker             Local Dockerfiles
-docs                     Product, architecture, observability, and scale notes
+docs                     Product, architecture, observability, POC, and scale notes
 ```
 
 The API stores structured job, company, skill, resume, recommendation, and ingestion run records in PostgreSQL. Ingestion runs can fetch public ATS feeds, normalize jobs, apply the existing classifier, and best-effort index into Elasticsearch. Redis is available for future Celery queues.
 
-People search is a separate bounded search domain. The local API exposes `POST /people-search/query` and creates a versioned `candidate-profiles-v1` index behind the `candidate-profiles` alias. See [`docs/people-search-platform.md`](docs/people-search-platform.md) for the proposed 200-million-profile architecture, benchmark programme, privacy controls, and phased delivery plan.
+People search is a separate bounded search domain. The local API exposes `POST /people-search/query` and creates a versioned `candidate-profiles-v1` index behind the `candidate-profiles` alias. See:
+
+- [`docs/people-search-platform.md`](docs/people-search-platform.md) for the proposed 200-million-profile architecture, benchmark programme, privacy controls, and phased delivery plan;
+- [`docs/people-search-poc-start.md`](docs/people-search-poc-start.md) for the current local Phase 0 POC startup and validation guide.
 
 ## Local development
 
@@ -50,22 +54,59 @@ People search is a separate bounded search domain. The local API exposes `POST /
 
 3. Open the apps:
 
-   - Web: http://localhost:3000
-   - API health: http://localhost:8000/health
-   - API docs: http://localhost:8000/docs
+   - Web: <http://localhost:3000>
+   - API health: <http://localhost:8000/health>
+   - API docs: <http://localhost:8000/docs>
+
+## Choose a local demo workflow
+
+### Job intelligence demo
+
+Start the stack, seed sample jobs, and verify the existing job-search and dashboard workflow:
+
+```bash
+make demo
+```
+
+See [`docs/local-demo.md`](docs/local-demo.md) for resume analysis, job recommendations, dashboard checks, and observability options.
+
+### Recruiter people-search POC
+
+Start the stack, create the candidate index and alias, load four synthetic candidate profiles, and verify recruiter search and facets:
+
+```bash
+make people-search-poc
+```
+
+See [`docs/people-search-poc-start.md`](docs/people-search-poc-start.md) for exact filter, geo-radius, pagination, troubleshooting, and POC acceptance checks.
+
+The local POC validates the Phase 0 API and mapping foundation only. It does not claim production readiness, 200-million-profile capacity, licensed profile ingestion, tenant isolation, or proven semantic relevance.
 
 Useful commands:
 
 ```bash
-make api      # Run FastAPI locally
-make web      # Run Next.js locally
-make down     # Stop Docker Compose
-make test     # Run backend tests
+make api               # Run FastAPI locally
+make web               # Run Next.js locally
+make demo              # Start and verify the job-intelligence demo
+make people-search-poc # Start and verify the recruiter people-search POC
+make down              # Stop Docker Compose
+make test              # Run backend tests
 ```
+
+## Documentation map
+
+- [`docs/architecture.md`](docs/architecture.md): current system boundaries and data flows.
+- [`docs/local-demo.md`](docs/local-demo.md): local job demo and high-level POC choices.
+- [`docs/people-search-poc-start.md`](docs/people-search-poc-start.md): hands-on recruiter-search POC guide.
+- [`docs/people-search-platform.md`](docs/people-search-platform.md): target production architecture and scale roadmap.
+- [`docs/testing.md`](docs/testing.md): backend, frontend, smoke, Elasticsearch, and people-search checks.
+- [`docs/demo-checklist.md`](docs/demo-checklist.md): safe demo capture checklist.
 
 ## Compliance note
 
 SkillRadar job-source and candidate-source integrations must respect source terms of service, robots policies, contracts, consent requirements, and applicable law. The MVP does not directly scrape restricted job boards or profile platforms such as Indeed, Glassdoor, Dice, or LinkedIn. Those sources require API access, partnerships, user-provided exports, licensed data, or another explicit terms-compliant integration path. See `docs/job-feed-ingestion.md` for supported public job feeds.
+
+The people-search POC uses only synthetic candidate records. Do not replace them with real resumes or profile data unless the data is authorised for that environment and the required security and retention controls are present.
 
 ## Data privacy note
 
