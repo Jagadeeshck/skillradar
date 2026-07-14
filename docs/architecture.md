@@ -1,6 +1,6 @@
 # Architecture Overview
 
-SkillRadar is an initial monorepo with separate frontend, API, ingestion, and classifier workspaces. It now defines two bounded search domains: job intelligence and recruiter people intelligence.
+SkillRadar is an initial monorepo with separate frontend, API, ingestion, and classifier workspaces. It defines two bounded search domains: job intelligence and recruiter people intelligence.
 
 ## Components
 
@@ -32,4 +32,22 @@ SkillRadar is an initial monorepo with separate frontend, API, ingestion, and cl
 6. `POST /people-search/query` applies server-side authorization, hard recruiter filters, lexical/vector retrieval, facets, and deterministic pagination.
 7. Search and relevance telemetry feed benchmark and judgement-set workflows without logging raw resumes or unnecessary PII.
 
-The current repository implements only the Phase 0 contracts and local candidate-index foundation. Production ingestion, authorization, deletion propagation, labelled relevance evaluation, and 200-million-document capacity validation remain explicit roadmap work. See `docs/people-search-platform.md`.
+## Current local Phase 0 flow
+
+The repository currently implements the search-serving foundation rather than the complete target ingestion flow:
+
+1. FastAPI startup creates `candidate-profiles-v1` and the `candidate-profiles` alias on a best-effort basis.
+2. `GET /people-search/capabilities` exposes the supported search contract and current production-status boundary.
+3. `POST /people-search/query` validates recruiter filters and constructs Elasticsearch lexical, geo, range, facet, and optional vector requests.
+4. Hybrid searches use a separate filtered facet request so approximate kNN retrieval does not distort facet counts.
+5. `scripts/start-people-search-poc.sh` loads synthetic candidate projections directly into the local physical index and verifies search through the API alias.
+
+Run the local flow with:
+
+```bash
+make people-search-poc
+```
+
+See [`people-search-poc-start.md`](people-search-poc-start.md) for the executable POC guide and [`people-search-platform.md`](people-search-platform.md) for the target 200-million-profile architecture.
+
+Production ingestion, authorization, deletion propagation, labelled relevance evaluation, embedding generation, high availability, and capacity validation remain explicit roadmap work.
