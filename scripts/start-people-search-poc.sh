@@ -115,7 +115,7 @@ printf 'PASS Indexed four synthetic candidate profiles\n'
 search_response="$(curl -sS -X POST "$API_URL/people-search/query" \
   -H 'Content-Type: application/json' \
   -d '{
-    "query": "elasticsearch platform",
+    "query": "elasticsearch",
     "skills": {
       "include": ["Elasticsearch"],
       "operator": "and",
