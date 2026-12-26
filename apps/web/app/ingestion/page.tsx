@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { RoleGuard } from "@/components/auth/role-guard";
 import { trackEvent } from "@/lib/telemetry";
 import { createIngestionRun, getIngestionRuns, type IngestionRun, type IngestionRunCreatePayload } from "@/lib/api";
 
@@ -42,6 +43,14 @@ const pocFlows: PocFlow[] = [
 ];
 
 export default function IngestionPage() {
+  return (
+    <RoleGuard role="admin">
+      <IngestionRuns />
+    </RoleGuard>
+  );
+}
+
+function IngestionRuns() {
   const [runs, setRuns] = useState<IngestionRun[]>([]);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [runningKey, setRunningKey] = useState<string | null>(null);

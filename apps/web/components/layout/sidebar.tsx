@@ -17,11 +17,11 @@ const icons: Record<NavIcon, LucideIcon> = {
 
 export function Sidebar() {
   const { session, role, loading, signOut } = useAuth();
-  const items = navFor(role, Boolean(session));
+  const items = navFor(role);
   const itemClass = "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-700";
   return (
     <aside className="hidden min-h-screen w-64 border-r bg-white px-5 py-6 lg:block">
-      <Link href={role === "recruiter" ? "/jobs" : "/dashboard"} className="text-xl font-bold tracking-tight text-primary">SkillRadar</Link>
+      <Link href={role === "recruiter" || role === "admin" ? "/jobs" : "/dashboard"} className="text-xl font-bold tracking-tight text-primary">SkillRadar</Link>
       <nav className="mt-8 space-y-2">
         {items.map((item) => {
           const Icon = icons[item.icon];

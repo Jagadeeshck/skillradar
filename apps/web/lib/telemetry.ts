@@ -1,3 +1,5 @@
+import { getBrowserAccessToken } from "@/lib/supabase/client";
+
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 const SESSION_KEY = "skillradar.anonymous_session_id";
 
@@ -41,9 +43,12 @@ export async function trackEvent(eventName: TelemetryEventName, attributes: Safe
   if (typeof window === "undefined") return;
   const safeAttributes = sanitizeAttributes(attributes);
   try {
+    // The endpoint needs a registered user: skip silently when signed out.
+    const token = await getBrowserAccessToken();
+    if (!token) return;
     await fetch(`${API_URL}/telemetry/events`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
       body: JSON.stringify({
         event_name: eventName,
         timestamp: new Date().toISOString(),

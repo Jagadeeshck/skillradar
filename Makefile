@@ -1,4 +1,4 @@
-.PHONY: help dev dev-observability demo people-search-poc demo-traffic down api web seed seed-api test lint format logs-api logs-web logs-elasticsearch logs-agent ps smoke-test check-apm-data web-typecheck web-build gen-api supabase-up supabase-down supabase-status ollama-pull mobile
+.PHONY: help dev dev-observability demo people-search-poc demo-traffic down api web seed seed-api grant-role test lint format logs-api logs-web logs-elasticsearch logs-agent ps smoke-test check-apm-data web-typecheck web-build gen-api supabase-up supabase-down supabase-status ollama-pull mobile
 
 help:
 	@echo "SkillRadar local commands"
@@ -14,7 +14,8 @@ help:
 	@echo "  make api     Run FastAPI locally from services/api"
 	@echo "  make web     Run Next.js locally from apps/web"
 	@echo "  make seed    Seed 10 realistic sample jobs inside the API container"
-	@echo "  make seed-api Seed sample jobs via the running API"
+	@echo "  make seed-api Seed sample jobs (the API route is admin-only, so this runs the seed script)"
+	@echo "  make grant-role USER_ID=<uuid> ROLE=<job_seeker|recruiter|admin> Set a user's role"
 	@echo "  make test    Run backend tests"
 	@echo "  make smoke-test Run local API/Elasticsearch smoke checks"
 	@echo "  make check-apm-data Verify APM transactions/spans in DataObs Elasticsearch"
@@ -55,8 +56,10 @@ web:
 seed:
 	docker compose exec api python -m app.scripts.seed
 
-seed-api:
-	curl -X POST http://localhost:8000/seed
+seed-api: seed
+
+grant-role:
+	docker compose exec api python -m app.scripts.grant_role $(USER_ID) $(ROLE)
 
 test:
 	cd services/api && python -m pytest

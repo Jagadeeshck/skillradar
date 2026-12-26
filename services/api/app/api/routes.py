@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session, joinedload
 
 from app.core.apm import capture_span, set_transaction_name
 from app.services.apm_observability import capture_observed_span, record_exception, stable_hash
-from app.core.auth import require_user
+from app.core.auth import require_role, require_user
 from app.core.config import settings
 from app.db.session import get_db
 from app.models import Company, IngestionRun, Job, JobRecommendation, JobSkill, JobSource, ResumeProfile, Skill, User
@@ -90,7 +90,7 @@ def health() -> dict[str, str]:
     return {"status": "ok", "service": "skillradar-api"}
 
 
-@router.get("/observability/apm/status", response_model=ApmStatusResponse)
+@router.get("/observability/apm/status", response_model=ApmStatusResponse, dependencies=[Depends(require_role("admin"))])
 def apm_status() -> ApmStatusResponse:
     set_transaction_name("skillradar.observability.apm.status")
     can_reach = False
@@ -113,7 +113,7 @@ def apm_status() -> ApmStatusResponse:
     )
 
 
-@router.post("/observability/apm/test-transaction", response_model=ApmTestTransactionResponse)
+@router.post("/observability/apm/test-transaction", response_model=ApmTestTransactionResponse, dependencies=[Depends(require_role("admin"))])
 def apm_test_transaction(db: Session = Depends(get_db)) -> ApmTestTransactionResponse:
     set_transaction_name("skillradar.apm.test_transaction")
     postgres_status = "ok"
@@ -187,7 +187,7 @@ def apm_test_transaction(db: Session = Depends(get_db)) -> ApmTestTransactionRes
 
 
 @router.post("/telemetry/events", response_model=TelemetryEventResponse)
-def record_frontend_event(payload: TelemetryEventPayload) -> TelemetryEventResponse:
+def record_frontend_event(payload: TelemetryEventPayload, user: User = Depends(require_user)) -> TelemetryEventResponse:
     set_transaction_name("skillradar.frontend.telemetry")
     if not validate_frontend_event_name(payload.event_name):
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Unsupported telemetry event name")
@@ -195,7 +195,7 @@ def record_frontend_event(payload: TelemetryEventPayload) -> TelemetryEventRespo
         event_name=payload.event_name,
         timestamp=payload.timestamp,
         session_id=payload.session_id,
-        user_id=payload.user_id,
+        user_id=stable_hash(user.id),
         page=payload.page,
         attributes=payload.attributes,
     )
@@ -251,7 +251,7 @@ def get_job(job_id: int, db: Session = Depends(get_db)) -> Job:
     return job
 
 
-@router.post("/jobs", response_model=JobRead, status_code=status.HTTP_201_CREATED)
+@router.post("/jobs", response_model=JobRead, status_code=status.HTTP_201_CREATED, dependencies=[Depends(require_role("admin"))])
 def create_job(payload: JobCreate, db: Session = Depends(get_db)) -> Job:
     set_transaction_name("skillradar.jobs.create")
     job_data = payload.model_dump(exclude={"company_name"})
@@ -274,7 +274,7 @@ def create_job(payload: JobCreate, db: Session = Depends(get_db)) -> Job:
     return job
 
 
-@router.post("/jobs/{job_id}/classify", response_model=JobClassificationResponse)
+@router.post("/jobs/{job_id}/classify", response_model=JobClassificationResponse, dependencies=[Depends(require_role("admin"))])
 def classify_existing_job(job_id: int, db: Session = Depends(get_db)) -> JobClassificationResponse:
     set_transaction_name("skillradar.jobs.classify")
     job = _get_job_or_404(db, job_id)
@@ -294,7 +294,7 @@ def classify_existing_job(job_id: int, db: Session = Depends(get_db)) -> JobClas
     return JobClassificationResponse(job=job)
 
 
-@router.post("/seed", response_model=list[JobRead], status_code=status.HTTP_201_CREATED)
+@router.post("/seed", response_model=list[JobRead], status_code=status.HTTP_201_CREATED, dependencies=[Depends(require_role("admin"))])
 def seed_jobs(db: Session = Depends(get_db)) -> list[Job]:
     set_transaction_name("skillradar.seed")
     seeded_jobs: list[Job] = []
@@ -332,12 +332,12 @@ def seed_jobs(db: Session = Depends(get_db)) -> list[Job]:
     return indexed_jobs
 
 
-@router.get("/sources", response_model=list[JobSourceRead])
+@router.get("/sources", response_model=list[JobSourceRead], dependencies=[Depends(require_role("admin"))])
 def list_sources(db: Session = Depends(get_db)) -> list[JobSource]:
     return db.query(JobSource).order_by(JobSource.name.asc()).limit(250).all()
 
 
-@router.post("/sources", response_model=JobSourceRead, status_code=status.HTTP_201_CREATED)
+@router.post("/sources", response_model=JobSourceRead, status_code=status.HTTP_201_CREATED, dependencies=[Depends(require_role("admin"))])
 def create_source(payload: JobSourceCreate, db: Session = Depends(get_db)) -> JobSource:
     source = JobSource(**payload.model_dump())
     db.add(source)
@@ -347,7 +347,7 @@ def create_source(payload: JobSourceCreate, db: Session = Depends(get_db)) -> Jo
     return source
 
 
-@router.get("/sources/{source_id}", response_model=JobSourceRead)
+@router.get("/sources/{source_id}", response_model=JobSourceRead, dependencies=[Depends(require_role("admin"))])
 def get_source(source_id: int, db: Session = Depends(get_db)) -> JobSource:
     source = db.get(JobSource, source_id)
     if source is None:
@@ -355,7 +355,7 @@ def get_source(source_id: int, db: Session = Depends(get_db)) -> JobSource:
     return source
 
 
-@router.post("/sources/{source_id}/run", response_model=IngestionRunRead, status_code=status.HTTP_201_CREATED)
+@router.post("/sources/{source_id}/run", response_model=IngestionRunRead, status_code=status.HTTP_201_CREATED, dependencies=[Depends(require_role("admin"))])
 def run_source(source_id: int, db: Session = Depends(get_db)) -> IngestionRun:
     source = db.get(JobSource, source_id)
     if source is None:
@@ -367,7 +367,7 @@ def run_source(source_id: int, db: Session = Depends(get_db)) -> IngestionRun:
     return run_ingestion(db, source.provider, config)
 
 
-@router.post("/ingestion/runs/global-banks-poc", response_model=IngestionRunRead, status_code=status.HTTP_201_CREATED)
+@router.post("/ingestion/runs/global-banks-poc", response_model=IngestionRunRead, status_code=status.HTTP_201_CREATED, dependencies=[Depends(require_role("admin"))])
 def run_global_banks_poc(db: Session = Depends(get_db)) -> IngestionRun:
     set_transaction_name("skillradar.ingestion.run")
     seed_global_banks_sources(db)
@@ -377,7 +377,7 @@ def run_global_banks_poc(db: Session = Depends(get_db)) -> IngestionRun:
     return run
 
 
-@router.post("/ingestion/runs/mock-linkedin", response_model=IngestionRunRead, status_code=status.HTTP_201_CREATED)
+@router.post("/ingestion/runs/mock-linkedin", response_model=IngestionRunRead, status_code=status.HTTP_201_CREATED, dependencies=[Depends(require_role("admin"))])
 def run_mock_linkedin(db: Session = Depends(get_db)) -> IngestionRun:
     set_transaction_name("skillradar.ingestion.run")
     run = run_ingestion(db, "mock_linkedin", {"provider": "mock_linkedin", "mode": "mock", "limit": 10})
@@ -386,7 +386,7 @@ def run_mock_linkedin(db: Session = Depends(get_db)) -> IngestionRun:
     return run
 
 
-@router.post("/ingestion/runs/mock-indeed", response_model=IngestionRunRead, status_code=status.HTTP_201_CREATED)
+@router.post("/ingestion/runs/mock-indeed", response_model=IngestionRunRead, status_code=status.HTTP_201_CREATED, dependencies=[Depends(require_role("admin"))])
 def run_mock_indeed(db: Session = Depends(get_db)) -> IngestionRun:
     set_transaction_name("skillradar.ingestion.run")
     run = run_ingestion(db, "mock_indeed", {"provider": "mock_indeed", "mode": "mock", "limit": 10})
@@ -395,19 +395,19 @@ def run_mock_indeed(db: Session = Depends(get_db)) -> IngestionRun:
     return run
 
 
-@router.post("/ingestion/runs", response_model=IngestionRunRead, status_code=status.HTTP_201_CREATED)
+@router.post("/ingestion/runs", response_model=IngestionRunRead, status_code=status.HTTP_201_CREATED, dependencies=[Depends(require_role("admin"))])
 def create_ingestion_run(payload: IngestionRunCreate, db: Session = Depends(get_db)) -> IngestionRun:
     set_transaction_name("skillradar.ingestion.run")
     return run_ingestion(db, payload.source, payload.config)
 
 
-@router.get("/ingestion/runs", response_model=list[IngestionRunRead])
+@router.get("/ingestion/runs", response_model=list[IngestionRunRead], dependencies=[Depends(require_role("admin"))])
 def list_ingestion_runs(db: Session = Depends(get_db)) -> list[IngestionRun]:
     set_transaction_name("skillradar.ingestion.list_runs")
     return db.query(IngestionRun).order_by(IngestionRun.started_at.desc(), IngestionRun.id.desc()).limit(50).all()
 
 
-@router.get("/ingestion/runs/{run_id}", response_model=IngestionRunRead)
+@router.get("/ingestion/runs/{run_id}", response_model=IngestionRunRead, dependencies=[Depends(require_role("admin"))])
 def get_ingestion_run(run_id: int, db: Session = Depends(get_db)) -> IngestionRun:
     run = db.get(IngestionRun, run_id)
     if run is None:

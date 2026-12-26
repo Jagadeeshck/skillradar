@@ -1,4 +1,4 @@
-import { ApiError, type UserRole } from "@skillradar/shared";
+import { ApiError, type SignupRole } from "@skillradar/shared";
 import { useState } from "react";
 import { SafeAreaView, ScrollView, Text } from "react-native";
 import { RolePicker } from "../src/components/role-picker";
@@ -9,7 +9,7 @@ import { useSession } from "../src/providers/session";
 /** Shown when a signed-in user has no role yet (for example after email confirmation). */
 export default function Register() {
   const { refreshProfile, signOut } = useSession();
-  const [role, setRole] = useState<UserRole>("job_seeker");
+  const [role, setRole] = useState<SignupRole>("job_seeker");
   const [displayName, setDisplayName] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);

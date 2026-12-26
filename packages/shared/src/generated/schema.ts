@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/admin/users/{user_id}/role": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Set User Role */
+        post: operations["set_user_role_admin_users__user_id__role_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/companies": {
         parameters: {
             query?: never;
@@ -1084,6 +1101,14 @@ export interface components {
             /** Years Experience */
             years_experience?: number | null;
         };
+        /** RoleUpdate */
+        RoleUpdate: {
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "job_seeker" | "recruiter" | "admin";
+        };
         /** SelectionFilter */
         SelectionFilter: {
             /** Exclude */
@@ -1161,7 +1186,7 @@ export interface components {
              * Role
              * @enum {string}
              */
-            role: "job_seeker" | "recruiter";
+            role: "job_seeker" | "recruiter" | "admin";
         };
         /** ValidationError */
         ValidationError: {
@@ -1185,6 +1210,41 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    set_user_role_admin_users__user_id__role_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoleUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_companies_companies_get: {
         parameters: {
             query?: never;

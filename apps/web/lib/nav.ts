@@ -1,4 +1,4 @@
-export type Role = "job_seeker" | "recruiter";
+export type Role = "job_seeker" | "recruiter" | "admin";
 export type NavIcon = "dashboard" | "jobs" | "companies" | "resume" | "profile" | "ingestion" | "candidates";
 export type NavItem = { href: string; label: string; icon: NavIcon; disabled?: boolean };
 
@@ -9,8 +9,8 @@ export function isProtectedPath(pathname: string): boolean {
   return PROTECTED_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`));
 }
 
-// role === null means anonymous; role === undefined is not used. Ingestion is shown to any signed-in user.
-export function navFor(role: Role | null, authenticated = role !== null): NavItem[] {
+// role === null means anonymous; role === undefined is not used. Ingestion is shown to admins only.
+export function navFor(role: Role | null): NavItem[] {
   const jobs: NavItem = { href: "/jobs", label: "Jobs", icon: "jobs" };
   const companies: NavItem = { href: "/companies", label: "Companies", icon: "companies" };
   const profile: NavItem = { href: "/profile", label: "Profile", icon: "profile" };
@@ -20,8 +20,10 @@ export function navFor(role: Role | null, authenticated = role !== null): NavIte
     items = [{ href: "/dashboard", label: "Dashboard", icon: "dashboard" }, jobs, companies, { href: "/resume", label: "Resume", icon: "resume" }, profile];
   } else if (role === "recruiter") {
     items = [jobs, companies, profile, { href: "#", label: "Candidate search (coming soon)", icon: "candidates", disabled: true }];
+  } else if (role === "admin") {
+    items = [ingestion, jobs, companies, profile];
   } else {
     items = [{ href: "/dashboard", label: "Dashboard", icon: "dashboard" }, jobs, companies];
   }
-  return authenticated ? [...items, ingestion] : items;
+  return items;
 }

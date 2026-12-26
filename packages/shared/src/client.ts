@@ -1,5 +1,7 @@
 import type {
   DashboardStats,
+  IngestionRunCreate,
+  IngestionRunRead,
   JobRead,
   JobRecommendationResponse,
   ResumeAnalyseResponse,
@@ -90,6 +92,18 @@ export function createApiClient(options: ApiClientOptions) {
     },
     registerMe(payload: UserCreate): Promise<UserRead> {
       return request<UserRead>("/me", jsonBody(payload));
+    },
+    /** Admin only. */
+    listIngestionRuns(): Promise<IngestionRunRead[]> {
+      return request<IngestionRunRead[]>("/ingestion/runs");
+    },
+    /** Admin only. */
+    createIngestionRun(payload: IngestionRunCreate): Promise<IngestionRunRead> {
+      return request<IngestionRunRead>("/ingestion/runs", jsonBody(payload));
+    },
+    /** Admin only. */
+    seedJobs(): Promise<JobRead[]> {
+      return request<JobRead[]>("/seed", { method: "POST" });
     },
     analyseResume(file: Blob | NativeFile): Promise<ResumeAnalyseResponse> {
       const formData = new FormData();

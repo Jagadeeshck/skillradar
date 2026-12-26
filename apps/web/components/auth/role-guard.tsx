@@ -9,7 +9,8 @@ export function RoleGuard({ role, children }: { role: Role; children: React.Reac
   if (auth.loading) return <p className="text-sm text-muted-foreground">Loading…</p>;
   if (!auth.session) return <p className="text-sm">Please <Link className="font-semibold text-primary hover:underline" href="/login">sign in</Link> to continue.</p>;
   if (auth.role !== role) {
-    return <p className="text-sm font-medium text-red-600">This page is only available to {role === "job_seeker" ? "job seekers" : "recruiters"}.</p>;
+    const who = role === "job_seeker" ? "job seekers" : role === "recruiter" ? "recruiters" : "administrators";
+    return <p className="text-sm font-medium text-red-600">This page is only available to {who}.</p>;
   }
   return <>{children}</>;
 }

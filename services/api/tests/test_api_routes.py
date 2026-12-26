@@ -3,8 +3,8 @@ from __future__ import annotations
 from fastapi.testclient import TestClient
 
 
-def test_post_jobs_creates_a_job(client: TestClient) -> None:
-    response = client.post(
+def test_post_jobs_creates_a_job(admin_client: TestClient) -> None:
+    response = admin_client.post(
         "/jobs",
         json={
             "company_name": "Acme Cloud",
@@ -23,8 +23,8 @@ def test_post_jobs_creates_a_job(client: TestClient) -> None:
     assert body["company"]["name"] == "Acme Cloud"
 
 
-def test_classify_job_extracts_skills_and_role_family(client: TestClient) -> None:
-    created = client.post(
+def test_classify_job_extracts_skills_and_role_family(admin_client: TestClient) -> None:
+    created = admin_client.post(
         "/jobs",
         json={
             "company_name": "Acme Search",
@@ -33,7 +33,7 @@ def test_classify_job_extracts_skills_and_role_family(client: TestClient) -> Non
         },
     ).json()
 
-    response = client.post(f"/jobs/{created['id']}/classify")
+    response = admin_client.post(f"/jobs/{created['id']}/classify")
 
     assert response.status_code == 200
     job = response.json()["job"]
@@ -151,22 +151,22 @@ def test_recommendations_returns_empty_message_when_no_open_jobs(client: TestCli
     assert body["message"] == "No open jobs are available yet. Seed or ingest jobs to generate recommendations."
 
 
-def test_seed_endpoint_creates_open_sample_jobs(client: TestClient) -> None:
-    response = client.post("/seed")
+def test_seed_endpoint_creates_open_sample_jobs(admin_client: TestClient) -> None:
+    response = admin_client.post("/seed")
 
     assert response.status_code == 201
     jobs = response.json()
     assert len(jobs) == 10
     assert {job["status"] for job in jobs} == {"open"}
 
-    listed = client.get("/jobs")
+    listed = admin_client.get("/jobs")
     assert listed.status_code == 200
     assert len(listed.json()) == 10
 
 
-def test_seed_endpoint_is_idempotent_by_company_and_title(client: TestClient) -> None:
-    first = client.post("/seed")
-    second = client.post("/seed")
+def test_seed_endpoint_is_idempotent_by_company_and_title(admin_client: TestClient) -> None:
+    first = admin_client.post("/seed")
+    second = admin_client.post("/seed")
 
     assert first.status_code == 201
     assert second.status_code == 201
@@ -176,18 +176,18 @@ def test_seed_endpoint_is_idempotent_by_company_and_title(client: TestClient) ->
     assert len(second_jobs) == 10
     assert {job["id"] for job in first_jobs} == {job["id"] for job in second_jobs}
 
-    listed = client.get("/jobs")
+    listed = admin_client.get("/jobs")
     assert listed.status_code == 200
     listed_jobs = listed.json()
     assert len(listed_jobs) == 10
     assert len({(job["company"]["name"], job["title"]) for job in listed_jobs}) == 10
 
 
-def test_recommendations_return_matches_after_seeding_sample_jobs(client: TestClient) -> None:
-    seed = client.post("/seed")
+def test_recommendations_return_matches_after_seeding_sample_jobs(admin_client: TestClient) -> None:
+    seed = admin_client.post("/seed")
     assert seed.status_code == 201
 
-    resume = client.post(
+    resume = admin_client.post(
         "/resume/analyse",
         files={
             "file": (
@@ -198,7 +198,7 @@ def test_recommendations_return_matches_after_seeding_sample_jobs(client: TestCl
         },
     ).json()
 
-    response = client.post("/recommendations/jobs", json={"resume_profile_id": resume["profile"]["id"], "limit": 5})
+    response = admin_client.post("/recommendations/jobs", json={"resume_profile_id": resume["profile"]["id"], "limit": 5})
 
     assert response.status_code == 200
     body = response.json()

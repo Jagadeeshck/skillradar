@@ -19,3 +19,8 @@ export function resolveSupabaseConfig(env: Env = process.env): { url: string; an
     anonKey: env.EXPO_PUBLIC_SUPABASE_ANON_KEY?.trim() ?? "",
   };
 }
+
+/** EXPO_PUBLIC_ALLOW_RECRUITER_SIGNUP === "true" shows the recruiter option on signup (default off). */
+export function allowRecruiterSignup(env: Env = process.env): boolean {
+  return env.EXPO_PUBLIC_ALLOW_RECRUITER_SIGNUP?.trim() === "true";
+}

@@ -46,6 +46,6 @@ Copy the printed publishable key into `NEXT_PUBLIC_SUPABASE_ANON_KEY` and `EXPO_
 3. Set `SUPABASE_JWKS_URL` to `https://<project-ref>.supabase.co/auth/v1/.well-known/jwks.json` and `SUPABASE_JWT_ISSUER` to `https://<project-ref>.supabase.co/auth/v1`.
 4. Turn email confirmation on, set the site URL and redirect URLs in the dashboard, and set `ALLOW_RECRUITER_SELF_SIGNUP=false`.
 ## Known gaps
-- Unauthenticated write routes remain: `POST /jobs`, `/jobs/{id}/classify`, `/seed`, `/sources`, `/sources/{id}/run`, `/ingestion/runs*`, `/telemetry/events` and the APM test route. Protect them before any shared deployment.
+- Admin-only routes: `POST /jobs`, `/jobs/{id}/classify`, `/seed`, `/sources*`, `/ingestion/*`, `/observability/apm/*` and `POST /admin/users/{id}/role`. `POST /telemetry/events` needs any registered user and stamps events with a hashed user id. Recruiter and admin roles are granted by an admin or with `make grant-role USER_ID=<uuid> ROLE=admin`; self-signup can only yield `job_seeker` (or `recruiter` when `ALLOW_RECRUITER_SELF_SIGNUP=true`).
 - No recruiter vetting, no tenant model, no audit log, no account or data deletion flow.
 - The JWKS path is covered by code review only; tests exercise HS256.

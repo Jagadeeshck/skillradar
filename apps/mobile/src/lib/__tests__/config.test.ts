@@ -1,4 +1,4 @@
-import { resolveApiBaseUrl, resolveSupabaseConfig } from "../config";
+import { allowRecruiterSignup, resolveApiBaseUrl, resolveSupabaseConfig } from "../config";
 
 describe("config", () => {
   it("falls back to the local API", () => {
@@ -15,5 +15,11 @@ describe("config", () => {
     expect(
       resolveSupabaseConfig({ EXPO_PUBLIC_SUPABASE_URL: "http://10.0.0.5:54321/", EXPO_PUBLIC_SUPABASE_ANON_KEY: "demo" }),
     ).toEqual({ url: "http://10.0.0.5:54321", anonKey: "demo" });
+  });
+
+  it("hides recruiter signup unless explicitly enabled", () => {
+    expect(allowRecruiterSignup({})).toBe(false);
+    expect(allowRecruiterSignup({ EXPO_PUBLIC_ALLOW_RECRUITER_SIGNUP: "false" })).toBe(false);
+    expect(allowRecruiterSignup({ EXPO_PUBLIC_ALLOW_RECRUITER_SIGNUP: "true" })).toBe(true);
   });
 });

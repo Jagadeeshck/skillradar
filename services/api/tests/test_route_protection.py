@@ -1,0 +1,75 @@
+from __future__ import annotations
+
+import logging
+
+import pytest
+
+ADMIN_ROUTES = [
+    ("GET", "/observability/apm/status"),
+    ("POST", "/observability/apm/test-transaction"),
+    ("POST", "/jobs"),
+    ("POST", "/jobs/1/classify"),
+    ("POST", "/seed"),
+    ("GET", "/sources"),
+    ("POST", "/sources"),
+    ("GET", "/sources/1"),
+    ("POST", "/sources/1/run"),
+    ("POST", "/ingestion/runs/global-banks-poc"),
+    ("POST", "/ingestion/runs/mock-linkedin"),
+    ("POST", "/ingestion/runs/mock-indeed"),
+    ("POST", "/ingestion/runs"),
+    ("GET", "/ingestion/runs"),
+    ("GET", "/ingestion/runs/1"),
+    ("POST", "/admin/users/00000000-0000-4000-8000-0000000000aa/role"),
+]
+PUBLIC_ROUTES = ["/health", "/jobs", "/jobs/count", "/companies", "/dashboard/stats"]
+
+
+@pytest.mark.parametrize(("method", "path"), ADMIN_ROUTES)
+def test_gated_route_requires_authentication(raw_client, method, path):
+    assert raw_client.request(method, path).status_code == 401
+
+
+@pytest.mark.parametrize("role", ["job_seeker", "recruiter"])
+@pytest.mark.parametrize(("method", "path"), ADMIN_ROUTES)
+def test_gated_route_rejects_non_admin(raw_client, make_user, auth_headers, method, path, role):
+    response = raw_client.request(method, path, headers=auth_headers(make_user(role)))
+    assert response.status_code == 403
+    assert response.json()["detail"] == "insufficient_role"
+
+
+@pytest.mark.parametrize(("method", "path"), ADMIN_ROUTES)
+def test_gated_route_passes_role_gate_for_admin(raw_client, make_user, auth_headers, method, path):
+    response = raw_client.request(method, path, headers=auth_headers(make_user("admin")))
+    # Past the auth/role gate: bodies are empty or ids unknown, so 404/422 (or 2xx/5xx) but never 401/403.
+    assert response.status_code not in (401, 403)
+
+
+@pytest.mark.parametrize("path", PUBLIC_ROUTES)
+def test_public_routes_stay_anonymous(raw_client, path):
+    assert raw_client.get(path).status_code == 200
+
+
+def test_public_job_and_company_detail_stay_anonymous(raw_client):
+    assert raw_client.get("/jobs/999999").status_code == 404
+    assert raw_client.get("/companies/999999").status_code == 404
+
+
+def test_telemetry_requires_authentication(raw_client):
+    body = {"event_name": "page.view", "timestamp": "2026-06-02T00:00:00Z", "session_id": "session-12345", "page": "/jobs"}
+    assert raw_client.post("/telemetry/events", json=body).status_code == 401
+
+
+def test_telemetry_ignores_payload_user_id(raw_client, make_user, auth_headers, caplog):
+    from app.services.apm_observability import stable_hash
+
+    user = make_user("job_seeker")
+    body = {"event_name": "page.view", "timestamp": "2026-06-02T00:00:00Z", "session_id": "session-12345", "page": "/jobs", "user_id": "spoofed-user-id"}
+    with caplog.at_level(logging.INFO):
+        response = raw_client.post("/telemetry/events", json=body, headers=auth_headers(user))
+    assert response.status_code == 200
+    events = [r for r in caplog.records if getattr(r, "ecs", {}).get("event.action") == "frontend.event"]
+    assert events
+    assert events[-1].ecs["frontend.user_id"] == stable_hash(user.id)
+    assert "spoofed-user-id" not in str(events[-1].ecs)
+    assert user.id not in str(events[-1].ecs)

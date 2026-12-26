@@ -153,15 +153,15 @@ def test_elasticsearch_indexing_failure_does_not_fail_ingestion(db_session, monk
     assert run.error_message is None
 
 
-def test_ingestion_runs_api_returns_status(client, monkeypatch: pytest.MonkeyPatch) -> None:  # type: ignore[no-untyped-def]
+def test_ingestion_runs_api_returns_status(admin_client, monkeypatch: pytest.MonkeyPatch) -> None:  # type: ignore[no-untyped-def]
     import app.services.ingestion.service as service
 
     _StaticClient.calls = 0
     monkeypatch.setitem(service._CLIENTS, "testfeed", _StaticClient)
     monkeypatch.setattr("app.services.ingestion.service.JobSearchIndexer", lambda: Mock(index_job=Mock(return_value=True)))
 
-    created = client.post("/ingestion/runs", json={"source": "testfeed", "config": {}})
-    listed = client.get("/ingestion/runs")
+    created = admin_client.post("/ingestion/runs", json={"source": "testfeed", "config": {}})
+    listed = admin_client.get("/ingestion/runs")
 
     assert created.status_code == 201
     assert created.json()["status"] == "completed"
@@ -170,12 +170,12 @@ def test_ingestion_runs_api_returns_status(client, monkeypatch: pytest.MonkeyPat
     assert listed.json()[0]["id"] == created.json()["id"]
 
 
-def test_mock_ingestion_creates_jobs_and_jobs_api_returns_them(client, monkeypatch: pytest.MonkeyPatch) -> None:  # type: ignore[no-untyped-def]
+def test_mock_ingestion_creates_jobs_and_jobs_api_returns_them(admin_client, monkeypatch: pytest.MonkeyPatch) -> None:  # type: ignore[no-untyped-def]
     monkeypatch.setattr("app.services.ingestion.service.JobSearchIndexer", lambda: Mock(index_job=Mock(return_value=True)))
 
-    created = client.post("/ingestion/runs", json={"source": "mock_linkedin", "config": {"provider": "mock_linkedin", "mode": "mock", "limit": 10}})
-    listed_runs = client.get("/ingestion/runs")
-    listed_jobs = client.get("/jobs?keyword=Mock")
+    created = admin_client.post("/ingestion/runs", json={"source": "mock_linkedin", "config": {"provider": "mock_linkedin", "mode": "mock", "limit": 10}})
+    listed_runs = admin_client.get("/ingestion/runs")
+    listed_jobs = admin_client.get("/jobs?keyword=Mock")
 
     assert created.status_code == 201
     assert created.json()["status"] == "completed"
@@ -186,13 +186,13 @@ def test_mock_ingestion_creates_jobs_and_jobs_api_returns_them(client, monkeypat
     assert any(job["source"] == "mock_linkedin" for job in listed_jobs.json())
 
 
-def test_global_banks_poc_creates_classified_indexed_jobs(client, monkeypatch: pytest.MonkeyPatch) -> None:  # type: ignore[no-untyped-def]
+def test_global_banks_poc_creates_classified_indexed_jobs(admin_client, monkeypatch: pytest.MonkeyPatch) -> None:  # type: ignore[no-untyped-def]
     index_mock = Mock(index_job=Mock(return_value=True))
     monkeypatch.setattr("app.services.ingestion.service.JobSearchIndexer", lambda: index_mock)
 
-    created = client.post("/ingestion/runs/global-banks-poc")
-    jobs = client.get("/jobs?skill=Kubernetes")
-    stats = client.get("/dashboard/stats")
+    created = admin_client.post("/ingestion/runs/global-banks-poc")
+    jobs = admin_client.get("/jobs?skill=Kubernetes")
+    stats = admin_client.get("/dashboard/stats")
 
     assert created.status_code == 201
     assert created.json()["status"] == "completed"

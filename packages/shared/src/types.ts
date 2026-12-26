@@ -11,4 +11,9 @@ export type ResumeAnalyseResponse = Schemas["ResumeAnalyseResponse"];
 export type JobRecommendationRead = Schemas["JobRecommendationRead"];
 export type JobRecommendationRequest = Schemas["JobRecommendationRequest"];
 export type JobRecommendationResponse = Schemas["JobRecommendationResponse"];
-export type UserRole = UserCreate["role"];
+/** Roles a user may request when signing up (never admin). */
+export type SignupRole = UserCreate["role"];
+/** Every role stored on a user, including admin. */
+export type UserRole = UserRead["role"];
+export type IngestionRunRead = Schemas["IngestionRunRead"];
+export type IngestionRunCreate = Schemas["IngestionRunCreate"];

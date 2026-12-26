@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { createApiClient, type UserRole } from "@skillradar/shared";
+import { createApiClient, type SignupRole } from "@skillradar/shared";
 import { useAuth, registrationErrorMessage } from "@/components/auth/auth-provider";
 import { BROWSER_API_URL } from "@/lib/api";
 import { getBrowserAccessToken, getSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -15,7 +15,7 @@ function safeNext(next: string | null): string {
   return next && next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
 }
 
-async function register(role: UserRole, displayName: string) {
+async function register(role: SignupRole, displayName: string) {
   const api = createApiClient({ baseUrl: BROWSER_API_URL, getAccessToken: getBrowserAccessToken });
   return api.registerMe({ role, display_name: displayName || null });
 }
@@ -56,16 +56,21 @@ export function LoginForm({ next }: { next: string | null }) {
   );
 }
 
-function RolePicker({ role, onChange }: { role: UserRole; onChange: (role: UserRole) => void }) {
+// Recruiter access is granted by an administrator unless self-signup is switched on for this deployment.
+const ALLOW_RECRUITER_SIGNUP = process.env.NEXT_PUBLIC_ALLOW_RECRUITER_SIGNUP === "true";
+
+function RolePicker({ role, onChange }: { role: SignupRole; onChange: (role: SignupRole) => void }) {
+  const options = ALLOW_RECRUITER_SIGNUP ? (["job_seeker", "recruiter"] as const) : (["job_seeker"] as const);
   return (
     <fieldset className="space-y-2">
       <legend className="text-sm font-medium">I am a</legend>
-      {(["job_seeker", "recruiter"] as const).map((value) => (
+      {options.map((value) => (
         <label key={value} className="flex items-center gap-2 text-sm">
           <input type="radio" name="role" value={value} checked={role === value} onChange={() => onChange(value)} />
           {value === "job_seeker" ? "Job seeker" : "Recruiter"}
         </label>
       ))}
+      {!ALLOW_RECRUITER_SIGNUP ? <p className="text-xs text-muted-foreground">Recruiter access is granted by an administrator.</p> : null}
     </fieldset>
   );
 }
@@ -76,7 +81,7 @@ export function SignupForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
-  const [role, setRole] = useState<UserRole>("job_seeker");
+  const [role, setRole] = useState<SignupRole>("job_seeker");
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -136,7 +141,7 @@ export function CompleteRegistrationForm() {
   const router = useRouter();
   const { session, loading, profile, refreshProfile } = useAuth();
   const [displayName, setDisplayName] = useState("");
-  const [role, setRole] = useState<UserRole>("job_seeker");
+  const [role, setRole] = useState<SignupRole>("job_seeker");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -144,7 +149,7 @@ export function CompleteRegistrationForm() {
     return <p className="text-sm">Sign in first. <Link className="font-semibold text-primary hover:underline" href="/login">Go to sign in</Link></p>;
   }
   if (profile) {
-    return <p className="text-sm">Already registered as {profile.role === "recruiter" ? "a recruiter" : "a job seeker"}. <Link className="font-semibold text-primary hover:underline" href="/dashboard">Continue</Link></p>;
+    return <p className="text-sm">Already registered as {profile.role === "recruiter" ? "a recruiter" : profile.role === "admin" ? "an administrator" : "a job seeker"}. <Link className="font-semibold text-primary hover:underline" href="/dashboard">Continue</Link></p>;
   }
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {

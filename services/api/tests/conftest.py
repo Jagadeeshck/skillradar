@@ -118,15 +118,14 @@ def raw_client(db_session, monkeypatch: pytest.MonkeyPatch, jwt_settings) -> Gen
     app.dependency_overrides.clear()
 
 
-@pytest.fixture
-def client(db_session, monkeypatch: pytest.MonkeyPatch, make_user) -> Generator:  # type: ignore[no-untyped-def]
+def _overridden_client(db_session, monkeypatch: pytest.MonkeyPatch, make_user, role: str) -> Generator:  # type: ignore[no-untyped-def]
     from fastapi.testclient import TestClient
 
     from app.core.auth import get_current_user, require_user
     from app.db.session import get_db
     from app.main import app
 
-    default_user = make_user("job_seeker", user_id=DEFAULT_USER_ID)
+    default_user = make_user(role, user_id=DEFAULT_USER_ID)
 
     def override_get_db():  # type: ignore[no-untyped-def]
         yield db_session
@@ -142,6 +141,17 @@ def client(db_session, monkeypatch: pytest.MonkeyPatch, make_user) -> Generator:
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def client(db_session, monkeypatch: pytest.MonkeyPatch, make_user) -> Generator:  # type: ignore[no-untyped-def]
+    yield from _overridden_client(db_session, monkeypatch, make_user, "job_seeker")
+
+
+@pytest.fixture
+def admin_client(db_session, monkeypatch: pytest.MonkeyPatch, make_user) -> Generator:  # type: ignore[no-untyped-def]
+    """Like `client` but the overridden user is an admin."""
+    yield from _overridden_client(db_session, monkeypatch, make_user, "admin")
 
 
 @pytest.fixture

@@ -25,8 +25,7 @@ def test_x_request_id_header_is_returned() -> None:
     assert response.headers["x-request-id"] == "test-request-id"
 
 
-def test_telemetry_events_accepts_safe_event() -> None:
-    client = TestClient(app)
+def test_telemetry_events_accepts_safe_event(client) -> None:  # type: ignore[no-untyped-def]
     response = client.post(
         "/telemetry/events",
         json={
@@ -42,8 +41,7 @@ def test_telemetry_events_accepts_safe_event() -> None:
     assert response.json() == {"status": "ok"}
 
 
-def test_telemetry_events_rejects_invalid_event_name() -> None:
-    client = TestClient(app)
+def test_telemetry_events_rejects_invalid_event_name(client) -> None:  # type: ignore[no-untyped-def]
     response = client.post(
         "/telemetry/events",
         json={
@@ -75,13 +73,13 @@ def test_business_events_do_not_log_raw_resume_text(caplog) -> None:  # type: ig
     assert "skillradar.skills_count" in rendered
 
 
-def test_apm_status_returns_safe_config(client, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+def test_apm_status_returns_safe_config(admin_client, monkeypatch) -> None:  # type: ignore[no-untyped-def]
     class _Response:
         status_code = 200
 
     monkeypatch.setattr("app.api.routes.httpx.get", lambda url, timeout: _Response())
 
-    response = client.get("/observability/apm/status")
+    response = admin_client.get("/observability/apm/status")
 
     assert response.status_code == 200
     payload = response.json()
@@ -127,12 +125,12 @@ def test_apm_labels_do_not_send_raw_resume_text(monkeypatch) -> None:  # type: i
     assert captured["skillradar.skills_count"] == 3
 
 
-def test_apm_test_transaction_returns_safe_status(client, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+def test_apm_test_transaction_returns_safe_status(admin_client, monkeypatch) -> None:  # type: ignore[no-untyped-def]
     monkeypatch.setattr("app.api.routes.redis_ping", lambda: True)
     monkeypatch.setattr("app.api.routes.redis_set_demo_key", lambda key, value, ttl_seconds=60: None)
     monkeypatch.setattr("app.api.routes.redis_get_demo_key", lambda key: "skillradar-apm-demo")
 
-    response = client.post("/observability/apm/test-transaction")
+    response = admin_client.post("/observability/apm/test-transaction")
 
     assert response.status_code == 200
     payload = response.json()
@@ -143,13 +141,13 @@ def test_apm_test_transaction_returns_safe_status(client, monkeypatch) -> None: 
     assert isinstance(payload["jobs_count"], int)
 
 
-def test_apm_test_transaction_degrades_when_redis_unavailable(client, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+def test_apm_test_transaction_degrades_when_redis_unavailable(admin_client, monkeypatch) -> None:  # type: ignore[no-untyped-def]
     def _raise_redis_error() -> bool:
         raise RuntimeError("redis unavailable")
 
     monkeypatch.setattr("app.api.routes.redis_ping", _raise_redis_error)
 
-    response = client.post("/observability/apm/test-transaction")
+    response = admin_client.post("/observability/apm/test-transaction")
 
     assert response.status_code == 200
     payload = response.json()

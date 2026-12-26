@@ -223,10 +223,13 @@ class JobSourceRead(JobSourceBase):
     updated_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
-UserRole = Literal["job_seeker", "recruiter"]
+UserRole = Literal["job_seeker", "recruiter", "admin"]
+SignupRole = Literal["job_seeker", "recruiter"]
 class UserCreate(BaseModel):
-    role: UserRole
+    role: SignupRole
     display_name: str | None = Field(default=None, max_length=255)
+class RoleUpdate(BaseModel):
+    role: UserRole
 class UserRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: str

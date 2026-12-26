@@ -1,5 +1,6 @@
 import {
   createApiClient,
+  type IngestionRunRead,
   type JobRead,
   type JobRecommendationRead,
   type JobRecommendationResponse as SharedJobRecommendationResponse,
@@ -27,17 +28,7 @@ export type JobRecommendation = JobRecommendationRead;
 export type JobRecommendationResponse = SharedJobRecommendationResponse;
 
 
-export type IngestionRun = {
-  id: number;
-  source: string;
-  status: string;
-  started_at: string | null;
-  completed_at: string | null;
-  jobs_found: number;
-  jobs_created: number;
-  jobs_updated: number;
-  error_message: string | null;
-};
+export type IngestionRun = IngestionRunRead;
 
 export type IngestionRunCreatePayload = {
   source: "greenhouse" | "lever" | "remoteok" | "global_banks_watchlist" | "mock_linkedin" | "mock_indeed";
@@ -100,24 +91,14 @@ export function getJobRecommendations(resumeProfileId: number): Promise<JobRecom
   return browserClient.getJobRecommendations(resumeProfileId);
 }
 
-export async function seedSampleJobs(): Promise<SeedJobsResponse> {
-  const response = await fetch(`${BROWSER_API_URL}/seed`, {
-    method: "POST",
-  });
-  if (!response.ok) throw new Error(`Sample job seeding failed: ${response.status}`);
-  return response.json();
+export function seedSampleJobs(): Promise<SeedJobsResponse> {
+  return browserClient.seedJobs();
 }
 
-export async function getIngestionRuns(): Promise<IngestionRun[]> {
-  return fetchJson<IngestionRun[]>("/ingestion/runs");
+export function getIngestionRuns(): Promise<IngestionRun[]> {
+  return browserClient.listIngestionRuns();
 }
 
-export async function createIngestionRun(payload: IngestionRunCreatePayload): Promise<IngestionRun> {
-  const response = await fetch(`${BROWSER_API_URL}/ingestion/runs`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  });
-  if (!response.ok) throw new Error(`Ingestion run failed: ${response.status}`);
-  return response.json();
+export function createIngestionRun(payload: IngestionRunCreatePayload): Promise<IngestionRun> {
+  return browserClient.createIngestionRun(payload);
 }

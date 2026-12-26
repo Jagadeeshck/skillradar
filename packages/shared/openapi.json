@@ -2018,6 +2018,24 @@
         "title": "ResumeProfileRead",
         "type": "object"
       },
+      "RoleUpdate": {
+        "properties": {
+          "role": {
+            "enum": [
+              "job_seeker",
+              "recruiter",
+              "admin"
+            ],
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "role"
+        ],
+        "title": "RoleUpdate",
+        "type": "object"
+      },
       "SelectionFilter": {
         "properties": {
           "exclude": {
@@ -2222,7 +2240,8 @@
           "role": {
             "enum": [
               "job_seeker",
-              "recruiter"
+              "recruiter",
+              "admin"
             ],
             "title": "Role",
             "type": "string"
@@ -2290,6 +2309,63 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/admin/users/{user_id}/role": {
+      "post": {
+        "operationId": "set_user_role_admin_users__user_id__role_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "title": "User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoleUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set User Role",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/companies": {
       "get": {
         "operationId": "list_companies_companies_get",
@@ -2410,6 +2486,11 @@
             "description": "Successful Response"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "List Ingestion Runs"
       },
       "post": {
@@ -2446,6 +2527,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Create Ingestion Run"
       }
     },
@@ -2464,6 +2550,11 @@
             "description": "Successful Response"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Run Global Banks Poc"
       }
     },
@@ -2482,6 +2573,11 @@
             "description": "Successful Response"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Run Mock Indeed"
       }
     },
@@ -2500,6 +2596,11 @@
             "description": "Successful Response"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Run Mock Linkedin"
       }
     },
@@ -2539,6 +2640,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Get Ingestion Run"
       }
     },
@@ -2739,6 +2845,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Create Job"
       }
     },
@@ -2835,6 +2946,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Classify Existing Job"
       }
     },
@@ -2923,6 +3039,11 @@
             "description": "Successful Response"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Apm Status"
       }
     },
@@ -2941,6 +3062,11 @@
             "description": "Successful Response"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Apm Test Transaction"
       }
     },
@@ -3123,6 +3249,11 @@
             "description": "Successful Response"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Seed Jobs"
       }
     },
@@ -3145,6 +3276,11 @@
             "description": "Successful Response"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "List Sources"
       },
       "post": {
@@ -3181,6 +3317,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Create Source"
       }
     },
@@ -3220,6 +3361,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Get Source"
       }
     },
@@ -3259,6 +3405,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Run Source"
       }
     },
@@ -3297,6 +3448,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Record Frontend Event"
       }
     }

@@ -1,4 +1,4 @@
-import { ApiError, type UserRole } from "@skillradar/shared";
+import { ApiError, type SignupRole } from "@skillradar/shared";
 import { Link } from "expo-router";
 import { useState } from "react";
 import { SafeAreaView, ScrollView, Text } from "react-native";
@@ -11,7 +11,7 @@ export default function SignUp() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
-  const [role, setRole] = useState<UserRole>("job_seeker");
+  const [role, setRole] = useState<SignupRole>("job_seeker");
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
