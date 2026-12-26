@@ -1,0 +1,19 @@
+SkillRadar
+Copyright (c) 2026 KJC InfoTech Limited. All rights reserved.
+SkillRadar is proprietary software owned by KJC InfoTech Limited. See LICENSE.
+This product includes or depends on third-party software components that are
+distributed under their own licenses. Those components are not covered by the
+SkillRadar license. See THIRD_PARTY_LICENSES.md.
+SkillRadar integrates with, but does not include, the following products and
+services, which are governed by their own terms:
+- Elasticsearch (Elastic N.V.). Local development starts the official,
+  unmodified Elastic 9.6.0 images by reference. SkillRadar does not rebuild or
+  re-host them.
+- Supabase (Supabase, Inc.), run locally through the Supabase CLI or as a
+  hosted service.
+- Ollama and the local language and embedding models it runs. Each model is
+  governed by its own model license.
+- Job data providers and public applicant tracking system job boards (for
+  example Adzuna, Greenhouse, Lever, Ashby, SmartRecruiters and Workable).
+  Job data remains subject to each provider's terms of use.
+All trademarks are the property of their respective owners.

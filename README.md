@@ -160,3 +160,8 @@ AI parsing is local-first: resumes go to a local Ollama model (`AI_LLM_PROVIDER=
 - Add resume document extraction and structured profile enrichment.
 - Add analytics dashboards for skill demand, hiring velocity, and company trends.
 - Add tenant isolation, recruiter vetting, and secure user data handling before production profile ingestion (basic authentication and the admin role are done).
+## License
+SkillRadar is proprietary software owned by KJC InfoTech Limited. It is **not open source**.
+No license to use, copy, modify or distribute it is granted without prior written permission.
+See [`LICENSE`](LICENSE). Third-party components keep their own licenses; see [`NOTICE`](NOTICE)
+and [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md).
