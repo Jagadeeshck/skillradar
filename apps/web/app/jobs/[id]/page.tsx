@@ -7,8 +7,9 @@ import { getJob } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
 
-export default async function JobDetailPage({ params }: { params: { id: string } }) {
-  const job = await getJob(params.id);
+export default async function JobDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const job = await getJob(id);
   if (!job) notFound();
   const skills = job.skills ?? [];
 

@@ -51,6 +51,8 @@ export default function IngestionPage() {
   }
 
   useEffect(() => {
+    // Initial data load; setState runs after the awaited fetch, not synchronously.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     refreshRuns().catch((error) => setStatusMessage(error instanceof Error ? error.message : "Could not load ingestion runs."));
   }, []);
 
