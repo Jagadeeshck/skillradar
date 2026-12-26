@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 64" width="280" height="64" role="img" aria-label="SkillRadar">
+  <defs>
+    <linearGradient id="sr-g" x1="4" y1="60" x2="60" y2="4" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#6366F1"/>
+      <stop offset="1" stop-color="#06B6D4"/>
+    </linearGradient>
+  </defs>
+  <defs>
+    <linearGradient id="sr-t" x1="140" y1="0" x2="270" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#6366F1"/>
+      <stop offset="1" stop-color="#06B6D4"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="28" fill="none" stroke="url(#sr-g)" stroke-width="3"/>
+  <circle cx="32" cy="32" r="18" fill="none" stroke="url(#sr-g)" stroke-width="1.6" stroke-opacity="0.45"/>
+  <path d="M32 32 L32 4 A28 28 0 0 1 56.25 18 Z" fill="url(#sr-g)" fill-opacity="0.22"/>
+  <g stroke="url(#sr-g)" stroke-width="1.8" stroke-linecap="round">
+    <line x1="32" y1="32" x2="45" y2="17"/>
+    <line x1="32" y1="32" x2="18" y2="23"/>
+    <line x1="32" y1="32" x2="44" y2="43"/>
+    <line x1="32" y1="32" x2="22" y2="45"/>
+    <line x1="45" y1="17" x2="44" y2="43" stroke-opacity="0.45"/>
+    <line x1="18" y1="23" x2="22" y2="45" stroke-opacity="0.45"/>
+  </g>
+  <circle cx="18" cy="23" r="2.6" fill="#6366F1"/>
+  <circle cx="44" cy="43" r="2.8" fill="#0EA5E9"/>
+  <circle cx="22" cy="45" r="2.2" fill="#6366F1"/>
+  <circle cx="45" cy="17" r="6" fill="#06B6D4" fill-opacity="0.25"/>
+  <circle cx="45" cy="17" r="3.4" fill="#06B6D4"/>
+  <circle cx="32" cy="32" r="4.6" fill="url(#sr-g)"/>
+  <text x="76" y="43" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="32" font-weight="700" letter-spacing="-0.5"><tspan fill="#F8FAFC">Skill</tspan><tspan fill="url(#sr-t)">Radar</tspan></text>
+</svg>
