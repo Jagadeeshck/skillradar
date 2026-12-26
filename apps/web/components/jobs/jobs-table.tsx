@@ -5,6 +5,8 @@ import Link from "next/link";
 import type { Job } from "@/lib/api";
 import { trackEvent } from "@/lib/telemetry";
 import { Card } from "@/components/ui/card";
+import { MockBadge } from "@/components/jobs/mock-badge";
+import { salaryRangeText } from "@/lib/insights";
 
 const filters = [
   { name: "keyword", label: "Keyword" },
@@ -71,7 +73,13 @@ export function JobsTable({ jobs, searchParams }: { jobs: Job[]; searchParams: R
                   >
                     {job.title}
                   </Link>
-                  <div className="text-xs text-muted-foreground">{job.remote_policy ?? "Policy not listed"}</div>
+                  <div className="text-xs text-muted-foreground">
+                    {[job.work_mode && job.work_mode !== "unknown" ? job.work_mode : (job.remote_policy ?? "Policy not listed"), job.region ? job.region.toUpperCase() : null].filter(Boolean).join(" · ")}
+                  </div>
+                  <MockBadge origin={job.data_origin} />
+                  {salaryRangeText({ salary_min_annual: job.salary_min_annual ?? null, salary_max_annual: job.salary_max_annual ?? null, currency: job.currency ?? null }) ? (
+                    <div className="text-xs font-normal text-muted-foreground">{salaryRangeText({ salary_min_annual: job.salary_min_annual ?? null, salary_max_annual: job.salary_max_annual ?? null, currency: job.currency ?? null })}</div>
+                  ) : null}
                 </td>
                 <td>{job.company?.name ?? "Unknown"}</td>
                 <td>{[job.city, job.country].filter(Boolean).join(", ") || "Not listed"}</td>

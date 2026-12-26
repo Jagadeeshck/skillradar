@@ -103,6 +103,12 @@ docker compose exec api python -m app.scripts.seed
 
 The seed workflow is idempotent for the sample data: repeated runs update existing sample jobs matched by company and title instead of creating duplicates.
 
+## Real jobs, scheduler and Phase 3 data
+Environment variables are in `.env.example` (Phase 3 section in the README). Steps:
+1. `make seed-boards` loads the company board registry (39 public boards). `make seed-resources` loads the learning catalog (76 free resources).
+2. The Compose `worker` service runs Celery with beat. With `INGESTION_SCHEDULE_ENABLED=true` it ingests all enabled boards every `INGESTION_INTERVAL_MINUTES` (default 360). Check it with `make logs-api` and `docker compose logs worker`. To ingest one board by hand, use `/admin/company-boards` or `POST /ingestion/runs` as an admin.
+3. Optional Adzuna: set `ADZUNA_APP_ID` and `ADZUNA_APP_KEY` and read the terms note in `docs/job-source-strategy.md` first.
+4. Open <http://localhost:3000/> for the public market page. Until real jobs are loaded it shows an empty state. The seeded sample jobs are mock or demo data and are not counted.
 ## Verify jobs
 
 ```bash

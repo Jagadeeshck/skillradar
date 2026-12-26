@@ -136,4 +136,56 @@ describe("createApiClient", () => {
     expect(calls[4].body).toBe(JSON.stringify({ name: "b", request: { query: "x" } }));
     expect(calls.every((c) => c.auth === "Bearer tok")).toBe(true);
   });
+  it("calls the public insight endpoints with filters and without a token", async () => {
+    const fetchMock = vi.fn(async () => jsonResponse({}));
+    const client = createApiClient({ baseUrl: "http://api", fetch: fetchMock });
+    await client.getInsightsOverview({ region: "uk", limit: 5 });
+    await client.getSkillTrends({ region: "eu", window_days: 60 });
+    await client.getRoleTrends();
+    await client.getHotJobs({ country: "DE", limit: 5 });
+    await client.getSalaries({ group_by: "role", employment_type: "contract" });
+    await client.getTopCompanies({ region: "all" });
+    await client.getRemoteJobs();
+    await client.getContractJobs({ limit: 3 });
+    const calls = (fetchMock.mock.calls as unknown as [string, RequestInit][]).map(([url, init]) => ({
+      url,
+      auth: new Headers(init.headers).has("Authorization"),
+    }));
+    expect(calls.map((c) => c.url)).toEqual([
+      "http://api/insights/overview?region=uk",
+      "http://api/insights/trends/skills?region=eu&window_days=60",
+      "http://api/insights/trends/roles",
+      "http://api/insights/hot-jobs?country=DE&limit=5",
+      "http://api/insights/salaries?group_by=role&employment_type=contract",
+      "http://api/insights/top-companies?region=all",
+      "http://api/insights/remote-jobs",
+      "http://api/insights/contract-jobs?limit=3",
+    ]);
+    expect(calls.some((c) => c.auth)).toBe(false);
+  });
+  it("calls the skill demand, learning and study plan endpoints", async () => {
+    const fetchMock = vi.fn(async () => jsonResponse({}));
+    const client = createApiClient({ baseUrl: "http://api", getAccessToken: () => "tok", fetch: fetchMock });
+    await client.getSkillDemand({ top_n: 20, region: "uk" });
+    await client.listLearningResources({ skill: "Python", is_free: true });
+    await client.createStudyPlan({ weeks: 4, free_only: true });
+    await client.listStudyPlans();
+    await client.getStudyPlan(5);
+    await client.deleteStudyPlan(5).catch(() => undefined);
+    const calls = (fetchMock.mock.calls as unknown as [string, RequestInit][]).map(([url, init]) => ({
+      line: `${init.method ?? "GET"} ${url}`,
+      body: init.body,
+      auth: new Headers(init.headers).get("Authorization"),
+    }));
+    expect(calls.map((c) => c.line)).toEqual([
+      "GET http://api/skills/demand?top_n=20&region=uk",
+      "GET http://api/learning-resources?skill=Python&is_free=true",
+      "POST http://api/study-plans",
+      "GET http://api/study-plans",
+      "GET http://api/study-plans/5",
+      "DELETE http://api/study-plans/5",
+    ]);
+    expect(calls[2].body).toBe(JSON.stringify({ weeks: 4, free_only: true }));
+    expect(calls.every((c) => c.auth === "Bearer tok")).toBe(true);
+  });
 });

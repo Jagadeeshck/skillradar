@@ -10,6 +10,7 @@ type PocFlow = {
   label: string;
   description: string;
   payload: IngestionRunCreatePayload;
+  mock?: boolean;
 };
 
 const pocFlows: PocFlow[] = [
@@ -17,6 +18,7 @@ const pocFlows: PocFlow[] = [
     key: "global-banks",
     label: "Run Global Banks POC",
     description: "Seed terms-review watchlist companies and ingest a mock product feed for demo search and recommendations.",
+    mock: true,
     payload: {
       source: "global_banks_watchlist",
       config: { provider: "global_banks_watchlist", mode: "mock", limit: 10 },
@@ -26,6 +28,7 @@ const pocFlows: PocFlow[] = [
     key: "mock-linkedin",
     label: "Run Mock LinkedIn POC",
     description: "Use a mock/approved-feed placeholder only. SkillRadar does not scrape LinkedIn live pages.",
+    mock: true,
     payload: {
       source: "mock_linkedin",
       config: { provider: "mock_linkedin", mode: "mock", limit: 10 },
@@ -35,6 +38,7 @@ const pocFlows: PocFlow[] = [
     key: "mock-indeed",
     label: "Run Mock Indeed POC",
     description: "Use a mock/approved-feed placeholder only. SkillRadar does not scrape Indeed live pages.",
+    mock: true,
     payload: {
       source: "mock_indeed",
       config: { provider: "mock_indeed", mode: "mock", limit: 10 },
@@ -95,6 +99,7 @@ function IngestionRuns() {
         {pocFlows.map((flow) => (
           <div key={flow.key} className="rounded-xl border bg-white p-5 shadow-sm">
             <h2 className="text-lg font-semibold">{flow.label.replace("Run ", "")}</h2>
+            {flow.mock ? <span className="mt-1 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900">Mock (not real data)</span> : null}
             <p className="mt-2 min-h-20 text-sm text-muted-foreground">{flow.description}</p>
             <button
               type="button"

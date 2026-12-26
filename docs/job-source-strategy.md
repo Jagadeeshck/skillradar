@@ -14,12 +14,30 @@ Each connector implements `JobSourceProvider` with three phases:
 
 Every run is traced with Elastic APM and emits ECS business events for fetch, parse, dedupe, persist, index, completion, and failure.
 
+## Phase 3 sources and terms basis
+| Source | Access | Terms basis |
+|---|---|---|
+| Greenhouse | Public Job Board API per company board | Public, unauthenticated endpoint meant for job boards and career pages. Terms page not re-read in this phase. |
+| Lever | Public Postings API per company | Public, unauthenticated endpoint meant for career pages. Terms page not re-read in this phase. |
+| Ashby | Public posting API per board | Public, unauthenticated endpoint meant for career pages. Terms page not re-read in this phase. |
+| SmartRecruiters | Public Posting API for published postings | Public for published postings. Terms page not re-read in this phase. |
+| Workable | Public widget API per account | Public, unauthenticated endpoint meant for career pages. Terms page not re-read in this phase. |
+| Adzuna | Official API with app id and key | Read from developer.adzuna.com/docs/terms_of_service, see below. |
+| RemoteOK | Public API | Used respectfully with a User-Agent and the scheduler's delay. |
+| LinkedIn, Indeed | Mock providers only | Not scraped. Clearly labelled "Mock data" in the web and mobile apps and "Mock (not real data)" on the ingestion page. |
+The registry in `app/data/company_boards.json` holds only boards that answered with a jobs list when probed. Boards that returned 404 are not listed and must not be added. Re-run `python -m app.scripts.verify_company_boards` before committing registry changes. The ATS rows rely on the endpoints being public by design; the ATS terms pages were not fetched when this was written, so check them before commercial use.
+### Adzuna terms and quotas (as read from the official pages)
+- Registration gives a free API key immediately. The terms say the free tier "is intended for evaluating the API"; the plan limits are shown in the user's account and may change. This phase did not find a per-minute quota on the public pages. The code keeps at least 2.5 s between calls and about 12 calls per run (the project brief assumed 25 requests per minute; confirm in your account).
+- Permitted uses are personal job search, publishing Adzuna ad listings, publishing Jobsworth salary estimates, and personal or academic research. Commercial analysis needs a licence.
+- Showing listings on a publicly accessible site or app, with Adzuna attribution and links, without charging users, needs no commercial licence. A licence is needed to show listings behind a login or paywall, to use full job descriptions, or to publish figures derived from listings such as vacancy counts or average salaries.
+- Attribution: label each displayed advert with "Adzuna" (at least 116 x 23 pixels), hyperlinked to adzuna.co.uk or the local domain. Listings shown as live must be refreshed regularly and closed jobs removed (SkillRadar's stale closure does this).
+- **Implication for this project:** SkillRadar stores full descriptions, shows jobs behind sign-in, and its insights aggregate counts and salary statistics across all real sources including Adzuna. Those uses can fall outside the free terms. Adzuna is therefore off by default (no keys). Before enabling it for anything beyond personal evaluation, get a commercial licence or written agreement, or exclude `adzuna` from `LIVE_SOURCES` aggregation. The terms were read from the web page on the date of this change and are not legal advice.
+- Predicted salaries are never stored. The "Jobs by Adzuna" attribution is a text link; the logo image is not yet used.
 ## Supported POC providers
 
 - Greenhouse: public ATS feed or configured URL/token.
 - Lever: public ATS feed or configured company slug.
-- Ashby: framework placeholder for approved feeds/public ATS API sources.
-- SmartRecruiters: framework placeholder for approved feeds/public ATS API sources.
+- Ashby, SmartRecruiters, Workable and Adzuna: real providers (see the table above); Ashby, SmartRecruiters and Workable also keep the structured CSV/JSON modes.
 - Company career pages: configured URLs only, with explicit `allowed=true`.
 - CSV import: user-provided structured CSV/manual export.
 - JSON import: user-provided structured JSON/manual export/approved feed.
@@ -47,7 +65,7 @@ The POC watchlist seeds major banks such as JPMorgan Chase, Bank of America, Cit
 ## Future production architecture
 
 - Source registry stores provider, mode, base URL, country/global scope, enabled flag, compliance status, notes, and run timestamps.
-- Scheduler selects enabled approved sources and records every run.
+- Scheduler (built in Phase 3, `services/ingestion/scheduler.py`) selects enabled boards and records every run.
 - Fetch layer enforces provider-specific rate limits, backoff, and robots/terms checks where applicable.
 - Parser layer keeps provider-specific adapters small and tested.
 - Dedupe layer uses external IDs, content hashes, canonical company names, and apply URLs.

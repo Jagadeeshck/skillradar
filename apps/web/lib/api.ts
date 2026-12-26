@@ -17,7 +17,17 @@ import {
   type JobRead,
   type JobRecommendationRead,
   type JobRecommendationResponse as SharedJobRecommendationResponse,
+  type InsightFilters,
+  type InsightJobList,
+  type InsightsOverview,
   type JobSkillRead,
+  type LearningResourceRead,
+  type SalaryResponse,
+  type SkillDemandResponse,
+  type StudyPlanCreate,
+  type StudyPlanRead,
+  type TopCompaniesResponse,
+  type TrendResponse,
   type ResumeAnalyseResponse as SharedResumeAnalyseResponse,
   type ResumeProfileRead,
   type SavedSearchRead,
@@ -45,7 +55,7 @@ export type JobRecommendationResponse = SharedJobRecommendationResponse;
 export type IngestionRun = IngestionRunRead;
 
 export type IngestionRunCreatePayload = {
-  source: "greenhouse" | "lever" | "remoteok" | "global_banks_watchlist" | "mock_linkedin" | "mock_indeed";
+  source: "greenhouse" | "lever" | "ashby" | "workable" | "smartrecruiters" | "adzuna" | "remoteok" | "global_banks_watchlist" | "mock_linkedin" | "mock_indeed";
   config: Record<string, string | number | boolean>;
 };
 
@@ -74,6 +84,46 @@ export async function getJob(id: string): Promise<Job | null> {
   return response.json();
 }
 
+// Public market insights. Server components cache these for five minutes so the Next server, not each visitor,
+// spends the API's per-IP rate limit. A failed call returns null and the page shows an unavailable state.
+async function fetchInsight<T>(path: string, params: Record<string, string | number | undefined>): Promise<T | null> {
+  const query = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== "") query.set(key, String(value));
+  });
+  const suffix = query.toString() ? `?${query.toString()}` : "";
+  try {
+    const response = await fetch(`${SERVER_API_URL}${path}${suffix}`, { next: { revalidate: 300 } });
+    return response.ok ? ((await response.json()) as T) : null;
+  } catch {
+    return null;
+  }
+}
+export type MarketFilters = { region: string; country: string };
+export type MarketInsights = {
+  overview: InsightsOverview | null;
+  skillTrends: TrendResponse | null;
+  roleTrends: TrendResponse | null;
+  hotJobs: InsightJobList | null;
+  salaries: SalaryResponse | null;
+  topCompanies: TopCompaniesResponse | null;
+  remoteJobs: InsightJobList | null;
+  contractJobs: InsightJobList | null;
+};
+export async function getMarketInsights(filters: MarketFilters): Promise<MarketInsights> {
+  const base = { region: filters.region, country: filters.country };
+  const [overview, skillTrends, roleTrends, hotJobs, salaries, topCompanies, remoteJobs, contractJobs] = await Promise.all([
+    fetchInsight<InsightsOverview>("/insights/overview", base),
+    fetchInsight<TrendResponse>("/insights/trends/skills", { ...base, limit: 8 }),
+    fetchInsight<TrendResponse>("/insights/trends/roles", { ...base, limit: 6 }),
+    fetchInsight<InsightJobList>("/insights/hot-jobs", { ...base, limit: 8 }),
+    fetchInsight<SalaryResponse>("/insights/salaries", { ...base, group_by: "role", limit: 8 }),
+    fetchInsight<TopCompaniesResponse>("/insights/top-companies", { ...base, limit: 10 }),
+    fetchInsight<InsightJobList>("/insights/remote-jobs", { ...base, limit: 6 }),
+    fetchInsight<InsightJobList>("/insights/contract-jobs", { ...base, limit: 6 }),
+  ]);
+  return { overview, skillTrends, roleTrends, hotJobs, salaries, topCompanies, remoteJobs, contractJobs };
+}
 export async function getDashboardStats(): Promise<DashboardStats> {
   return fetchJson<DashboardStats>("/dashboard/stats");
 }
@@ -173,4 +223,24 @@ export function createSavedSearch(name: string, request: CandidateSearchRequest)
 }
 export function deleteSavedSearch(id: number): Promise<void> {
   return browserClient.deleteSavedSearch(id);
+}
+
+export type { InsightFilters, LearningResourceRead, SkillDemandResponse, StudyPlanCreate, StudyPlanRead };
+export function getSkillDemand(options: { top_n?: number; region?: string } = {}): Promise<SkillDemandResponse> {
+  return browserClient.getSkillDemand(options);
+}
+export function listLearningResources(filters: { skill?: string; is_free?: boolean } = {}): Promise<LearningResourceRead[]> {
+  return browserClient.listLearningResources(filters);
+}
+export function createStudyPlan(payload: StudyPlanCreate): Promise<StudyPlanRead> {
+  return browserClient.createStudyPlan(payload);
+}
+export function listStudyPlans(): Promise<StudyPlanRead[]> {
+  return browserClient.listStudyPlans();
+}
+export function getStudyPlan(id: number): Promise<StudyPlanRead> {
+  return browserClient.getStudyPlan(id);
+}
+export function deleteStudyPlan(id: number): Promise<void> {
+  return browserClient.deleteStudyPlan(id);
 }

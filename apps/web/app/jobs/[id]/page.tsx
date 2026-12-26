@@ -5,6 +5,8 @@ import { JobViewTracker } from "@/components/telemetry/job-view-tracker";
 import { MatchPanel } from "@/components/jobs/match-panel";
 import { TrackButtons } from "@/components/jobs/track-buttons";
 import { Card, CardTitle } from "@/components/ui/card";
+import { MockBadge } from "@/components/jobs/mock-badge";
+import { salaryRangeText, titleCase } from "@/lib/insights";
 import { getJob } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
@@ -14,6 +16,8 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
   const job = await getJob(id);
   if (!job) notFound();
   const skills = job.skills ?? [];
+  const salary = salaryRangeText({ salary_min_annual: job.salary_min_annual ?? null, salary_max_annual: job.salary_max_annual ?? null, currency: job.currency ?? null });
+  const attribution = job.source_attribution as { text?: string; url?: string } | null;
 
   return (
     <div className="space-y-6">
@@ -21,8 +25,12 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
       <div>
         <p className="text-sm font-medium text-primary">{job.company?.name ?? "Unknown company"}</p>
         <h1 className="mt-2 text-3xl font-bold tracking-tight">{job.title}</h1>
+        <MockBadge origin={job.data_origin} />
         <p className="mt-2 text-muted-foreground">
           {[job.city, job.country].filter(Boolean).join(", ") || "Location not listed"} · {job.remote_policy ?? "Remote policy not listed"}
+        </p>
+        <p className="mt-1 text-sm text-muted-foreground">
+          {[job.region ? `Region: ${job.region.toUpperCase()}` : null, job.work_mode && job.work_mode !== "unknown" ? `Work mode: ${titleCase(job.work_mode)}` : null, salary].filter(Boolean).join(" · ")}
         </p>
       </div>
 
@@ -72,6 +80,9 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
       <Card>
         <CardTitle>Description</CardTitle>
         <p className="mt-4 whitespace-pre-wrap text-sm leading-6 text-muted-foreground">{job.description}</p>
+        {attribution?.url && attribution.text ? (
+          <a href={attribution.url} target="_blank" rel="noopener noreferrer" className="mt-4 inline-block text-xs text-muted-foreground hover:underline">{attribution.text}</a>
+        ) : null}
       </Card>
     </div>
   );

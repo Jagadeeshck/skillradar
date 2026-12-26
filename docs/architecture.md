@@ -11,13 +11,16 @@ SkillRadar is an initial monorepo with separate frontend, API, ingestion, and cl
 - **Job search**: Elasticsearch `jobs-v1` mapping and best-effort indexing for created or updated jobs.
 - **People search**: Separate Elasticsearch `candidate-profiles-v1` projection behind the `candidate-profiles` alias, recruiter Boolean query builder, facets, geo/range filters, hybrid vector input, and `search_after` pagination.
 - **Ingestion**: In-process FastAPI service package for terms-compliant Greenhouse and Lever public ATS feeds, plus optional respectful RemoteOK public API ingestion. Legacy parser scaffolding remains in `services/ingestion` for future extraction if ingestion later becomes its own service.
+- **Market insights**: public, rate-limited `GET /insights/*` routes aggregate real jobs in PostgreSQL, cached in Redis by data version (see [`market-insights.md`](market-insights.md)). The web home page and the mobile Market tab read them.
+- **Skill development**: learning resource catalog, skill demand from resume matches, and study plans with a rules planner and an optional AI arranger (see [`skill-development.md`](skill-development.md)).
+- **Scheduled ingestion**: a Celery beat entry runs the company board registry (Greenhouse, Lever, Ashby, SmartRecruiters, Workable) and Adzuna when configured, then bumps the insights data version.
 - **Classifier**: Rule-based skill and role-family classifier plus placeholders for LLM classification and job matching.
 
 ## Job intelligence data flow
 
 1. A user or operator starts `POST /ingestion/runs` with a supported source and source config.
 2. The source connector fetches a public ATS/API JSON feed with timeouts and maps postings into normalized jobs.
-3. The ingestion service deduplicates by `(source, external_job_id)` or content hash, upserts companies/jobs, and updates first/last seen timestamps.
+3. The ingestion service normalizes salary, employment type, work mode and region, deduplicates by `(source, external_job_id)`, content hash and a cross-source `dedup_key`, upserts companies/jobs, and updates first/last seen timestamps.
 4. The existing classifier extracts skill signals, evidence snippets, role family, and SkillRadar score, then persists `Skill` and `JobSkill` rows.
 5. Elasticsearch indexing runs best-effort for created or updated jobs; failures do not fail ingestion.
 6. The web dashboard shows ingestion runs, jobs, filters, company intelligence, resume upload, and recommendations.

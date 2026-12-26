@@ -1,0 +1,45 @@
+# Market insights
+
+The home page (`/` on web, the Market tab on mobile) shows a public view of the UK and European tech job market. It reads the unauthenticated `GET /insights/*` API. All figures are computed in PostgreSQL from real jobs only.
+
+## What counts as real data
+
+Only these sources feed insights: `greenhouse`, `lever`, `ashby`, `smartrecruiters`, `workable`, `adzuna`, `remoteok`. Mock providers, `manual`, `csv_import`, `json_import` and `global_banks_watchlist` are excluded. Jobs hidden by cross-source dedup (see [`job-feed-ingestion.md`](job-feed-ingestion.md)) are not counted twice. Every response carries `data_status` with `real_jobs_count`, `last_ingested_at` and any `attribution` entries (Adzuna when open Adzuna jobs exist).
+
+## Regions
+
+`app/services/regions.py` holds the registry: `uk` (GB) and `eu` (DE, NL, IE, FR, ES, PL and the other EU/EEA countries plus CH). Query values: `region=uk|eu|all` (default `all`) and `country=<ISO-2 in the registry>`. Adding a region is one registry entry. Ingestion keeps a live job only when its country is in `INGESTION_REGIONS` (default `uk,eu`) or cannot be resolved.
+
+## Definitions
+
+- **Event date**: `COALESCE(posted_date, first_seen_at::date)`, capped at today.
+- **Trend windows**: `window_days` is 30, 60 or 90. The current window is the last `window_days` days. The previous window is the same length directly before it.
+- **Skill share**: jobs with the skill divided by all real, canonical jobs in the window. Rising skills are ranked by the change in share in percentage points (`change_pp`), then by relative growth. A skill needs at least 10 jobs in the current window.
+- **Trend not available**: when the previous window has fewer than 30 jobs, `trend_available` is `false`, `change_pp` is null and the label reads "Most in demand (trend needs more history)". Items are then ranked by current share.
+- **Role trends**: same method on `Job.role_family`.
+- **Hot job**: an open, canonical, real job with an event date in the last 14 days. Score `0.40*recency + 0.30*skill_demand + 0.20*salary_disclosed + 0.10*company_volume`. `recency = 1 - age_days/14`. `skill_demand` is the mean current-window share of the job's skills divided by the largest share. `company_volume = min(1, ln(1+open_jobs)/ln(51))`. The 500 most recent jobs are scored and the top `limit` (default 10, max 25) are returned.
+- **Remote jobs**: `work_mode = remote`. **Contract jobs**: `employment_type = contract` only (fixed-term, temporary and interim map to contract during normalization; freelance is separate).
+- **Top companies**: open jobs per company, with the remote count.
+
+## Salaries
+
+- Only jobs with `salary_source` of `structured` or `text` count. Adzuna predicted salaries are discarded at ingestion and never stored.
+- Periods normalize to annual: year x1, month x12, week x52, day x220, hour x1820. Annual values outside 10,000 to 1,000,000 are dropped as parse errors.
+- Statistics are `percentile_cont` (p25, median, p75) over annualized midpoints, grouped by `role`, `skill` or `country` and always by currency. There is no currency conversion.
+- `MIN_SALARY_SAMPLE` (default 5). Below it the item has `status="insufficient_data"` and no numbers. The UI shows "Not enough data (n of 5)".
+- Default `employment_type` is `permanent`. `role` accepts known role families and `skill` accepts taxonomy skill names. Anything else is a 422, which also bounds the cache key space.
+
+## Cache and rate limits
+
+- Aggregation runs in PostgreSQL. Results are cached in Redis under `skillradar:insights:{data_version}:{endpoint}:{sha1(params)}`. The data version is a Redis counter bumped after every ingestion run, so new data shows up without waiting for a TTL. If Redis is down, results are computed directly.
+- TTLs: overview 600 s, hot jobs 600 s, remote and contract lists 600 s, top companies 1800 s, skill and role trends 3600 s, salaries 3600 s.
+- Public routes are limited to `PUBLIC_RATE_LIMIT_PER_MINUTE` (default 120) per client IP, returning 429 with `Retry-After`. Counters live in Redis with an in-process fallback. The client IP is the socket address, or the last `X-Forwarded-For` entry only when `TRUST_PROXY_HEADERS=true`. Keys use a hash of the IP and no IP is logged by this limiter.
+- Responses send `Cache-Control: public, max-age=60, s-maxage=300`. The Next.js home page fetches with `next: { revalidate: 300 }`, so the web server, not each visitor, uses the per-IP budget.
+
+## Adzuna attribution and licence
+
+Jobs from Adzuna show "Jobs by Adzuna" with a link on job pages and the insights footer (`source_attribution`). Read the terms note in [`job-source-strategy.md`](job-source-strategy.md) before enabling Adzuna: publishing aggregate figures derived from Adzuna listings can need a commercial licence.
+
+## Not verified
+
+Real Redis behavior, behavior behind a reverse proxy, salary statistics on large real data sets, and query performance on a large `jobs` table were tested only with seeded rows and a fake Redis.

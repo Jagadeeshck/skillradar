@@ -106,6 +106,8 @@ make test              # Run backend tests
 
 ## Phase 2 settings
 New variables in `.env.example`: `ALLOW_RECRUITER_SELF_SIGNUP` (default `false`), `NEXT_PUBLIC_ALLOW_RECRUITER_SIGNUP` and `EXPO_PUBLIC_ALLOW_RECRUITER_SIGNUP` (must match it), `MATCH_USE_EMBEDDINGS` (default `false`) and `JOB_ALERTS_INTERVAL_MINUTES` (default `15`). Grant a role to a registered user with `make grant-role USER_ID=<uuid> ROLE=<job_seeker|recruiter|admin>`.
+## Phase 3 settings
+Phase 3 adds real UK and Europe job sources, public market insights and skill development. New variables in `.env.example` (all documented there): `INGESTION_USER_AGENT`, `INGESTION_REQUEST_DELAY_SECONDS`, `INGESTION_REGIONS` (default `uk,eu`), `JOB_STALE_AFTER_DAYS` (14), `INGESTION_SCHEDULE_ENABLED` and `INGESTION_INTERVAL_MINUTES` (360, minimum 15), `ADZUNA_APP_ID`, `ADZUNA_APP_KEY`, `ADZUNA_COUNTRIES`, `ADZUNA_MAX_PAGES`, `ADZUNA_CATEGORY`, `MIN_SALARY_SAMPLE` (5), `PUBLIC_RATE_LIMIT_PER_MINUTE` (120) and `TRUST_PROXY_HEADERS` (false). Adzuna stays off until you add keys, and you must read its terms first (see `docs/job-source-strategy.md`). Load the company board registry with `make seed-boards` and the learning catalog with `make seed-resources`. The home page `/` is now a public market insights page. Jobs from mock providers show a "Mock data" badge and are never counted in insights.
 ## Documentation map
 
 - [`docs/architecture.md`](docs/architecture.md): current system boundaries and data flows.
@@ -114,6 +116,8 @@ New variables in `.env.example`: `ALLOW_RECRUITER_SELF_SIGNUP` (default `false`)
 - [`docs/people-search-platform.md`](docs/people-search-platform.md): target production architecture and scale roadmap.
 - [`docs/auth-and-roles.md`](docs/auth-and-roles.md): Supabase auth, roles, isolation, route protection, known gaps.
 - [`docs/ai-providers.md`](docs/ai-providers.md): local models, fallback, redaction, degradation.
+- [`docs/market-insights.md`](docs/market-insights.md): public insights definitions, salary rules, cache TTLs, rate limits, regions.
+- [`docs/skill-development.md`](docs/skill-development.md): skill demand, learning catalog, study plan modes and AI fallback.
 - [`docs/job-seeker-flow.md`](docs/job-seeker-flow.md): match scoring, tracker, alerts, notifications.
 - [`docs/recruiter-search.md`](docs/recruiter-search.md): recruiter search UI, filters, saved searches.
 - [`docs/web-auth.md`](docs/web-auth.md): web sign-in behaviour.
@@ -138,7 +142,7 @@ Everything targets the latest stable release, with these recorded exceptions:
 
 ## Compliance note
 
-SkillRadar job-source and candidate-source integrations must respect source terms of service, robots policies, contracts, consent requirements, and applicable law. The MVP does not directly scrape restricted job boards or profile platforms such as Indeed, Glassdoor, Dice, or LinkedIn. Those sources require API access, partnerships, user-provided exports, licensed data, or another explicit terms-compliant integration path. See `docs/job-feed-ingestion.md` for supported public job feeds.
+SkillRadar job-source and candidate-source integrations must respect source terms of service, robots policies, contracts, consent requirements, and applicable law. The MVP does not directly scrape restricted job boards or profile platforms such as Indeed, Glassdoor, Dice, or LinkedIn. Those sources require API access, partnerships, user-provided exports, licensed data, or another explicit terms-compliant integration path. Phase 3 sources are public ATS endpoints (Greenhouse, Lever, Ashby, SmartRecruiters, Workable) and the Adzuna API under its own terms; LinkedIn and Indeed remain mock providers only, clearly labelled "Mock data". See `docs/job-feed-ingestion.md` and `docs/job-source-strategy.md`.
 
 The people-search POC uses only synthetic candidate records. Do not replace them with real resumes or profile data unless the data is authorised for that environment and the required security and retention controls are present.
 
@@ -146,7 +150,7 @@ The people-search POC uses only synthetic candidate records. Do not replace them
 
 Resumes and candidate profiles are sensitive personal data. This local MVP stores resume-related data only for development. Production use must add encryption, retention controls, tenant and document authorization, audit logs, deletion workflows, provenance, consent or lawful-basis tracking, and strict controls preventing unnecessary PII from entering search fields, logs, or embeddings.
 
-AI parsing is local-first: resumes go to a local Ollama model (`AI_LLM_PROVIDER=ollama`). The optional Gemini fallback (`AI_FALLBACK_PROVIDER=gemini`) runs only when local confidence is below `AI_CONFIDENCE_THRESHOLD` and receives text with emails, phones, URLs and address lines removed. Logs record only provider names and error classes. Embeddings (optional extra) use skills, titles and seniority only, never raw resume text. Auth tokens and resume text never appear in logs, and development and tests use synthetic resumes only. Each resume is visible only to its owner. Application tracker notes, job alerts, notifications and saved searches are user data, visible only to their owner (another user's id returns 404), and are never written to logs, which hold hashed ids, counts and error class names only. Recruiter search uses synthetic candidate data only. Known gaps (no tenant model, no audit log, no rate limiting, no recruiter vetting) are listed in `docs/auth-and-roles.md`.
+AI parsing is local-first: resumes go to a local Ollama model (`AI_LLM_PROVIDER=ollama`). The optional Gemini fallback (`AI_FALLBACK_PROVIDER=gemini`) runs only when local confidence is below `AI_CONFIDENCE_THRESHOLD` and receives text with emails, phones, URLs and address lines removed. Logs record only provider names and error classes. Embeddings (optional extra) use skills, titles and seniority only, never raw resume text. Auth tokens and resume text never appear in logs, and development and tests use synthetic resumes only. Each resume is visible only to its owner. Application tracker notes, job alerts, notifications and saved searches are user data, visible only to their owner (another user's id returns 404), and are never written to logs, which hold hashed ids, counts and error class names only. Recruiter search uses synthetic candidate data only. Known gaps (no tenant model, no audit log, no recruiter vetting; rate limiting exists only on the public insights routes) are listed in `docs/auth-and-roles.md`.
 
 ## Roadmap
 

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Linking, SafeAreaView, ScrollView, Text, View } from "react-native";
 import { Button, Chip, ErrorText, Loading, styles } from "../../src/components/ui";
 import { api } from "../../src/lib/api";
+import { isMockOrigin, jobSalaryText } from "../../src/lib/insights";
 import { useSession } from "../../src/providers/session";
 
 export default function JobDetail() {
@@ -46,6 +47,10 @@ export default function JobDetail() {
           {[job.city, job.country, job.remote_policy, job.seniority].filter(Boolean).join(" · ")}
         </Text>
         <Text style={styles.muted}>SkillRadar score {job.skillradar_score}</Text>
+        {isMockOrigin(job.data_origin) ? <Chip>Mock data</Chip> : null}
+        {jobSalaryText({ salary_min_annual: job.salary_min_annual ?? null, salary_max_annual: job.salary_max_annual ?? null, currency: job.currency ?? null }) ? (
+          <Text style={styles.muted}>{jobSalaryText({ salary_min_annual: job.salary_min_annual ?? null, salary_max_annual: job.salary_max_annual ?? null, currency: job.currency ?? null })}</Text>
+        ) : null}
         <View style={styles.row}>
           {(job.skills ?? []).map((skill) => (
             <Chip key={skill.id}>{skill.skill.name}</Chip>

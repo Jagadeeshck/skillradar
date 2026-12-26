@@ -2,8 +2,9 @@ import type { JobRead } from "@skillradar/shared";
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { FlatList, Pressable, SafeAreaView, Text } from "react-native";
-import { ErrorText, Loading, styles } from "../../src/components/ui";
+import { Chip, ErrorText, Loading, styles } from "../../src/components/ui";
 import { api } from "../../src/lib/api";
+import { isMockOrigin } from "../../src/lib/insights";
 
 export default function Jobs() {
   const router = useRouter();
@@ -51,6 +52,7 @@ export default function Jobs() {
               {[item.city, item.country, item.remote_policy].filter(Boolean).join(" · ") || "Location not listed"}
             </Text>
             <Text style={styles.muted}>Score {item.skillradar_score}</Text>
+            {isMockOrigin(item.data_origin) ? <Chip>Mock data</Chip> : null}
           </Pressable>
         )}
       />

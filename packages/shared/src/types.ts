@@ -41,3 +41,25 @@ export type CandidateSearchHit = Schemas["CandidateSearchHit"];
 export type FacetBucket = Schemas["FacetBucket"];
 export type SavedSearchCreate = Omit<Schemas["SavedSearchCreate"], "request"> & { request: CandidateSearchRequest };
 export type SavedSearchRead = Schemas["SavedSearchRead"];
+
+export type InsightsOverview = Schemas["InsightsOverview"];
+export type DataStatus = Schemas["DataStatus"];
+export type Attribution = Schemas["Attribution"];
+export type CountShare = Schemas["CountShare"];
+export type TrendResponse = Schemas["TrendResponse"];
+export type TrendItem = Schemas["TrendItem"];
+export type InsightJob = Schemas["InsightJob"];
+export type InsightJobList = Schemas["InsightJobList"];
+export type SalaryResponse = Schemas["SalaryResponse"];
+export type SalaryItem = Schemas["SalaryItem"];
+export type TopCompaniesResponse = Schemas["TopCompaniesResponse"];
+export type TopCompany = Schemas["TopCompany"];
+export type SkillDemandResponse = Schemas["SkillDemandResponse"];
+export type SkillDemandItem = Schemas["SkillDemandItem"];
+export type LearningResourceRead = Schemas["LearningResourceRead"];
+/** Fields with server defaults are optional for callers. */
+export type StudyPlanCreate = Partial<Schemas["StudyPlanCreate"]>;
+export type StudyPlanRead = Schemas["StudyPlanRead"];
+export type StudyPlanBody = Schemas["StudyPlanBody"];
+export type StudyPlanWeek = Schemas["StudyPlanWeek"];
+export type StudyPlanItem = Schemas["StudyPlanItem"];

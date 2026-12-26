@@ -9,6 +9,8 @@ import type {
   CandidateSearchResponse,
   DashboardStats,
   IngestionRunCreate,
+  InsightJobList,
+  InsightsOverview,
   IngestionRunRead,
   JobAlertCreate,
   JobAlertRead,
@@ -16,11 +18,18 @@ import type {
   JobMatchResponse,
   JobRead,
   JobRecommendationResponse,
+  LearningResourceRead,
   MarkAllReadResponse,
   NotificationRead,
   ResumeAnalyseResponse,
   SavedSearchCreate,
+  SalaryResponse,
   SavedSearchRead,
+  SkillDemandResponse,
+  StudyPlanCreate,
+  StudyPlanRead,
+  TopCompaniesResponse,
+  TrendResponse,
   UnreadCountResponse,
   UserCreate,
   UserRead,
@@ -47,6 +56,25 @@ export type JobFilters = {
   skill?: string;
   min_skillradar_score?: number | string;
 };
+
+/** Public market insight filters. Region is uk, eu or all; country is an ISO-2 code from the region registry. */
+export type InsightFilters = { region?: string; country?: string; limit?: number };
+export type TrendFilters = InsightFilters & { window_days?: 30 | 60 | 90 };
+export type SalaryFilters = InsightFilters & {
+  group_by?: "role" | "skill" | "country";
+  role?: string;
+  skill?: string;
+  employment_type?: "permanent" | "contract" | "freelance" | "part_time" | "internship" | "any";
+};
+export type LearningResourceFilters = { skill?: string; is_free?: boolean; type?: string; level?: string; language?: string };
+
+function queryString(values: Record<string, string | number | boolean | undefined>): string {
+  const params = new URLSearchParams();
+  Object.entries(values).forEach(([key, value]) => {
+    if (value !== undefined && value !== "") params.set(key, String(value));
+  });
+  return params.toString() ? `?${params.toString()}` : "";
+}
 
 export class ApiError extends Error {
   readonly status: number;
@@ -207,6 +235,52 @@ export function createApiClient(options: ApiClientOptions) {
     },
     deleteSavedSearch(id: number): Promise<void> {
       return request<void>(`/people-search/saved/${id}`, { method: "DELETE" });
+    },
+    /** Public (no sign-in). */
+    getInsightsOverview(filters: InsightFilters = {}): Promise<InsightsOverview> {
+      return request<InsightsOverview>(`/insights/overview${queryString({ region: filters.region, country: filters.country })}`);
+    },
+    getSkillTrends(filters: TrendFilters = {}): Promise<TrendResponse> {
+      return request<TrendResponse>(`/insights/trends/skills${queryString({ ...filters })}`);
+    },
+    getRoleTrends(filters: TrendFilters = {}): Promise<TrendResponse> {
+      return request<TrendResponse>(`/insights/trends/roles${queryString({ ...filters })}`);
+    },
+    getHotJobs(filters: InsightFilters = {}): Promise<InsightJobList> {
+      return request<InsightJobList>(`/insights/hot-jobs${queryString({ ...filters })}`);
+    },
+    getSalaries(filters: SalaryFilters = {}): Promise<SalaryResponse> {
+      return request<SalaryResponse>(`/insights/salaries${queryString({ ...filters })}`);
+    },
+    getTopCompanies(filters: InsightFilters = {}): Promise<TopCompaniesResponse> {
+      return request<TopCompaniesResponse>(`/insights/top-companies${queryString({ ...filters })}`);
+    },
+    getRemoteJobs(filters: InsightFilters = {}): Promise<InsightJobList> {
+      return request<InsightJobList>(`/insights/remote-jobs${queryString({ ...filters })}`);
+    },
+    getContractJobs(filters: InsightFilters = {}): Promise<InsightJobList> {
+      return request<InsightJobList>(`/insights/contract-jobs${queryString({ ...filters })}`);
+    },
+    /** Job seeker only. 404 when the user has no resume yet. */
+    getSkillDemand(options: { top_n?: number; region?: string } = {}): Promise<SkillDemandResponse> {
+      return request<SkillDemandResponse>(`/skills/demand${queryString({ ...options })}`);
+    },
+    /** Any signed-in user. */
+    listLearningResources(filters: LearningResourceFilters = {}): Promise<LearningResourceRead[]> {
+      return request<LearningResourceRead[]>(`/learning-resources${queryString({ ...filters })}`);
+    },
+    /** Job seeker only. */
+    createStudyPlan(payload: StudyPlanCreate = {}): Promise<StudyPlanRead> {
+      return request<StudyPlanRead>("/study-plans", jsonBody(payload));
+    },
+    listStudyPlans(): Promise<StudyPlanRead[]> {
+      return request<StudyPlanRead[]>("/study-plans");
+    },
+    getStudyPlan(id: number): Promise<StudyPlanRead> {
+      return request<StudyPlanRead>(`/study-plans/${id}`);
+    },
+    deleteStudyPlan(id: number): Promise<void> {
+      return request<void>(`/study-plans/${id}`, { method: "DELETE" });
     },
   };
 }
