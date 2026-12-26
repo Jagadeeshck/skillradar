@@ -41,3 +41,5 @@ apps/mobile/dist/
 celerybeat-schedule*
 .worktrees/
 .agents/
+supabase/.branches/
+supabase/.temp/
