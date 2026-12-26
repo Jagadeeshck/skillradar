@@ -18,6 +18,11 @@ class Settings(BaseSettings):
     elastic_apm_capture_body: str = "off"
     elastic_apm_capture_headers: bool = True
 
+    supabase_jwt_secret: str = ""
+    supabase_jwks_url: str = ""
+    supabase_jwt_audience: str = "authenticated"
+    supabase_jwt_issuer: str = ""
+    allow_recruiter_self_signup: bool = False
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
 

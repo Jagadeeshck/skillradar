@@ -5,6 +5,7 @@ from collections.abc import Generator
 from unittest.mock import Mock
 
 import pytest
+from auth_helpers import DEFAULT_USER_ID, TEST_JWT_SECRET, mint_token
 
 os.environ.setdefault("ELASTIC_APM_ENABLED", "false")
 os.environ.setdefault(
@@ -60,7 +61,44 @@ def db_session(_clean_database: None):  # type: ignore[no-untyped-def]
 
 
 @pytest.fixture
-def client(db_session, monkeypatch: pytest.MonkeyPatch) -> Generator:  # type: ignore[no-untyped-def]
+def make_user(db_session):  # type: ignore[no-untyped-def]
+    import uuid
+
+    from app.models import User
+
+    def _make(role: str = "job_seeker", user_id: str | None = None, email: str | None = None) -> User:
+        uid = user_id or str(uuid.uuid4())
+        user = User(id=uid, email=email or f"{uid[:8]}@example.test", role=role, display_name="Test User")
+        db_session.add(user)
+        db_session.commit()
+        return user
+
+    return _make
+
+
+@pytest.fixture
+def jwt_settings(monkeypatch: pytest.MonkeyPatch) -> str:
+    from app.core.config import settings
+
+    monkeypatch.setattr(settings, "supabase_jwt_secret", TEST_JWT_SECRET)
+    monkeypatch.setattr(settings, "supabase_jwks_url", "")
+    monkeypatch.setattr(settings, "supabase_jwt_audience", "authenticated")
+    monkeypatch.setattr(settings, "supabase_jwt_issuer", "")
+    return TEST_JWT_SECRET
+
+
+@pytest.fixture
+def auth_headers(jwt_settings):  # type: ignore[no-untyped-def]
+    def _headers(user, role: str | None = None) -> dict[str, str]:  # type: ignore[no-untyped-def]
+        # The role is not carried in the token; it comes from the users table (make_user(role)).
+        return {"Authorization": f"Bearer {mint_token(user.id, user.email)}"}
+
+    return _headers
+
+
+@pytest.fixture
+def raw_client(db_session, monkeypatch: pytest.MonkeyPatch, jwt_settings) -> Generator:  # type: ignore[no-untyped-def]
+    """TestClient with the real auth dependencies (only get_db is overridden)."""
     from fastapi.testclient import TestClient
 
     from app.db.session import get_db
@@ -70,6 +108,33 @@ def client(db_session, monkeypatch: pytest.MonkeyPatch) -> Generator:  # type: i
         yield db_session
 
     app.dependency_overrides[get_db] = override_get_db
+    monkeypatch.setattr("app.api.routes.JobSearchIndexer", lambda: Mock(index_job=Mock(return_value=True)))
+    monkeypatch.setattr("app.main.JobSearchIndexer", lambda: Mock(ensure_index=Mock(return_value=True)))
+    monkeypatch.setattr("app.main.CandidateSearchService", lambda: Mock(ensure_index=Mock(return_value=True)))
+    with TestClient(app) as test_client:
+        yield test_client
+    app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def client(db_session, monkeypatch: pytest.MonkeyPatch, make_user) -> Generator:  # type: ignore[no-untyped-def]
+    from fastapi.testclient import TestClient
+
+    from app.core.auth import get_current_user, require_user
+    from app.db.session import get_db
+    from app.main import app
+
+    default_user = make_user("job_seeker", user_id=DEFAULT_USER_ID)
+
+    def override_get_db():  # type: ignore[no-untyped-def]
+        yield db_session
+
+    def override_user():  # type: ignore[no-untyped-def]
+        return default_user
+
+    app.dependency_overrides[get_db] = override_get_db
+    app.dependency_overrides[get_current_user] = override_user
+    app.dependency_overrides[require_user] = override_user
     monkeypatch.setattr("app.api.routes.JobSearchIndexer", lambda: Mock(index_job=Mock(return_value=True)))
     monkeypatch.setattr("app.main.JobSearchIndexer", lambda: Mock(ensure_index=Mock(return_value=True)))
     with TestClient(app) as test_client:

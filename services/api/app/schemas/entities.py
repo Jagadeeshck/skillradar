@@ -1,5 +1,5 @@
 from datetime import date, datetime
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -215,3 +215,14 @@ class JobSourceRead(JobSourceBase):
     updated_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+UserRole = Literal["job_seeker", "recruiter"]
+class UserCreate(BaseModel):
+    role: UserRole
+    display_name: str | None = Field(default=None, max_length=255)
+class UserRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: str
+    email: str | None = None
+    role: UserRole
+    display_name: str | None = None
+    created_at: datetime

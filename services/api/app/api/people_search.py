@@ -1,11 +1,12 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status
 
+from app.core.auth import require_role
 from app.schemas.people_search import CandidateSearchRequest, CandidateSearchResponse
 from app.services.people_search import CandidateSearchService
 
-router = APIRouter(prefix="/people-search", tags=["people-search"])
+router = APIRouter(prefix="/people-search", tags=["people-search"], dependencies=[Depends(require_role("recruiter"))])
 
 
 @router.post("/query", response_model=CandidateSearchResponse)

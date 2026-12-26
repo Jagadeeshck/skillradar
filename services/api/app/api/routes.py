@@ -12,9 +12,10 @@ from sqlalchemy.orm import Session, joinedload
 
 from app.core.apm import capture_span, set_transaction_name
 from app.services.apm_observability import capture_observed_span, record_exception, stable_hash
+from app.core.auth import require_user
 from app.core.config import settings
 from app.db.session import get_db
-from app.models import Company, IngestionRun, Job, JobRecommendation, JobSkill, JobSource, ResumeProfile, Skill
+from app.models import Company, IngestionRun, Job, JobRecommendation, JobSkill, JobSource, ResumeProfile, Skill, User
 from app.schemas import (
     CompanyRead,
     DashboardStats,
@@ -458,7 +459,7 @@ def get_company(company_id: int, db: Session = Depends(get_db)) -> Company:
 
 
 @router.post("/resume/analyse", response_model=ResumeAnalyseResponse)
-async def analyse_resume(file: UploadFile = File(...), db: Session = Depends(get_db)) -> ResumeAnalyseResponse:
+async def analyse_resume(file: UploadFile = File(...), db: Session = Depends(get_db), user: User = Depends(require_user)) -> ResumeAnalyseResponse:
     set_transaction_name("skillradar.resume.analyse")
     try:
         with capture_span("resume text extraction", "skillradar.resume"):
@@ -474,6 +475,7 @@ async def analyse_resume(file: UploadFile = File(...), db: Session = Depends(get
     emit_resume_uploaded(resume_file_type=_file_type(file.filename, file.content_type), source="api")
     analysis = BasicResumeParser().analyse(resume_text, file.filename)
     profile = ResumeProfile(
+        owner_user_id=user.id,
         original_filename=analysis.original_filename,
         extracted_text=analysis.extracted_text,
         summary=analysis.summary,
@@ -504,11 +506,11 @@ async def analyse_resume(file: UploadFile = File(...), db: Session = Depends(get
 
 
 @router.post("/recommendations/jobs", response_model=JobRecommendationResponse)
-def recommend_jobs(payload: JobRecommendationRequest, db: Session = Depends(get_db)) -> JobRecommendationResponse:
+def recommend_jobs(payload: JobRecommendationRequest, db: Session = Depends(get_db), user: User = Depends(require_user)) -> JobRecommendationResponse:
     set_transaction_name("skillradar.recommendations.jobs")
     with capture_observed_span("recommendation.load_profile", "skillradar.recommendation", {"skillradar.resume_profile_id_hash": stable_hash(payload.resume_profile_id)}):
         profile = db.get(ResumeProfile, payload.resume_profile_id)
-    if profile is None:
+    if profile is None or profile.owner_user_id != user.id:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Resume profile not found")
 
     resume_skills = set(profile.extracted_skills or [])

@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.people_search import router as people_search_router
 from app.api.routes import router
+from app.api.users import router as users_router
 from app.core.apm import configure_elastic_apm
 from app.core.logging import ECSAccessLogMiddleware, configure_logging
 from app.db.base import Base
@@ -26,6 +27,7 @@ app.add_middleware(
 
 app.include_router(router)
 app.include_router(people_search_router)
+app.include_router(users_router)
 
 
 @app.on_event("startup")
