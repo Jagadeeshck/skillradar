@@ -265,6 +265,142 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/insights/contract-jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Contract Jobs */
+        get: operations["get_contract_jobs_insights_contract_jobs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/insights/hot-jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Hot Jobs */
+        get: operations["get_hot_jobs_insights_hot_jobs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/insights/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Overview */
+        get: operations["get_overview_insights_overview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/insights/remote-jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Remote Jobs */
+        get: operations["get_remote_jobs_insights_remote_jobs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/insights/salaries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Salaries */
+        get: operations["get_salaries_insights_salaries_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/insights/top-companies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Top Companies */
+        get: operations["get_top_companies_insights_top_companies_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/insights/trends/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Role Trends */
+        get: operations["get_role_trends_insights_trends_roles_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/insights/trends/skills": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Skill Trends */
+        get: operations["get_skill_trends_insights_trends_skills_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/job-alerts": {
         parameters: {
             query?: never;
@@ -912,6 +1048,13 @@ export interface components {
             /** Status */
             status?: ("saved" | "applied" | "interviewing" | "offer" | "rejected") | null;
         };
+        /** Attribution */
+        Attribution: {
+            /** Text */
+            text: string;
+            /** Url */
+            url: string;
+        };
         /** Body_analyse_resume_resume_analyse_post */
         Body_analyse_resume_resume_analyse_post: {
             /**
@@ -1142,6 +1285,15 @@ export interface components {
             /** Website */
             website?: string | null;
         };
+        /** CountShare */
+        CountShare: {
+            /** Jobs */
+            jobs: number;
+            /** Name */
+            name: string;
+            /** Share */
+            share: number;
+        };
         /** DashboardStats */
         DashboardStats: {
             /** Core Tech Roles */
@@ -1160,6 +1312,15 @@ export interface components {
             }[];
             /** Total Jobs */
             total_jobs: number;
+        };
+        /** DataStatus */
+        DataStatus: {
+            /** Attribution */
+            attribution?: components["schemas"]["Attribution"][];
+            /** Last Ingested At */
+            last_ingested_at?: string | null;
+            /** Real Jobs Count */
+            real_jobs_count: number;
         };
         /** FacetBucket */
         FacetBucket: {
@@ -1230,6 +1391,78 @@ export interface components {
              * @default pending
              */
             status: string;
+        };
+        /** InsightJob */
+        InsightJob: {
+            /** Apply Url */
+            apply_url?: string | null;
+            attribution?: components["schemas"]["Attribution"] | null;
+            /** City */
+            city?: string | null;
+            /** Company */
+            company?: string | null;
+            /** Country Code */
+            country_code?: string | null;
+            /** Currency */
+            currency?: string | null;
+            /** Employment Type */
+            employment_type?: string | null;
+            /** Hot Score */
+            hot_score?: number | null;
+            /** Id */
+            id: number;
+            /** Posted Date */
+            posted_date?: string | null;
+            /** Region */
+            region?: string | null;
+            /** Salary Max Annual */
+            salary_max_annual?: number | null;
+            /** Salary Min Annual */
+            salary_min_annual?: number | null;
+            /** Skills */
+            skills?: string[];
+            /** Source */
+            source: string;
+            /** Title */
+            title: string;
+            /** Work Mode */
+            work_mode?: string | null;
+        };
+        /** InsightJobList */
+        InsightJobList: {
+            /** Country */
+            country?: string | null;
+            data_status: components["schemas"]["DataStatus"];
+            /** Items */
+            items: components["schemas"]["InsightJob"][];
+            /** Region */
+            region: string;
+        };
+        /** InsightsOverview */
+        InsightsOverview: {
+            /** Companies Hiring */
+            companies_hiring: number;
+            /** Contract Jobs */
+            contract_jobs: number;
+            /** Country */
+            country?: string | null;
+            data_status: components["schemas"]["DataStatus"];
+            /** New Last 7 Days */
+            new_last_7_days: number;
+            /** Open Jobs */
+            open_jobs: number;
+            /** Region */
+            region: string;
+            /** Remote Jobs */
+            remote_jobs: number;
+            /** Salary Disclosed Jobs */
+            salary_disclosed_jobs: number;
+            /** Salary Disclosed Share */
+            salary_disclosed_share: number;
+            /** Top Roles */
+            top_roles: components["schemas"]["CountShare"][];
+            /** Top Skills */
+            top_skills: components["schemas"]["CountShare"][];
         };
         /** JobAlertCreate */
         JobAlertCreate: {
@@ -1752,6 +1985,42 @@ export interface components {
              */
             role: "job_seeker" | "recruiter" | "admin";
         };
+        /** SalaryItem */
+        SalaryItem: {
+            /** Currency */
+            currency: string;
+            /** Group */
+            group: string;
+            /** Median */
+            median?: number | null;
+            /** P25 */
+            p25?: number | null;
+            /** P75 */
+            p75?: number | null;
+            /** Sample Size */
+            sample_size: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "insufficient_data";
+        };
+        /** SalaryResponse */
+        SalaryResponse: {
+            /** Country */
+            country?: string | null;
+            data_status: components["schemas"]["DataStatus"];
+            /** Employment Type */
+            employment_type: string;
+            /** Group By */
+            group_by: string;
+            /** Items */
+            items: components["schemas"]["SalaryItem"][];
+            /** Min Sample */
+            min_sample: number;
+            /** Region */
+            region: string;
+        };
         /** SavedSearchCreate */
         SavedSearchCreate: {
             /** Name */
@@ -1826,6 +2095,62 @@ export interface components {
          * @enum {string}
          */
         TextMatchMode: "exact" | "phrase" | "prefix" | "fuzzy";
+        /** TopCompaniesResponse */
+        TopCompaniesResponse: {
+            /** Country */
+            country?: string | null;
+            data_status: components["schemas"]["DataStatus"];
+            /** Items */
+            items: components["schemas"]["TopCompany"][];
+            /** Region */
+            region: string;
+        };
+        /** TopCompany */
+        TopCompany: {
+            /** Company */
+            company: string;
+            /** Open Jobs */
+            open_jobs: number;
+            /** Remote Jobs */
+            remote_jobs: number;
+        };
+        /** TrendItem */
+        TrendItem: {
+            /** Change Pp */
+            change_pp?: number | null;
+            /** Current Jobs */
+            current_jobs: number;
+            /** Current Share */
+            current_share: number;
+            /** Name */
+            name: string;
+            /** Previous Jobs */
+            previous_jobs: number;
+            /** Previous Share */
+            previous_share: number;
+            /** Relative Growth */
+            relative_growth?: number | null;
+        };
+        /** TrendResponse */
+        TrendResponse: {
+            /** Country */
+            country?: string | null;
+            /** Current Jobs Total */
+            current_jobs_total: number;
+            data_status: components["schemas"]["DataStatus"];
+            /** Items */
+            items: components["schemas"]["TrendItem"][];
+            /** Label */
+            label: string;
+            /** Previous Jobs Total */
+            previous_jobs_total: number;
+            /** Region */
+            region: string;
+            /** Trend Available */
+            trend_available: boolean;
+            /** Window Days */
+            window_days: number;
+        };
         /** UnreadCountResponse */
         UnreadCountResponse: {
             /** Count */
@@ -2448,6 +2773,293 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["IngestionRunRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_contract_jobs_insights_contract_jobs_get: {
+        parameters: {
+            query?: {
+                /** @description uk, eu or all */
+                region?: "uk" | "eu" | "all";
+                /** @description ISO-2 code of a supported country */
+                country?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InsightJobList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_hot_jobs_insights_hot_jobs_get: {
+        parameters: {
+            query?: {
+                /** @description uk, eu or all */
+                region?: "uk" | "eu" | "all";
+                /** @description ISO-2 code of a supported country */
+                country?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InsightJobList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_overview_insights_overview_get: {
+        parameters: {
+            query?: {
+                /** @description uk, eu or all */
+                region?: "uk" | "eu" | "all";
+                /** @description ISO-2 code of a supported country */
+                country?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InsightsOverview"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_remote_jobs_insights_remote_jobs_get: {
+        parameters: {
+            query?: {
+                /** @description uk, eu or all */
+                region?: "uk" | "eu" | "all";
+                /** @description ISO-2 code of a supported country */
+                country?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InsightJobList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_salaries_insights_salaries_get: {
+        parameters: {
+            query?: {
+                group_by?: "role" | "skill" | "country";
+                /** @description uk, eu or all */
+                region?: "uk" | "eu" | "all";
+                /** @description ISO-2 code of a supported country */
+                country?: string | null;
+                role?: string | null;
+                skill?: string | null;
+                employment_type?: "permanent" | "contract" | "freelance" | "part_time" | "internship" | "any";
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SalaryResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_top_companies_insights_top_companies_get: {
+        parameters: {
+            query?: {
+                /** @description uk, eu or all */
+                region?: "uk" | "eu" | "all";
+                /** @description ISO-2 code of a supported country */
+                country?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TopCompaniesResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_role_trends_insights_trends_roles_get: {
+        parameters: {
+            query?: {
+                /** @description uk, eu or all */
+                region?: "uk" | "eu" | "all";
+                /** @description ISO-2 code of a supported country */
+                country?: string | null;
+                /** @description 30, 60 or 90 */
+                window_days?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrendResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_skill_trends_insights_trends_skills_get: {
+        parameters: {
+            query?: {
+                /** @description uk, eu or all */
+                region?: "uk" | "eu" | "all";
+                /** @description ISO-2 code of a supported country */
+                country?: string | null;
+                /** @description 30, 60 or 90 */
+                window_days?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrendResponse"];
                 };
             };
             /** @description Validation Error */

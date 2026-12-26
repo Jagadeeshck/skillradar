@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.models import Company, IngestionRun, Job, JobSource
 from app.services.apm_observability import capture_observed_span, record_exception, set_custom_context, set_safe_labels, set_transaction_name
+from app.services import insights_cache
 from app.services.classifier import classify_job
 from app.services.ingestion.base import JobFeedClient
 from app.services.ingestion.greenhouse import GreenhouseClient
@@ -151,8 +152,8 @@ def run_ingestion(db: Session, source: str, config: dict[str, Any]) -> Ingestion
 
 
 def bump_insights_version() -> None:
-    """Hook called after a completed run so cached insights refresh. No-op until the insights cache exists."""
-    return None
+    """Called after a completed run so cached insights refresh (fails open without Redis)."""
+    insights_cache.bump_version()
 def seed_global_banks_sources(db: Session) -> list[JobSource]:
     sources: list[JobSource] = []
     for row in source_seed_rows():

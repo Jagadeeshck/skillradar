@@ -46,6 +46,8 @@ class Settings(BaseSettings):
     adzuna_category: str = "it-jobs"
     job_stale_after_days: int = 14
     min_salary_sample: int = 5
+    public_rate_limit_per_minute: int = 120
+    trust_proxy_headers: bool = False
     resume_max_bytes: int = 5 * 1024 * 1024
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 

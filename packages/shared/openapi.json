@@ -588,6 +588,24 @@
         "title": "ApplicationUpdate",
         "type": "object"
       },
+      "Attribution": {
+        "properties": {
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "url"
+        ],
+        "title": "Attribution",
+        "type": "object"
+      },
       "Body_analyse_resume_resume_analyse_post": {
         "properties": {
           "file": {
@@ -1374,6 +1392,29 @@
         "title": "CompanyRead",
         "type": "object"
       },
+      "CountShare": {
+        "properties": {
+          "jobs": {
+            "title": "Jobs",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "share": {
+            "title": "Share",
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "jobs",
+          "share"
+        ],
+        "title": "CountShare",
+        "type": "object"
+      },
       "DashboardStats": {
         "properties": {
           "core_tech_roles": {
@@ -1436,6 +1477,38 @@
           "jobs_by_role_family"
         ],
         "title": "DashboardStats",
+        "type": "object"
+      },
+      "DataStatus": {
+        "properties": {
+          "attribution": {
+            "items": {
+              "$ref": "#/components/schemas/Attribution"
+            },
+            "title": "Attribution",
+            "type": "array"
+          },
+          "last_ingested_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Ingested At"
+          },
+          "real_jobs_count": {
+            "title": "Real Jobs Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "real_jobs_count"
+        ],
+        "title": "DataStatus",
         "type": "object"
       },
       "FacetBucket": {
@@ -1611,6 +1684,293 @@
           "id"
         ],
         "title": "IngestionRunRead",
+        "type": "object"
+      },
+      "InsightJob": {
+        "properties": {
+          "apply_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Apply Url"
+          },
+          "attribution": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Attribution"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "company": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Company"
+          },
+          "country_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country Code"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "employment_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Employment Type"
+          },
+          "hot_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hot Score"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "posted_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Posted Date"
+          },
+          "region": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Region"
+          },
+          "salary_max_annual": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Salary Max Annual"
+          },
+          "salary_min_annual": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Salary Min Annual"
+          },
+          "skills": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Skills",
+            "type": "array"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "work_mode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Work Mode"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "source"
+        ],
+        "title": "InsightJob",
+        "type": "object"
+      },
+      "InsightJobList": {
+        "properties": {
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
+          "data_status": {
+            "$ref": "#/components/schemas/DataStatus"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/InsightJob"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "region": {
+            "title": "Region",
+            "type": "string"
+          }
+        },
+        "required": [
+          "data_status",
+          "region",
+          "items"
+        ],
+        "title": "InsightJobList",
+        "type": "object"
+      },
+      "InsightsOverview": {
+        "properties": {
+          "companies_hiring": {
+            "title": "Companies Hiring",
+            "type": "integer"
+          },
+          "contract_jobs": {
+            "title": "Contract Jobs",
+            "type": "integer"
+          },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
+          "data_status": {
+            "$ref": "#/components/schemas/DataStatus"
+          },
+          "new_last_7_days": {
+            "title": "New Last 7 Days",
+            "type": "integer"
+          },
+          "open_jobs": {
+            "title": "Open Jobs",
+            "type": "integer"
+          },
+          "region": {
+            "title": "Region",
+            "type": "string"
+          },
+          "remote_jobs": {
+            "title": "Remote Jobs",
+            "type": "integer"
+          },
+          "salary_disclosed_jobs": {
+            "title": "Salary Disclosed Jobs",
+            "type": "integer"
+          },
+          "salary_disclosed_share": {
+            "title": "Salary Disclosed Share",
+            "type": "number"
+          },
+          "top_roles": {
+            "items": {
+              "$ref": "#/components/schemas/CountShare"
+            },
+            "title": "Top Roles",
+            "type": "array"
+          },
+          "top_skills": {
+            "items": {
+              "$ref": "#/components/schemas/CountShare"
+            },
+            "title": "Top Skills",
+            "type": "array"
+          }
+        },
+        "required": [
+          "data_status",
+          "region",
+          "open_jobs",
+          "new_last_7_days",
+          "remote_jobs",
+          "contract_jobs",
+          "companies_hiring",
+          "salary_disclosed_jobs",
+          "salary_disclosed_share",
+          "top_skills",
+          "top_roles"
+        ],
+        "title": "InsightsOverview",
         "type": "object"
       },
       "JobAlertCreate": {
@@ -3271,6 +3631,122 @@
         "title": "RoleUpdate",
         "type": "object"
       },
+      "SalaryItem": {
+        "properties": {
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "group": {
+            "title": "Group",
+            "type": "string"
+          },
+          "median": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median"
+          },
+          "p25": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P25"
+          },
+          "p75": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P75"
+          },
+          "sample_size": {
+            "title": "Sample Size",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "insufficient_data"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "group",
+          "currency",
+          "status",
+          "sample_size"
+        ],
+        "title": "SalaryItem",
+        "type": "object"
+      },
+      "SalaryResponse": {
+        "properties": {
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
+          "data_status": {
+            "$ref": "#/components/schemas/DataStatus"
+          },
+          "employment_type": {
+            "title": "Employment Type",
+            "type": "string"
+          },
+          "group_by": {
+            "title": "Group By",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SalaryItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "min_sample": {
+            "title": "Min Sample",
+            "type": "integer"
+          },
+          "region": {
+            "title": "Region",
+            "type": "string"
+          }
+        },
+        "required": [
+          "data_status",
+          "group_by",
+          "region",
+          "employment_type",
+          "min_sample",
+          "items"
+        ],
+        "title": "SalaryResponse",
+        "type": "object"
+      },
       "SavedSearchCreate": {
         "properties": {
           "name": {
@@ -3461,6 +3937,181 @@
         ],
         "title": "TextMatchMode",
         "type": "string"
+      },
+      "TopCompaniesResponse": {
+        "properties": {
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
+          "data_status": {
+            "$ref": "#/components/schemas/DataStatus"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TopCompany"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "region": {
+            "title": "Region",
+            "type": "string"
+          }
+        },
+        "required": [
+          "data_status",
+          "region",
+          "items"
+        ],
+        "title": "TopCompaniesResponse",
+        "type": "object"
+      },
+      "TopCompany": {
+        "properties": {
+          "company": {
+            "title": "Company",
+            "type": "string"
+          },
+          "open_jobs": {
+            "title": "Open Jobs",
+            "type": "integer"
+          },
+          "remote_jobs": {
+            "title": "Remote Jobs",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "company",
+          "open_jobs",
+          "remote_jobs"
+        ],
+        "title": "TopCompany",
+        "type": "object"
+      },
+      "TrendItem": {
+        "properties": {
+          "change_pp": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Change Pp"
+          },
+          "current_jobs": {
+            "title": "Current Jobs",
+            "type": "integer"
+          },
+          "current_share": {
+            "title": "Current Share",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "previous_jobs": {
+            "title": "Previous Jobs",
+            "type": "integer"
+          },
+          "previous_share": {
+            "title": "Previous Share",
+            "type": "number"
+          },
+          "relative_growth": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Relative Growth"
+          }
+        },
+        "required": [
+          "name",
+          "current_jobs",
+          "previous_jobs",
+          "current_share",
+          "previous_share"
+        ],
+        "title": "TrendItem",
+        "type": "object"
+      },
+      "TrendResponse": {
+        "properties": {
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
+          "current_jobs_total": {
+            "title": "Current Jobs Total",
+            "type": "integer"
+          },
+          "data_status": {
+            "$ref": "#/components/schemas/DataStatus"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TrendItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "previous_jobs_total": {
+            "title": "Previous Jobs Total",
+            "type": "integer"
+          },
+          "region": {
+            "title": "Region",
+            "type": "string"
+          },
+          "trend_available": {
+            "title": "Trend Available",
+            "type": "boolean"
+          },
+          "window_days": {
+            "title": "Window Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "data_status",
+          "trend_available",
+          "label",
+          "window_days",
+          "region",
+          "current_jobs_total",
+          "previous_jobs_total",
+          "items"
+        ],
+        "title": "TrendResponse",
+        "type": "object"
       },
       "UnreadCountResponse": {
         "properties": {
@@ -4405,6 +5056,733 @@
           }
         ],
         "summary": "Get Ingestion Run"
+      }
+    },
+    "/insights/contract-jobs": {
+      "get": {
+        "operationId": "get_contract_jobs_insights_contract_jobs_get",
+        "parameters": [
+          {
+            "description": "uk, eu or all",
+            "in": "query",
+            "name": "region",
+            "required": false,
+            "schema": {
+              "default": "all",
+              "description": "uk, eu or all",
+              "enum": [
+                "uk",
+                "eu",
+                "all"
+              ],
+              "title": "Region",
+              "type": "string"
+            }
+          },
+          {
+            "description": "ISO-2 code of a supported country",
+            "in": "query",
+            "name": "country",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "ISO-2 code of a supported country",
+              "maxLength": 2,
+              "title": "Country"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "maximum": 25,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InsightJobList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Contract Jobs",
+        "tags": [
+          "insights"
+        ]
+      }
+    },
+    "/insights/hot-jobs": {
+      "get": {
+        "operationId": "get_hot_jobs_insights_hot_jobs_get",
+        "parameters": [
+          {
+            "description": "uk, eu or all",
+            "in": "query",
+            "name": "region",
+            "required": false,
+            "schema": {
+              "default": "all",
+              "description": "uk, eu or all",
+              "enum": [
+                "uk",
+                "eu",
+                "all"
+              ],
+              "title": "Region",
+              "type": "string"
+            }
+          },
+          {
+            "description": "ISO-2 code of a supported country",
+            "in": "query",
+            "name": "country",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "ISO-2 code of a supported country",
+              "maxLength": 2,
+              "title": "Country"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "maximum": 25,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InsightJobList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Hot Jobs",
+        "tags": [
+          "insights"
+        ]
+      }
+    },
+    "/insights/overview": {
+      "get": {
+        "operationId": "get_overview_insights_overview_get",
+        "parameters": [
+          {
+            "description": "uk, eu or all",
+            "in": "query",
+            "name": "region",
+            "required": false,
+            "schema": {
+              "default": "all",
+              "description": "uk, eu or all",
+              "enum": [
+                "uk",
+                "eu",
+                "all"
+              ],
+              "title": "Region",
+              "type": "string"
+            }
+          },
+          {
+            "description": "ISO-2 code of a supported country",
+            "in": "query",
+            "name": "country",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "ISO-2 code of a supported country",
+              "maxLength": 2,
+              "title": "Country"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InsightsOverview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Overview",
+        "tags": [
+          "insights"
+        ]
+      }
+    },
+    "/insights/remote-jobs": {
+      "get": {
+        "operationId": "get_remote_jobs_insights_remote_jobs_get",
+        "parameters": [
+          {
+            "description": "uk, eu or all",
+            "in": "query",
+            "name": "region",
+            "required": false,
+            "schema": {
+              "default": "all",
+              "description": "uk, eu or all",
+              "enum": [
+                "uk",
+                "eu",
+                "all"
+              ],
+              "title": "Region",
+              "type": "string"
+            }
+          },
+          {
+            "description": "ISO-2 code of a supported country",
+            "in": "query",
+            "name": "country",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "ISO-2 code of a supported country",
+              "maxLength": 2,
+              "title": "Country"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "maximum": 25,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InsightJobList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Remote Jobs",
+        "tags": [
+          "insights"
+        ]
+      }
+    },
+    "/insights/salaries": {
+      "get": {
+        "operationId": "get_salaries_insights_salaries_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "group_by",
+            "required": false,
+            "schema": {
+              "default": "role",
+              "enum": [
+                "role",
+                "skill",
+                "country"
+              ],
+              "title": "Group By",
+              "type": "string"
+            }
+          },
+          {
+            "description": "uk, eu or all",
+            "in": "query",
+            "name": "region",
+            "required": false,
+            "schema": {
+              "default": "all",
+              "description": "uk, eu or all",
+              "enum": [
+                "uk",
+                "eu",
+                "all"
+              ],
+              "title": "Region",
+              "type": "string"
+            }
+          },
+          {
+            "description": "ISO-2 code of a supported country",
+            "in": "query",
+            "name": "country",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "ISO-2 code of a supported country",
+              "maxLength": 2,
+              "title": "Country"
+            }
+          },
+          {
+            "in": "query",
+            "name": "role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "maxLength": 50,
+              "title": "Role"
+            }
+          },
+          {
+            "in": "query",
+            "name": "skill",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "maxLength": 50,
+              "title": "Skill"
+            }
+          },
+          {
+            "in": "query",
+            "name": "employment_type",
+            "required": false,
+            "schema": {
+              "default": "permanent",
+              "enum": [
+                "permanent",
+                "contract",
+                "freelance",
+                "part_time",
+                "internship",
+                "any"
+              ],
+              "title": "Employment Type",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "maximum": 25,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalaryResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Salaries",
+        "tags": [
+          "insights"
+        ]
+      }
+    },
+    "/insights/top-companies": {
+      "get": {
+        "operationId": "get_top_companies_insights_top_companies_get",
+        "parameters": [
+          {
+            "description": "uk, eu or all",
+            "in": "query",
+            "name": "region",
+            "required": false,
+            "schema": {
+              "default": "all",
+              "description": "uk, eu or all",
+              "enum": [
+                "uk",
+                "eu",
+                "all"
+              ],
+              "title": "Region",
+              "type": "string"
+            }
+          },
+          {
+            "description": "ISO-2 code of a supported country",
+            "in": "query",
+            "name": "country",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "ISO-2 code of a supported country",
+              "maxLength": 2,
+              "title": "Country"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "maximum": 25,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopCompaniesResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Top Companies",
+        "tags": [
+          "insights"
+        ]
+      }
+    },
+    "/insights/trends/roles": {
+      "get": {
+        "operationId": "get_role_trends_insights_trends_roles_get",
+        "parameters": [
+          {
+            "description": "uk, eu or all",
+            "in": "query",
+            "name": "region",
+            "required": false,
+            "schema": {
+              "default": "all",
+              "description": "uk, eu or all",
+              "enum": [
+                "uk",
+                "eu",
+                "all"
+              ],
+              "title": "Region",
+              "type": "string"
+            }
+          },
+          {
+            "description": "ISO-2 code of a supported country",
+            "in": "query",
+            "name": "country",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "ISO-2 code of a supported country",
+              "maxLength": 2,
+              "title": "Country"
+            }
+          },
+          {
+            "description": "30, 60 or 90",
+            "in": "query",
+            "name": "window_days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "description": "30, 60 or 90",
+              "title": "Window Days",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "maximum": 25,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrendResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Role Trends",
+        "tags": [
+          "insights"
+        ]
+      }
+    },
+    "/insights/trends/skills": {
+      "get": {
+        "operationId": "get_skill_trends_insights_trends_skills_get",
+        "parameters": [
+          {
+            "description": "uk, eu or all",
+            "in": "query",
+            "name": "region",
+            "required": false,
+            "schema": {
+              "default": "all",
+              "description": "uk, eu or all",
+              "enum": [
+                "uk",
+                "eu",
+                "all"
+              ],
+              "title": "Region",
+              "type": "string"
+            }
+          },
+          {
+            "description": "ISO-2 code of a supported country",
+            "in": "query",
+            "name": "country",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "ISO-2 code of a supported country",
+              "maxLength": 2,
+              "title": "Country"
+            }
+          },
+          {
+            "description": "30, 60 or 90",
+            "in": "query",
+            "name": "window_days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "description": "30, 60 or 90",
+              "title": "Window Days",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "maximum": 25,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrendResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Skill Trends",
+        "tags": [
+          "insights"
+        ]
       }
     },
     "/job-alerts": {

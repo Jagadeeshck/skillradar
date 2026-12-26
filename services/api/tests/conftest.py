@@ -177,3 +177,18 @@ def classified_job(db_session):  # type: ignore[no-untyped-def]
     db_session.commit()
     db_session.refresh(job)
     return job
+
+
+@pytest.fixture(autouse=True)
+def _isolate_redis_and_rate_limit(monkeypatch: pytest.MonkeyPatch):  # type: ignore[no-untyped-def]
+    """No test reaches a real Redis; insights cache and rate limiter fail open unless a test installs a fake."""
+    from app.core import rate_limit
+
+    def _unavailable():  # type: ignore[no-untyped-def]
+        raise ConnectionError("redis disabled in tests")
+
+    monkeypatch.setattr("app.services.insights_cache.get_redis_client", _unavailable)
+    monkeypatch.setattr("app.core.rate_limit.get_redis_client", _unavailable)
+    rate_limit.reset_in_process_counters()
+    yield
+    rate_limit.reset_in_process_counters()
