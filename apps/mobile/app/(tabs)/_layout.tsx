@@ -8,6 +8,8 @@ export default function TabsLayout() {
     <Tabs>
       <Tabs.Screen name="jobs" options={{ title: "Jobs" }} />
       <Tabs.Screen name="resume" options={{ title: "Resume", href: isTabVisible(role, "resume") ? undefined : null }} />
+      <Tabs.Screen name="applications" options={{ title: "Applications", href: isTabVisible(role, "applications") ? undefined : null }} />
+      <Tabs.Screen name="alerts" options={{ title: "Alerts", href: isTabVisible(role, "alerts") ? undefined : null }} />
       <Tabs.Screen name="profile" options={{ title: "Profile" }} />
     </Tabs>
   );

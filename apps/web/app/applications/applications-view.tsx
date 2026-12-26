@@ -1,0 +1,110 @@
+"use client";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { deleteApplication, listApplications, updateApplication, type ApplicationRead, type ApplicationStatus } from "@/lib/api";
+const STATUSES: ApplicationStatus[] = ["saved", "applied", "interviewing", "offer", "rejected"];
+function errorMessage(err: unknown, fallback: string): string {
+  return err instanceof Error ? err.message : fallback;
+}
+export function ApplicationsView() {
+  const [items, setItems] = useState<ApplicationRead[]>([]);
+  const [filter, setFilter] = useState<ApplicationStatus | "all">("all");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    listApplications().then(
+      (rows) => {
+        setItems(rows);
+        setLoading(false);
+      },
+      (err) => {
+        setError(errorMessage(err, "Could not load applications."));
+        setLoading(false);
+      },
+    );
+  }, []);
+  function replace(updated: ApplicationRead) {
+    setItems((current) => current.map((item) => (item.id === updated.id ? updated : item)));
+  }
+  async function changeStatus(item: ApplicationRead, status: ApplicationStatus) {
+    setError(null);
+    try {
+      replace(await updateApplication(item.id, { status }));
+    } catch (err) {
+      setError(errorMessage(err, "Could not update status."));
+    }
+  }
+  async function saveNotes(item: ApplicationRead, notes: string) {
+    if (notes === (item.notes ?? "")) return;
+    setError(null);
+    try {
+      replace(await updateApplication(item.id, { notes }));
+    } catch (err) {
+      setError(errorMessage(err, "Could not save notes."));
+    }
+  }
+  async function remove(item: ApplicationRead) {
+    setError(null);
+    try {
+      await deleteApplication(item.id);
+      setItems((current) => current.filter((row) => row.id !== item.id));
+    } catch (err) {
+      setError(errorMessage(err, "Could not delete."));
+    }
+  }
+  const visible = filter === "all" ? items : items.filter((item) => item.status === filter);
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-3xl font-bold tracking-tight">Applications</h1>
+        <p className="mt-2 text-muted-foreground">Track saved jobs and move them through your pipeline. Choose Saved to see saved jobs only.</p>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {(["all", ...STATUSES] as const).map((value) => (
+          <button
+            key={value}
+            type="button"
+            onClick={() => setFilter(value)}
+            className={`rounded-full border px-3 py-1 text-sm font-medium capitalize ${filter === value ? "bg-primary text-primary-foreground" : "bg-white"}`}
+          >
+            {value}
+          </button>
+        ))}
+      </div>
+      {error ? <p className="text-sm font-medium text-red-600">{error}</p> : null}
+      {loading ? <p className="text-sm text-muted-foreground">Loading…</p> : null}
+      {!loading && visible.length === 0 ? <p className="text-sm text-muted-foreground">Nothing here yet. Save a job from its detail page.</p> : null}
+      <div className="space-y-3">
+        {visible.map((item) => (
+          <article key={item.id} className="rounded-xl border bg-white p-4 shadow-sm">
+            <div className="flex flex-col gap-2 md:flex-row md:items-start md:justify-between">
+              <div>
+                <Link className="text-lg font-semibold text-primary hover:underline" href={`/jobs/${item.job_id}`}>{item.job.title}</Link>
+                <p className="text-sm text-muted-foreground">{item.job.company_name ?? "Unknown company"}</p>
+              </div>
+              <div className="flex items-center gap-2">
+                <select
+                  aria-label="Status"
+                  className="rounded-lg border bg-white px-2 py-1 text-sm capitalize"
+                  value={item.status}
+                  onChange={(event) => void changeStatus(item, event.target.value as ApplicationStatus)}
+                >
+                  {STATUSES.map((status) => <option key={status} value={status}>{status}</option>)}
+                </select>
+                <button type="button" onClick={() => void remove(item)} className="rounded-lg border px-3 py-1 text-sm font-medium text-red-600">Delete</button>
+              </div>
+            </div>
+            <textarea
+              aria-label="Notes"
+              placeholder="Notes"
+              defaultValue={item.notes ?? ""}
+              onBlur={(event) => void saveNotes(item, event.target.value)}
+              className="mt-3 w-full rounded-lg border p-2 text-sm"
+              rows={2}
+            />
+          </article>
+        ))}
+      </div>
+    </div>
+  );
+}

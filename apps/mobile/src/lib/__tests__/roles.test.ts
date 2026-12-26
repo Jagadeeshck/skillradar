@@ -1,13 +1,15 @@
 import { isTabVisible, signupRoles, visibleTabs } from "../roles";
 
 describe("role tabs", () => {
-  it("hides the resume tab from recruiters", () => {
+  it("hides job seeker tabs from recruiters", () => {
     expect(visibleTabs("recruiter")).toEqual(["jobs", "profile"]);
     expect(isTabVisible("recruiter", "resume")).toBe(false);
+    expect(isTabVisible("recruiter", "applications")).toBe(false);
+    expect(isTabVisible("recruiter", "alerts")).toBe(false);
   });
 
   it("shows every tab to job seekers", () => {
-    expect(visibleTabs("job_seeker")).toEqual(["jobs", "resume", "profile"]);
+    expect(visibleTabs("job_seeker")).toEqual(["jobs", "resume", "applications", "alerts", "profile"]);
   });
 
   it("treats admins like recruiters", () => {

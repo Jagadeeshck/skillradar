@@ -1,18 +1,38 @@
-import type { JobRead } from "@skillradar/shared";
+import { ApiError, type JobMatchResponse, type JobRead } from "@skillradar/shared";
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { Linking, SafeAreaView, ScrollView, Text, View } from "react-native";
 import { Button, Chip, ErrorText, Loading, styles } from "../../src/components/ui";
 import { api } from "../../src/lib/api";
+import { useSession } from "../../src/providers/session";
 
 export default function JobDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [job, setJob] = useState<JobRead | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const isSeeker = useSession().profile?.role === "job_seeker";
+  const [match, setMatch] = useState<JobMatchResponse | null>(null);
+  const [matchNote, setMatchNote] = useState<string | null>(null);
+  const [saveNote, setSaveNote] = useState<string | null>(null);
 
   useEffect(() => {
     api.getJob(id).then(setJob, () => setError("Could not load this job."));
   }, [id]);
+  useEffect(() => {
+    if (!isSeeker) return;
+    api.getJobMatch(id).then(setMatch, (e) =>
+      setMatchNote(e instanceof ApiError && e.status === 404 ? "Upload a resume to see your match." : "Could not load your match."),
+    );
+  }, [id, isSeeker]);
+  async function save() {
+    setSaveNote(null);
+    try {
+      await api.createApplication({ job_id: Number(id), status: "saved" });
+      setSaveNote("Saved to your applications.");
+    } catch {
+      setSaveNote("Could not save this job.");
+    }
+  }
 
   if (error) return <ErrorText>{error}</ErrorText>;
   if (!job) return <Loading />;
@@ -31,6 +51,35 @@ export default function JobDetail() {
             <Chip key={skill.id}>{skill.skill.name}</Chip>
           ))}
         </View>
+        {isSeeker ? (
+          <View style={styles.card}>
+            <Text style={styles.heading}>Your match</Text>
+            {matchNote ? <Text style={styles.muted}>{matchNote}</Text> : null}
+            {match ? (
+              <>
+                <Text style={styles.title}>{Math.round(match.score * 100)}%</Text>
+                <Text style={styles.body}>{match.summary}</Text>
+                <View style={styles.row}>
+                  {match.skills.map((skill) => (
+                    <Chip key={`${skill.status}-${skill.name}`}>{`${skill.name} · ${skill.status}`}</Chip>
+                  ))}
+                </View>
+                {match.action_plan.length ? <Text style={styles.heading}>Action plan</Text> : null}
+                {match.action_plan.map((item) => (
+                  <View key={item.skill}>
+                    <Text style={styles.body}>{`${item.skill} (${item.priority} priority, ${item.effort} effort)`}</Text>
+                    <Text style={styles.muted}>{item.reason}</Text>
+                    {item.steps.map((step) => (
+                      <Text key={step} style={styles.muted}>{`• ${step}`}</Text>
+                    ))}
+                  </View>
+                ))}
+              </>
+            ) : null}
+          </View>
+        ) : null}
+        {isSeeker ? <Button title="Save job" variant="secondary" onPress={save} /> : null}
+        {saveNote ? <Text style={styles.muted}>{saveNote}</Text> : null}
         <Text style={styles.body}>{job.description}</Text>
         {job.apply_url ? <Button title="Open application page" onPress={() => Linking.openURL(job.apply_url as string)} /> : null}
       </ScrollView>

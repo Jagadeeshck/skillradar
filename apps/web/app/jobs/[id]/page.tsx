@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 
 import { ApplyLink } from "@/components/telemetry/apply-link";
 import { JobViewTracker } from "@/components/telemetry/job-view-tracker";
+import { MatchPanel } from "@/components/jobs/match-panel";
+import { TrackButtons } from "@/components/jobs/track-buttons";
 import { Card, CardTitle } from "@/components/ui/card";
 import { getJob } from "@/lib/api";
 

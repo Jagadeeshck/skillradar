@@ -1,5 +1,16 @@
 import {
   createApiClient,
+  type AlertCriteria,
+  type AlertRunResponse,
+  type ApplicationDetail,
+  type ApplicationRead,
+  type ApplicationStatus,
+  type ApplicationUpdate,
+  type JobAlertCreate,
+  type JobAlertRead,
+  type JobAlertUpdate,
+  type JobMatchResponse,
+  type NotificationRead,
   type IngestionRunRead,
   type JobRead,
   type JobRecommendationRead,
@@ -101,4 +112,48 @@ export function getIngestionRuns(): Promise<IngestionRun[]> {
 
 export function createIngestionRun(payload: IngestionRunCreatePayload): Promise<IngestionRun> {
   return browserClient.createIngestionRun(payload);
+}
+
+export type { AlertCriteria, ApplicationDetail, ApplicationRead, ApplicationStatus, JobAlertRead, JobMatchResponse, NotificationRead };
+export function getJobMatch(jobId: number | string): Promise<JobMatchResponse> {
+  return browserClient.getJobMatch(jobId);
+}
+export function createApplication(jobId: number, status: ApplicationStatus = "saved"): Promise<ApplicationRead> {
+  return browserClient.createApplication({ job_id: jobId, status });
+}
+export function listApplications(status?: ApplicationStatus): Promise<ApplicationRead[]> {
+  return browserClient.listApplications(status);
+}
+export function updateApplication(id: number, payload: ApplicationUpdate): Promise<ApplicationDetail> {
+  return browserClient.updateApplication(id, payload);
+}
+export function deleteApplication(id: number): Promise<void> {
+  return browserClient.deleteApplication(id);
+}
+export function listAlerts(): Promise<JobAlertRead[]> {
+  return browserClient.listAlerts();
+}
+export function createAlert(payload: JobAlertCreate): Promise<JobAlertRead> {
+  return browserClient.createAlert(payload);
+}
+export function updateAlert(id: number, payload: JobAlertUpdate): Promise<JobAlertRead> {
+  return browserClient.updateAlert(id, payload);
+}
+export function deleteAlert(id: number): Promise<void> {
+  return browserClient.deleteAlert(id);
+}
+export function runAlertsNow(): Promise<AlertRunResponse> {
+  return browserClient.runAlertsNow();
+}
+export function listNotifications(unreadOnly = false): Promise<NotificationRead[]> {
+  return browserClient.listNotifications({ unreadOnly });
+}
+export async function getUnreadCount(): Promise<number> {
+  return (await browserClient.getUnreadCount()).count;
+}
+export function markNotificationRead(id: number): Promise<NotificationRead> {
+  return browserClient.markNotificationRead(id);
+}
+export function markAllNotificationsRead(): Promise<unknown> {
+  return browserClient.markAllNotificationsRead();
 }

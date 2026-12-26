@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { BarChart3, Briefcase, Building2, DatabaseZap, FileText, LogIn, LogOut, Search, UserRound, type LucideIcon } from "lucide-react";
+import { BarChart3, Bell, BellRing, Briefcase, Building2, ClipboardList, DatabaseZap, FileText, LogIn, LogOut, Search, UserRound, type LucideIcon } from "lucide-react";
 import { useAuth } from "@/components/auth/auth-provider";
+import { useUnreadCount } from "@/lib/use-unread-count";
 import { navFor, type NavIcon } from "@/lib/nav";
 
 const icons: Record<NavIcon, LucideIcon> = {
@@ -13,11 +14,15 @@ const icons: Record<NavIcon, LucideIcon> = {
   profile: UserRound,
   ingestion: DatabaseZap,
   candidates: Search,
+  applications: ClipboardList,
+  alerts: BellRing,
+  notifications: Bell,
 };
 
 export function Sidebar() {
   const { session, role, loading, signOut } = useAuth();
   const items = navFor(role);
+  const unread = useUnreadCount(role === "job_seeker" && !!session);
   const itemClass = "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-700";
   return (
     <aside className="hidden min-h-screen w-64 border-r bg-white px-5 py-6 lg:block">
@@ -37,6 +42,11 @@ export function Sidebar() {
             <Link key={item.href} href={item.href} className={`${itemClass} hover:bg-muted`}>
               <Icon className="h-4 w-4" />
               {item.label}
+              {item.icon === "notifications" && unread > 0 ? (
+                <span className="ml-auto rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground" aria-label={`${unread} unread`}>
+                  {unread}
+                </span>
+              ) : null}
             </Link>
           );
         })}
