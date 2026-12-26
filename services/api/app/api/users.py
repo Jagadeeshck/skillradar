@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.auth import AuthClaims, get_claims
@@ -28,6 +29,10 @@ def register_me(payload: UserCreate, claims: AuthClaims = Depends(get_claims), d
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="recruiter_signup_disabled")
     user = User(id=claims.sub, email=claims.email, role=payload.role, display_name=payload.display_name)
     db.add(user)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="already_registered") from None
     db.refresh(user)
     return user

@@ -20,7 +20,7 @@ Settings: `AI_LLM_PROVIDER=ollama`, `OLLAMA_BASE_URL` (`http://localhost:11434`;
 ## Chain, fallback and redaction
 1. Rules parser runs first and produces a confidence score.
 2. If confidence is below `AI_CONFIDENCE_THRESHOLD` (0.6) and Ollama is configured, the local model is asked.
-3. If still below the threshold and `AI_FALLBACK_PROVIDER=gemini` with `GEMINI_API_KEY`, the cloud model gets the text after redaction (`app/ai/redact.py`: emails, URLs, phone numbers and street-address lines removed).
+3. If still below the threshold and `AI_FALLBACK_PROVIDER=gemini` with `GEMINI_API_KEY`, the cloud model gets the text after redaction (`app/ai/redact.py`: emails, URLs, phone numbers and street-address lines removed). **Names, employers, schools and cities are not removed**; they reach Gemini when you enable the fallback, because the parser needs titles and employers. Keep `AI_FALLBACK_PROVIDER=none` (the default) if that is not acceptable.
 4. Any failure or timeout keeps the best earlier result.
 ## Degradation matrix
 | Situation | Result |

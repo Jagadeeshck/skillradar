@@ -45,3 +45,17 @@ def test_recruiter_allowed_on_people_search(raw_client, make_user, auth_headers,
     assert raw_client.get("/people-search/capabilities", headers=headers).status_code == 200
     # Past the role gate: the mocked service error surfaces as 503, not 403.
     assert raw_client.post("/people-search/query", json=QUERY, headers=headers).status_code == 503
+
+
+def test_concurrent_registration_integrity_error_is_409(raw_client, monkeypatch):
+    from sqlalchemy.exc import IntegrityError
+    from sqlalchemy.orm import Session
+
+    from auth_helpers import mint_token
+
+    def boom(self):
+        raise IntegrityError("insert", {}, Exception("duplicate"))
+
+    monkeypatch.setattr(Session, "commit", boom)
+    headers = {"Authorization": f"Bearer {mint_token('33333333-3333-4333-8333-333333333333')}"}
+    assert raw_client.post("/me", json={"role": "job_seeker"}, headers=headers).status_code == 409

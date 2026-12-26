@@ -265,7 +265,7 @@ class StructuredResumeParser(ResumeParser):
     def analyse(self, resume_text: str, original_filename: str | None = None) -> ResumeAnalysis:
         baseline = self.rules.analyse(resume_text, original_filename)
         result = baseline
-        redacted = redact_text(baseline.extracted_text)
+        redacted = redact_text(baseline.extracted_text[:MAX_LLM_TEXT_CHARS])
         if self.llm is not None:
             result = self._try(self.llm, redacted, baseline, result)
         if self.fallback is not None and result.confidence < self.threshold:

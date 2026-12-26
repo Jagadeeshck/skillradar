@@ -92,7 +92,7 @@ def test_apm_status_returns_safe_config(client, monkeypatch) -> None:  # type: i
     assert payload["can_reach_apm_server"] is True
 
 
-def test_rum_env_vars_are_documented_and_disabled_by_default() -> None:
+def test_rum_env_vars_are_documented_and_rum_requires_explicit_opt_in() -> None:
     from pathlib import Path
 
     env_example = Path("../../.env.example").resolve().read_text()

@@ -92,3 +92,50 @@ def test_logs_do_not_contain_token_or_email(raw_client, caplog):
         raw_client.get("/me", headers=_bearer(token + "x"))
     text = caplog.text
     assert token not in text and email not in text and TEST_JWT_SECRET not in text
+
+
+def _jwks_setup(monkeypatch, key):
+    from unittest.mock import Mock
+
+    from app.core import auth
+    from app.core.config import settings
+
+    monkeypatch.setattr(settings, "supabase_jwt_secret", "")
+    monkeypatch.setattr(settings, "supabase_jwks_url", "http://jwks.test/jwks.json")
+    client = Mock()
+    client.get_signing_key_from_jwt.return_value = Mock(key=key.public_key())
+    monkeypatch.setattr(auth, "_jwks_client", lambda url: client)
+
+
+def _es256_token(private_key, *, expires_in=3600):
+    now = int(time.time())
+    claims = {"sub": SUB, "aud": "authenticated", "iat": now, "exp": now + expires_in}
+    return jwt.encode(claims, private_key, algorithm="ES256", headers={"kid": "test"})
+
+
+def _ec_key():
+    from cryptography.hazmat.primitives.asymmetric import ec
+
+    return ec.generate_private_key(ec.SECP256R1())
+
+
+def test_jwks_valid_es256_token(raw_client, monkeypatch):
+    key = _ec_key()
+    _jwks_setup(monkeypatch, key)
+    assert raw_client.get("/me", headers=_bearer(_es256_token(key))).status_code == 404  # verified, not registered
+
+
+def test_jwks_token_signed_with_wrong_key_is_401(raw_client, monkeypatch):
+    _jwks_setup(monkeypatch, _ec_key())
+    assert raw_client.get("/me", headers=_bearer(_es256_token(_ec_key()))).status_code == 401
+
+
+def test_jwks_rejects_hs256_token_algorithm_confusion(raw_client, monkeypatch):
+    _jwks_setup(monkeypatch, _ec_key())
+    assert raw_client.get("/me", headers=_bearer(mint_token(SUB))).status_code == 401
+
+
+def test_jwks_expired_token_is_401(raw_client, monkeypatch):
+    key = _ec_key()
+    _jwks_setup(monkeypatch, key)
+    assert raw_client.get("/me", headers=_bearer(_es256_token(key, expires_in=-60))).status_code == 401

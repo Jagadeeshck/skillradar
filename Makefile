@@ -97,11 +97,11 @@ gen-api:
 	python services/api/scripts/export_openapi.py
 	pnpm --filter @skillradar/shared generate
 supabase-up:
-	npx supabase@latest start
+	npx supabase@3.8.0 start
 supabase-down:
-	npx supabase@latest stop
+	npx supabase@3.8.0 stop
 supabase-status:
-	npx supabase@latest status
+	npx supabase@3.8.0 status
 ollama-pull:
 	ollama pull qwen2.5:7b-instruct
 mobile:

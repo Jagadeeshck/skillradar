@@ -113,6 +113,22 @@ make test              # Run backend tests
 - [`docs/testing.md`](docs/testing.md): backend, frontend, smoke, Elasticsearch, and people-search checks.
 - [`docs/demo-checklist.md`](docs/demo-checklist.md): safe demo capture checklist.
 
+## Version exceptions
+
+Everything targets the latest stable release, with these recorded exceptions:
+
+| Item | Used | Latest | Reason |
+|---|---|---|---|
+| ESLint | 9 | 10 | `eslint-config-next` peer range |
+| React | 19.3.0 | 19.3.1 | Pinned by the Expo SDK 58 / React Native line |
+| React Native | 0.88.2 | 0.89.1 | Expo SDK 58 pins it |
+| Python (CI, image) | 3.15 | 3.15 | Not exercised locally; local tests ran on 3.12 |
+| `sentence-transformers` | 6.3.0 | 6.3.0 | Optional extra, unverified on Python 3.15 |
+| TypeScript (web) | 6.0.3 | 7.1.2 | `eslint-config-next` 16.5.3 / `typescript-eslint` peer `>=4.8.4 <6.1.0` |
+| TypeScript (shared) | 5.9.3 | 7.1.2 | `openapi-typescript` 7.13.0 peer `typescript: ^5.x` |
+| TypeScript (mobile) | 5.9.3 | 7.1.2 | Expo SDK 58 template pin; a 7.1.2 install was attempted but did not complete in the dev sandbox, so it is unverified |
+| Supabase CLI | 3.8.0 (pinned in `Makefile`) | 3.8.0 | Matches the committed `supabase/config.jsonc` |
+
 ## Compliance note
 
 SkillRadar job-source and candidate-source integrations must respect source terms of service, robots policies, contracts, consent requirements, and applicable law. The MVP does not directly scrape restricted job boards or profile platforms such as Indeed, Glassdoor, Dice, or LinkedIn. Those sources require API access, partnerships, user-provided exports, licensed data, or another explicit terms-compliant integration path. See `docs/job-feed-ingestion.md` for supported public job feeds.
