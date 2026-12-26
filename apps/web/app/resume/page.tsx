@@ -1,4 +1,5 @@
 import { Card, CardTitle } from "@/components/ui/card";
+import { RoleGuard } from "@/components/auth/role-guard";
 import { ResumeUpload } from "./resume-upload";
 
 export default function ResumePage() {
@@ -18,7 +19,9 @@ export default function ResumePage() {
       <Card>
         <CardTitle>Upload resume</CardTitle>
         <div className="mt-5">
-          <ResumeUpload />
+          <RoleGuard role="job_seeker">
+            <ResumeUpload />
+          </RoleGuard>
         </div>
       </Card>
     </div>

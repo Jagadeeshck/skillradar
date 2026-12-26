@@ -99,6 +99,14 @@ export function ResumeUpload() {
                 <dd className="text-muted-foreground">{profile.id}</dd>
               </div>
               <div>
+                <dt className="font-medium">Parser</dt>
+                <dd className="text-muted-foreground">{profile.parser ?? "Not recorded"}</dd>
+              </div>
+              <div>
+                <dt className="font-medium">Years of experience</dt>
+                <dd className="text-muted-foreground">{profile.years_experience ?? "Not detected"}</dd>
+              </div>
+              <div>
                 <dt className="font-medium">Seniority</dt>
                 <dd className="text-muted-foreground">{profile.seniority ?? "Not detected"}</dd>
               </div>

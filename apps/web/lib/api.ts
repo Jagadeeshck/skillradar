@@ -6,7 +6,9 @@ import {
   type JobSkillRead,
   type ResumeAnalyseResponse as SharedResumeAnalyseResponse,
   type ResumeProfileRead,
+  type UserRead,
 } from "@skillradar/shared";
+import { getBrowserAccessToken } from "@/lib/supabase/client";
 
 export type JobSkill = JobSkillRead;
 export type Job = JobRead;
@@ -48,7 +50,7 @@ const SERVER_API_URL =
   process.env.NEXT_PUBLIC_API_URL ??
   "http://localhost:8000";
 
-const BROWSER_API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+export const BROWSER_API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
 export async function getJobs(filters?: Record<string, string | string[] | undefined>): Promise<Job[]> {
   const params = new URLSearchParams();
@@ -83,8 +85,12 @@ async function fetchJson<T>(path: string): Promise<T> {
 
 export type SeedJobsResponse = Job[];
 
-// Resume endpoints need a bearer token once web auth lands (FEAT-006); no token is sent yet.
-const browserClient = createApiClient({ baseUrl: BROWSER_API_URL });
+// Resume endpoints need the signed-in user's Supabase access token as a bearer token.
+const browserClient = createApiClient({ baseUrl: BROWSER_API_URL, getAccessToken: getBrowserAccessToken });
+
+export function getMyProfile(): Promise<UserRead> {
+  return browserClient.getMe();
+}
 
 export function analyseResume(file: File): Promise<ResumeAnalyseResponse> {
   return browserClient.analyseResume(file);

@@ -1,26 +1,57 @@
-import Link from "next/link";
-import { BarChart3, Briefcase, Building2, DatabaseZap, FileText, UserRound } from "lucide-react";
+"use client";
 
-const nav = [
-  { href: "/dashboard", label: "Dashboard", icon: BarChart3 },
-  { href: "/jobs", label: "Jobs", icon: Briefcase },
-  { href: "/ingestion", label: "Ingestion", icon: DatabaseZap },
-  { href: "/companies", label: "Companies", icon: Building2 },
-  { href: "/resume", label: "Resume", icon: FileText },
-  { href: "/profile", label: "Profile", icon: UserRound },
-];
+import Link from "next/link";
+import { BarChart3, Briefcase, Building2, DatabaseZap, FileText, LogIn, LogOut, Search, UserRound, type LucideIcon } from "lucide-react";
+import { useAuth } from "@/components/auth/auth-provider";
+import { navFor, type NavIcon } from "@/lib/nav";
+
+const icons: Record<NavIcon, LucideIcon> = {
+  dashboard: BarChart3,
+  jobs: Briefcase,
+  companies: Building2,
+  resume: FileText,
+  profile: UserRound,
+  ingestion: DatabaseZap,
+  candidates: Search,
+};
 
 export function Sidebar() {
+  const { session, role, loading, signOut } = useAuth();
+  const items = navFor(role, Boolean(session));
+  const itemClass = "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-700";
   return (
     <aside className="hidden min-h-screen w-64 border-r bg-white px-5 py-6 lg:block">
-      <Link href="/dashboard" className="text-xl font-bold tracking-tight text-primary">SkillRadar</Link>
+      <Link href={role === "recruiter" ? "/jobs" : "/dashboard"} className="text-xl font-bold tracking-tight text-primary">SkillRadar</Link>
       <nav className="mt-8 space-y-2">
-        {nav.map((item) => (
-          <Link key={item.href} href={item.href} className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-muted">
-            <item.icon className="h-4 w-4" />
-            {item.label}
+        {items.map((item) => {
+          const Icon = icons[item.icon];
+          if (item.disabled) {
+            return (
+              <span key={item.label} aria-disabled="true" className={`${itemClass} cursor-not-allowed opacity-50`}>
+                <Icon className="h-4 w-4" />
+                {item.label}
+              </span>
+            );
+          }
+          return (
+            <Link key={item.href} href={item.href} className={`${itemClass} hover:bg-muted`}>
+              <Icon className="h-4 w-4" />
+              {item.label}
+            </Link>
+          );
+        })}
+        {!loading && !session ? (
+          <Link href="/login" className={`${itemClass} hover:bg-muted`}>
+            <LogIn className="h-4 w-4" />
+            Sign in
           </Link>
-        ))}
+        ) : null}
+        {session ? (
+          <button type="button" onClick={() => void signOut()} className={`${itemClass} w-full hover:bg-muted`}>
+            <LogOut className="h-4 w-4" />
+            Sign out
+          </button>
+        ) : null}
       </nav>
     </aside>
   );
