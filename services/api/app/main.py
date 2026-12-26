@@ -5,8 +5,12 @@ from app.api.admin import router as admin_router
 from app.api.company_boards import router as company_boards_router
 from app.api.insights import router as insights_router
 from app.api.job_seeker import alerts_router, applications_router, match_router, notifications_router
+from app.api.learning import admin_router as learning_admin_router
+from app.api.learning import router as learning_router
+from app.api.learning import skills_router
 from app.api.people_search import router as people_search_router
 from app.api.routes import router
+from app.api.study_plans import router as study_plans_router
 from app.api.users import router as users_router
 from app.core.apm import configure_elastic_apm
 from app.core.logging import ECSAccessLogMiddleware, configure_logging
@@ -35,6 +39,10 @@ app.include_router(users_router)
 app.include_router(admin_router)
 app.include_router(company_boards_router)
 app.include_router(insights_router)
+app.include_router(learning_admin_router)
+app.include_router(learning_router)
+app.include_router(skills_router)
+app.include_router(study_plans_router)
 app.include_router(match_router)
 app.include_router(applications_router)
 app.include_router(alerts_router)

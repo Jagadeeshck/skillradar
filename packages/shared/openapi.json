@@ -3208,6 +3208,311 @@
         "title": "JobSourceRead",
         "type": "object"
       },
+      "LearningResourceCreate": {
+        "properties": {
+          "est_hours": {
+            "anyOf": [
+              {
+                "maximum": 500.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Est Hours"
+          },
+          "is_active": {
+            "default": true,
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "is_free": {
+            "default": true,
+            "title": "Is Free",
+            "type": "boolean"
+          },
+          "language": {
+            "default": "en",
+            "maxLength": 10,
+            "minLength": 2,
+            "title": "Language",
+            "type": "string"
+          },
+          "level": {
+            "enum": [
+              "beginner",
+              "intermediate",
+              "advanced"
+            ],
+            "title": "Level",
+            "type": "string"
+          },
+          "provider": {
+            "maxLength": 150,
+            "minLength": 1,
+            "title": "Provider",
+            "type": "string"
+          },
+          "skill_name": {
+            "title": "Skill Name",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "docs",
+              "course",
+              "certification",
+              "practice",
+              "video",
+              "tutorial",
+              "book"
+            ],
+            "title": "Type",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "skill_name",
+          "title",
+          "url",
+          "provider",
+          "type",
+          "level"
+        ],
+        "title": "LearningResourceCreate",
+        "type": "object"
+      },
+      "LearningResourceRead": {
+        "properties": {
+          "est_hours": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Est Hours"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "is_free": {
+            "title": "Is Free",
+            "type": "boolean"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "level": {
+            "title": "Level",
+            "type": "string"
+          },
+          "link_checked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link Checked At"
+          },
+          "link_ok": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link Ok"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "skill_name": {
+            "title": "Skill Name",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "skill_name",
+          "title",
+          "url",
+          "provider",
+          "type",
+          "level",
+          "is_free",
+          "language",
+          "is_active"
+        ],
+        "title": "LearningResourceRead",
+        "type": "object"
+      },
+      "LearningResourceUpdate": {
+        "properties": {
+          "est_hours": {
+            "anyOf": [
+              {
+                "maximum": 500.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Est Hours"
+          },
+          "is_active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Active"
+          },
+          "is_free": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Free"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "maxLength": 10,
+                "minLength": 2,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "enum": [
+                  "beginner",
+                  "intermediate",
+                  "advanced"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "maxLength": 150,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "type": {
+            "anyOf": [
+              {
+                "enum": [
+                  "docs",
+                  "course",
+                  "certification",
+                  "practice",
+                  "video",
+                  "tutorial",
+                  "book"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Type"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "title": "LearningResourceUpdate",
+        "type": "object"
+      },
       "MarkAllReadResponse": {
         "properties": {
           "updated": {
@@ -3799,6 +4104,24 @@
         "title": "SavedSearchRead",
         "type": "object"
       },
+      "SeedResult": {
+        "properties": {
+          "created": {
+            "title": "Created",
+            "type": "integer"
+          },
+          "updated": {
+            "title": "Updated",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "created",
+          "updated"
+        ],
+        "title": "SeedResult",
+        "type": "object"
+      },
       "SelectionFilter": {
         "properties": {
           "exclude": {
@@ -3829,6 +4152,88 @@
         "title": "SelectionFilter",
         "type": "object"
       },
+      "SkillDemandItem": {
+        "properties": {
+          "core_count": {
+            "title": "Core Count",
+            "type": "integer"
+          },
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "gap_score": {
+            "title": "Gap Score",
+            "type": "number"
+          },
+          "pct": {
+            "title": "Pct",
+            "type": "number"
+          },
+          "required_count": {
+            "title": "Required Count",
+            "type": "integer"
+          },
+          "skill": {
+            "title": "Skill",
+            "type": "string"
+          },
+          "user_has": {
+            "title": "User Has",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "skill",
+          "count",
+          "pct",
+          "required_count",
+          "core_count",
+          "user_has",
+          "gap_score"
+        ],
+        "title": "SkillDemandItem",
+        "type": "object"
+      },
+      "SkillDemandResponse": {
+        "properties": {
+          "gap": {
+            "items": {
+              "$ref": "#/components/schemas/SkillDemandItem"
+            },
+            "title": "Gap",
+            "type": "array"
+          },
+          "matched_jobs_count": {
+            "title": "Matched Jobs Count",
+            "type": "integer"
+          },
+          "region": {
+            "title": "Region",
+            "type": "string"
+          },
+          "resume_profile_id": {
+            "title": "Resume Profile Id",
+            "type": "integer"
+          },
+          "skills": {
+            "items": {
+              "$ref": "#/components/schemas/SkillDemandItem"
+            },
+            "title": "Skills",
+            "type": "array"
+          }
+        },
+        "required": [
+          "resume_profile_id",
+          "matched_jobs_count",
+          "region",
+          "skills",
+          "gap"
+        ],
+        "title": "SkillDemandResponse",
+        "type": "object"
+      },
       "SkillRead": {
         "properties": {
           "category": {
@@ -3856,6 +4261,280 @@
           "id"
         ],
         "title": "SkillRead",
+        "type": "object"
+      },
+      "StudyPlanBody": {
+        "properties": {
+          "deferred_skills": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Deferred Skills",
+            "type": "array"
+          },
+          "gap_skills": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Gap Skills",
+            "type": "array"
+          },
+          "uncovered_skills": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Uncovered Skills",
+            "type": "array"
+          },
+          "weeks": {
+            "items": {
+              "$ref": "#/components/schemas/StudyPlanWeek"
+            },
+            "title": "Weeks",
+            "type": "array"
+          }
+        },
+        "required": [
+          "weeks",
+          "gap_skills",
+          "uncovered_skills"
+        ],
+        "title": "StudyPlanBody",
+        "type": "object"
+      },
+      "StudyPlanCreate": {
+        "properties": {
+          "free_only": {
+            "default": true,
+            "title": "Free Only",
+            "type": "boolean"
+          },
+          "hours_per_week": {
+            "default": 5,
+            "maximum": 40.0,
+            "minimum": 1.0,
+            "title": "Hours Per Week",
+            "type": "integer"
+          },
+          "target_job_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "maxItems": 5,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Job Ids"
+          },
+          "target_role": {
+            "anyOf": [
+              {
+                "maxLength": 150,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Role"
+          },
+          "use_ai": {
+            "default": true,
+            "title": "Use Ai",
+            "type": "boolean"
+          },
+          "weeks": {
+            "default": 6,
+            "maximum": 12.0,
+            "minimum": 2.0,
+            "title": "Weeks",
+            "type": "integer"
+          }
+        },
+        "title": "StudyPlanCreate",
+        "type": "object"
+      },
+      "StudyPlanItem": {
+        "properties": {
+          "est_hours": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Est Hours"
+          },
+          "is_free": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Free"
+          },
+          "is_suggestion": {
+            "default": false,
+            "title": "Is Suggestion",
+            "type": "boolean"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider"
+          },
+          "resource_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resource Id"
+          },
+          "skill": {
+            "title": "Skill",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Type"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "required": [
+          "skill",
+          "title"
+        ],
+        "title": "StudyPlanItem",
+        "type": "object"
+      },
+      "StudyPlanRead": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "inputs": {
+            "additionalProperties": true,
+            "title": "Inputs",
+            "type": "object"
+          },
+          "mode": {
+            "enum": [
+              "ai",
+              "rules"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/StudyPlanBody"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "inputs",
+          "plan",
+          "mode",
+          "created_at"
+        ],
+        "title": "StudyPlanRead",
+        "type": "object"
+      },
+      "StudyPlanWeek": {
+        "properties": {
+          "focus": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Focus",
+            "type": "array"
+          },
+          "hours": {
+            "title": "Hours",
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/StudyPlanItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "week": {
+            "title": "Week",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "week",
+          "focus",
+          "hours",
+          "items"
+        ],
+        "title": "StudyPlanWeek",
         "type": "object"
       },
       "TelemetryEventPayload": {
@@ -4471,6 +5150,229 @@
           }
         ],
         "summary": "Verify Company Board",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/learning-resources": {
+      "get": {
+        "operationId": "admin_list_resources_admin_learning_resources_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "skill",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Skill"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LearningResourceRead"
+                  },
+                  "title": "Response Admin List Resources Admin Learning Resources Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin List Resources",
+        "tags": [
+          "admin"
+        ]
+      },
+      "post": {
+        "operationId": "create_resource_admin_learning_resources_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LearningResourceCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearningResourceRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Resource",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/learning-resources/seed": {
+      "post": {
+        "operationId": "seed_catalog_admin_learning_resources_seed_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeedResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Seed Catalog",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/learning-resources/{resource_id}": {
+      "delete": {
+        "operationId": "delete_resource_admin_learning_resources__resource_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "resource_id",
+            "required": true,
+            "schema": {
+              "title": "Resource Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Resource",
+        "tags": [
+          "admin"
+        ]
+      },
+      "patch": {
+        "operationId": "update_resource_admin_learning_resources__resource_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "resource_id",
+            "required": true,
+            "schema": {
+              "title": "Resource Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LearningResourceUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearningResourceRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Resource",
         "tags": [
           "admin"
         ]
@@ -6349,6 +7251,131 @@
         ]
       }
     },
+    "/learning-resources": {
+      "get": {
+        "operationId": "list_learning_resources_learning_resources_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "skill",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Skill"
+            }
+          },
+          {
+            "in": "query",
+            "name": "is_free",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Is Free"
+            }
+          },
+          {
+            "in": "query",
+            "name": "type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 30,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Type"
+            }
+          },
+          {
+            "in": "query",
+            "name": "level",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 30,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Level"
+            }
+          },
+          {
+            "in": "query",
+            "name": "language",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 10,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Language"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LearningResourceRead"
+                  },
+                  "title": "Response List Learning Resources Learning Resources Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Learning Resources",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
     "/me": {
       "get": {
         "operationId": "read_me_me_get",
@@ -7029,6 +8056,71 @@
         "summary": "Seed Jobs"
       }
     },
+    "/skills/demand": {
+      "get": {
+        "operationId": "get_skill_demand_skills_demand_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "top_n",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Top N",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "region",
+            "required": false,
+            "schema": {
+              "default": "all",
+              "enum": [
+                "uk",
+                "eu",
+                "all"
+              ],
+              "title": "Region",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SkillDemandResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Skill Demand",
+        "tags": [
+          "skills"
+        ]
+      }
+    },
     "/sources": {
       "get": {
         "operationId": "list_sources_sources_get",
@@ -7183,6 +8275,165 @@
           }
         ],
         "summary": "Run Source"
+      }
+    },
+    "/study-plans": {
+      "get": {
+        "operationId": "list_study_plans_study_plans_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/StudyPlanRead"
+                  },
+                  "title": "Response List Study Plans Study Plans Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Study Plans",
+        "tags": [
+          "study-plans"
+        ]
+      },
+      "post": {
+        "operationId": "create_study_plan_study_plans_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StudyPlanCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudyPlanRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Study Plan",
+        "tags": [
+          "study-plans"
+        ]
+      }
+    },
+    "/study-plans/{plan_id}": {
+      "delete": {
+        "operationId": "delete_study_plan_study_plans__plan_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan_id",
+            "required": true,
+            "schema": {
+              "title": "Plan Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Study Plan",
+        "tags": [
+          "study-plans"
+        ]
+      },
+      "get": {
+        "operationId": "get_study_plan_study_plans__plan_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan_id",
+            "required": true,
+            "schema": {
+              "title": "Plan Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudyPlanRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Study Plan",
+        "tags": [
+          "study-plans"
+        ]
       }
     },
     "/telemetry/events": {

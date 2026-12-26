@@ -1,4 +1,4 @@
-.PHONY: help dev dev-observability demo people-search-poc demo-traffic down api web seed seed-api grant-role test lint format logs-api logs-web logs-elasticsearch logs-agent ps smoke-test check-apm-data web-typecheck web-build gen-api supabase-up supabase-down supabase-status ollama-pull mobile
+.PHONY: help dev dev-observability demo people-search-poc demo-traffic down api web seed seed-api seed-resources grant-role test lint format logs-api logs-web logs-elasticsearch logs-agent ps smoke-test check-apm-data web-typecheck web-build gen-api supabase-up supabase-down supabase-status ollama-pull mobile
 
 help:
 	@echo "SkillRadar local commands"
@@ -15,6 +15,7 @@ help:
 	@echo "  make web     Run Next.js locally from apps/web"
 	@echo "  make seed    Seed 10 realistic sample jobs inside the API container"
 	@echo "  make seed-api Seed sample jobs (the API route is admin-only, so this runs the seed script)"
+	@echo "  make seed-resources Load the learning resource catalog (idempotent)"
 	@echo "  make grant-role USER_ID=<uuid> ROLE=<job_seeker|recruiter|admin> Set a user's role"
 	@echo "  make test    Run backend tests"
 	@echo "  make smoke-test Run local API/Elasticsearch smoke checks"
@@ -57,6 +58,8 @@ seed:
 	docker compose exec api python -m app.scripts.seed
 
 seed-api: seed
+seed-resources:
+	docker compose exec api python -m app.scripts.seed_learning_resources
 
 grant-role:
 	docker compose exec api python -m app.scripts.grant_role $(USER_ID) $(ROLE)

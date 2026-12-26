@@ -57,6 +57,59 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/learning-resources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin List Resources */
+        get: operations["admin_list_resources_admin_learning_resources_get"];
+        put?: never;
+        /** Create Resource */
+        post: operations["create_resource_admin_learning_resources_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/learning-resources/seed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Seed Catalog */
+        post: operations["seed_catalog_admin_learning_resources_seed_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/learning-resources/{resource_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Resource */
+        delete: operations["delete_resource_admin_learning_resources__resource_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Resource */
+        patch: operations["update_resource_admin_learning_resources__resource_id__patch"];
+        trace?: never;
+    };
     "/admin/users/{user_id}/role": {
         parameters: {
             query?: never;
@@ -540,6 +593,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/learning-resources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Learning Resources */
+        get: operations["list_learning_resources_learning_resources_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me": {
         parameters: {
             query?: never;
@@ -782,6 +852,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/skills/demand": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Skill Demand */
+        get: operations["get_skill_demand_skills_demand_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/sources": {
         parameters: {
             query?: never;
@@ -829,6 +916,42 @@ export interface paths {
         /** Run Source */
         post: operations["run_source_sources__source_id__run_post"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/study-plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Study Plans */
+        get: operations["list_study_plans_study_plans_get"];
+        put?: never;
+        /** Create Study Plan */
+        post: operations["create_study_plan_study_plans_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/study-plans/{plan_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Study Plan */
+        get: operations["get_study_plan_study_plans__plan_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Study Plan */
+        delete: operations["delete_study_plan_study_plans__plan_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1856,6 +1979,94 @@ export interface components {
              */
             updated_at: string;
         };
+        /** LearningResourceCreate */
+        LearningResourceCreate: {
+            /** Est Hours */
+            est_hours?: number | null;
+            /**
+             * Is Active
+             * @default true
+             */
+            is_active: boolean;
+            /**
+             * Is Free
+             * @default true
+             */
+            is_free: boolean;
+            /**
+             * Language
+             * @default en
+             */
+            language: string;
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "beginner" | "intermediate" | "advanced";
+            /** Provider */
+            provider: string;
+            /** Skill Name */
+            skill_name: string;
+            /** Title */
+            title: string;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "docs" | "course" | "certification" | "practice" | "video" | "tutorial" | "book";
+            /** Url */
+            url: string;
+        };
+        /** LearningResourceRead */
+        LearningResourceRead: {
+            /** Est Hours */
+            est_hours?: number | null;
+            /** Id */
+            id: number;
+            /** Is Active */
+            is_active: boolean;
+            /** Is Free */
+            is_free: boolean;
+            /** Language */
+            language: string;
+            /** Level */
+            level: string;
+            /** Link Checked At */
+            link_checked_at?: string | null;
+            /** Link Ok */
+            link_ok?: boolean | null;
+            /** Provider */
+            provider: string;
+            /** Skill Name */
+            skill_name: string;
+            /** Title */
+            title: string;
+            /** Type */
+            type: string;
+            /** Url */
+            url: string;
+        };
+        /** LearningResourceUpdate */
+        LearningResourceUpdate: {
+            /** Est Hours */
+            est_hours?: number | null;
+            /** Is Active */
+            is_active?: boolean | null;
+            /** Is Free */
+            is_free?: boolean | null;
+            /** Language */
+            language?: string | null;
+            /** Level */
+            level?: ("beginner" | "intermediate" | "advanced") | null;
+            /** Provider */
+            provider?: string | null;
+            /** Title */
+            title?: string | null;
+            /** Type */
+            type?: ("docs" | "course" | "certification" | "practice" | "video" | "tutorial" | "book") | null;
+            /** Url */
+            url?: string | null;
+        };
         /** MarkAllReadResponse */
         MarkAllReadResponse: {
             /** Updated */
@@ -2045,6 +2256,13 @@ export interface components {
              */
             updated_at: string;
         };
+        /** SeedResult */
+        SeedResult: {
+            /** Created */
+            created: number;
+            /** Updated */
+            updated: number;
+        };
         /** SelectionFilter */
         SelectionFilter: {
             /** Exclude */
@@ -2056,6 +2274,36 @@ export interface components {
             /** @default or */
             operator: components["schemas"]["BooleanOperator"];
         };
+        /** SkillDemandItem */
+        SkillDemandItem: {
+            /** Core Count */
+            core_count: number;
+            /** Count */
+            count: number;
+            /** Gap Score */
+            gap_score: number;
+            /** Pct */
+            pct: number;
+            /** Required Count */
+            required_count: number;
+            /** Skill */
+            skill: string;
+            /** User Has */
+            user_has: boolean;
+        };
+        /** SkillDemandResponse */
+        SkillDemandResponse: {
+            /** Gap */
+            gap: components["schemas"]["SkillDemandItem"][];
+            /** Matched Jobs Count */
+            matched_jobs_count: number;
+            /** Region */
+            region: string;
+            /** Resume Profile Id */
+            resume_profile_id: number;
+            /** Skills */
+            skills: components["schemas"]["SkillDemandItem"][];
+        };
         /** SkillRead */
         SkillRead: {
             /** Category */
@@ -2064,6 +2312,106 @@ export interface components {
             id: number;
             /** Name */
             name: string;
+        };
+        /** StudyPlanBody */
+        StudyPlanBody: {
+            /**
+             * Deferred Skills
+             * @default []
+             */
+            deferred_skills: string[];
+            /** Gap Skills */
+            gap_skills: string[];
+            /** Uncovered Skills */
+            uncovered_skills: string[];
+            /** Weeks */
+            weeks: components["schemas"]["StudyPlanWeek"][];
+        };
+        /** StudyPlanCreate */
+        StudyPlanCreate: {
+            /**
+             * Free Only
+             * @default true
+             */
+            free_only: boolean;
+            /**
+             * Hours Per Week
+             * @default 5
+             */
+            hours_per_week: number;
+            /** Target Job Ids */
+            target_job_ids?: number[] | null;
+            /** Target Role */
+            target_role?: string | null;
+            /**
+             * Use Ai
+             * @default true
+             */
+            use_ai: boolean;
+            /**
+             * Weeks
+             * @default 6
+             */
+            weeks: number;
+        };
+        /** StudyPlanItem */
+        StudyPlanItem: {
+            /** Est Hours */
+            est_hours?: number | null;
+            /** Is Free */
+            is_free?: boolean | null;
+            /**
+             * Is Suggestion
+             * @default false
+             */
+            is_suggestion: boolean;
+            /** Level */
+            level?: string | null;
+            /** Provider */
+            provider?: string | null;
+            /** Resource Id */
+            resource_id?: number | null;
+            /** Skill */
+            skill: string;
+            /** Title */
+            title: string;
+            /** Type */
+            type?: string | null;
+            /** Url */
+            url?: string | null;
+        };
+        /** StudyPlanRead */
+        StudyPlanRead: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Id */
+            id: number;
+            /** Inputs */
+            inputs: {
+                [key: string]: unknown;
+            };
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "ai" | "rules";
+            plan: components["schemas"]["StudyPlanBody"];
+            /** Title */
+            title: string;
+        };
+        /** StudyPlanWeek */
+        StudyPlanWeek: {
+            /** Focus */
+            focus: string[];
+            /** Hours */
+            hours: number;
+            /** Items */
+            items: components["schemas"]["StudyPlanItem"][];
+            /** Week */
+            week: number;
         };
         /** TelemetryEventPayload */
         TelemetryEventPayload: {
@@ -2342,6 +2690,154 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CompanyBoardRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    admin_list_resources_admin_learning_resources_get: {
+        parameters: {
+            query?: {
+                skill?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearningResourceRead"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_resource_admin_learning_resources_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LearningResourceCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearningResourceRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    seed_catalog_admin_learning_resources_seed_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeedResult"];
+                };
+            };
+        };
+    };
+    delete_resource_admin_learning_resources__resource_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                resource_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_resource_admin_learning_resources__resource_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                resource_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LearningResourceUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearningResourceRead"];
                 };
             };
             /** @description Validation Error */
@@ -3396,6 +3892,41 @@ export interface operations {
             };
         };
     };
+    list_learning_resources_learning_resources_get: {
+        parameters: {
+            query?: {
+                skill?: string | null;
+                is_free?: boolean | null;
+                type?: string | null;
+                level?: string | null;
+                language?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearningResourceRead"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     read_me_me_get: {
         parameters: {
             query?: never;
@@ -3881,6 +4412,38 @@ export interface operations {
             };
         };
     };
+    get_skill_demand_skills_demand_get: {
+        parameters: {
+            query?: {
+                top_n?: number;
+                region?: "uk" | "eu" | "all";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SkillDemandResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_sources_sources_get: {
         parameters: {
             query?: never;
@@ -3984,6 +4547,119 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["IngestionRunRead"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_study_plans_study_plans_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudyPlanRead"][];
+                };
+            };
+        };
+    };
+    create_study_plan_study_plans_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StudyPlanCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudyPlanRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_study_plan_study_plans__plan_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudyPlanRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_study_plan_study_plans__plan_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

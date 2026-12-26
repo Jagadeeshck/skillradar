@@ -9,12 +9,14 @@ from app.models.entities import (
     JobRecommendation,
     JobSkill,
     JobSource,
+    LearningResource,
     Notification,
     ResumeProfile,
     SavedSearch,
     Skill,
     SourceComplianceStatus,
     SourceProvider,
+    StudyPlan,
     User,
 )
 
@@ -29,11 +31,13 @@ __all__ = [
     "JobRecommendation",
     "JobSkill",
     "JobSource",
+    "LearningResource",
     "Notification",
     "ResumeProfile",
     "SavedSearch",
     "Skill",
     "SourceComplianceStatus",
     "SourceProvider",
+    "StudyPlan",
     "User",
 ]

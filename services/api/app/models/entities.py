@@ -213,6 +213,39 @@ class CompanyBoard(TimestampMixin, Base):
     verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
+class LearningResource(TimestampMixin, Base):
+    """Curated learning material for one taxonomy skill. skill_name matches SKILL_CATALOG keys."""
+
+    __tablename__ = "learning_resources"
+    __table_args__ = (UniqueConstraint("skill_name", "url", name="uq_learning_resources_skill_url"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    skill_name: Mapped[str] = mapped_column(String(150), nullable=False, index=True)
+    title: Mapped[str] = mapped_column(String(300), nullable=False)
+    url: Mapped[str] = mapped_column(String(800), nullable=False)
+    provider: Mapped[str] = mapped_column(String(150), nullable=False)
+    type: Mapped[str] = mapped_column(String(30), nullable=False)
+    level: Mapped[str] = mapped_column(String(30), nullable=False)
+    is_free: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    language: Mapped[str] = mapped_column(String(10), default="en", nullable=False)
+    est_hours: Mapped[int | None] = mapped_column(Integer)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    link_ok: Mapped[bool | None] = mapped_column(Boolean)
+    link_checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class StudyPlan(Base):
+    __tablename__ = "study_plans"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), nullable=False, index=True)
+    title: Mapped[str] = mapped_column(String(255), nullable=False)
+    inputs: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+    plan: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+    mode: Mapped[str] = mapped_column(String(10), nullable=False, default="rules")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
 class JobApplication(TimestampMixin, Base):
     """Application tracker. Rows with status 'saved' are the user's saved jobs."""
 
