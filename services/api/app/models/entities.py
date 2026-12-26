@@ -141,6 +141,10 @@ class ResumeProfile(Base):
     seniority: Mapped[str | None] = mapped_column(String(100))
     target_roles: Mapped[list[str]] = mapped_column(JSONB, default=list)
     extracted_skills: Mapped[list[str]] = mapped_column(JSONB, default=list)
+    years_experience: Mapped[float | None] = mapped_column(Float)
+    education: Mapped[list[str] | None] = mapped_column(JSONB, default=list)
+    titles: Mapped[list[str] | None] = mapped_column(JSONB, default=list)
+    parser: Mapped[str | None] = mapped_column(String(50))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     recommendations: Mapped[list["JobRecommendation"]] = relationship(back_populates="resume_profile")

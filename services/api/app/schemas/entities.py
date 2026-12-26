@@ -122,6 +122,10 @@ class ResumeProfileBase(BaseModel):
     seniority: str | None = None
     target_roles: list[str] = Field(default_factory=list)
     extracted_skills: list[str] = Field(default_factory=list)
+    years_experience: float | None = None
+    education: list[str] = Field(default_factory=list)
+    titles: list[str] = Field(default_factory=list)
+    parser: str | None = None
 
 
 class ResumeProfileRead(ResumeProfileBase):
@@ -178,6 +182,10 @@ class ResumeAnalyseResponse(BaseModel):
     extracted_skills: list[str]
     seniority: str | None = None
     target_roles: list[str] = Field(default_factory=list)
+    titles: list[str] = Field(default_factory=list)
+    years_experience: float | None = None
+    education: list[str] = Field(default_factory=list)
+    parser: str | None = None
     message: str = "Resume analysed and stored locally."
 
 

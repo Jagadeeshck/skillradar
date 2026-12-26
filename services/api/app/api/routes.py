@@ -5,6 +5,7 @@ from typing import Any
 from urllib.parse import urlsplit, urlunsplit
 
 import httpx
+from fastapi.concurrency import run_in_threadpool
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
 from pydantic import BaseModel, Field
 from sqlalchemy import func, or_
@@ -34,7 +35,7 @@ from app.schemas import (
 from app.services.cache import redis_get_demo_key, redis_ping, redis_set_demo_key
 from app.services.classifier import classify_job
 from app.services.job_classification import apply_classification
-from app.services.resume_parser import BasicResumeParser, extract_resume_text
+from app.services.resume_parser import ResumeTooLargeError, extract_resume_text, get_resume_parser
 from app.services.search import JOB_INDEX_NAME, JobSearchIndexer
 from app.services.observability import (
     emit_frontend_event,
@@ -464,6 +465,8 @@ async def analyse_resume(file: UploadFile = File(...), db: Session = Depends(get
     try:
         with capture_span("resume text extraction", "skillradar.resume"):
             resume_text = await extract_resume_text(file)
+    except ResumeTooLargeError as exc:
+        raise HTTPException(status_code=413, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, detail=str(exc)) from exc
     except Exception as exc:
@@ -473,7 +476,7 @@ async def analyse_resume(file: UploadFile = File(...), db: Session = Depends(get
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Resume file did not contain extractable text.")
 
     emit_resume_uploaded(resume_file_type=_file_type(file.filename, file.content_type), source="api")
-    analysis = BasicResumeParser().analyse(resume_text, file.filename)
+    analysis = await run_in_threadpool(get_resume_parser().analyse, resume_text, file.filename)
     profile = ResumeProfile(
         owner_user_id=user.id,
         original_filename=analysis.original_filename,
@@ -482,6 +485,10 @@ async def analyse_resume(file: UploadFile = File(...), db: Session = Depends(get
         seniority=analysis.seniority,
         target_roles=analysis.target_roles,
         extracted_skills=[skill.name for skill in analysis.extracted_skills],
+        years_experience=analysis.years_experience,
+        education=analysis.education,
+        titles=analysis.titles,
+        parser=analysis.parser,
     )
     # TODO: Encrypt extracted resume text before persistence for non-local deployments.
     # TODO: Add retention policy controls, delete-profile endpoint, and explicit user consent tracking.
@@ -502,6 +509,10 @@ async def analyse_resume(file: UploadFile = File(...), db: Session = Depends(get
         extracted_skills=profile.extracted_skills,
         seniority=profile.seniority,
         target_roles=profile.target_roles,
+        titles=profile.titles or [],
+        years_experience=profile.years_experience,
+        education=profile.education or [],
+        parser=profile.parser,
     )
 
 

@@ -23,6 +23,16 @@ class Settings(BaseSettings):
     supabase_jwt_audience: str = "authenticated"
     supabase_jwt_issuer: str = ""
     allow_recruiter_self_signup: bool = False
+    ai_llm_provider: str = "none"
+    ollama_base_url: str = "http://localhost:11434"
+    ollama_model: str = "qwen2.5:7b-instruct"
+    ai_fallback_provider: str = "none"
+    gemini_api_key: str = ""
+    gemini_model: str = "gemini-2.0-flash"
+    ai_confidence_threshold: float = 0.6
+    ai_timeout_seconds: float = 60.0
+    ai_embedding_model: str = "BAAI/bge-small-en-v1.5"
+    resume_max_bytes: int = 5 * 1024 * 1024
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
 
