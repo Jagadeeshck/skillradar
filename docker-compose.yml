@@ -6,6 +6,13 @@ services:
     env_file:
       - .env.example
       - .env
+    environment:
+      # Supabase CLI and Ollama run on the host, not in Compose. See docs/auth-and-roles.md.
+      SUPABASE_URL: http://host.docker.internal:54321
+      SUPABASE_JWKS_URL: http://host.docker.internal:54321/auth/v1/.well-known/jwks.json
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
       - "8000:8000"
     depends_on:
@@ -27,6 +34,10 @@ services:
     environment:
       API_INTERNAL_URL: http://api:8000
       NEXT_PUBLIC_API_URL: http://localhost:8000
+      SUPABASE_URL: http://host.docker.internal:54321
+      SUPABASE_INTERNAL_URL: http://host.docker.internal:54321
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
       - "3000:3000"
     depends_on:

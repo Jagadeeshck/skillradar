@@ -21,6 +21,8 @@ make people-search-poc
 
 For the complete people-search walkthrough, request examples, limitations, and acceptance checklist, see [`people-search-poc-start.md`](people-search-poc-start.md).
 
+## Sign in first
+Resume analysis and recommendations need a signed-in job seeker, and people search needs a recruiter. Run `make supabase-up`, open <http://localhost:3000/signup>, and create a user (no email confirmation locally). See [`auth-and-roles.md`](auth-and-roles.md). Use synthetic resumes only. `make ollama-pull` is optional.
 ## Start the full job intelligence demo
 
 ```bash

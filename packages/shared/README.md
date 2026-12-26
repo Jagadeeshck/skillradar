@@ -21,3 +21,5 @@ make gen-api
 ```
 
 This runs `python services/api/scripts/export_openapi.py` (writes `openapi.json`, no database needed) and then `pnpm --filter @skillradar/shared generate` (writes `src/generated/schema.ts`). Both files are committed; CI fails if they drift.
+
+The repo uses pnpm 12.31.0 and Node 26. The client sends `Authorization: Bearer <token>` when `getAccessToken` returns a token. Auth setup: `docs/auth-and-roles.md`.

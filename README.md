@@ -10,7 +10,9 @@ Job search is noisy. Search portals often optimize for keywords rather than actu
 
 ## MVP features
 
-- Resume analysis placeholder for extracting skills, seniority, and target roles.
+- Resume analysis for skills, seniority, target roles, titles, years of experience and education: rules first, optional local LLM (Ollama), optional cloud fallback. See [`docs/ai-providers.md`](docs/ai-providers.md).
+- Sign-in with Supabase Auth and job seeker / recruiter roles. See [`docs/auth-and-roles.md`](docs/auth-and-roles.md).
+- Expo (React Native) mobile app in `apps/mobile`.
 - Public ATS job-feed ingestion for Greenhouse and Lever, optional respectful RemoteOK public API ingestion, run status tracking, classification, and best-effort Elasticsearch indexing.
 - Rule-based classifier for skill signals and role families.
 - FastAPI backend with jobs, companies, resume analysis, recommendations, SQLAlchemy models, Pydantic schemas, and Alembic migrations.
@@ -23,10 +25,12 @@ Job search is noisy. Search portals often optimize for keywords rather than actu
 
 ```text
 apps/web                 Next.js, TypeScript, Tailwind frontend
+apps/mobile              Expo (React Native) app
 services/api             FastAPI API, SQLAlchemy models, Pydantic schemas, Alembic
 services/ingestion       Legacy parser scaffolding for future extraction
 services/classifier      Rule-based classifier and future LLM/matching interfaces
-packages/shared          Shared contracts and constants placeholder
+packages/shared          Generated TypeScript API client and types (web and mobile)
+supabase                 Local Supabase CLI config
 infra/docker             Local Dockerfiles
 docs                     Product, architecture, observability, POC, and scale notes
 ```
@@ -87,6 +91,10 @@ Useful commands:
 ```bash
 make api               # Run FastAPI locally
 make web               # Run Next.js locally
+make mobile            # Start the Expo dev server
+make supabase-up       # Start local Supabase (auth)
+make ollama-pull       # Pull the local LLM
+make gen-api           # Regenerate the shared API client
 make demo              # Start and verify the job-intelligence demo
 make people-search-poc # Start and verify the recruiter people-search POC
 make down              # Stop Docker Compose
@@ -99,6 +107,9 @@ make test              # Run backend tests
 - [`docs/local-demo.md`](docs/local-demo.md): local job demo and high-level POC choices.
 - [`docs/people-search-poc-start.md`](docs/people-search-poc-start.md): hands-on recruiter-search POC guide.
 - [`docs/people-search-platform.md`](docs/people-search-platform.md): target production architecture and scale roadmap.
+- [`docs/auth-and-roles.md`](docs/auth-and-roles.md): Supabase auth, roles, isolation, route protection, known gaps.
+- [`docs/ai-providers.md`](docs/ai-providers.md): local models, fallback, redaction, degradation.
+- [`docs/web-auth.md`](docs/web-auth.md): web sign-in behaviour.
 - [`docs/testing.md`](docs/testing.md): backend, frontend, smoke, Elasticsearch, and people-search checks.
 - [`docs/demo-checklist.md`](docs/demo-checklist.md): safe demo capture checklist.
 
@@ -112,7 +123,7 @@ The people-search POC uses only synthetic candidate records. Do not replace them
 
 Resumes and candidate profiles are sensitive personal data. This local MVP stores resume-related data only for development. Production use must add encryption, retention controls, tenant and document authorization, audit logs, deletion workflows, provenance, consent or lawful-basis tracking, and strict controls preventing unnecessary PII from entering search fields, logs, or embeddings.
 
-AI parsing is local-first: resumes go to a local Ollama model (`AI_LLM_PROVIDER=ollama`). The optional Gemini fallback (`AI_FALLBACK_PROVIDER=gemini`) runs only when local confidence is below `AI_CONFIDENCE_THRESHOLD` and receives text with emails, phones, URLs and address lines removed. Logs record only provider names and error classes. Embeddings (optional extra) use skills, titles and seniority only, never raw resume text.
+AI parsing is local-first: resumes go to a local Ollama model (`AI_LLM_PROVIDER=ollama`). The optional Gemini fallback (`AI_FALLBACK_PROVIDER=gemini`) runs only when local confidence is below `AI_CONFIDENCE_THRESHOLD` and receives text with emails, phones, URLs and address lines removed. Logs record only provider names and error classes. Embeddings (optional extra) use skills, titles and seniority only, never raw resume text. Auth tokens and resume text never appear in logs, and development and tests use synthetic resumes only. Each resume is visible only to its owner. Known auth gaps (unauthenticated write routes, no recruiter vetting) are listed in `docs/auth-and-roles.md`.
 
 ## Roadmap
 
@@ -126,4 +137,4 @@ AI parsing is local-first: resumes go to a local Ollama model (`AI_LLM_PROVIDER=
 - Add resume document extraction and structured profile enrichment.
 - Add explainable recommendation scoring and missing-skill action plans.
 - Add analytics dashboards for skill demand, hiring velocity, and company trends.
-- Add authentication, tenant isolation, and secure user data handling before production profile ingestion.
+- Add tenant isolation, recruiter vetting, and secure user data handling before production profile ingestion (basic authentication is done).

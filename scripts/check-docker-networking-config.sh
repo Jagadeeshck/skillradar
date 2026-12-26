@@ -4,7 +4,7 @@ set -euo pipefail
 require_line() {
   local file="$1"
   local pattern="$2"
-  if ! rg -q --fixed-strings "$pattern" "$file"; then
+  if ! grep -qF -- "$pattern" "$file"; then
     echo "Missing expected line in ${file}: ${pattern}" >&2
     exit 1
   fi

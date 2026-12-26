@@ -1,4 +1,4 @@
-.PHONY: help dev dev-observability demo people-search-poc demo-traffic down api web seed seed-api test lint format logs-api logs-web logs-elasticsearch logs-agent ps smoke-test check-apm-data web-typecheck web-build gen-api
+.PHONY: help dev dev-observability demo people-search-poc demo-traffic down api web seed seed-api test lint format logs-api logs-web logs-elasticsearch logs-agent ps smoke-test check-apm-data web-typecheck web-build gen-api supabase-up supabase-down supabase-status ollama-pull mobile
 
 help:
 	@echo "SkillRadar local commands"
@@ -22,6 +22,11 @@ help:
 	@echo "  make web-typecheck Run frontend TypeScript checks"
 	@echo "  make web-build Build the frontend"
 	@echo "  make gen-api Regenerate packages/shared OpenAPI schema and types"
+	@echo "  make supabase-up Start local Supabase (CLI via npx, needs Docker)"
+	@echo "  make supabase-down Stop local Supabase"
+	@echo "  make supabase-status Show local Supabase URLs and keys"
+	@echo "  make ollama-pull Pull the default local model (Ollama on the host)"
+	@echo "  make mobile  Start the Expo dev server for apps/mobile"
 
 dev:
 	docker compose up --build
@@ -91,3 +96,13 @@ format:
 gen-api:
 	python services/api/scripts/export_openapi.py
 	pnpm --filter @skillradar/shared generate
+supabase-up:
+	npx supabase@latest start
+supabase-down:
+	npx supabase@latest stop
+supabase-status:
+	npx supabase@latest status
+ollama-pull:
+	ollama pull qwen2.5:7b-instruct
+mobile:
+	pnpm --filter @skillradar/mobile start

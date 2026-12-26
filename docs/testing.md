@@ -7,19 +7,29 @@ This guide covers backend tests, frontend verification, Docker smoke checks, the
 From the repository root:
 
 ```bash
+# Prerequisites: Python 3.12+ (CI and Docker use 3.15), Node 26 LTS, pnpm 12.31.0, Docker for Postgres 19.
+# Elasticsearch 9.6 and Redis 8 are only needed for the Docker stack.
+docker run -d --name skr-test-pg -p 5432:5432 -e POSTGRES_USER=skillradar -e POSTGRES_PASSWORD=skillradar -e POSTGRES_DB=skillradar_test postgres:19-alpine
+
 # Backend unit/API tests. Requires a reachable Postgres database.
 cd services/api
 python -m pip install -r requirements.txt
-TEST_DATABASE_URL=postgresql+psycopg://skillradar:skillradar@localhost:5432/skillradar_test python -m pytest
+TEST_DATABASE_URL=postgresql+psycopg://skillradar:skillradar@localhost:5432/skillradar_test DATABASE_URL=postgresql+psycopg://skillradar:skillradar@localhost:5432/skillradar_test ELASTIC_APM_ENABLED=false python -m pytest
 
-# Frontend checks.
-cd ../../apps/web
-npm install
-npm run typecheck
-npm run lint
-npm run build
+# Workspace checks (web, mobile, shared).
+cd ../..
+pnpm install --frozen-lockfile
+pnpm -r typecheck
+pnpm --filter @skillradar/shared test
+pnpm --filter @skillradar/mobile test
+pnpm --filter skillradar-web lint
+pnpm --filter skillradar-web build
+./scripts/check-docker-networking-config.sh
 ```
-
+Backend tests cover auth and roles (`tests/test_auth.py`, `test_roles.py`, `test_isolation.py`: minted HS256 tokens, registration, isolation, recruiter-only routes), resume extraction and AI providers (`tests/test_resume_extraction.py`, `tests/test_ai_providers.py`, all through mock HTTP transports, no network). Mobile tests cover pure logic (secure-storage chunking, roles, config). Use synthetic data only.
+Known baseline failures (present before Phase 1 and unchanged): two tests in `tests/test_milestone7_observability_ingestion.py` and `tests/test_observability.py::test_rum_env_vars_are_documented_and_disabled_by_default`.
+After API changes run `make gen-api`; CI fails when `packages/shared` drifts.
+Not covered by automated checks: running `make supabase-up`, `docker compose up`, Ollama, and an Expo run on a device or simulator.
 The API tests use the configured `TEST_DATABASE_URL`/`DATABASE_URL` and recreate the schema between tests. TODO: replace this MVP-compatible approach with per-test transaction rollbacks once route handlers stop committing directly.
 
 People-search unit coverage includes query construction, include/exclude and AND/OR logic, ranges, geo filtering, semantic-only and hybrid request shapes, separate hybrid facet execution, response parsing, and `search_after` cursors.
@@ -147,8 +157,8 @@ The API accepts a 1,024-dimension semantic vector, and unit tests validate the E
 - **People-search returns `503`:** inspect `docker compose logs api` and verify the API container can reach `http://elasticsearch:9201`.
 - **Elasticsearch unreachable:** wait for the Elasticsearch container to finish booting, or inspect it with `docker compose logs elasticsearch`. If testing from inside Docker, use `http://elasticsearch:9201`; from the host, use `http://localhost:9201`.
 - **Elasticsearch is running but the API cannot index:** check that `docker-compose.yml` sets `http.port: 9201`, `ports` is `"9201:9201"`, `ELASTICSEARCH_URL` is `http://elasticsearch:9201`, and host `curl` commands use `http://localhost:9201`.
-- **Frontend build fails:** run `npm install` in `apps/web` and retry `npm run typecheck` before `npm run build`.
-- **Web container API fetches fail with `ECONNREFUSED 127.0.0.1:8000` or `ECONNREFUSED ::1:8000`:** set `API_INTERNAL_URL=http://api:8000` for Docker server-side Next.js fetches while keeping `NEXT_PUBLIC_API_URL=http://localhost:8000` for browser/client calls.
+- **Frontend build fails:** run `pnpm install` at the repository root and retry `pnpm -r typecheck` before `pnpm --filter skillradar-web build`.
+- **Web container API fetches fail with `ECONNREFUSED 127.0.0.1:8000` or `ECONNREFUSED ::1:8000`:** Set `API_INTERNAL_URL=http://api:8000` for Docker server-side Next.js fetches while keeping `NEXT_PUBLIC_API_URL=http://localhost:8000` for browser/client calls.
 
 ## Test APM disabled
 
@@ -226,4 +236,4 @@ Expected result: `jobs-v1` exists and documents contain job fields such as `titl
 
 ## CI behavior
 
-GitHub Actions run backend tests, frontend typecheck, and frontend build. The Docker smoke and POC launchers are documented but are not run in CI until a job provisions the full Docker Compose stack with API, PostgreSQL, Redis, and Elasticsearch services.
+GitHub Actions run backend tests (Postgres 19), then in one job the pnpm install, OpenAPI drift check, typecheck, shared and mobile tests, web lint and web build. The Docker smoke and POC launchers are documented but are not run in CI until a job provisions the full Docker Compose stack with API, PostgreSQL, Redis, and Elasticsearch services.

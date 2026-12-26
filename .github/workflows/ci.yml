@@ -28,8 +28,8 @@ jobs:
       TEST_DATABASE_URL: postgresql+psycopg://skillradar:skillradar@localhost:5432/skillradar_test
       ELASTIC_APM_ENABLED: "false"
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.15"
       - name: Install API dependencies
@@ -65,6 +65,8 @@ jobs:
         run: pnpm -r typecheck
       - name: Shared client tests
         run: pnpm --filter @skillradar/shared test
+      - name: Mobile tests
+        run: pnpm --filter @skillradar/mobile test
       - name: Web lint
         run: pnpm --filter skillradar-web lint
       - name: Web build
@@ -74,7 +76,7 @@ jobs:
     name: Smoke test documentation note
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Document smoke test prerequisites
         run: |
           echo "Smoke tests are documented in docs/testing.md."
