@@ -24,7 +24,7 @@ export function navFor(role: Role | null): NavItem[] {
       profile,
     ];
   } else if (role === "recruiter") {
-    items = [jobs, companies, profile, { href: "#", label: "Candidate search (coming soon)", icon: "candidates", disabled: true }];
+    items = [jobs, companies, profile, { href: "/recruiter/search", label: "Candidate search", icon: "candidates" }];
   } else if (role === "admin") {
     items = [ingestion, jobs, companies, profile];
   } else {

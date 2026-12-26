@@ -1,10 +1,12 @@
 import type { SignupRole, UserRole } from "@skillradar/shared";
 
-export type TabName = "jobs" | "resume" | "applications" | "alerts" | "profile";
+export type TabName = "jobs" | "resume" | "applications" | "alerts" | "search" | "profile";
 
-/** Recruiters and admins see jobs and profile; resume, applications and alerts are for job seekers only. */
+/** Job seekers get resume, applications and alerts; recruiters get search; admins see jobs and profile only. */
 export function visibleTabs(role: UserRole | null | undefined): TabName[] {
-  return role === "recruiter" || role === "admin" ? ["jobs", "profile"] : ["jobs", "resume", "applications", "alerts", "profile"];
+  if (role === "recruiter") return ["jobs", "search", "profile"];
+  if (role === "admin") return ["jobs", "profile"];
+  return ["jobs", "resume", "applications", "alerts", "profile"];
 }
 
 export function isTabVisible(role: UserRole | null | undefined, tab: TabName): boolean {

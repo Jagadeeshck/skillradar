@@ -109,4 +109,31 @@ describe("createApiClient", () => {
     expect(error).toBeInstanceOf(ApiError);
     expect((error as ApiError).status).toBe(404);
   });
+
+  it("calls the recruiter people-search endpoints", async () => {
+    const fetchMock = vi.fn(async () => jsonResponse({}));
+    const client = createApiClient({ baseUrl: "http://api", getAccessToken: () => "tok", fetch: fetchMock });
+    await client.searchCandidates({ query: "python", page_size: 10 });
+    await client.getPeopleSearchCapabilities();
+    await client.listSavedSearches();
+    await client.createSavedSearch({ name: "a", request: {} });
+    await client.updateSavedSearch(3, { name: "b", request: { query: "x" } });
+    await client.deleteSavedSearch(3).catch(() => undefined);
+    const calls = (fetchMock.mock.calls as unknown as [string, RequestInit][]).map(([url, init]) => ({
+      line: `${init.method ?? "GET"} ${url}`,
+      body: init.body,
+      auth: new Headers(init.headers).get("Authorization"),
+    }));
+    expect(calls.map((c) => c.line)).toEqual([
+      "POST http://api/people-search/query",
+      "GET http://api/people-search/capabilities",
+      "GET http://api/people-search/saved",
+      "POST http://api/people-search/saved",
+      "PUT http://api/people-search/saved/3",
+      "DELETE http://api/people-search/saved/3",
+    ]);
+    expect(calls[0].body).toBe(JSON.stringify({ query: "python", page_size: 10 }));
+    expect(calls[4].body).toBe(JSON.stringify({ name: "b", request: { query: "x" } }));
+    expect(calls.every((c) => c.auth === "Bearer tok")).toBe(true);
+  });
 });

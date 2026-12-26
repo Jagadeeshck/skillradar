@@ -238,3 +238,15 @@ class Notification(Base):
     alert_id: Mapped[int | None] = mapped_column(ForeignKey("job_alerts.id", ondelete="SET NULL"), index=True)
     read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class SavedSearch(TimestampMixin, Base):
+    """A recruiter's saved candidate search (request without cursor or vector)."""
+
+    __tablename__ = "saved_searches"
+    __table_args__ = (UniqueConstraint("user_id", "name", name="uq_saved_searches_user_name"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), nullable=False, index=True)
+    name: Mapped[str] = mapped_column(String(120), nullable=False)
+    request: Mapped[dict] = mapped_column(JSONB, nullable=False)

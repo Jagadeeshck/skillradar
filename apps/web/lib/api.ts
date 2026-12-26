@@ -6,6 +6,8 @@ import {
   type ApplicationRead,
   type ApplicationStatus,
   type ApplicationUpdate,
+  type CandidateSearchRequest,
+  type CandidateSearchResponse,
   type JobAlertCreate,
   type JobAlertRead,
   type JobAlertUpdate,
@@ -18,6 +20,7 @@ import {
   type JobSkillRead,
   type ResumeAnalyseResponse as SharedResumeAnalyseResponse,
   type ResumeProfileRead,
+  type SavedSearchRead,
   type UserRead,
 } from "@skillradar/shared";
 import { getBrowserAccessToken } from "@/lib/supabase/client";
@@ -156,4 +159,18 @@ export function markNotificationRead(id: number): Promise<NotificationRead> {
 }
 export function markAllNotificationsRead(): Promise<unknown> {
   return browserClient.markAllNotificationsRead();
+}
+
+export type { CandidateSearchHit, CandidateSearchResponse, FacetBucket, SavedSearchRead } from "@skillradar/shared";
+export function searchCandidates(request: CandidateSearchRequest): Promise<CandidateSearchResponse> {
+  return browserClient.searchCandidates(request);
+}
+export function listSavedSearches(): Promise<SavedSearchRead[]> {
+  return browserClient.listSavedSearches();
+}
+export function createSavedSearch(name: string, request: CandidateSearchRequest): Promise<SavedSearchRead> {
+  return browserClient.createSavedSearch({ name, request });
+}
+export function deleteSavedSearch(id: number): Promise<void> {
+  return browserClient.deleteSavedSearch(id);
 }

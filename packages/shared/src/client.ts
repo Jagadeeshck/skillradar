@@ -5,6 +5,8 @@ import type {
   ApplicationRead,
   ApplicationStatus,
   ApplicationUpdate,
+  CandidateSearchRequest,
+  CandidateSearchResponse,
   DashboardStats,
   IngestionRunCreate,
   IngestionRunRead,
@@ -17,6 +19,8 @@ import type {
   MarkAllReadResponse,
   NotificationRead,
   ResumeAnalyseResponse,
+  SavedSearchCreate,
+  SavedSearchRead,
   UnreadCountResponse,
   UserCreate,
   UserRead,
@@ -182,6 +186,27 @@ export function createApiClient(options: ApiClientOptions) {
     },
     markAllNotificationsRead(): Promise<MarkAllReadResponse> {
       return request<MarkAllReadResponse>("/notifications/read-all", { method: "POST" });
+    },
+    /** Recruiter only. */
+    searchCandidates(payload: CandidateSearchRequest): Promise<CandidateSearchResponse> {
+      return request<CandidateSearchResponse>("/people-search/query", jsonBody(payload));
+    },
+    /** Recruiter only. */
+    getPeopleSearchCapabilities(): Promise<Record<string, unknown>> {
+      return request<Record<string, unknown>>("/people-search/capabilities");
+    },
+    /** Recruiter only. */
+    listSavedSearches(): Promise<SavedSearchRead[]> {
+      return request<SavedSearchRead[]>("/people-search/saved");
+    },
+    createSavedSearch(payload: SavedSearchCreate): Promise<SavedSearchRead> {
+      return request<SavedSearchRead>("/people-search/saved", jsonBody(payload));
+    },
+    updateSavedSearch(id: number, payload: SavedSearchCreate): Promise<SavedSearchRead> {
+      return request<SavedSearchRead>(`/people-search/saved/${id}`, jsonBody(payload, "PUT"));
+    },
+    deleteSavedSearch(id: number): Promise<void> {
+      return request<void>(`/people-search/saved/${id}`, { method: "DELETE" });
     },
   };
 }

@@ -34,3 +34,10 @@ export type AlertRunResponse = Schemas["AlertRunResponse"];
 export type NotificationRead = Schemas["NotificationRead"];
 export type UnreadCountResponse = Schemas["UnreadCountResponse"];
 export type MarkAllReadResponse = Schemas["MarkAllReadResponse"];
+/** Fields with server defaults are optional for callers. */
+export type CandidateSearchRequest = Partial<Schemas["CandidateSearchRequest"]>;
+export type CandidateSearchResponse = Schemas["CandidateSearchResponse"];
+export type CandidateSearchHit = Schemas["CandidateSearchHit"];
+export type FacetBucket = Schemas["FacetBucket"];
+export type SavedSearchCreate = Omit<Schemas["SavedSearchCreate"], "request"> & { request: CandidateSearchRequest };
+export type SavedSearchRead = Schemas["SavedSearchRead"];
