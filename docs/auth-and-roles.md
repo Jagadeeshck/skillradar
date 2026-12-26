@@ -61,5 +61,5 @@ Copy the printed publishable key into `NEXT_PUBLIC_SUPABASE_ANON_KEY` and `EXPO_
 - No audit log of role grants, searches or data access.
 - No rate limiting on any route.
 - No recruiter vetting, and no account or data deletion flow.
-- Existing scripts (`scripts/start-local-demo.sh`, `scripts/generate-observability-demo-traffic.sh`, `scripts/smoke-test.sh`) and `docs/local-demo.md` still call `POST /seed` and ingestion routes without a token. Those routes now require an admin token, so they return 401. Use `make seed` (runs the seed script inside the API container) instead.
+- The demo scripts seed through `make seed` (the seed script inside the API container). Admin-only routes called by `scripts/generate-observability-demo-traffic.sh` and `scripts/check-apm-data.sh` need `ADMIN_TOKEN=<jwt>` (grant the role with `make grant-role`); `scripts/smoke-test.sh` runs the telemetry checks only when `API_TOKEN=<jwt>` is set.
 - The JWKS path is covered by code review only; tests exercise HS256.

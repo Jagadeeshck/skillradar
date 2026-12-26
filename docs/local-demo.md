@@ -35,7 +35,7 @@ make demo
 2. Starts the Docker Compose services with `docker compose up -d --build`.
 3. Waits for the API health endpoint at `http://localhost:8000/health`.
 4. Waits for host Elasticsearch at `http://localhost:9201`.
-5. Seeds sample jobs through `POST http://localhost:8000/seed`.
+5. Seeds sample jobs with `docker compose exec api python -m app.scripts.seed` (`POST /seed` is admin-only).
 6. Verifies jobs, dashboard stats, and the `jobs-v1` Elasticsearch index.
 
 When it passes, open:
@@ -83,20 +83,22 @@ This runs:
 docker compose exec api python -m app.scripts.seed
 ```
 
+`POST /seed` requires the `admin` role. To call it or other admin routes, grant a user the role with `make grant-role USER_ID=<uuid> ROLE=admin` and send that user's bearer token.
+
 This is the safest default for Docker-based local testing because the API container can resolve the Compose PostgreSQL hostname `postgres`.
 
-## Seed through the API
+## Seed sample jobs
 
-Seed through the running FastAPI service:
+Seed inside the running API container:
 
 ```bash
-make seed-api
+make seed
 ```
 
 This runs:
 
 ```bash
-curl -X POST http://localhost:8000/seed
+docker compose exec api python -m app.scripts.seed
 ```
 
 The seed workflow is idempotent for the sample data: repeated runs update existing sample jobs matched by company and title instead of creating duplicates.
@@ -139,7 +141,7 @@ Expected results include synthetic profiles `candidate-poc-001` and `candidate-p
 2. Upload a safe synthetic resume file.
 3. SkillRadar analyses the resume and requests job recommendations from the seeded open jobs.
 
-If no open jobs are loaded, the resume page shows an empty state with a link to `/jobs` and instructions to run `make seed-api` or `make demo` before analysing again.
+If no open jobs are loaded, the resume page shows an empty state with a link to `/jobs` and instructions to run `make seed` or `make demo` before analysing again.
 
 ## Optional local DataObs Fleet enrollment
 
@@ -156,7 +158,7 @@ FLEET_INSECURE=true
 
 ## Troubleshooting
 
-- If the dashboard has no jobs, run `make seed-api`.
+- If the dashboard has no jobs, run `make seed`.
 - If the people-search POC fails before indexing, check `docker compose logs api` and `docker compose logs elasticsearch`.
 - If the candidate alias is missing, restart the API with `docker compose restart api` so the startup hook can recreate the local index and alias.
 - If exact candidate filters return no matches, confirm the denormalized fields such as `skill_names`, `current_company_names`, `current_title_names`, `country`, and `city` are populated.

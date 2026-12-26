@@ -6,6 +6,12 @@ WEB_URL="${WEB_URL:-http://localhost:3000}"
 KIBANA_URL="${KIBANA_URL:-http://localhost:5601}"
 TMP_DIR="${TMPDIR:-/tmp}/skillradar-demo-traffic"
 RESUME_FILE="$TMP_DIR/sample-resume.txt"
+# Admin-only routes (ingestion, APM) need an admin bearer token: export ADMIN_TOKEN=<jwt>.
+ADMIN_TOKEN="${ADMIN_TOKEN:-}"
+ADMIN_AUTH=()
+if [[ -n "$ADMIN_TOKEN" ]]; then
+  ADMIN_AUTH=(-H "Authorization: Bearer $ADMIN_TOKEN")
+fi
 
 mkdir -p "$TMP_DIR"
 
@@ -14,7 +20,7 @@ call() {
   local path="$2"
   shift 2
   echo "\n>>> ${method} ${API_URL}${path}"
-  curl --fail --show-error --silent --request "$method" "$API_URL$path" "$@"
+  curl --fail --show-error --silent --request "$method" "$API_URL$path" ${ADMIN_AUTH[@]+"${ADMIN_AUTH[@]}"} "$@"
   echo
 }
 
@@ -27,12 +33,17 @@ json_post() {
 echo "Generating SkillRadar observability demo traffic against ${API_URL}"
 
 call GET "/health"
-call GET "/observability/apm/status"
-call POST "/seed"
+if [[ -z "$ADMIN_TOKEN" ]]; then
+  echo "ADMIN_TOKEN not set: seeding via 'docker compose exec' and skipping admin-only routes (APM status, ingestion runs)."
+  docker compose exec -T api python -m app.scripts.seed
+else
+  call GET "/observability/apm/status"
+  call POST "/seed"
+fi
 
-json_post "/ingestion/runs" '{"source":"global_banks_watchlist","config":{"provider":"global_banks_watchlist","mode":"mock","limit":10}}'
-json_post "/ingestion/runs" '{"source":"mock_linkedin","config":{"provider":"mock_linkedin","mode":"mock","limit":10}}'
-json_post "/ingestion/runs" '{"source":"mock_indeed","config":{"provider":"mock_indeed","mode":"mock","limit":10}}'
+if [[ -n "$ADMIN_TOKEN" ]]; then json_post "/ingestion/runs" '{"source":"global_banks_watchlist","config":{"provider":"global_banks_watchlist","mode":"mock","limit":10}}'; fi
+if [[ -n "$ADMIN_TOKEN" ]]; then json_post "/ingestion/runs" '{"source":"mock_linkedin","config":{"provider":"mock_linkedin","mode":"mock","limit":10}}'; fi
+if [[ -n "$ADMIN_TOKEN" ]]; then json_post "/ingestion/runs" '{"source":"mock_indeed","config":{"provider":"mock_indeed","mode":"mock","limit":10}}'; fi
 
 call GET "/jobs?skill=Kubernetes"
 call GET "/jobs?skill=Java"
@@ -50,7 +61,7 @@ echo "$resume_response"
 profile_id=$(python -c 'import json,sys; print(json.load(sys.stdin)["profile"]["id"])' <<< "$resume_response")
 
 json_post "/recommendations/jobs" "{\"resume_profile_id\":${profile_id},\"limit\":10}"
-call GET "/ingestion/runs"
+if [[ -n "$ADMIN_TOKEN" ]]; then call GET "/ingestion/runs"; fi
 
 echo "\nDemo traffic complete. Check:"
 echo "- Kibana APM Services: ${KIBANA_URL}/app/apm/services"

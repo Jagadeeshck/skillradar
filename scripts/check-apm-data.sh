@@ -5,6 +5,8 @@ API_URL="${SKILLRADAR_API_URL:-http://localhost:8000}"
 ES_URL="${DATAOBS_ELASTICSEARCH_URL:-http://localhost:9200}"
 SERVICE_NAME="${ELASTIC_APM_SERVICE_NAME:-skillradar-api}"
 TRANSACTION_NAME="skillradar.apm.test_transaction"
+# The APM routes are admin-only: export ADMIN_TOKEN=<jwt> of a user with role admin.
+ADMIN_TOKEN="${ADMIN_TOKEN:-}"
 ES_AUTH_ARGS=()
 
 if [[ -n "${ELASTIC_PASSWORD:-}" ]]; then
@@ -27,7 +29,11 @@ require_command() {
 api_call() {
   local method="$1"
   local path="$2"
-  curl -fsS -X "$method" "${API_URL}${path}" >/tmp/skillradar-apm-check-response.json
+  local auth_args=()
+  if [[ -n "$ADMIN_TOKEN" ]]; then
+    auth_args=(-H "Authorization: Bearer $ADMIN_TOKEN")
+  fi
+  curl -fsS -X "$method" ${auth_args[@]+"${auth_args[@]}"} "${API_URL}${path}" >/tmp/skillradar-apm-check-response.json
 }
 
 es_count() {
@@ -45,6 +51,9 @@ require_command curl
 require_command python
 
 info "Checking SkillRadar API at ${API_URL}"
+if [[ -z "$ADMIN_TOKEN" ]]; then
+  fail "ADMIN_TOKEN is not set; the APM routes require an admin bearer token (see make grant-role)"
+fi
 if api_call GET /observability/apm/status; then
   pass "APM status endpoint responded"
   cat /tmp/skillradar-apm-check-response.json && printf '\n'

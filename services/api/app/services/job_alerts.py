@@ -1,9 +1,10 @@
 from __future__ import annotations
 
 import logging
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import func
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, joinedload
 
 from app.models import Job, JobAlert, JobSkill, Notification, ResumeProfile, Skill
@@ -39,6 +40,15 @@ def _matching_jobs(db: Session, criteria: AlertCriteria, since: datetime | None)
 
 def evaluate_alerts(db: Session, user_id: str | None = None, now: datetime | None = None) -> int:
     """Create deduplicated notifications for open jobs newer than each alert's last check."""
+    try:
+        return _evaluate_alerts(db, user_id, now)
+    except IntegrityError:
+        # A concurrent run inserted the same (user, alert, job) notification. Retry once; the
+        # rollback drops this batch and the next pass sees the other run's rows as existing.
+        db.rollback()
+        logger.warning("job alerts evaluation hit a concurrent insert; retrying once")
+        return _evaluate_alerts(db, user_id, now)
+def _evaluate_alerts(db: Session, user_id: str | None, now: datetime | None) -> int:
     now = now or datetime.now(UTC)
     query = db.query(JobAlert).filter(JobAlert.is_active.is_(True))
     if user_id is not None:
@@ -80,9 +90,14 @@ def evaluate_alerts(db: Session, user_id: str | None = None, now: datetime | Non
                 for (job_id,) in db.query(Notification.job_id).filter(Notification.alert_id == alert.id, Notification.user_id == alert.user_id)
             }
             alert_created = 0
+            capped = False
+            last_notified: Job | None = None
             for job in jobs:
-                if job.id in existing or alert_created >= MAX_NOTIFICATIONS_PER_ALERT_RUN:
+                if job.id in existing:
                     continue
+                if alert_created >= MAX_NOTIFICATIONS_PER_ALERT_RUN:
+                    capped = True
+                    break
                 company = job.company.name if job.company else None
                 db.add(
                     Notification(
@@ -95,7 +110,13 @@ def evaluate_alerts(db: Session, user_id: str | None = None, now: datetime | Non
                     )
                 )
                 alert_created += 1
-            alert.last_checked_at = now
+                last_notified = job
+            if capped and last_notified is not None:
+                # Resume from the last notified job so the remaining matches notify on the next run.
+                # Already-notified jobs are skipped through the `existing` set.
+                alert.last_checked_at = last_notified.created_at - timedelta(microseconds=1)
+            else:
+                alert.last_checked_at = now
             created += alert_created
         db.commit()
     logger.info("job alerts evaluated: alerts=%d created=%d user=%s", len(alerts), created, stable_hash(user_id) if user_id else "all")

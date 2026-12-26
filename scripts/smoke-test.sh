@@ -4,6 +4,8 @@ set -u -o pipefail
 API_URL="${API_URL:-http://localhost:8000}"
 ELASTICSEARCH_URL="${ELASTICSEARCH_URL:-${ES_URL:-http://localhost:9201}}"
 REQUEST_ID="smoke-test-$(date +%s)"
+# Optional bearer token for routes that need a signed-in user (telemetry).
+API_TOKEN="${API_TOKEN:-}"
 FAILURES=0
 LAST_BODY=""
 LAST_STATUS=""
@@ -28,10 +30,14 @@ request() {
   local tmp_body tmp_headers
   tmp_body="$(mktemp)"
   tmp_headers="$(mktemp)"
+  local auth_args=()
+  if [[ -n "$API_TOKEN" ]]; then
+    auth_args=(-H "Authorization: Bearer $API_TOKEN")
+  fi
   if [[ -n "$body" ]]; then
-    LAST_STATUS="$(curl -sS -o "$tmp_body" -D "$tmp_headers" -w '%{http_code}' -X "$method" -H 'Content-Type: application/json' -H "x-request-id: $REQUEST_ID" --data "$body" "$url" || true)"
+    LAST_STATUS="$(curl -sS -o "$tmp_body" -D "$tmp_headers" -w '%{http_code}' -X "$method" -H 'Content-Type: application/json' -H "x-request-id: $REQUEST_ID" ${auth_args[@]+"${auth_args[@]}"} --data "$body" "$url" || true)"
   else
-    LAST_STATUS="$(curl -sS -o "$tmp_body" -D "$tmp_headers" -w '%{http_code}' -X "$method" -H "x-request-id: $REQUEST_ID" "$url" || true)"
+    LAST_STATUS="$(curl -sS -o "$tmp_body" -D "$tmp_headers" -w '%{http_code}' -X "$method" -H "x-request-id: $REQUEST_ID" ${auth_args[@]+"${auth_args[@]}"} "$url" || true)"
   fi
   LAST_BODY="$(cat "$tmp_body")"
   LAST_HEADERS="$(cat "$tmp_headers")"
@@ -66,13 +72,12 @@ check_request_id_header() {
 }
 
 seed_jobs() {
-  request POST "$API_URL/seed" '{}'
-  local count
-  count="$(python -c 'import json,sys; print(len(json.load(sys.stdin)))' <<<"$LAST_BODY" 2>/dev/null || echo 0)"
-  if [[ "$LAST_STATUS" == "201" ]] && [[ "$count" -gt 0 ]]; then
-    pass "Seeded sample jobs ($count jobs returned)"
+  # POST /seed is admin-only, so seed with the in-container script (same as `make seed`).
+  local output
+  if output="$(docker compose exec -T api python -m app.scripts.seed 2>&1)"; then
+    pass "Seeded sample jobs ($output)"
   else
-    fail "Seed sample jobs" "status=$LAST_STATUS body=$LAST_BODY"
+    fail "Seed sample jobs" "output=$output"
   fi
 }
 
@@ -117,6 +122,10 @@ check_jobs_index() {
 }
 
 check_safe_telemetry() {
+  if [[ -z "$API_TOKEN" ]]; then
+    printf 'SKIP Safe frontend telemetry (telemetry requires a signed-in user; set API_TOKEN)\n'
+    return
+  fi
   local payload
   payload='{"event_name":"page.view","timestamp":"2026-06-02T00:00:00Z","session_id":"smoke-session-0001","page":"/smoke-test","attributes":{"smoke_test":true}}'
   request POST "$API_URL/telemetry/events" "$payload"
@@ -128,6 +137,10 @@ check_safe_telemetry() {
 }
 
 check_invalid_telemetry() {
+  if [[ -z "$API_TOKEN" ]]; then
+    printf 'SKIP Invalid frontend telemetry (set API_TOKEN)\n'
+    return
+  fi
   local payload
   payload='{"event_name":"resume.text.dump","timestamp":"2026-06-02T00:00:00Z","session_id":"smoke-session-0001","attributes":{}}'
   request POST "$API_URL/telemetry/events" "$payload"

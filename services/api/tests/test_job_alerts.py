@@ -137,6 +137,26 @@ def test_max_50_notifications_per_alert_run(db_session, make_user):
         db_session.add(make_job(db_session, title=f"Python {i}"))
     _alert(db_session, user, {"keyword": "python"})
     assert evaluate_alerts(db_session) == 50
+    # The capped remainder notifies on the next run instead of being dropped.
+    assert evaluate_alerts(db_session) == 5
+    assert evaluate_alerts(db_session) == 0
+    assert len(_notifications(db_session, user)) == 55
+def test_evaluate_retries_once_after_concurrent_insert(db_session, make_user, monkeypatch: pytest.MonkeyPatch):
+    from sqlalchemy.exc import IntegrityError
+    from app.services import job_alerts
+    user = make_user("job_seeker")
+    make_job(db_session, title="Python One")
+    _alert(db_session, user, {"keyword": "python"})
+    real = job_alerts._evaluate_alerts
+    calls = {"n": 0}
+    def flaky(*args, **kwargs):  # type: ignore[no-untyped-def]
+        calls["n"] += 1
+        if calls["n"] == 1:
+            raise IntegrityError("insert", {}, Exception("duplicate"))
+        return real(*args, **kwargs)
+    monkeypatch.setattr(job_alerts, "_evaluate_alerts", flaky)
+    assert evaluate_alerts(db_session) == 1
+    assert calls["n"] == 2
 
 
 def test_run_endpoint_scopes_to_caller(raw_client, make_user, auth_headers, db_session):

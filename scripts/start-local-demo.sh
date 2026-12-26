@@ -162,12 +162,11 @@ wait_for_url "API health" "$API_URL/health"
 wait_for_url "Elasticsearch" "$HOST_ELASTICSEARCH_URL"
 check_docker_elasticsearch "$DOCKER_ELASTICSEARCH_URL"
 
-request POST "$API_URL/seed"
-seed_count="$(json_count <<<"$LAST_BODY")"
-if [[ "$LAST_STATUS" == "201" && "$seed_count" -gt 0 ]]; then
-  pass "Seeded sample jobs through API ($seed_count job(s) returned)"
+# POST /seed is admin-only, so seed with the in-container script (same as `make seed`).
+if seed_output="$(docker compose exec -T api python -m app.scripts.seed 2>&1)"; then
+  pass "Seeded sample jobs ($seed_output)"
 else
-  fail "Seed sample jobs through API" "status=$LAST_STATUS body=$LAST_BODY"
+  fail "Seed sample jobs" "output=$seed_output"
 fi
 
 check_jobs
