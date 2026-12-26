@@ -1,0 +1,14 @@
+import { Tabs } from "expo-router";
+import { isTabVisible } from "../../src/lib/roles";
+import { useSession } from "../../src/providers/session";
+
+export default function TabsLayout() {
+  const role = useSession().profile?.role;
+  return (
+    <Tabs>
+      <Tabs.Screen name="jobs" options={{ title: "Jobs" }} />
+      <Tabs.Screen name="resume" options={{ title: "Resume", href: isTabVisible(role, "resume") ? undefined : null }} />
+      <Tabs.Screen name="profile" options={{ title: "Profile" }} />
+    </Tabs>
+  );
+}

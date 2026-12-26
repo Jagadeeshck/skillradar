@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "SkillRadar",
+    "slug": "skillradar",
+    "scheme": "skillradar",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.skillradar.app"
+    },
+    "android": {
+      "package": "com.skillradar.app"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store"
+    ]
+  }
+}
