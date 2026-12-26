@@ -167,3 +167,8 @@ FLEET_INSECURE=true
 - `NEXT_PUBLIC_API_URL` must be `http://localhost:8000` for browser calls.
 - Do not change the API container Elasticsearch URL to `localhost:9201`; keep Docker-internal Elasticsearch as `http://elasticsearch:9201`.
 - If Elasticsearch is running but the API cannot index, check that `docker-compose.yml` sets `http.port: 9201`, `ports` is `"9201:9201"`, `ELASTICSEARCH_URL` is `http://elasticsearch:9201`, and host `curl` commands use `http://localhost:9201`.
+
+## Version baseline (Elastic 9.6, Postgres 19, Redis 8)
+- Compose runs Elasticsearch 9.6.0 and Elastic Agent 9.6.0 (same tag). Kibana and APM Server are not part of this repo's compose; they run in the external `dataobs-poc` stack and must also be 9.6.x.
+- The API image uses Python 3.15 and the `elasticsearch` Python client 9.6.x (client major must match the server major, 9).
+- Postgres moved from 16 to 19. The image data layout changed in 18+, so the volume now mounts at `/var/lib/postgresql` (not `/var/lib/postgresql/data`). A `postgres_data` volume created by Postgres 16 will not start. Either recreate it with `docker compose down -v` (this deletes the local dev database) or dump the data first with `pg_dump` and restore it into the new container.
