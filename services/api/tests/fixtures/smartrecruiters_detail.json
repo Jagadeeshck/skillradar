@@ -1,0 +1,68 @@
+{
+ "id": "6000000001650599",
+ "name": "EMEA People Lead (12 months FTC)",
+ "uuid": "80390489-2f89-431a-a0de-8299b19bc59f",
+ "jobId": "174d46af-05eb-408d-bdcc-7d8e17325d06",
+ "jobAdId": "83ba7b07-9286-47a8-9c2b-01237f9e4633",
+ "defaultJobAd": true,
+ "refNumber": "R103196",
+ "company": {
+  "name": "Canva",
+  "identifier": "Canva"
+ },
+ "location": {
+  "city": "London",
+  "region": "POST-LON",
+  "country": "gb",
+  "remote": false,
+  "hybrid": true,
+  "fullLocation": "London, POST-LON, United Kingdom"
+ },
+ "customField": [],
+ "releasedDate": "2026-12-15T02:34:52.105Z",
+ "postingUrl": "https://jobs.smartrecruiters.com/Canva/6000000001650599-emea-people-lead-12-months-ftc-",
+ "applyUrl": "https://jobs.smartrecruiters.com/Canva/6000000001650599-emea-people-lead-12-months-ftc-?oga=true",
+ "jobAd": {
+  "sections": {
+   "companyDescription": {
+    "title": "Company Description",
+    "text": ""
+   },
+   "jobDescription": {
+    "title": "Job Description",
+    "text": "<p><strong>This is a 12 months fixed term contract</strong></p><p>&#xa0;</p><p><strong>Join the team redefining how the world experiences design.</strong></p><p>Hey, g'day, mabuhay, kia ora, 你好, hallo, vítejte!</p><p>Thanks for stopping by. We know job hunting can be a little time consuming and you're probably keen to find out what's on offer, so we'll get straight to the point.</p><p><strong>Where and how you can work</strong></p><p><strong>This role is based at our London campus</strong> and follows a hybrid way of working, with flexibility needed across our Europe, the Middle East, Africa and Australian zones.</p><p><strong>The Opportunity</strong></p><p>At Canva, we’re building the world"
+   },
+   "qualifications": {
+    "title": "Qualifications",
+    "text": ""
+   },
+   "additionalInformation": {
+    "title": "Additional Information",
+    "text": ""
+   }
+  }
+ },
+ "active": true,
+ "visibility": "PUBLIC",
+ "industry": {
+  "id": "computer_software",
+  "label": "Computer Software"
+ },
+ "function": {
+  "id": "human_resources",
+  "label": "Human Resources"
+ },
+ "experienceLevel": {
+  "id": "not_applicable",
+  "label": "Not Applicable"
+ },
+ "typeOfEmployment": {
+  "id": "permanent",
+  "label": "Full-time"
+ },
+ "language": {
+  "code": "en",
+  "label": "English",
+  "labelNative": "English (US)"
+ }
+}

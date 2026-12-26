@@ -1,6 +1,7 @@
 import logging
 
 from app.db.session import SessionLocal
+from app.services.ingestion.scheduler import run_scheduled_ingestion as _run_scheduled_ingestion
 from app.services.job_alerts import evaluate_alerts
 from app.workers.celery_app import celery_app
 
@@ -15,6 +16,19 @@ def run_job_alerts() -> int:
     except Exception as exc:
         db.rollback()
         logger.error("job alert run failed: %s", type(exc).__name__)
+        raise
+    finally:
+        db.close()
+
+
+@celery_app.task(name="skillradar.run_scheduled_ingestion")
+def run_scheduled_ingestion() -> dict:
+    db = SessionLocal()
+    try:
+        return _run_scheduled_ingestion(db)
+    except Exception as exc:
+        db.rollback()
+        logger.error("scheduled ingestion failed: %s", type(exc).__name__)
         raise
     finally:
         db.close()

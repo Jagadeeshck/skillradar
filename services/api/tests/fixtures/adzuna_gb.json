@@ -1,0 +1,47 @@
+{
+  "count": 3,
+  "mean": 62000.0,
+  "results": [
+    {
+      "id": "4812345601",
+      "title": "Senior Data Engineer",
+      "company": {"__CLASS__": "Adzuna::API::Response::Company", "display_name": "Example Analytics Ltd"},
+      "location": {"__CLASS__": "Adzuna::API::Response::Location", "display_name": "London, UK", "area": ["UK", "London"]},
+      "description": "Build data pipelines in Python and SQL on AWS. Hybrid working, two days in the London office...",
+      "created": "2026-06-10T09:15:00Z",
+      "redirect_url": "https://www.adzuna.co.uk/jobs/land/ad/4812345601",
+      "salary_min": 70000.0,
+      "salary_max": 85000.0,
+      "salary_is_predicted": "0",
+      "contract_type": "permanent",
+      "contract_time": "full_time",
+      "category": {"__CLASS__": "Adzuna::API::Response::Category", "label": "IT Jobs", "tag": "it-jobs"}
+    },
+    {
+      "id": "4812345602",
+      "title": "DevOps Contractor",
+      "company": {"__CLASS__": "Adzuna::API::Response::Company", "display_name": "Sample Systems"},
+      "location": {"__CLASS__": "Adzuna::API::Response::Location", "display_name": "Manchester, Greater Manchester", "area": ["UK", "North West England", "Manchester"]},
+      "description": "Kubernetes and Terraform contract role, outside IR35...",
+      "created": "2026-06-11T12:00:00Z",
+      "redirect_url": "https://www.adzuna.co.uk/jobs/land/ad/4812345602",
+      "salary_min": 55000.0,
+      "salary_max": 65000.0,
+      "salary_is_predicted": "1",
+      "contract_type": "contract",
+      "contract_time": "full_time",
+      "category": {"__CLASS__": "Adzuna::API::Response::Category", "label": "IT Jobs", "tag": "it-jobs"}
+    },
+    {
+      "id": "4812345603",
+      "title": "Frontend Developer",
+      "company": {"__CLASS__": "Adzuna::API::Response::Company", "display_name": "Demo Web Plc"},
+      "location": {"__CLASS__": "Adzuna::API::Response::Location", "display_name": "Leeds, West Yorkshire", "area": ["UK", "Yorkshire", "Leeds"]},
+      "description": "React and TypeScript developer for a product team...",
+      "created": "2026-06-12T08:30:00Z",
+      "redirect_url": "https://www.adzuna.co.uk/jobs/land/ad/4812345603",
+      "contract_time": "part_time",
+      "category": {"__CLASS__": "Adzuna::API::Response::Category", "label": "IT Jobs", "tag": "it-jobs"}
+    }
+  ]
+}

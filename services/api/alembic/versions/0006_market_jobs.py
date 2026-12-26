@@ -26,12 +26,33 @@ def upgrade() -> None:
     op.create_index("ix_jobs_work_mode", "jobs", ["work_mode"])
     op.create_index("ix_jobs_dedup_key", "jobs", ["dedup_key"])
     op.create_index("ix_jobs_region_status", "jobs", ["region", "status"])
+    op.create_table(
+        "company_boards",
+        sa.Column("id", sa.Integer(), primary_key=True),
+        sa.Column("provider", sa.String(length=50), nullable=False),
+        sa.Column("board_id", sa.String(length=100), nullable=False),
+        sa.Column("company_name", sa.String(length=255), nullable=False),
+        sa.Column("region_hint", sa.String(length=20), nullable=True),
+        sa.Column("enabled", sa.Boolean(), nullable=False, server_default=sa.true()),
+        sa.Column("notes", sa.Text(), nullable=True),
+        sa.Column("last_status", sa.String(length=50), nullable=True),
+        sa.Column("last_job_count", sa.Integer(), nullable=True),
+        sa.Column("last_run_at", sa.DateTime(timezone=True), nullable=True),
+        sa.Column("consecutive_failures", sa.Integer(), nullable=False, server_default="0"),
+        sa.Column("verified_at", sa.DateTime(timezone=True), nullable=True),
+        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=False),
+        sa.Column("updated_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=False),
+        sa.UniqueConstraint("provider", "board_id", name="uq_company_boards_provider_board"),
+    )
+    op.create_index("ix_company_boards_provider", "company_boards", ["provider"])
+    op.create_index("ix_company_boards_id", "company_boards", ["id"])
     op.execute("UPDATE jobs SET employment_type = 'contract' WHERE employment_type = 'temporary'")
     op.execute(
         "UPDATE jobs SET salary_source = 'structured' "
         "WHERE (salary_min IS NOT NULL OR salary_max IS NOT NULL) AND source NOT LIKE 'mock\\_%'"
     )
 def downgrade() -> None:
+    op.drop_table("company_boards")
     op.drop_index("ix_jobs_region_status", table_name="jobs")
     op.drop_index("ix_jobs_dedup_key", table_name="jobs")
     op.drop_index("ix_jobs_work_mode", table_name="jobs")

@@ -4,6 +4,59 @@
  */
 
 export interface paths {
+    "/admin/company-boards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Company Boards */
+        get: operations["list_company_boards_admin_company_boards_get"];
+        put?: never;
+        /** Create Company Board */
+        post: operations["create_company_board_admin_company_boards_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/company-boards/{board_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Company Board */
+        delete: operations["delete_company_board_admin_company_boards__board_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Company Board */
+        patch: operations["update_company_board_admin_company_boards__board_id__patch"];
+        trace?: never;
+    };
+    "/admin/company-boards/{board_id}/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Verify Company Board */
+        post: operations["verify_company_board_admin_company_boards__board_id__verify_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/users/{user_id}/role": {
         parameters: {
             query?: never;
@@ -994,6 +1047,72 @@ export interface components {
             /** Total Relation */
             total_relation: string;
         };
+        /** CompanyBoardCreate */
+        CompanyBoardCreate: {
+            /** Board Id */
+            board_id: string;
+            /** Company Name */
+            company_name: string;
+            /**
+             * Enabled
+             * @default true
+             */
+            enabled: boolean;
+            /** Notes */
+            notes?: string | null;
+            /**
+             * Provider
+             * @enum {string}
+             */
+            provider: "greenhouse" | "lever" | "ashby" | "smartrecruiters" | "workable";
+            /** Region Hint */
+            region_hint?: ("uk" | "eu" | "global") | null;
+        };
+        /** CompanyBoardRead */
+        CompanyBoardRead: {
+            /** Board Id */
+            board_id: string;
+            /** Company Name */
+            company_name: string;
+            /**
+             * Consecutive Failures
+             * @default 0
+             */
+            consecutive_failures: number;
+            /** Created At */
+            created_at?: string | null;
+            /** Enabled */
+            enabled: boolean;
+            /** Id */
+            id: number;
+            /** Last Job Count */
+            last_job_count?: number | null;
+            /** Last Run At */
+            last_run_at?: string | null;
+            /** Last Status */
+            last_status?: string | null;
+            /** Notes */
+            notes?: string | null;
+            /** Provider */
+            provider: string;
+            /** Region Hint */
+            region_hint?: string | null;
+            /** Updated At */
+            updated_at?: string | null;
+            /** Verified At */
+            verified_at?: string | null;
+        };
+        /** CompanyBoardUpdate */
+        CompanyBoardUpdate: {
+            /** Company Name */
+            company_name?: string | null;
+            /** Enabled */
+            enabled?: boolean | null;
+            /** Notes */
+            notes?: string | null;
+            /** Region Hint */
+            region_hint?: ("uk" | "eu" | "global") | null;
+        };
         /** CompanyRead */
         CompanyRead: {
             /** Career Url */
@@ -1763,6 +1882,154 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    list_company_boards_admin_company_boards_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyBoardRead"][];
+                };
+            };
+        };
+    };
+    create_company_board_admin_company_boards_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompanyBoardCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyBoardRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_company_board_admin_company_boards__board_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                board_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_company_board_admin_company_boards__board_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                board_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompanyBoardUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyBoardRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    verify_company_board_admin_company_boards__board_id__verify_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                board_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyBoardRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     set_user_role_admin_users__user_id__role_post: {
         parameters: {
             query?: never;

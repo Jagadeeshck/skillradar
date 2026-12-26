@@ -1,0 +1,184 @@
+{
+ "apiVersion": "1",
+ "jobs": [
+  {
+   "id": "fe7d948c-b95c-451e-b4b8-7ebd201a3f04",
+   "title": "Senior Technical Success Manager",
+   "department": "GTM",
+   "team": "Customer Solutions",
+   "employmentType": "FullTime",
+   "location": "Germany - Remote",
+   "shouldDisplayCompensationOnJobPostings": true,
+   "secondaryLocations": [],
+   "publishedAt": "2026-12-18T14:35:54.948+00:00",
+   "isListed": true,
+   "isRemote": true,
+   "workplaceType": "Remote",
+   "address": {
+    "postalAddress": {
+     "postalCode": "10115",
+     "addressRegion": "Berlin",
+     "streetAddress": "Remote Location",
+     "addressCountry": "Germany",
+     "addressLocality": "Berlin"
+    }
+   },
+   "jobUrl": "https://jobs.ashbyhq.com/Snyk/fe7d948c-b95c-451e-b4b8-7ebd201a3f04",
+   "applyUrl": "https://jobs.ashbyhq.com/Snyk/fe7d948c-b95c-451e-b4b8-7ebd201a3f04/application",
+   "descriptionHtml": "<h2><strong>Unleash AI Innovators, Securely</strong></h2><p style=\"min-height:1.5em\">Software is being rewritten in real time. AI agents are starting to write more code than humans do, at a speed no security team has ever had to match, and that single shift is opening up the biggest opportunity our industry has seen in a decade. We're not bracing for it, we're building the company that owns it.</p><p style=\"min-height:1.5em\">Snyk is building the next generation security platform where security isn't a set of tools people operate.  It's a team of security agents working alongside your engineers",
+   "descriptionPlain": "UNLEASH AI INNOVATORS, SECURELY\n\nSoftware is being rewritten in real time. AI agents are starting to write more code than humans do, at a speed no security team has ever had to match, and that single shift is opening up the biggest opportunity our industry has seen in a decade. We're not bracing for it, we're building the company that owns it.\n\nSnyk is building the next generation security platform where security isn't a set of tools people operate.  It's a team of security agents working alongside your engineers, finding, fixing, and governing risk at the speed software is now built. These ag",
+   "compensation": {
+    "compensationTierSummary": "€97K – €121K • Offers Equity",
+    "scrapeableCompensationSalarySummary": "€97K - €121K",
+    "compensationTiers": [
+     {
+      "id": "d760f172-7c35-4153-9465-f6622545ed51",
+      "tierSummary": "€97K – €121K • Offers Equity",
+      "title": null,
+      "additionalInformation": null,
+      "components": [
+       {
+        "id": "be9318c8-81ea-4dd5-b56a-0a8d8efa1bd9",
+        "summary": "€97K – €121K",
+        "compensationType": "Salary",
+        "interval": "1 YEAR",
+        "currencyCode": "EUR",
+        "minValue": 97000,
+        "maxValue": 121000
+       },
+       {
+        "id": "c0a175a3-aae0-4169-a1ae-4cbc762f9357",
+        "summary": "Offers Equity",
+        "compensationType": "EquityCashValue",
+        "interval": "1 YEAR",
+        "currencyCode": "EUR",
+        "minValue": null,
+        "maxValue": null
+       }
+      ]
+     }
+    ],
+    "summaryComponents": [
+     {
+      "compensationType": "Salary",
+      "interval": "1 YEAR",
+      "currencyCode": "EUR",
+      "minValue": 97000,
+      "maxValue": 121000
+     },
+     {
+      "compensationType": "EquityCashValue",
+      "interval": "1 YEAR",
+      "currencyCode": "EUR",
+      "minValue": null,
+      "maxValue": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "a6f959cb-1076-40d5-bfd1-7293cc77826b",
+   "title": "Paid Growth Lead, International",
+   "department": "Marketing",
+   "team": "Growth Marketing",
+   "employmentType": "FullTime",
+   "location": "London, UK",
+   "shouldDisplayCompensationOnJobPostings": true,
+   "secondaryLocations": [],
+   "publishedAt": "2026-12-19T06:47:34.720+00:00",
+   "isListed": true,
+   "isRemote": false,
+   "workplaceType": "OnSite",
+   "address": {
+    "postalAddress": {
+     "addressRegion": "England",
+     "addressCountry": "United Kingdom",
+     "addressLocality": "London"
+    }
+   },
+   "jobUrl": "https://jobs.ashbyhq.com/ramp/a6f959cb-1076-40d5-bfd1-7293cc77826b",
+   "applyUrl": "https://jobs.ashbyhq.com/ramp/a6f959cb-1076-40d5-bfd1-7293cc77826b/application",
+   "descriptionHtml": "<h1><strong>About Ramp</strong></h1><p style=\"min-height:1.5em\">Ramp is building the smart infrastructure for finance teams, embedded in the transaction flow of every dollar a business spends. We automate how over $275B in annualized spend flows in and out of 85,000+ companies: authorizing payments, flagging risk, categorizing spend, and closing books.</p><p style=\"min-height:1.5em\">The problems are high-stakes, data-dense, and unforgiving.</p><p style=\"min-height:1.5em\">We hire people with high agency and high urgency. We look for slope over intercept. We care less about where you trained and",
+   "descriptionPlain": "ABOUT RAMP\n\nRamp is building the smart infrastructure for finance teams, embedded in the transaction flow of every dollar a business spends. We automate how over $275B in annualized spend flows in and out of 85,000+ companies: authorizing payments, flagging risk, categorizing spend, and closing books.\n\nThe problems are high-stakes, data-dense, and unforgiving.\n\nWe hire people with high agency and high urgency. We look for slope over intercept. We care less about where you trained and more about what you’ve built. At Ramp, everyone is a builder who owns problems end to end and makes consequenti",
+   "compensation": {
+    "compensationTierSummary": "£92K – £126K • Offers Equity",
+    "scrapeableCompensationSalarySummary": "£92K - £126K",
+    "compensationTiers": [
+     {
+      "id": "5e207f50-0cf0-48f1-868c-d942f9c2fe57",
+      "tierSummary": "Target Base Salary £92K – £126K • Offers Equity",
+      "title": "London",
+      "additionalInformation": null,
+      "components": [
+       {
+        "id": "dab4048d-3584-421c-b00b-e19c81ea8c89",
+        "summary": "Offers Equity",
+        "compensationType": "EquityCashValue",
+        "interval": "1 YEAR",
+        "currencyCode": "GBP",
+        "minValue": null,
+        "maxValue": null
+       },
+       {
+        "id": "e3b7af63-4337-448c-a3c8-a5da0ead311c",
+        "summary": "Target Base Salary £92K – £126K",
+        "compensationType": "Salary",
+        "interval": "1 YEAR",
+        "currencyCode": "GBP",
+        "minValue": 92000,
+        "maxValue": 126000
+       }
+      ]
+     }
+    ],
+    "summaryComponents": [
+     {
+      "compensationType": "EquityCashValue",
+      "interval": "1 YEAR",
+      "currencyCode": "GBP",
+      "minValue": null,
+      "maxValue": null
+     },
+     {
+      "compensationType": "Salary",
+      "interval": "1 YEAR",
+      "currencyCode": "GBP",
+      "minValue": 92000,
+      "maxValue": 126000
+     }
+    ]
+   }
+  },
+  {
+   "id": "4a48ae46-fb64-4ebf-878c-66c4db54ab26",
+   "title": "Enterprise Account Executive, UK",
+   "department": "Sales",
+   "team": "Enterprise Sales",
+   "employmentType": "FullTime",
+   "location": "London",
+   "shouldDisplayCompensationOnJobPostings": false,
+   "secondaryLocations": [],
+   "publishedAt": "2023-10-02T10:20:16.160+00:00",
+   "isListed": true,
+   "isRemote": true,
+   "workplaceType": "Hybrid",
+   "address": {
+    "postalAddress": {
+     "addressRegion": "England",
+     "addressCountry": "UK",
+     "addressLocality": "London"
+    }
+   },
+   "jobUrl": "https://jobs.ashbyhq.com/multiverse/4a48ae46-fb64-4ebf-878c-66c4db54ab26",
+   "applyUrl": "https://jobs.ashbyhq.com/multiverse/4a48ae46-fb64-4ebf-878c-66c4db54ab26/application",
+   "descriptionHtml": "<p style=\"min-height:1.5em\">Every team has AI. Few have mastered it. Humans were built to adapt, but AI is now moving faster than most workforces can.</p><p style=\"min-height:1.5em\">Multiverse is the AI adoption layer: the missing link between the AI tools that companies have invested in and the people expected to use them.</p><p style=\"min-height:1.5em\">Our ambition is to put AI capability in every worker’s hands. Apprenticeships got us started: we’ve trained over a third of the UK’s data and AI apprentices, worked with a third of the FTSE 100, and generated £2bn+ in verified ROI. Now Mastry,",
+   "descriptionPlain": "Every team has AI. Few have mastered it. Humans were built to adapt, but AI is now moving faster than most workforces can.\n\nMultiverse is the AI adoption layer: the missing link between the AI tools that companies have invested in and the people expected to use them.\n\nOur ambition is to put AI capability in every worker’s hands. Apprenticeships got us started: we’ve trained over a third of the UK’s data and AI apprentices, worked with a third of the FTSE 100, and generated £2bn+ in verified ROI. Now Mastry, our new adaptive learning platform, takes that further, guiding a company’s AI workforc",
+   "compensation": {
+    "compensationTierSummary": null,
+    "scrapeableCompensationSalarySummary": null,
+    "compensationTiers": [],
+    "summaryComponents": []
+   }
+  }
+ ]
+}

@@ -10,3 +10,8 @@ celery_app.conf.beat_schedule = {
         "schedule": float(max(settings.job_alerts_interval_minutes, 1) * 60),
     },
 }
+if settings.ingestion_schedule_enabled:
+    celery_app.conf.beat_schedule["run-scheduled-ingestion"] = {
+        "task": "skillradar.run_scheduled_ingestion",
+        "schedule": float(max(settings.ingestion_interval_minutes, 15) * 60),
+    }

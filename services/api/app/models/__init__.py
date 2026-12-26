@@ -1,6 +1,7 @@
 from app.models.entities import (
     ApplicationEvent,
     Company,
+    CompanyBoard,
     IngestionRun,
     Job,
     JobAlert,
@@ -20,6 +21,7 @@ from app.models.entities import (
 __all__ = [
     "ApplicationEvent",
     "Company",
+    "CompanyBoard",
     "IngestionRun",
     "Job",
     "JobAlert",

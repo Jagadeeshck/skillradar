@@ -31,7 +31,7 @@ class GreenhouseClient:
 
         url = GREENHOUSE_URL.format(board_token=board_token)
         try:
-            payload = get_json(url, params={"content": "true"})
+            payload = get_json(url, params={"content": "true", "pay_transparency": "true"})
         except IngestionHttpError as exc:
             raise RuntimeError(f"Could not fetch Greenhouse jobs for board '{board_token}': {exc}") from exc
         jobs = payload.get("jobs") if isinstance(payload, dict) else None
@@ -47,6 +47,7 @@ class GreenhouseClient:
             flags = restricted_contractor_flags(f"{item.get('title') or ''} {location or ''} {description}")
             description = append_flags_to_description(description, flags)
             city, country = split_location(location)
+            pay_min, pay_max, pay_currency = _pay_range(item.get("pay_input_ranges"))
             normalized.append(
                 NormalizedJob(
                     source=self.source_name,
@@ -59,6 +60,11 @@ class GreenhouseClient:
                     remote_policy=detect_remote_policy(str(item.get("title") or ""), location, description),
                     employment_type=detect_employment_type(str(item.get("title") or ""), None, ""),
                     location_text=location,
+                    salary_min=pay_min,
+                    salary_max=pay_max,
+                    currency=pay_currency,
+                    salary_period="year" if pay_min is not None or pay_max is not None else None,
+                    salary_source="structured" if pay_min is not None or pay_max is not None else None,
                     posted_date=parse_date(item.get("updated_at") or item.get("created_at")),
                     apply_url=str(item.get("absolute_url")) if item.get("absolute_url") else None,
                     raw=item,
@@ -72,3 +78,21 @@ def _location_name(value: Any) -> str | None:
         name = value.get("name")
         return clean_text(name) if name else None
     return clean_text(value) if value else None
+
+def _pay_range(value: Any) -> tuple[float | None, float | None, str | None]:
+    """First published pay range (Greenhouse pay_input_ranges, amounts in cents, annual)."""
+    if not isinstance(value, list):
+        return None, None, None
+    for entry in value:
+        if not isinstance(entry, dict):
+            continue
+        low, high = entry.get("min_cents"), entry.get("max_cents")
+        if not isinstance(low, (int, float)) and not isinstance(high, (int, float)):
+            continue
+        currency = entry.get("currency_type")
+        return (
+            float(low) / 100 if isinstance(low, (int, float)) else None,
+            float(high) / 100 if isinstance(high, (int, float)) else None,
+            str(currency) if currency else None,
+        )
+    return None, None, None

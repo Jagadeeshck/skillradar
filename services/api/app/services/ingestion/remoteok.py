@@ -2,13 +2,12 @@ from __future__ import annotations
 
 from typing import Any
 
-import httpx
+from app.services.ingestion.http import IngestionHttpError, get_json
 
 from app.services.ingestion.schemas import NormalizedJob
 from app.services.ingestion.utils import clean_text, detect_employment_type, parse_date, split_location
 
 REMOTEOK_URL = "https://remoteok.com/api"
-HTTP_TIMEOUT_SECONDS = 10.0
 
 
 class RemoteOKClient:
@@ -20,16 +19,9 @@ class RemoteOKClient:
         tag = str(config.get("tag") or "").strip().lower()
         url = f"{REMOTEOK_URL}/{tag}" if tag else REMOTEOK_URL
         try:
-            response = httpx.get(
-                url,
-                headers={"User-Agent": "SkillRadar job-feed ingestion (+https://github.com/Jagadeeshck/skillradar)"},
-                timeout=HTTP_TIMEOUT_SECONDS,
-            )
-            response.raise_for_status()
-        except httpx.HTTPError as exc:
+            payload = get_json(url)
+        except IngestionHttpError as exc:
             raise RuntimeError(f"Could not fetch RemoteOK public API feed: {exc}") from exc
-
-        payload = response.json()
         if not isinstance(payload, list):
             raise RuntimeError("RemoteOK response did not contain a postings list")
         postings = [item for item in payload if isinstance(item, dict) and item.get("id")]

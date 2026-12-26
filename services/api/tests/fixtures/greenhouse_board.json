@@ -1,0 +1,281 @@
+{
+ "jobs": [
+  {
+   "absolute_url": "https://jobs.elastic.co/jobs?gh_jid=8501881&gh_jid=8501881",
+   "data_compliance": [
+    {
+     "type": "gdpr",
+     "requires_consent": false,
+     "requires_processing_consent": false,
+     "requires_retention_consent": false,
+     "retention_period": null,
+     "demographic_data_consent_applies": false
+    }
+   ],
+   "education": "education_optional",
+   "internal_job_id": 3680483,
+   "location": {
+    "name": "Greece"
+   },
+   "metadata": [
+    {
+     "id": 32131013,
+     "name": "Requisition open date",
+     "value": "2026-12-16",
+     "value_type": "date"
+    },
+    {
+     "id": 168141,
+     "name": "Target Remote Countries / States Locations [For Job Wrapping]",
+     "value": [],
+     "value_type": "multi_select"
+    },
+    {
+     "id": 33574685,
+     "name": "Types of Hiring",
+     "value": null,
+     "value_type": "single_select"
+    },
+    {
+     "id": 20164553,
+     "name": "FADV_Account",
+     "value": null,
+     "value_type": "single_select"
+    },
+    {
+     "id": 20164588,
+     "name": "FADV_Package",
+     "value": null,
+     "value_type": "single_select"
+    },
+    {
+     "id": 30595384,
+     "name": "Seniority",
+     "value": "Mid-Senior Level",
+     "value_type": "single_select"
+    }
+   ],
+   "id": 8501881,
+   "updated_at": "2026-12-18T14:51:25-05:00",
+   "requisition_id": "R12863",
+   "title": "Backend Software Engineer - Response Ops (Application Experience)",
+   "pay_input_ranges": [
+    {
+     "min_cents": 5090000,
+     "max_cents": 8050000,
+     "currency_type": "EUR",
+     "title": "The typical starting salary range for this role is:",
+     "blurb": "<p>Compensation for this role is in the form of base salary.&nbsp; This role does not have a variable compensation component.&nbsp;&nbsp;</p>\n<p>At Elastic, our compensation philosophy aims to provide"
+    }
+   ],
+   "company_name": "Elastic",
+   "first_published": "2026-12-18T14:51:25-05:00",
+   "language": "en",
+   "application_deadline": null,
+   "content": "&lt;div class=&quot;content-intro&quot;&gt;&lt;p&gt;Elastic, the Search AI Company, enables everyone to find the answers they need in real time, using all their data, at scale — unleashing the potential of businesses and people. The Elastic Search AI Platform, used by more than 50% of the Fortune 500, brings together the precision of search and the intelligence of AI to enable everyone to accelerate the results that matter. By taking advantage of all structured and unstructured data — securing and protecting private information more effectively — Elastic’s complete, cloud-based solutions for search, security, and observability help organizations deliver on the promise of AI.&lt;/p&gt;&lt;/di",
+   "departments": [
+    {
+     "id": 53786,
+     "name": "Platform - Application Experience",
+     "child_ids": [],
+     "parent_id": 83403
+    }
+   ],
+   "offices": [
+    {
+     "id": 80199,
+     "name": "Italy",
+     "location": null,
+     "child_ids": [],
+     "parent_id": 80176
+    }
+   ],
+   "ai_disclaimer": null,
+   "include_ai_disclaimer": null
+  },
+  {
+   "absolute_url": "https://jobs.elastic.co/jobs?gh_jid=8493942&gh_jid=8493942",
+   "data_compliance": [
+    {
+     "type": "gdpr",
+     "requires_consent": false,
+     "requires_processing_consent": false,
+     "requires_retention_consent": false,
+     "retention_period": null,
+     "demographic_data_consent_applies": false
+    }
+   ],
+   "education": "education_optional",
+   "internal_job_id": 3680483,
+   "location": {
+    "name": "Spain"
+   },
+   "metadata": [
+    {
+     "id": 32131013,
+     "name": "Requisition open date",
+     "value": "2026-12-16",
+     "value_type": "date"
+    },
+    {
+     "id": 168141,
+     "name": "Target Remote Countries / States Locations [For Job Wrapping]",
+     "value": [],
+     "value_type": "multi_select"
+    },
+    {
+     "id": 33574685,
+     "name": "Types of Hiring",
+     "value": null,
+     "value_type": "single_select"
+    },
+    {
+     "id": 20164553,
+     "name": "FADV_Account",
+     "value": null,
+     "value_type": "single_select"
+    },
+    {
+     "id": 20164588,
+     "name": "FADV_Package",
+     "value": null,
+     "value_type": "single_select"
+    },
+    {
+     "id": 30595384,
+     "name": "Seniority",
+     "value": "Mid-Senior Level",
+     "value_type": "single_select"
+    }
+   ],
+   "id": 8493942,
+   "updated_at": "2026-12-18T14:51:21-05:00",
+   "requisition_id": "R12863",
+   "title": "Backend Software Engineer - Response Ops (Application Experience)",
+   "pay_input_ranges": [
+    {
+     "min_cents": 5580000,
+     "max_cents": 8830000,
+     "currency_type": "EUR",
+     "title": "The typical starting salary range for this role is:",
+     "blurb": "<p>Compensation for this role is in the form of base salary.&nbsp; This role does not have a variable compensation component.&nbsp;&nbsp;</p>\n<p>At Elastic, our compensation philosophy aims to provide"
+    }
+   ],
+   "company_name": "Elastic",
+   "first_published": "2026-12-18T14:51:21-05:00",
+   "language": "en",
+   "application_deadline": null,
+   "content": "&lt;div class=&quot;content-intro&quot;&gt;&lt;p&gt;Elastic, the Search AI Company, enables everyone to find the answers they need in real time, using all their data, at scale — unleashing the potential of businesses and people. The Elastic Search AI Platform, used by more than 50% of the Fortune 500, brings together the precision of search and the intelligence of AI to enable everyone to accelerate the results that matter. By taking advantage of all structured and unstructured data — securing and protecting private information more effectively — Elastic’s complete, cloud-based solutions for search, security, and observability help organizations deliver on the promise of AI.&lt;/p&gt;&lt;/di",
+   "departments": [
+    {
+     "id": 53786,
+     "name": "Platform - Application Experience",
+     "child_ids": [],
+     "parent_id": 83403
+    }
+   ],
+   "offices": [
+    {
+     "id": 80199,
+     "name": "Italy",
+     "location": null,
+     "child_ids": [],
+     "parent_id": 80176
+    }
+   ],
+   "ai_disclaimer": null,
+   "include_ai_disclaimer": null
+  },
+  {
+   "absolute_url": "https://jobs.elastic.co/jobs?gh_jid=7447246&gh_jid=7447246",
+   "data_compliance": [
+    {
+     "type": "gdpr",
+     "requires_consent": false,
+     "requires_processing_consent": false,
+     "requires_retention_consent": false,
+     "retention_period": null,
+     "demographic_data_consent_applies": false
+    }
+   ],
+   "internal_job_id": 3311189,
+   "location": {
+    "name": "India"
+   },
+   "metadata": [
+    {
+     "id": 32131013,
+     "name": "Requisition open date",
+     "value": "",
+     "value_type": "date"
+    },
+    {
+     "id": 168141,
+     "name": "Target Remote Countries / States Locations [For Job Wrapping]",
+     "value": [
+      "India"
+     ],
+     "value_type": "multi_select"
+    },
+    {
+     "id": 33574685,
+     "name": "Types of Hiring",
+     "value": null,
+     "value_type": "single_select"
+    },
+    {
+     "id": 20164553,
+     "name": "FADV_Account",
+     "value": null,
+     "value_type": "single_select"
+    },
+    {
+     "id": 20164588,
+     "name": "FADV_Package",
+     "value": null,
+     "value_type": "single_select"
+    },
+    {
+     "id": 30595384,
+     "name": "Seniority",
+     "value": null,
+     "value_type": "single_select"
+    }
+   ],
+   "id": 7447246,
+   "updated_at": "2026-12-08T14:44:03-05:00",
+   "requisition_id": "2872",
+   "title": "Consulting Architect - Observability",
+   "pay_input_ranges": [],
+   "company_name": "Elastic",
+   "first_published": "2025-12-05T08:43:42-05:00",
+   "language": "en",
+   "application_deadline": null,
+   "content": "&lt;div class=&quot;content-intro&quot;&gt;&lt;p&gt;Elastic, the Search AI Company, enables everyone to find the answers they need in real time, using all their data, at scale — unleashing the potential of businesses and people. The Elastic Search AI Platform, used by more than 50% of the Fortune 500, brings together the precision of search and the intelligence of AI to enable everyone to accelerate the results that matter. By taking advantage of all structured and unstructured data — securing and protecting private information more effectively — Elastic’s complete, cloud-based solutions for search, security, and observability help organizations deliver on the promise of AI.&lt;/p&gt;&lt;/di",
+   "departments": [
+    {
+     "id": 324064,
+     "name": "Consulting - Global - COE",
+     "child_ids": [],
+     "parent_id": 69110
+    }
+   ],
+   "offices": [
+    {
+     "id": 80198,
+     "name": "India",
+     "location": null,
+     "child_ids": [
+      84275
+     ],
+     "parent_id": 80177
+    }
+   ],
+   "ai_disclaimer": null,
+   "include_ai_disclaimer": null
+  }
+ ],
+ "meta": {
+  "total": 3
+ }
+}

@@ -14,6 +14,8 @@ class SourceProvider(StrEnum):
     lever = "lever"
     ashby = "ashby"
     smartrecruiters = "smartrecruiters"
+    workable = "workable"
+    adzuna = "adzuna"
     company_career = "company_career"
     csv_import = "csv_import"
     json_import = "json_import"
@@ -189,6 +191,26 @@ class IngestionRun(Base):
     jobs_created: Mapped[int] = mapped_column(Integer, default=0)
     jobs_updated: Mapped[int] = mapped_column(Integer, default=0)
     error_message: Mapped[str | None] = mapped_column(Text)
+
+
+class CompanyBoard(TimestampMixin, Base):
+    """Public ATS job board that scheduled ingestion reads. Admin-editable."""
+
+    __tablename__ = "company_boards"
+    __table_args__ = (UniqueConstraint("provider", "board_id", name="uq_company_boards_provider_board"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    provider: Mapped[str] = mapped_column(String(50), nullable=False, index=True)
+    board_id: Mapped[str] = mapped_column(String(100), nullable=False)
+    company_name: Mapped[str] = mapped_column(String(255), nullable=False)
+    region_hint: Mapped[str | None] = mapped_column(String(20))
+    enabled: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    notes: Mapped[str | None] = mapped_column(Text)
+    last_status: Mapped[str | None] = mapped_column(String(50))
+    last_job_count: Mapped[int | None] = mapped_column(Integer)
+    last_run_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    consecutive_failures: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class JobApplication(TimestampMixin, Base):
