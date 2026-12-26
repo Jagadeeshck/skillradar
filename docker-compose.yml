@@ -24,6 +24,27 @@ services:
     networks:
       - default
       - dataobs-poc
+  worker:
+    build:
+      context: ./services/api
+      dockerfile: ../../infra/docker/api.Dockerfile
+    command: celery -A app.workers.celery_app worker --beat --loglevel=INFO
+    env_file:
+      - .env.example
+      - .env
+    environment:
+      SUPABASE_URL: http://host.docker.internal:54321
+      SUPABASE_JWKS_URL: http://host.docker.internal:54321/auth/v1/.well-known/jwks.json
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - postgres
+      - redis
+    volumes:
+      - ./services/api:/app
+    networks:
+      - default
   web:
     build:
       context: .

@@ -1,10 +1,23 @@
 import type {
+  AlertRunResponse,
+  ApplicationCreate,
+  ApplicationDetail,
+  ApplicationRead,
+  ApplicationStatus,
+  ApplicationUpdate,
   DashboardStats,
   IngestionRunCreate,
   IngestionRunRead,
+  JobAlertCreate,
+  JobAlertRead,
+  JobAlertUpdate,
+  JobMatchResponse,
   JobRead,
   JobRecommendationResponse,
+  MarkAllReadResponse,
+  NotificationRead,
   ResumeAnalyseResponse,
+  UnreadCountResponse,
   UserCreate,
   UserRead,
 } from "./types";
@@ -61,12 +74,13 @@ export function createApiClient(options: ApiClientOptions) {
       }
       throw new ApiError(response.status, `API request failed: ${response.status}`, body);
     }
+    if (response.status === 204) return undefined as T;
     return (await response.json()) as T;
   }
 
-  function jsonBody(payload: unknown): RequestInit {
+  function jsonBody(payload: unknown, method = "POST"): RequestInit {
     return {
-      method: "POST",
+      method,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     };
@@ -116,6 +130,58 @@ export function createApiClient(options: ApiClientOptions) {
         "/recommendations/jobs",
         jsonBody({ resume_profile_id: resumeProfileId, ...(limit ? { limit } : {}) }),
       );
+    },
+    /** Job seeker only. Defaults to the caller's newest resume. */
+    getJobMatch(jobId: number | string, resumeProfileId?: number): Promise<JobMatchResponse> {
+      const suffix = resumeProfileId !== undefined ? `?resume_profile_id=${resumeProfileId}` : "";
+      return request<JobMatchResponse>(`/jobs/${encodeURIComponent(String(jobId))}/match${suffix}`);
+    },
+    /** Job seeker only. Returns the existing row (200) when the job is already tracked. */
+    createApplication(payload: ApplicationCreate): Promise<ApplicationRead> {
+      return request<ApplicationRead>("/applications", jsonBody(payload));
+    },
+    listApplications(status?: ApplicationStatus): Promise<ApplicationRead[]> {
+      return request<ApplicationRead[]>(`/applications${status ? `?status=${status}` : ""}`);
+    },
+    getApplication(id: number): Promise<ApplicationDetail> {
+      return request<ApplicationDetail>(`/applications/${id}`);
+    },
+    updateApplication(id: number, payload: ApplicationUpdate): Promise<ApplicationDetail> {
+      return request<ApplicationDetail>(`/applications/${id}`, jsonBody(payload, "PATCH"));
+    },
+    deleteApplication(id: number): Promise<void> {
+      return request<void>(`/applications/${id}`, { method: "DELETE" });
+    },
+    createAlert(payload: JobAlertCreate): Promise<JobAlertRead> {
+      return request<JobAlertRead>("/job-alerts", jsonBody(payload));
+    },
+    listAlerts(): Promise<JobAlertRead[]> {
+      return request<JobAlertRead[]>("/job-alerts");
+    },
+    updateAlert(id: number, payload: JobAlertUpdate): Promise<JobAlertRead> {
+      return request<JobAlertRead>(`/job-alerts/${id}`, jsonBody(payload, "PATCH"));
+    },
+    deleteAlert(id: number): Promise<void> {
+      return request<void>(`/job-alerts/${id}`, { method: "DELETE" });
+    },
+    runAlertsNow(): Promise<AlertRunResponse> {
+      return request<AlertRunResponse>("/job-alerts/run", { method: "POST" });
+    },
+    listNotifications(options: { unreadOnly?: boolean; limit?: number } = {}): Promise<NotificationRead[]> {
+      const params = new URLSearchParams();
+      if (options.unreadOnly) params.set("unread_only", "true");
+      if (options.limit) params.set("limit", String(options.limit));
+      const suffix = params.toString() ? `?${params.toString()}` : "";
+      return request<NotificationRead[]>(`/notifications${suffix}`);
+    },
+    getUnreadCount(): Promise<UnreadCountResponse> {
+      return request<UnreadCountResponse>("/notifications/unread-count");
+    },
+    markNotificationRead(id: number): Promise<NotificationRead> {
+      return request<NotificationRead>(`/notifications/${id}/read`, { method: "POST" });
+    },
+    markAllNotificationsRead(): Promise<MarkAllReadResponse> {
+      return request<MarkAllReadResponse>("/notifications/read-all", { method: "POST" });
     },
   };
 }

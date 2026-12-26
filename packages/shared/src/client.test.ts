@@ -49,4 +49,64 @@ describe("createApiClient", () => {
     expect(init.body).toBe(JSON.stringify({ resume_profile_id: 7 }));
     expect(new Headers(init.headers).get("Content-Type")).toBe("application/json");
   });
+  it("calls the job seeker endpoints with the right method, URL, body and bearer token", async () => {
+    const fetchMock = vi.fn(async () => jsonResponse({}));
+    const client = createApiClient({ baseUrl: "http://api", getAccessToken: () => "tok", fetch: fetchMock });
+    await client.getJobMatch(3);
+    await client.getJobMatch(3, 9);
+    await client.createApplication({ job_id: 3 });
+    await client.listApplications("applied");
+    await client.getApplication(5);
+    await client.updateApplication(5, { status: "applied", notes: "n" });
+    await client.createAlert({ name: "a", criteria: { keyword: "python" } });
+    await client.listAlerts();
+    await client.updateAlert(2, { is_active: false });
+    await client.runAlertsNow();
+    await client.listNotifications({ unreadOnly: true, limit: 5 });
+    await client.getUnreadCount();
+    await client.markNotificationRead(4);
+    await client.markAllNotificationsRead();
+    const calls = fetchMock.mock.calls.map((call) => {
+      const [url, init] = call as unknown as [string, RequestInit];
+      return { url, method: init.method ?? "GET", body: init.body, auth: new Headers(init.headers).get("Authorization") };
+    });
+    expect(calls.map((c) => `${c.method} ${c.url}`)).toEqual([
+      "GET http://api/jobs/3/match",
+      "GET http://api/jobs/3/match?resume_profile_id=9",
+      "POST http://api/applications",
+      "GET http://api/applications?status=applied",
+      "GET http://api/applications/5",
+      "PATCH http://api/applications/5",
+      "POST http://api/job-alerts",
+      "GET http://api/job-alerts",
+      "PATCH http://api/job-alerts/2",
+      "POST http://api/job-alerts/run",
+      "GET http://api/notifications?unread_only=true&limit=5",
+      "GET http://api/notifications/unread-count",
+      "POST http://api/notifications/4/read",
+      "POST http://api/notifications/read-all",
+    ]);
+    expect(calls[2].body).toBe(JSON.stringify({ job_id: 3 }));
+    expect(calls[5].body).toBe(JSON.stringify({ status: "applied", notes: "n" }));
+    expect(calls[8].body).toBe(JSON.stringify({ is_active: false }));
+    expect(calls.every((c) => c.auth === "Bearer tok")).toBe(true);
+  });
+  it("handles 204 on DELETE without parsing a body", async () => {
+    const fetchMock = vi.fn(async () => new Response(null, { status: 204 }));
+    const client = createApiClient({ baseUrl: "http://api", getAccessToken: () => "tok", fetch: fetchMock });
+    await expect(client.deleteApplication(5)).resolves.toBeUndefined();
+    await expect(client.deleteAlert(2)).resolves.toBeUndefined();
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe("http://api/applications/5");
+    expect(init.method).toBe("DELETE");
+    expect(new Headers(init.headers).get("Authorization")).toBe("Bearer tok");
+    expect((fetchMock.mock.calls[1] as unknown as [string, RequestInit])[0]).toBe("http://api/job-alerts/2");
+  });
+  it("throws ApiError on 404 for application lookups", async () => {
+    const fetchMock = vi.fn(async () => jsonResponse({ detail: "Application not found" }, 404));
+    const client = createApiClient({ baseUrl: "http://api", fetch: fetchMock });
+    const error = await client.getApplication(1).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ApiError);
+    expect((error as ApiError).status).toBe(404);
+  });
 });

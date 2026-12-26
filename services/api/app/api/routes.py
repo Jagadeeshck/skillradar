@@ -34,6 +34,7 @@ from app.schemas import (
 )
 from app.services.cache import redis_get_demo_key, redis_ping, redis_set_demo_key
 from app.services.classifier import classify_job
+from app.services.matching import get_embedder, score_recommendation
 from app.services.job_classification import apply_classification
 from app.services.resume_parser import ResumeTooLargeError, extract_resume_text, get_resume_parser
 from app.services.search import JOB_INDEX_NAME, JobSearchIndexer
@@ -551,7 +552,8 @@ def recommend_jobs(payload: JobRecommendationRequest, db: Session = Depends(get_
         )
 
     with capture_observed_span("recommendation.score_jobs", "skillradar.recommendation", {"skillradar.resume_profile_id_hash": stable_hash(profile.id), "skillradar.resume_skills_count": len(resume_skills), "skillradar.candidate_jobs_count": len(jobs)}):
-        scored = [_score_recommendation(job, resume_skills, target_roles, seniority) for job in jobs]
+        embedder = get_embedder()
+        scored = [score_recommendation(job, resume_skills, target_roles, seniority, embedder) for job in jobs]
         ranked = sorted(scored, key=lambda item: item["match_score"], reverse=True)[: payload.limit]
 
     with capture_observed_span("recommendation.persist_results", "skillradar.recommendation", {"skillradar.resume_profile_id_hash": stable_hash(profile.id)}):
@@ -621,119 +623,3 @@ def _get_or_create_company(db: Session, name: str) -> Company:
     db.add(company)
     db.flush()
     return company
-
-
-
-SENIORITY_RANK = {
-    "Graduate": 1,
-    "Junior": 2,
-    "Mid": 3,
-    "Senior": 4,
-    "Lead": 5,
-    "Principal": 6,
-    "Architect": 7,
-}
-
-ROLE_EQUIVALENTS = {
-    "Search Engineering": "Search/Elasticsearch/OpenSearch",
-    "AI/ML Engineering": "MLOps/AI Platform",
-    "Software Engineering": "Backend Engineering",
-}
-
-
-def _score_recommendation(job: Job, resume_skills: set[str], target_roles: list[str], seniority: str | None) -> dict:
-    job_skill_rows = job.skills or []
-    job_skills = {row.skill.name for row in job_skill_rows if row.skill}
-    core_skills = {row.skill.name for row in job_skill_rows if row.skill and row.is_core}
-    required_skills = {row.skill.name for row in job_skill_rows if row.skill and row.is_required}
-    important_skills = core_skills or required_skills or job_skills
-
-    overlap = resume_skills & job_skills
-    core_overlap = resume_skills & important_skills
-    missing_skills = sorted((important_skills or job_skills) - resume_skills)[:8]
-
-    skill_score = len(overlap) / max(len(job_skills), 1)
-    core_score = len(core_overlap) / max(len(important_skills), 1)
-    role_score = _role_match_score(job.role_family, target_roles)
-    seniority_score = _seniority_match_score(job.seniority, seniority)
-    location_score = _location_match_score(job.remote_policy)
-
-    match_score = round(
-        (skill_score * 0.40) + (role_score * 0.20) + (seniority_score * 0.15) + (location_score * 0.10) + (core_score * 0.15),
-        4,
-    )
-    match_summary = _build_match_summary(job, overlap, role_score, seniority_score, location_score)
-    recommended_actions = _build_recommended_actions(missing_skills, role_score, seniority_score)
-    return {
-        "job": job,
-        "match_score": min(max(match_score, 0.0), 1.0),
-        "match_summary": match_summary,
-        "missing_skills": missing_skills,
-        "recommended_actions": recommended_actions,
-    }
-
-
-def _role_match_score(job_role: str | None, target_roles: list[str]) -> float:
-    if not job_role or not target_roles:
-        return 0.4
-    normalized_job_role = ROLE_EQUIVALENTS.get(job_role, job_role)
-    if normalized_job_role in target_roles:
-        return 1.0
-    if any(normalized_job_role.lower() in role.lower() or role.lower() in normalized_job_role.lower() for role in target_roles):
-        return 0.75
-    return 0.25
-
-
-def _seniority_match_score(job_seniority: str | None, resume_seniority: str | None) -> float:
-    if not job_seniority or not resume_seniority:
-        return 0.6
-    job_rank = _infer_seniority_rank(job_seniority)
-    resume_rank = SENIORITY_RANK.get(resume_seniority, 3)
-    distance = abs(job_rank - resume_rank)
-    if distance == 0:
-        return 1.0
-    if distance == 1:
-        return 0.75
-    if distance == 2:
-        return 0.45
-    return 0.2
-
-
-def _infer_seniority_rank(value: str) -> int:
-    lowered = value.lower()
-    for level, rank in SENIORITY_RANK.items():
-        if level.lower() in lowered:
-            return rank
-    if "staff" in lowered:
-        return SENIORITY_RANK["Principal"]
-    return SENIORITY_RANK["Mid"]
-
-
-def _location_match_score(remote_policy: str | None) -> float:
-    if not remote_policy:
-        return 0.6
-    lowered = remote_policy.lower()
-    if "remote" in lowered or "hybrid" in lowered:
-        return 1.0
-    return 0.55
-
-
-def _build_match_summary(job: Job, overlap: set[str], role_score: float, seniority_score: float, location_score: float) -> str:
-    skill_text = ", ".join(sorted(overlap)[:6]) if overlap else "limited direct skill overlap"
-    role_text = "role family aligns" if role_score >= 0.75 else "role family may be adjacent"
-    seniority_text = "seniority aligns" if seniority_score >= 0.75 else "seniority may need review"
-    location_text = "remote/location compatible" if location_score >= 0.9 else "location compatibility is uncertain"
-    return f"{job.title}: {skill_text}; {role_text}; {seniority_text}; {location_text}."
-
-
-def _build_recommended_actions(missing_skills: list[str], role_score: float, seniority_score: float) -> list[str]:
-    actions: list[str] = []
-    if missing_skills:
-        actions.append(f"Prioritise evidence or upskilling for: {', '.join(missing_skills[:4])}.")
-    if role_score < 0.75:
-        actions.append("Tailor the resume summary toward this role family before applying.")
-    if seniority_score < 0.75:
-        actions.append("Check the job seniority expectations and highlight scope, ownership, and impact accordingly.")
-    if not actions:
-        actions.append("Apply with a tailored cover note referencing the strongest matching skills.")
-    return actions

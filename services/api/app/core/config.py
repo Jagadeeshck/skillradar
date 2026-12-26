@@ -32,6 +32,8 @@ class Settings(BaseSettings):
     ai_confidence_threshold: float = 0.6
     ai_timeout_seconds: float = 60.0
     ai_embedding_model: str = "BAAI/bge-small-en-v1.5"
+    match_use_embeddings: bool = False
+    job_alerts_interval_minutes: int = 15
     resume_max_bytes: int = 5 * 1024 * 1024
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 

@@ -3,3 +3,10 @@ from celery import Celery
 from app.core.config import settings
 
 celery_app = Celery("skillradar", broker=settings.redis_url, backend=settings.redis_url)
+celery_app.conf.imports = ("app.workers.tasks",)
+celery_app.conf.beat_schedule = {
+    "run-job-alerts": {
+        "task": "skillradar.run_job_alerts",
+        "schedule": float(max(settings.job_alerts_interval_minutes, 1) * 60),
+    },
+}

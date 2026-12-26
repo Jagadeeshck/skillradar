@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.admin import router as admin_router
+from app.api.job_seeker import alerts_router, applications_router, match_router, notifications_router
 from app.api.people_search import router as people_search_router
 from app.api.routes import router
 from app.api.users import router as users_router
@@ -30,6 +31,10 @@ app.include_router(router)
 app.include_router(people_search_router)
 app.include_router(users_router)
 app.include_router(admin_router)
+app.include_router(match_router)
+app.include_router(applications_router)
+app.include_router(alerts_router)
+app.include_router(notifications_router)
 
 
 @app.on_event("startup")

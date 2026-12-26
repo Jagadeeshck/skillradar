@@ -1,3 +1,35 @@
-from app.models.entities import Company, IngestionRun, Job, JobSource, JobRecommendation, JobSkill, ResumeProfile, Skill, SourceComplianceStatus, SourceProvider, User
+from app.models.entities import (
+    ApplicationEvent,
+    Company,
+    IngestionRun,
+    Job,
+    JobAlert,
+    JobApplication,
+    JobRecommendation,
+    JobSkill,
+    JobSource,
+    Notification,
+    ResumeProfile,
+    Skill,
+    SourceComplianceStatus,
+    SourceProvider,
+    User,
+)
 
-__all__ = ["Company", "IngestionRun", "Job", "JobSource", "JobRecommendation", "JobSkill", "ResumeProfile", "Skill", "SourceComplianceStatus", "SourceProvider", "User"]
+__all__ = [
+    "ApplicationEvent",
+    "Company",
+    "IngestionRun",
+    "Job",
+    "JobAlert",
+    "JobApplication",
+    "JobRecommendation",
+    "JobSkill",
+    "JobSource",
+    "Notification",
+    "ResumeProfile",
+    "Skill",
+    "SourceComplianceStatus",
+    "SourceProvider",
+    "User",
+]
