@@ -65,6 +65,9 @@ def configure_logging() -> None:
     root.handlers = [handler]
     root.setLevel(py_logging.INFO)
     py_logging.getLogger("uvicorn.access").disabled = True
+    # httpx logs full request URLs (including query strings) at INFO.
+    for noisy in ("httpx", "httpcore"):
+        py_logging.getLogger(noisy).setLevel(py_logging.WARNING)
 
 
 def get_ecs_logger(name: str) -> py_logging.Logger:

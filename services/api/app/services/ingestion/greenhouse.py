@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from typing import Any
 
-import httpx
 
+from app.services.ingestion.http import IngestionHttpError, get_json
 from app.services.ingestion.schemas import NormalizedJob
 from app.services.ingestion.utils import (
     append_flags_to_description,
@@ -15,8 +15,7 @@ from app.services.ingestion.utils import (
     split_location,
 )
 
-GREENHOUSE_URL = "https://boards-api.greenhouse.io/v1/boards/{board_token}/jobs?content=true"
-HTTP_TIMEOUT_SECONDS = 10.0
+GREENHOUSE_URL = "https://boards-api.greenhouse.io/v1/boards/{board_token}/jobs"
 
 
 class GreenhouseClient:
@@ -32,12 +31,9 @@ class GreenhouseClient:
 
         url = GREENHOUSE_URL.format(board_token=board_token)
         try:
-            response = httpx.get(url, timeout=HTTP_TIMEOUT_SECONDS)
-            response.raise_for_status()
-        except httpx.HTTPError as exc:
+            payload = get_json(url, params={"content": "true"})
+        except IngestionHttpError as exc:
             raise RuntimeError(f"Could not fetch Greenhouse jobs for board '{board_token}': {exc}") from exc
-
-        payload = response.json()
         jobs = payload.get("jobs") if isinstance(payload, dict) else None
         if not isinstance(jobs, list):
             raise RuntimeError("Greenhouse response did not contain a jobs list")
@@ -61,7 +57,8 @@ class GreenhouseClient:
                     city=city,
                     country=country,
                     remote_policy=detect_remote_policy(str(item.get("title") or ""), location, description),
-                    employment_type=detect_employment_type(str(item.get("title") or ""), None, description),
+                    employment_type=detect_employment_type(str(item.get("title") or ""), None, ""),
+                    location_text=location,
                     posted_date=parse_date(item.get("updated_at") or item.get("created_at")),
                     apply_url=str(item.get("absolute_url")) if item.get("absolute_url") else None,
                     raw=item,

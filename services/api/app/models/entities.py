@@ -1,7 +1,8 @@
 from datetime import date, datetime
 from enum import StrEnum
+from typing import Any
 
-from sqlalchemy import Boolean, Date, DateTime, Float, ForeignKey, Integer, Numeric, String, Text, UniqueConstraint, func
+from sqlalchemy import Boolean, Date, DateTime, Float, ForeignKey, Index, Integer, Numeric, String, Text, UniqueConstraint, func
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -68,6 +69,7 @@ class Company(TimestampMixin, Base):
 
 class Job(TimestampMixin, Base):
     __tablename__ = "jobs"
+    __table_args__ = (Index("ix_jobs_region_status", "region", "status"),)
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     company_id: Mapped[int | None] = mapped_column(ForeignKey("companies.id"), index=True)
@@ -92,6 +94,15 @@ class Job(TimestampMixin, Base):
     content_hash: Mapped[str | None] = mapped_column(String(128), index=True)
     role_family: Mapped[str | None] = mapped_column(String(150), index=True)
     skillradar_score: Mapped[int] = mapped_column(Integer, default=0)
+    country_code: Mapped[str | None] = mapped_column(String(2), index=True)
+    region: Mapped[str | None] = mapped_column(String(20), index=True)
+    work_mode: Mapped[str | None] = mapped_column(String(20), index=True)
+    salary_min_annual: Mapped[float | None] = mapped_column(Numeric(12, 2))
+    salary_max_annual: Mapped[float | None] = mapped_column(Numeric(12, 2))
+    salary_period: Mapped[str | None] = mapped_column(String(10))
+    salary_source: Mapped[str | None] = mapped_column(String(10))
+    dedup_key: Mapped[str | None] = mapped_column(String(64), index=True)
+    duplicate_sources: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list)
 
     company: Mapped[Company | None] = relationship(back_populates="jobs")
     skills: Mapped[list["JobSkill"]] = relationship(back_populates="job")

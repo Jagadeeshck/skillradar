@@ -1907,6 +1907,17 @@
             ],
             "title": "Country"
           },
+          "country_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country Code"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
@@ -1922,6 +1933,11 @@
               }
             ],
             "title": "Currency"
+          },
+          "data_origin": {
+            "readOnly": true,
+            "title": "Data Origin",
+            "type": "string"
           },
           "description": {
             "title": "Description",
@@ -1989,6 +2005,17 @@
             ],
             "title": "Posted Date"
           },
+          "region": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Region"
+          },
           "remote_policy": {
             "anyOf": [
               {
@@ -2022,6 +2049,17 @@
             ],
             "title": "Salary Max"
           },
+          "salary_max_annual": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Salary Max Annual"
+          },
           "salary_min": {
             "anyOf": [
               {
@@ -2032,6 +2070,39 @@
               }
             ],
             "title": "Salary Min"
+          },
+          "salary_min_annual": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Salary Min Annual"
+          },
+          "salary_period": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Salary Period"
+          },
+          "salary_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Salary Source"
           },
           "seniority": {
             "anyOf": [
@@ -2063,6 +2134,21 @@
             "title": "Source",
             "type": "string"
           },
+          "source_attribution": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "readOnly": true,
+            "title": "Source Attribution"
+          },
           "status": {
             "default": "open",
             "title": "Status",
@@ -2076,6 +2162,17 @@
             "format": "date-time",
             "title": "Updated At",
             "type": "string"
+          },
+          "work_mode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Work Mode"
           }
         },
         "required": [
@@ -2083,7 +2180,9 @@
           "description",
           "id",
           "created_at",
-          "updated_at"
+          "updated_at",
+          "data_origin",
+          "source_attribution"
         ],
         "title": "JobRead",
         "type": "object"

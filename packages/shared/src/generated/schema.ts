@@ -1271,6 +1271,8 @@ export interface components {
             content_hash?: string | null;
             /** Country */
             country?: string | null;
+            /** Country Code */
+            country_code?: string | null;
             /**
              * Created At
              * Format: date-time
@@ -1278,6 +1280,8 @@ export interface components {
             created_at: string;
             /** Currency */
             currency?: string | null;
+            /** Data Origin */
+            readonly data_origin: string;
             /** Description */
             description: string;
             /** Employment Type */
@@ -1292,14 +1296,24 @@ export interface components {
             last_seen_at?: string | null;
             /** Posted Date */
             posted_date?: string | null;
+            /** Region */
+            region?: string | null;
             /** Remote Policy */
             remote_policy?: string | null;
             /** Role Family */
             role_family?: string | null;
             /** Salary Max */
             salary_max?: number | null;
+            /** Salary Max Annual */
+            salary_max_annual?: number | null;
             /** Salary Min */
             salary_min?: number | null;
+            /** Salary Min Annual */
+            salary_min_annual?: number | null;
+            /** Salary Period */
+            salary_period?: string | null;
+            /** Salary Source */
+            salary_source?: string | null;
             /** Seniority */
             seniority?: string | null;
             /**
@@ -1314,6 +1328,10 @@ export interface components {
              * @default manual
              */
             source: string;
+            /** Source Attribution */
+            readonly source_attribution: {
+                [key: string]: string;
+            } | null;
             /**
              * Status
              * @default open
@@ -1326,6 +1344,8 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+            /** Work Mode */
+            work_mode?: string | null;
         };
         /** JobRecommendationRead */
         JobRecommendationRead: {

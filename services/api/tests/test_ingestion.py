@@ -24,8 +24,8 @@ def test_greenhouse_parser_normalizes_public_board_json(monkeypatch: pytest.Monk
     from app.services.ingestion.greenhouse import GreenhouseClient
 
     monkeypatch.setattr(
-        "app.services.ingestion.greenhouse.httpx.get",
-        lambda url, timeout: _MockResponse(
+        "app.services.ingestion.http.httpx.get",
+        lambda url, **kwargs: _MockResponse(
             {
                 "jobs": [
                     {
@@ -59,8 +59,8 @@ def test_lever_parser_normalizes_public_postings_json(monkeypatch: pytest.Monkey
     from app.services.ingestion.lever import LeverClient
 
     monkeypatch.setattr(
-        "app.services.ingestion.lever.httpx.get",
-        lambda url, timeout: _MockResponse(
+        "app.services.ingestion.http.httpx.get",
+        lambda url, **kwargs: _MockResponse(
             [
                 {
                     "id": "abc-123",
@@ -184,6 +184,8 @@ def test_mock_ingestion_creates_jobs_and_jobs_api_returns_them(admin_client, mon
     assert listed_runs.json()[0]["id"] == created.json()["id"]
     assert listed_jobs.status_code == 200
     assert any(job["source"] == "mock_linkedin" for job in listed_jobs.json())
+    assert {job["data_origin"] for job in listed_jobs.json() if job["source"] == "mock_linkedin"} == {"mock"}
+    assert all("region" in job and "work_mode" in job and "salary_min_annual" in job for job in listed_jobs.json())
 
 
 def test_global_banks_poc_creates_classified_indexed_jobs(admin_client, monkeypatch: pytest.MonkeyPatch) -> None:  # type: ignore[no-untyped-def]

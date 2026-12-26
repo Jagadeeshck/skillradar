@@ -7,6 +7,10 @@ from enum import StrEnum
 from typing import Any
 
 
+class ProviderNotConfigured(Exception):
+    """Raised by a provider whose credentials or settings are missing. The run is recorded as skipped."""
+
+
 class ProviderMode(StrEnum):
     direct_public_api = "direct_public_api"
     public_ats_feed = "public_ats_feed"
@@ -54,6 +58,11 @@ class NormalizedJobPosting:
     salary_min: float | None = None
     salary_max: float | None = None
     currency: str | None = None
+    salary_period: str | None = None
+    salary_source: str | None = None
+    commitment: str | None = None
+    location_text: str | None = None
+    is_remote: bool | None = None
     posted_date: date | None = None
     apply_url: str | None = None
     raw: dict[str, Any] | None = None

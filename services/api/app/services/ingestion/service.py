@@ -1,11 +1,12 @@
 from __future__ import annotations
 
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.models import Company, IngestionRun, Job, JobSource
 from app.services.apm_observability import capture_observed_span, record_exception, set_custom_context, set_safe_labels, set_transaction_name
 from app.services.classifier import classify_job
@@ -14,12 +15,20 @@ from app.services.ingestion.greenhouse import GreenhouseClient
 from app.services.ingestion.lever import LeverClient
 from app.services.ingestion.providers import PROVIDER_REGISTRY
 from app.services.ingestion.providers._compat import ExistingClientProvider, to_legacy_job
-from app.services.ingestion.providers.base import JobSourceProvider
+from app.services.ingestion.normalize import (
+    dedup_key,
+    extract_salary_from_text,
+    normalize_employment_type,
+    normalize_salary,
+    normalize_work_mode,
+)
+from app.services.ingestion.providers.base import JobSourceProvider, ProviderNotConfigured
 from app.services.ingestion.providers.global_banks_watchlist import source_seed_rows
 from app.services.ingestion.remoteok import RemoteOKClient
 from app.services.ingestion.schemas import NormalizedJob
 from app.services.ingestion.utils import content_hash
 from app.services.job_classification import apply_classification
+from app.services.job_origin import data_origin
 from app.services.observability import (
     emit_ingestion_dedupe_completed,
     emit_ingestion_index_completed,
@@ -32,7 +41,11 @@ from app.services.observability import (
     emit_ingestion_run_started,
     emit_ingestion_source_failed,
 )
+from app.services.regions import REGIONS, resolve_location
 from app.services.search import JOB_INDEX_NAME, JobSearchIndexer
+CROSS_SOURCE_WINDOW_DAYS = 45
+AGGREGATOR_SOURCES = {"adzuna", "remoteok"}
+ATS_SOURCES = {"greenhouse", "lever", "ashby", "smartrecruiters", "workable"}
 
 _CLIENTS: dict[str, type[JobFeedClient]] = {
     "greenhouse": GreenhouseClient,
@@ -76,15 +89,18 @@ def run_ingestion(db: Session, source: str, config: dict[str, Any]) -> Ingestion
 
             with capture_observed_span("ingestion.dedupe", "skillradar.ingestion", _labels(source=normalized_source, provider=provider.provider_name, mode=mode_value, jobs_parsed=len(jobs))):
                 jobs = _dedupe_normalized_jobs(jobs)
+            enriched = [(job, _enrich(job)) for job in jobs]
+            enriched = [(job, meta) for job, meta in enriched if _region_allowed(job.source, meta)]
+            jobs = [job for job, _ in enriched]
             emit_ingestion_dedupe_completed(source=normalized_source, provider=provider.provider_name, mode=mode_value, jobs_found=fetch_result.jobs_found, jobs_parsed=len(jobs))
 
             indexer = JobSearchIndexer()
             indexed_jobs: list[Job] = []
             with capture_observed_span("job.classify.batch", "skillradar.classifier", _labels(source=normalized_source, provider=provider.provider_name, mode=mode_value, jobs_parsed=len(jobs))):
                 with capture_observed_span("db.upsert_jobs", "db.sqlalchemy", labels):
-                    for normalized_job in jobs:
+                    for normalized_job, meta in enriched:
                         with capture_observed_span("db.job.upsert", "db.sqlalchemy", labels):
-                            job, created = _upsert_job(db, normalized_job)
+                            job, created = _upsert_job(db, normalized_job, meta)
                         db.flush()
                         apply_classification(db, job, classify_job(job.title, job.description))
                         db.flush()
@@ -95,6 +111,8 @@ def run_ingestion(db: Session, source: str, config: dict[str, Any]) -> Ingestion
                         indexed_jobs.append(job)
                 emit_ingestion_persist_completed(source=normalized_source, provider=provider.provider_name, mode=mode_value, jobs_created=run.jobs_created, jobs_updated=run.jobs_updated, jobs_failed=0)
 
+            if indexed_jobs:
+                _close_stale_jobs(db, normalized_source, {job.company_id for job in indexed_jobs if job.company_id})
             with capture_observed_span("elasticsearch.index_jobs", "db.elasticsearch", _labels(source=normalized_source, provider=provider.provider_name, mode=mode_value, index_name=JOB_INDEX_NAME)):
                 index_result = _index_jobs(indexer, indexed_jobs)
             emit_ingestion_index_completed(source=normalized_source, provider=provider.provider_name, mode=mode_value, jobs_found=index_result["indexed"], jobs_failed=index_result["failed"], index_name=JOB_INDEX_NAME)
@@ -107,6 +125,15 @@ def run_ingestion(db: Session, source: str, config: dict[str, Any]) -> Ingestion
                     db.commit()
                 set_custom_context({"ingestion": {"source": normalized_source, "provider": provider.provider_name, "mode": mode_value, "jobs_found": run.jobs_found, "jobs_created": run.jobs_created, "jobs_updated": run.jobs_updated}})
                 emit_ingestion_run_completed(source=normalized_source, provider=provider.provider_name, mode=mode_value, jobs_found=run.jobs_found, jobs_created=run.jobs_created, jobs_updated=run.jobs_updated)
+            bump_insights_version()
+    except ProviderNotConfigured:
+        db.rollback()
+        run = db.get(IngestionRun, run.id) or run
+        run.status = "skipped"
+        run.completed_at = _utcnow()
+        run.error_message = "not_configured"
+        db.add(run)
+        db.commit()
     except Exception as exc:
         db.rollback()
         record_exception(exc, {"source": normalized_source, "provider": provider_name})
@@ -123,6 +150,9 @@ def run_ingestion(db: Session, source: str, config: dict[str, Any]) -> Ingestion
     return run
 
 
+def bump_insights_version() -> None:
+    """Hook called after a completed run so cached insights refresh. No-op until the insights cache exists."""
+    return None
 def seed_global_banks_sources(db: Session) -> list[JobSource]:
     sources: list[JobSource] = []
     for row in source_seed_rows():
@@ -186,10 +216,60 @@ def _dedupe_normalized_jobs(jobs: list[NormalizedJob]) -> list[NormalizedJob]:
     return deduped
 
 
-def _upsert_job(db: Session, normalized_job: NormalizedJob) -> tuple[Job, bool]:
+def _enrich(job: NormalizedJob) -> dict[str, Any]:
+    country_code, region = resolve_location(job.city, job.country, job.location_text)
+    salary = None
+    salary_source = None
+    if job.salary_source != "predicted":
+        if job.salary_min is not None or job.salary_max is not None:
+            salary = normalize_salary(job.salary_min, job.salary_max, job.currency, job.salary_period)
+            salary_source = "structured" if salary else None
+        else:
+            salary = extract_salary_from_text(job.description)
+            salary_source = "text" if salary else None
+    return {
+        "country_code": country_code,
+        "region": region,
+        "work_mode": normalize_work_mode(job.remote_policy, job.is_remote, job.title, job.location_text or job.city, job.description),
+        "employment_type": normalize_employment_type(job.title, job.commitment or job.employment_type, job.description),
+        "salary": salary,
+        "salary_source": salary_source,
+        "dedup_key": dedup_key(job.company_name, job.title, job.city, country_code),
+    }
+def _region_allowed(source: str, meta: dict[str, Any]) -> bool:
+    # Mock, imported and demo rows are never dropped by region: they are not market data.
+    if data_origin(source) != "live":
+        return True
+    allowed = {item.strip().lower() for item in settings.ingestion_regions.split(",") if item.strip()}
+    if not allowed or "all" in allowed:
+        return True
+    region = meta["region"]
+    if meta["country_code"] and region is None:
+        return False
+    return region is None or (region in allowed and region in REGIONS)
+def _salary_fields(meta: dict[str, Any], job: NormalizedJob) -> dict[str, Any]:
+    salary = meta["salary"]
+    if salary is None:
+        return {"salary_min": None, "salary_max": None, "currency": job.currency if job.salary_min is None and job.salary_max is None else None, "salary_min_annual": None, "salary_max_annual": None, "salary_period": None, "salary_source": None}
+    return {
+        "salary_min": salary.stated_min,
+        "salary_max": salary.stated_max,
+        "currency": salary.currency or job.currency,
+        "salary_min_annual": salary.minimum,
+        "salary_max_annual": salary.maximum,
+        "salary_period": salary.period,
+        "salary_source": meta["salary_source"],
+    }
+def _upsert_job(db: Session, normalized_job: NormalizedJob, meta: dict[str, Any] | None = None) -> tuple[Job, bool]:
     now = _utcnow()
+    meta = meta or _enrich(normalized_job)
     digest = content_hash(normalized_job.source, normalized_job.company_name, normalized_job.title, normalized_job.description)
     existing = _find_existing_job(db, normalized_job, digest)
+    if existing is None:
+        canonical = _find_cross_source_canonical(db, normalized_job.source, meta["dedup_key"], now)
+        if canonical is not None:
+            _merge_duplicate(canonical, normalized_job, meta, now)
+            return canonical, False
     with capture_observed_span("db.company.get_or_create", "db.sqlalchemy", {"skillradar.source": normalized_job.source}):
         company = _get_or_create_company(db, normalized_job.company_name)
     fields = {
@@ -202,35 +282,82 @@ def _upsert_job(db: Session, normalized_job: NormalizedJob) -> tuple[Job, bool]:
         "country": normalized_job.country,
         "remote_policy": normalized_job.remote_policy,
         "seniority": normalized_job.seniority,
-        "employment_type": normalized_job.employment_type,
-        "salary_min": normalized_job.salary_min,
-        "salary_max": normalized_job.salary_max,
-        "currency": normalized_job.currency,
+        "employment_type": meta["employment_type"],
         "posted_date": normalized_job.posted_date,
         "status": "open",
         "apply_url": normalized_job.apply_url,
         "last_seen_at": now,
         "content_hash": digest,
+        "country_code": meta["country_code"],
+        "region": meta["region"],
+        "work_mode": meta["work_mode"],
+        "dedup_key": meta["dedup_key"],
+        **_salary_fields(meta, normalized_job),
     }
     if existing:
+        merged_sources = existing.duplicate_sources or []
+        if merged_sources:
+            # Keep what duplicates contributed: an ATS apply link and a salary the own source lacks.
+            if existing.source in AGGREGATOR_SOURCES and any(item.get("source") in ATS_SOURCES for item in merged_sources):
+                fields.pop("apply_url")
+            if fields["salary_source"] is None and existing.salary_source is not None:
+                for key in ("salary_min", "salary_max", "currency", "salary_min_annual", "salary_max_annual", "salary_period", "salary_source"):
+                    fields.pop(key)
+        if existing.status != "open":
+            existing.closed_date = None
         for field, value in fields.items():
             setattr(existing, field, value)
         if existing.first_seen_at is None:
             existing.first_seen_at = now
         return existing, False
-    job = Job(**fields, first_seen_at=now)
+    job = Job(**fields, first_seen_at=now, duplicate_sources=[])
     db.add(job)
     return job, True
-
-
 def _find_existing_job(db: Session, normalized_job: NormalizedJob, digest: str) -> Job | None:
     if normalized_job.external_job_id:
         existing = db.query(Job).filter(Job.source == normalized_job.source, Job.external_job_id == normalized_job.external_job_id).first()
         if existing:
             return existing
+        # Same text with a different external id is a different posting (for example another city).
+        return db.query(Job).filter(Job.content_hash == digest, Job.source == normalized_job.source, Job.external_job_id.is_(None)).first()
     return db.query(Job).filter(Job.content_hash == digest).first()
-
-
+def _find_cross_source_canonical(db: Session, source: str, key: str, now: datetime) -> Job | None:
+    cutoff = now - timedelta(days=CROSS_SOURCE_WINDOW_DAYS)
+    return (
+        db.query(Job)
+        .filter(Job.dedup_key == key, Job.source != source, Job.status == "open", Job.last_seen_at >= cutoff)
+        .order_by(Job.first_seen_at.asc().nullslast(), Job.id.asc())
+        .first()
+    )
+def _merge_duplicate(canonical: Job, incoming: NormalizedJob, meta: dict[str, Any], now: datetime) -> None:
+    entry = {"source": incoming.source, "external_job_id": incoming.external_job_id, "apply_url": incoming.apply_url}
+    sources = list(canonical.duplicate_sources or [])
+    known = next((item for item in sources if item.get("source") == entry["source"] and item.get("external_job_id") == entry["external_job_id"]), None)
+    if known is None:
+        sources.append(entry)
+    elif known != entry:
+        sources[sources.index(known)] = entry
+    canonical.duplicate_sources = sources
+    if incoming.apply_url and incoming.source in ATS_SOURCES and canonical.source in AGGREGATOR_SOURCES:
+        canonical.apply_url = incoming.apply_url
+    if canonical.salary_source is None and meta["salary"] is not None:
+        for key, value in _salary_fields(meta, incoming).items():
+            setattr(canonical, key, value)
+    canonical.last_seen_at = now
+def _close_stale_jobs(db: Session, source: str, company_ids: set[int]) -> int:
+    if not company_ids:
+        return 0
+    now = _utcnow()
+    cutoff = now - timedelta(days=settings.job_stale_after_days)
+    stale = (
+        db.query(Job)
+        .filter(Job.source == source, Job.company_id.in_(company_ids), Job.status == "open", Job.last_seen_at < cutoff)
+        .all()
+    )
+    for job in stale:
+        job.status = "closed"
+        job.closed_date = now.date()
+    return len(stale)
 def _get_or_create_company(db: Session, name: str) -> Company:
     company = db.query(Company).filter(Company.name.ilike(name.strip())).first()
     if company:

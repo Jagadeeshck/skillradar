@@ -1,7 +1,9 @@
 from datetime import date, datetime
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, computed_field
+from app.services.job_origin import data_origin as _data_origin
+from app.services.job_origin import source_attribution as _source_attribution
 
 
 class CompanyBase(BaseModel):
@@ -92,8 +94,25 @@ class JobRead(JobBase):
     updated_at: datetime
     company: CompanyRead | None = None
     skills: list[JobSkillRead] = Field(default_factory=list)
+    country_code: str | None = None
+    region: str | None = None
+    work_mode: str | None = None
+    salary_min_annual: float | None = None
+    salary_max_annual: float | None = None
+    salary_period: str | None = None
+    salary_source: str | None = None
 
     model_config = ConfigDict(from_attributes=True)
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def data_origin(self) -> str:
+        return _data_origin(self.source)
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def source_attribution(self) -> dict[str, str] | None:
+        return _source_attribution(self.source)
 
 
 class JobClassificationResponse(BaseModel):

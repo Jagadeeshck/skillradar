@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from typing import Any
 
-import httpx
 
+from app.services.ingestion.http import IngestionHttpError, get_json
 from app.services.ingestion.schemas import NormalizedJob
 from app.services.ingestion.utils import (
     append_flags_to_description,
@@ -15,8 +15,7 @@ from app.services.ingestion.utils import (
     split_location,
 )
 
-LEVER_URL = "https://api.lever.co/v0/postings/{company}?mode=json"
-HTTP_TIMEOUT_SECONDS = 10.0
+LEVER_URL = "https://api.lever.co/v0/postings/{company}"
 
 
 class LeverClient:
@@ -32,12 +31,9 @@ class LeverClient:
 
         url = LEVER_URL.format(company=company)
         try:
-            response = httpx.get(url, timeout=HTTP_TIMEOUT_SECONDS)
-            response.raise_for_status()
-        except httpx.HTTPError as exc:
+            payload = get_json(url, params={"mode": "json"})
+        except IngestionHttpError as exc:
             raise RuntimeError(f"Could not fetch Lever jobs for company '{company}': {exc}") from exc
-
-        payload = response.json()
         if not isinstance(payload, list):
             raise RuntimeError("Lever response did not contain a postings list")
 
@@ -63,7 +59,9 @@ class LeverClient:
                     country=country,
                     remote_policy=detect_remote_policy(str(item.get("text") or ""), location, description),
                     seniority=clean_text(categories.get("team")) if categories and categories.get("team") else None,
-                    employment_type=detect_employment_type(str(item.get("text") or ""), commitment, description),
+                    employment_type=detect_employment_type(str(item.get("text") or ""), commitment, ""),
+                    commitment=commitment,
+                    location_text=location,
                     posted_date=parse_date(item.get("createdAt")),
                     apply_url=str(item.get("hostedUrl") or item.get("applyUrl")) if item.get("hostedUrl") or item.get("applyUrl") else None,
                     raw=item,
