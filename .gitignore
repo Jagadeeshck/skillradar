@@ -36,3 +36,8 @@ pnpm-debug.log*
 # Expo / pnpm
 .expo/
 apps/mobile/dist/
+
+# Runtime and local workflow artifacts
+celerybeat-schedule*
+.worktrees/
+.agents/

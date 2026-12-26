@@ -155,10 +155,15 @@ else
   pass ".env already exists"
 fi
 
+DATAOBS_NETWORK="${DATAOBS_NETWORK:-dataobs-poc}"
+if ! docker network inspect "$DATAOBS_NETWORK" >/dev/null 2>&1; then
+  docker network create "$DATAOBS_NETWORK" >/dev/null
+  printf 'PASS Created Docker network %s\n' "$DATAOBS_NETWORK"
+fi
 docker compose up -d --build
 pass "Docker Compose services started"
 
-wait_for_url "API health" "$API_URL/health"
+wait_for_url "API health" "$API_URL/health" "${API_WAIT_ATTEMPTS:-90}"
 wait_for_url "Elasticsearch" "$HOST_ELASTICSEARCH_URL"
 check_docker_elasticsearch "$DOCKER_ELASTICSEARCH_URL"
 
