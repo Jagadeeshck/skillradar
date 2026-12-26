@@ -16,21 +16,32 @@ FastAPI: POST /me once (register role) -> users row; later calls load the role f
 ## Roles
 | Role | How it is assigned | Can do |
 |---|---|---|
-| `job_seeker` | `POST /me` with `role=job_seeker` | Upload resumes, get recommendations for their own resumes |
-| `recruiter` | `POST /me` with `role=recruiter`, only when `ALLOW_RECRUITER_SELF_SIGNUP=true` | Use `/people-search/*` |
-The role cannot be changed through the API.
+| `job_seeker` | `POST /me` with `role=job_seeker` | Upload resumes, get recommendations, match explanations, application tracker, job alerts, notifications (see [`job-seeker-flow.md`](job-seeker-flow.md)) |
+| `recruiter` | `POST /me` with `role=recruiter`, only when `ALLOW_RECRUITER_SELF_SIGNUP=true`, or granted by an admin | Use `/people-search/*` and saved searches (see [`recruiter-search.md`](recruiter-search.md)) |
+| `admin` | Never self-assigned. Granted by an admin (`POST /admin/users/{id}/role`) or `make grant-role` | Ingestion, job seeding, sources, APM routes, role grants |
+`POST /me` accepts only `job_seeker` or `recruiter`; `admin` is rejected. After registration the role changes only through an admin grant.
+### Granting a role
+```bash
+make grant-role USER_ID=<supabase-user-uuid> ROLE=admin     # or recruiter / job_seeker
+```
+The target must already have registered (`POST /me`, which happens at first sign-in). The command runs `python -m app.scripts.grant_role` inside the `api` container. An existing admin can instead call `POST /admin/users/{id}/role` with `{"role": "..."}`. The bootstrap admin must be created with `make grant-role`.
 ## Self-signup gate
-`ALLOW_RECRUITER_SELF_SIGNUP` defaults to `false` in code. `.env.example` sets `true` for local development only. When false, `POST /me` with `recruiter` returns 403 `recruiter_signup_disabled`. There is no recruiter vetting yet (Phase 2).
+`ALLOW_RECRUITER_SELF_SIGNUP` defaults to `false` in code and in `.env.example` (Phase 2 changed the example from `true`). When false, `POST /me` with `recruiter` returns 403 `recruiter_signup_disabled`, and the web and mobile signup forms hide the recruiter option (`NEXT_PUBLIC_ALLOW_RECRUITER_SIGNUP` and `EXPO_PUBLIC_ALLOW_RECRUITER_SIGNUP`, which must match). To try recruiter features locally, either set all three to `true` or sign up as a job seeker and run `make grant-role`. There is no recruiter vetting.
 ## Isolation rules
 - `resume_profiles.owner_user_id` stores the owner. A resume that is not the caller's returns 404, never 403, so ids cannot be probed.
 - Resumes created before auth existed have no owner and are not reachable.
+- Application tracker rows, job alerts, notifications and saved searches are owned by `user_id`. Another user's id returns 404, never 403.
 - Resume text is not logged. Logs hold hashed ids and counts only.
 ## Route protection
 | Route | Requirement |
 |---|---|
 | `GET /me`, `POST /me` | Valid token (registration not needed) |
 | `POST /resume/analyse`, `POST /recommendations/jobs` | Registered user (403 `registration_required` otherwise) |
-| `/people-search/*` | Role `recruiter` (403 `insufficient_role`) |
+| `GET /jobs/{id}/match`, `/applications*`, `/job-alerts*`, `/notifications*` | Role `job_seeker` (403 `insufficient_role`) |
+| `/people-search/*` (query, capabilities) | Role `recruiter` (403 `insufficient_role`) |
+| `/people-search/saved*` | Role `recruiter`; admin gets 403 |
+| `POST /jobs`, `/jobs/{id}/classify`, `/seed`, `/sources*`, `/ingestion/*`, `/observability/apm/*`, `POST /admin/users/{id}/role` | Role `admin` |
+| `POST /telemetry/events` | Any registered user |
 | `/jobs`, `/companies`, `/dashboard/stats`, `/health` | Public |
 ## Local Supabase setup
 Requires Docker and Node.
@@ -46,6 +57,9 @@ Copy the printed publishable key into `NEXT_PUBLIC_SUPABASE_ANON_KEY` and `EXPO_
 3. Set `SUPABASE_JWKS_URL` to `https://<project-ref>.supabase.co/auth/v1/.well-known/jwks.json` and `SUPABASE_JWT_ISSUER` to `https://<project-ref>.supabase.co/auth/v1`.
 4. Turn email confirmation on, set the site URL and redirect URLs in the dashboard, and set `ALLOW_RECRUITER_SELF_SIGNUP=false`.
 ## Known gaps
-- Admin-only routes: `POST /jobs`, `/jobs/{id}/classify`, `/seed`, `/sources*`, `/ingestion/*`, `/observability/apm/*` and `POST /admin/users/{id}/role`. `POST /telemetry/events` needs any registered user and stamps events with a hashed user id. Recruiter and admin roles are granted by an admin or with `make grant-role USER_ID=<uuid> ROLE=admin`; self-signup can only yield `job_seeker` (or `recruiter` when `ALLOW_RECRUITER_SELF_SIGNUP=true`).
-- No recruiter vetting, no tenant model, no audit log, no account or data deletion flow.
+- No tenant model: recruiters share one candidate index and one set of rules, and there is no organisation boundary.
+- No audit log of role grants, searches or data access.
+- No rate limiting on any route.
+- No recruiter vetting, and no account or data deletion flow.
+- Existing scripts (`scripts/start-local-demo.sh`, `scripts/generate-observability-demo-traffic.sh`, `scripts/smoke-test.sh`) and `docs/local-demo.md` still call `POST /seed` and ingestion routes without a token. Those routes now require an admin token, so they return 401. Use `make seed` (runs the seed script inside the API container) instead.
 - The JWKS path is covered by code review only; tests exercise HS256.

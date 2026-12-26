@@ -1,0 +1,47 @@
+# Job seeker flow
+Phase 2 adds match explanations, an application tracker, job alerts and in-app notifications for the `job_seeker` role. All routes below require role `job_seeker` (403 `insufficient_role` otherwise, 401 without a token). Data is per user: another user's row returns 404, never 403.
+## Match scoring
+`GET /jobs/{id}/match` scores the caller's most recent resume against a job. The same formula drives `POST /recommendations/jobs`.
+```text
+score = 0.55 * skills + 0.20 * role + 0.15 * seniority + 0.10 * location     (clamped to 0..1)
+```
+- **skills**: weighted share of the job's skills the resume covers. Skill weight is 3 for a core skill, 2 for a required skill, 1 otherwise. Matching is a case-insensitive exact name match. A matched skill earns full credit, a related skill 0.5, a missing skill 0. A job with no skills scores 0.5 and is flagged `low_confidence`.
+- **role**: job role family against the resume's target roles. 0.4 when either is unknown, 0.75 or higher on a match, 0.25 when it differs.
+- **seniority** and **location** (remote policy): fixed lookup scores in `app/services/matching.py` (`WEIGHTS`, `_seniority_match_score`, `_location_match_score`).
+The response lists each skill as `matched`, `related` or `missing`, the four components with their weights, and the action plan.
+### Rules and embeddings modes
+- `rules` (default): exact skill names only.
+- `embeddings` (`MATCH_USE_EMBEDDINGS=true` and the `requirements-ai.txt` extra installed): a missing skill whose embedding cosine similarity to a resume skill is at least 0.80 becomes `related` with `related_to` set. If the model cannot load, matching silently stays in `rules` mode and the response reports the mode used. Embeddings use skill names only, never resume text.
+## Action plan
+A deterministic template, no LLM. Each missing skill gives one entry with priority (`high` for core, `medium` for required, `low` otherwise), a reason, three steps and an effort estimate, sorted by priority then name. Role and seniority gaps add plain-text hints.
+## Application tracker
+Statuses: `saved`, `applied`, `interviewing`, `offer`, `rejected`. A `saved` row is a saved job. One row per user and job: `POST /applications` returns 201 when it creates the row and 200 with the existing row when the job is already tracked. Each status change appends an `application_events` row (`from_status`, `to_status`, time); creation records `from_status=null`. `PATCH` updates status and notes. `notes` are user data and are never logged.
+## Job alerts
+An alert is a name plus criteria, all optional and combined with AND:
+| Criterion | Rule |
+|---|---|
+| `keyword` | Matches job title or description (case-insensitive) |
+| `skills` (max 10) | The job must have ALL listed skills |
+| `role_family`, `remote_policy`, `country`, `city` | Case-insensitive equality |
+| `min_skillradar_score` (0-100) | Job `skillradar_score` at least this |
+| `min_match_score` (0-1) | Match score against the user's latest resume at least this. No resume means no notifications |
+Only open jobs created after the alert's `last_checked_at` count (new alerts start at their creation time). A run creates at most 50 notifications per alert; overflow is dropped and `last_checked_at` still advances.
+### Schedule
+The Celery task `skillradar.run_job_alerts` (`app/workers/tasks.py`) runs every `JOB_ALERTS_INTERVAL_MINUTES` (default 15) through Celery beat. The Compose `worker` service runs `celery -A app.workers.celery_app worker --beat`. `POST /job-alerts/run` evaluates only the caller's alerts immediately.
+## Notifications
+Rows in `notifications` (`kind=job_alert_match`, title, body, `job_id`, `alert_id`, `read_at`). A unique key on user, alert and job prevents duplicates. Deleting an alert keeps its notifications (`alert_id` becomes null). The web header and mobile alerts tab show the unread count.
+## Endpoints
+| Endpoint | Purpose |
+|---|---|
+| `GET /jobs/{id}/match` | Score, skill statuses, action plan |
+| `POST /applications`, `GET /applications?status=` | Track a job, list |
+| `GET`, `PATCH`, `DELETE /applications/{id}` | Detail with events, change status or notes, remove |
+| `POST /job-alerts`, `GET /job-alerts` | Create, list |
+| `PATCH`, `DELETE /job-alerts/{id}` | Edit (including `is_active`), delete |
+| `POST /job-alerts/run` | Evaluate the caller's alerts now |
+| `GET /notifications?unread_only=&limit=`, `GET /notifications/unread-count` | List, count |
+| `POST /notifications/{id}/read`, `POST /notifications/read-all` | Mark read |
+## Isolation
+Every query filters on the caller's `user_id`. The shared client and routers are covered by 401, 403, 404 cross-user and happy-path tests (`tests/test_applications.py`, `test_job_alerts.py`, `test_notifications.py`, `test_match_api.py`). Logs hold hashed ids, counts and error class names only.
+## Not verified locally
+The Compose `worker` with beat, embeddings mode with a real sentence-transformers model, and browser or device UI. See [`testing.md`](testing.md).

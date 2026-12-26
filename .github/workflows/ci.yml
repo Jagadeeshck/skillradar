@@ -34,6 +34,14 @@ jobs:
           python-version: "3.15"
       - name: Install API dependencies
         run: python -m pip install -r services/api/requirements.txt
+      - name: Check worker imports
+        run: cd services/api && python -c 'import app.workers.tasks'
+      - name: Run migrations (up, down, up)
+        run: |
+          cd services/api
+          python -m alembic upgrade head
+          python -m alembic downgrade 0003_users_and_roles
+          python -m alembic upgrade head
       - name: Run backend tests
         run: cd services/api && python -m pytest
 

@@ -11,13 +11,16 @@ Job search is noisy. Search portals often optimize for keywords rather than actu
 ## MVP features
 
 - Resume analysis for skills, seniority, target roles, titles, years of experience and education: rules first, optional local LLM (Ollama), optional cloud fallback. See [`docs/ai-providers.md`](docs/ai-providers.md).
-- Sign-in with Supabase Auth and job seeker / recruiter roles. See [`docs/auth-and-roles.md`](docs/auth-and-roles.md).
+- Sign-in with Supabase Auth and job seeker / recruiter / admin roles. See [`docs/auth-and-roles.md`](docs/auth-and-roles.md).
 - Expo (React Native) mobile app in `apps/mobile`.
 - Public ATS job-feed ingestion for Greenhouse and Lever, optional respectful RemoteOK public API ingestion, run status tracking, classification, and best-effort Elasticsearch indexing.
 - Rule-based classifier for skill signals and role families.
 - FastAPI backend with jobs, companies, resume analysis, recommendations, SQLAlchemy models, Pydantic schemas, and Alembic migrations.
 - Next.js dashboard with shadcn/ui-style components, Tailwind CSS, a jobs table layout ready for TanStack Table, and dashboard cards ready for Recharts visualizations.
 - PostgreSQL, Redis, and Elasticsearch local development services through Docker Compose.
+- Job seeker flow (Phase 2): explainable match scores with a missing-skill action plan, an application tracker with status history, job alerts evaluated by a Celery beat worker, and in-app notifications on web and mobile. See [`docs/job-seeker-flow.md`](docs/job-seeker-flow.md).
+- Recruiter search UI (Phase 2): web search builder with include/exclude facets, pagination and saved searches, plus a read-only mobile search tab. See [`docs/recruiter-search.md`](docs/recruiter-search.md).
+- Admin role (Phase 2): ingestion, seeding, source and APM routes require `admin`; roles are granted with `make grant-role`.
 - Recruiter people-search API foundation with a dedicated candidate index, include/exclude Boolean filters, facets, geo/range filtering, hybrid vector input, and `search_after` pagination.
 - A repeatable local people-search POC using synthetic candidate records and recruiter-style verification queries.
 
@@ -35,7 +38,7 @@ infra/docker             Local Dockerfiles
 docs                     Product, architecture, observability, POC, and scale notes
 ```
 
-The API stores structured job, company, skill, resume, recommendation, and ingestion run records in PostgreSQL. Ingestion runs can fetch public ATS feeds, normalize jobs, apply the existing classifier, and best-effort index into Elasticsearch. Redis is available for future Celery queues.
+The API stores structured job, company, skill, resume, recommendation, and ingestion run records in PostgreSQL. Ingestion runs can fetch public ATS feeds, normalize jobs, apply the existing classifier, and best-effort index into Elasticsearch. Redis is the Celery broker: the `worker` service (`celery ... worker --beat`) evaluates job alerts every `JOB_ALERTS_INTERVAL_MINUTES`.
 
 People search is a separate bounded search domain. The local API exposes `POST /people-search/query` and creates a versioned `candidate-profiles-v1` index behind the `candidate-profiles` alias. See:
 
@@ -101,6 +104,8 @@ make down              # Stop Docker Compose
 make test              # Run backend tests
 ```
 
+## Phase 2 settings
+New variables in `.env.example`: `ALLOW_RECRUITER_SELF_SIGNUP` (default `false`), `NEXT_PUBLIC_ALLOW_RECRUITER_SIGNUP` and `EXPO_PUBLIC_ALLOW_RECRUITER_SIGNUP` (must match it), `MATCH_USE_EMBEDDINGS` (default `false`) and `JOB_ALERTS_INTERVAL_MINUTES` (default `15`). Grant a role to a registered user with `make grant-role USER_ID=<uuid> ROLE=<job_seeker|recruiter|admin>`.
 ## Documentation map
 
 - [`docs/architecture.md`](docs/architecture.md): current system boundaries and data flows.
@@ -109,6 +114,8 @@ make test              # Run backend tests
 - [`docs/people-search-platform.md`](docs/people-search-platform.md): target production architecture and scale roadmap.
 - [`docs/auth-and-roles.md`](docs/auth-and-roles.md): Supabase auth, roles, isolation, route protection, known gaps.
 - [`docs/ai-providers.md`](docs/ai-providers.md): local models, fallback, redaction, degradation.
+- [`docs/job-seeker-flow.md`](docs/job-seeker-flow.md): match scoring, tracker, alerts, notifications.
+- [`docs/recruiter-search.md`](docs/recruiter-search.md): recruiter search UI, filters, saved searches.
 - [`docs/web-auth.md`](docs/web-auth.md): web sign-in behaviour.
 - [`docs/testing.md`](docs/testing.md): backend, frontend, smoke, Elasticsearch, and people-search checks.
 - [`docs/demo-checklist.md`](docs/demo-checklist.md): safe demo capture checklist.
@@ -139,18 +146,17 @@ The people-search POC uses only synthetic candidate records. Do not replace them
 
 Resumes and candidate profiles are sensitive personal data. This local MVP stores resume-related data only for development. Production use must add encryption, retention controls, tenant and document authorization, audit logs, deletion workflows, provenance, consent or lawful-basis tracking, and strict controls preventing unnecessary PII from entering search fields, logs, or embeddings.
 
-AI parsing is local-first: resumes go to a local Ollama model (`AI_LLM_PROVIDER=ollama`). The optional Gemini fallback (`AI_FALLBACK_PROVIDER=gemini`) runs only when local confidence is below `AI_CONFIDENCE_THRESHOLD` and receives text with emails, phones, URLs and address lines removed. Logs record only provider names and error classes. Embeddings (optional extra) use skills, titles and seniority only, never raw resume text. Auth tokens and resume text never appear in logs, and development and tests use synthetic resumes only. Each resume is visible only to its owner. Known auth gaps (unauthenticated write routes, no recruiter vetting) are listed in `docs/auth-and-roles.md`.
+AI parsing is local-first: resumes go to a local Ollama model (`AI_LLM_PROVIDER=ollama`). The optional Gemini fallback (`AI_FALLBACK_PROVIDER=gemini`) runs only when local confidence is below `AI_CONFIDENCE_THRESHOLD` and receives text with emails, phones, URLs and address lines removed. Logs record only provider names and error classes. Embeddings (optional extra) use skills, titles and seniority only, never raw resume text. Auth tokens and resume text never appear in logs, and development and tests use synthetic resumes only. Each resume is visible only to its owner. Application tracker notes, job alerts, notifications and saved searches are user data, visible only to their owner (another user's id returns 404), and are never written to logs, which hold hashed ids, counts and error class names only. Recruiter search uses synthetic candidate data only. Known gaps (no tenant model, no audit log, no rate limiting, no recruiter vetting) are listed in `docs/auth-and-roles.md`.
 
 ## Roadmap
 
 - Add asynchronous ingestion queues, source-specific rate limits, and production-grade migrations.
 - Expand terms-compliant sources through licensed APIs such as TheirStack/Coresignal and other paid feeds.
-- Build skill market radar dashboards, rate trends, and application tracking.
+- Build skill market radar dashboards and rate trends.
 - Deepen Elasticsearch job faceting and ranking.
 - Build canonical candidate ingestion, taxonomy normalization, bulk indexing, and deletion propagation.
-- Add recruiter search-builder UI, candidate facets, autocomplete dictionaries, and saved searches.
+- Add autocomplete dictionaries for the recruiter search builder.
 - Benchmark candidate search at 1M, 5M, 25M, 100M, and 200M document stages before selecting production capacity.
 - Add resume document extraction and structured profile enrichment.
-- Add explainable recommendation scoring and missing-skill action plans.
 - Add analytics dashboards for skill demand, hiring velocity, and company trends.
-- Add tenant isolation, recruiter vetting, and secure user data handling before production profile ingestion (basic authentication is done).
+- Add tenant isolation, recruiter vetting, and secure user data handling before production profile ingestion (basic authentication and the admin role are done).
