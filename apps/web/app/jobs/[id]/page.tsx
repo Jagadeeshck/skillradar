@@ -10,10 +10,11 @@ export const dynamic = "force-dynamic";
 export default async function JobDetailPage({ params }: { params: { id: string } }) {
   const job = await getJob(params.id);
   if (!job) notFound();
+  const skills = job.skills ?? [];
 
   return (
     <div className="space-y-6">
-      <JobViewTracker jobId={job.id} skillradarScore={job.skillradar_score} skillsCount={job.skills.length} />
+      <JobViewTracker jobId={job.id} skillradarScore={job.skillradar_score} skillsCount={skills.length} />
       <div>
         <p className="text-sm font-medium text-primary">{job.company?.name ?? "Unknown company"}</p>
         <h1 className="mt-2 text-3xl font-bold tracking-tight">{job.title}</h1>
@@ -44,19 +45,19 @@ export default async function JobDetailPage({ params }: { params: { id: string }
       <Card>
         <CardTitle>Extracted skills</CardTitle>
         <div className="mt-4 flex flex-wrap gap-2">
-          {job.skills.map((jobSkill) => (
+          {skills.map((jobSkill) => (
             <span key={jobSkill.id} className="rounded-full bg-muted px-3 py-1 text-sm font-medium">
               {jobSkill.skill.name}
             </span>
           ))}
-          {job.skills.length === 0 ? <p className="text-sm text-muted-foreground">No skills extracted yet. Classify this job from the API.</p> : null}
+          {skills.length === 0 ? <p className="text-sm text-muted-foreground">No skills extracted yet. Classify this job from the API.</p> : null}
         </div>
       </Card>
 
       <Card>
         <CardTitle>Evidence snippets</CardTitle>
         <div className="mt-4 space-y-3">
-          {job.skills.map((jobSkill) => (
+          {skills.map((jobSkill) => (
             <div key={jobSkill.id} className="rounded-lg border p-4">
               <div className="font-medium">{jobSkill.skill.name}</div>
               <p className="mt-1 text-sm text-muted-foreground">{jobSkill.evidence_text ?? "No evidence captured."}</p>

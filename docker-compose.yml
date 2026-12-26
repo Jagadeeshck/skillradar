@@ -19,8 +19,8 @@ services:
       - dataobs-poc
   web:
     build:
-      context: ./apps/web
-      dockerfile: ../../infra/docker/web.Dockerfile
+      context: .
+      dockerfile: infra/docker/web.Dockerfile
     env_file:
       - .env.example
       - .env
@@ -32,8 +32,10 @@ services:
     depends_on:
       - api
     volumes:
-      - ./apps/web:/app
+      - ./apps/web:/app/apps/web
+      - ./packages/shared:/app/packages/shared
       - /app/node_modules
+      - /app/apps/web/node_modules
     networks:
       - default
       - dataobs-poc

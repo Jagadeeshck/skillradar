@@ -1,4 +1,5 @@
 /** @type {import('next').NextConfig} */
-const nextConfig = {};
-
+const nextConfig = {
+  transpilePackages: ["@skillradar/shared"],
+};
 export default nextConfig;

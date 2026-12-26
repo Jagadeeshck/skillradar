@@ -65,7 +65,7 @@ export function JobsTable({ jobs, searchParams }: { jobs: Job[]; searchParams: R
                       void trackEvent("job.viewed", {
                         job_id: job.id,
                         skillradar_score: job.skillradar_score,
-                        skills_count: job.skills.length,
+                        skills_count: (job.skills ?? []).length,
                       })
                     }
                   >
@@ -78,7 +78,7 @@ export function JobsTable({ jobs, searchParams }: { jobs: Job[]; searchParams: R
                 <td>{job.role_family ?? "Unclassified"}</td>
                 <td className="max-w-xs">
                   <div className="flex flex-wrap gap-1 py-3">
-                    {job.skills.slice(0, 5).map((jobSkill) => (
+                    {(job.skills ?? []).slice(0, 5).map((jobSkill) => (
                       <span key={jobSkill.id} className="rounded-full bg-muted px-2 py-1 text-xs">
                         {jobSkill.skill.name}
                       </span>

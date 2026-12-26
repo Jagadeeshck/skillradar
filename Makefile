@@ -1,4 +1,4 @@
-.PHONY: help dev dev-observability demo people-search-poc demo-traffic down api web seed seed-api test lint format logs-api logs-web logs-elasticsearch logs-agent ps smoke-test check-apm-data web-typecheck web-build
+.PHONY: help dev dev-observability demo people-search-poc demo-traffic down api web seed seed-api test lint format logs-api logs-web logs-elasticsearch logs-agent ps smoke-test check-apm-data web-typecheck web-build gen-api
 
 help:
 	@echo "SkillRadar local commands"
@@ -21,6 +21,7 @@ help:
 	@echo "  make demo-traffic Generate APM/RUM/ingestion demo API traffic"
 	@echo "  make web-typecheck Run frontend TypeScript checks"
 	@echo "  make web-build Build the frontend"
+	@echo "  make gen-api Regenerate packages/shared OpenAPI schema and types"
 
 dev:
 	docker compose up --build
@@ -44,7 +45,7 @@ api:
 	cd services/api && uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 
 web:
-	cd apps/web && npm run dev
+	pnpm --filter skillradar-web dev
 
 seed:
 	docker compose exec api python -m app.scripts.seed
@@ -77,13 +78,16 @@ check-apm-data:
 	./scripts/check-apm-data.sh
 
 web-typecheck:
-	cd apps/web && npm run typecheck
+	pnpm -r typecheck
 
 web-build:
-	cd apps/web && npm run build
+	pnpm --filter skillradar-web build
 
 lint:
-	cd apps/web && npm run lint
+	pnpm --filter skillradar-web lint
 
 format:
 	@echo "Add formatter commands as the MVP matures."
+gen-api:
+	python services/api/scripts/export_openapi.py
+	pnpm --filter @skillradar/shared generate

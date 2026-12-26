@@ -1,26 +1,29 @@
-export type JobSkill = {
-  id: number;
-  confidence: number;
-  evidence_text: string | null;
-  is_required: boolean;
-  is_core: boolean;
-  skill: { id: number; name: string; category: string | null };
-};
+import {
+  createApiClient,
+  type JobRead,
+  type JobRecommendationRead,
+  type JobRecommendationResponse as SharedJobRecommendationResponse,
+  type JobSkillRead,
+  type ResumeAnalyseResponse as SharedResumeAnalyseResponse,
+  type ResumeProfileRead,
+} from "@skillradar/shared";
 
-export type Job = {
-  id: number;
-  title: string;
-  description: string;
-  city: string | null;
-  country: string | null;
-  remote_policy: string | null;
-  role_family: string | null;
-  skillradar_score: number;
-  posted_date: string | null;
-  apply_url: string | null;
-  company: { id: number; name: string } | null;
-  skills: JobSkill[];
+export type JobSkill = JobSkillRead;
+export type Job = JobRead;
+// The API schema types these dict entries loosely (dict[str, int | str]); keep the precise web shape.
+export type DashboardStats = {
+  total_jobs: number;
+  open_jobs: number;
+  core_tech_roles: number;
+  remote_jobs: number;
+  top_hiring_companies: { company: string; job_count: number }[];
+  jobs_by_role_family: { role_family: string; job_count: number }[];
 };
+export type ResumeProfile = ResumeProfileRead;
+export type ResumeAnalyseResponse = SharedResumeAnalyseResponse;
+export type JobRecommendation = JobRecommendationRead;
+export type JobRecommendationResponse = SharedJobRecommendationResponse;
+
 
 export type IngestionRun = {
   id: number;
@@ -39,14 +42,6 @@ export type IngestionRunCreatePayload = {
   config: Record<string, string | number | boolean>;
 };
 
-export type DashboardStats = {
-  total_jobs: number;
-  open_jobs: number;
-  core_tech_roles: number;
-  remote_jobs: number;
-  top_hiring_companies: { company: string; job_count: number }[];
-  jobs_by_role_family: { role_family: string; job_count: number }[];
-};
 
 const SERVER_API_URL =
   process.env.API_INTERNAL_URL ??
@@ -82,64 +77,21 @@ async function fetchJson<T>(path: string): Promise<T> {
   return response.json();
 }
 
-export type ResumeProfile = {
-  id: number;
-  original_filename: string | null;
-  extracted_text: string | null;
-  summary: string | null;
-  seniority: string | null;
-  target_roles: string[];
-  extracted_skills: string[];
-  created_at: string;
-};
 
-export type ResumeAnalyseResponse = {
-  profile: ResumeProfile;
-  summary: string;
-  extracted_skills: string[];
-  seniority: string | null;
-  target_roles: string[];
-  message: string;
-};
 
-export type JobRecommendation = {
-  id: number;
-  resume_profile_id: number;
-  job_id: number;
-  match_score: number;
-  match_summary: string | null;
-  missing_skills: string[];
-  recommended_actions: string[];
-  created_at: string;
-  job: Job | null;
-};
 
-export type JobRecommendationResponse = {
-  recommendations: JobRecommendation[];
-  message: string;
-};
 
 export type SeedJobsResponse = Job[];
 
-export async function analyseResume(file: File): Promise<ResumeAnalyseResponse> {
-  const formData = new FormData();
-  formData.set("file", file);
-  const response = await fetch(`${BROWSER_API_URL}/resume/analyse`, {
-    method: "POST",
-    body: formData,
-  });
-  if (!response.ok) throw new Error(`Resume analysis failed: ${response.status}`);
-  return response.json();
+// Resume endpoints need a bearer token once web auth lands (FEAT-006); no token is sent yet.
+const browserClient = createApiClient({ baseUrl: BROWSER_API_URL });
+
+export function analyseResume(file: File): Promise<ResumeAnalyseResponse> {
+  return browserClient.analyseResume(file);
 }
 
-export async function getJobRecommendations(resumeProfileId: number): Promise<JobRecommendationResponse> {
-  const response = await fetch(`${BROWSER_API_URL}/recommendations/jobs`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ resume_profile_id: resumeProfileId }),
-  });
-  if (!response.ok) throw new Error(`Job recommendations failed: ${response.status}`);
-  return response.json();
+export function getJobRecommendations(resumeProfileId: number): Promise<JobRecommendationResponse> {
+  return browserClient.getJobRecommendations(resumeProfileId);
 }
 
 export async function seedSampleJobs(): Promise<SeedJobsResponse> {

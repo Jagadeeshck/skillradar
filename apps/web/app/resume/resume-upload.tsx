@@ -20,10 +20,11 @@ export function ResumeUpload() {
 
   async function loadRecommendations(resumeProfileId: number) {
     const matches = await getJobRecommendations(resumeProfileId);
-    setRecommendations(matches.recommendations);
+    const recommendationList = matches.recommendations ?? [];
+    setRecommendations(recommendationList);
     setRecommendationMessage(matches.message);
-    void trackEvent("recommendations.viewed", { recommendation_count: matches.recommendations.length }, "/resume");
-    void trackEvent("resume.analysis.viewed", { recommendation_count: matches.recommendations.length }, "/resume");
+    void trackEvent("recommendations.viewed", { recommendation_count: recommendationList.length }, "/resume");
+    void trackEvent("resume.analysis.viewed", { recommendation_count: recommendationList.length }, "/resume");
   }
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -103,7 +104,7 @@ export function ResumeUpload() {
               </div>
               <div>
                 <dt className="font-medium">Likely role families</dt>
-                <dd className="text-muted-foreground">{profile.target_roles.length ? profile.target_roles.join(", ") : "No likely role family detected"}</dd>
+                <dd className="text-muted-foreground">{profile.target_roles?.length ? profile.target_roles.join(", ") : "No likely role family detected"}</dd>
               </div>
             </dl>
             <p className="mt-4 rounded-lg bg-muted p-4 text-sm leading-6 text-muted-foreground">{profile.summary}</p>
@@ -112,12 +113,12 @@ export function ResumeUpload() {
           <div className="rounded-xl border bg-card p-6">
             <h2 className="text-xl font-semibold">Extracted skills</h2>
             <div className="mt-4 flex flex-wrap gap-2">
-              {profile.extracted_skills.map((skill) => (
+              {(profile.extracted_skills ?? []).map((skill) => (
                 <span key={skill} className="rounded-full bg-muted px-3 py-1 text-sm font-medium">
                   {skill}
                 </span>
               ))}
-              {profile.extracted_skills.length === 0 ? <p className="text-sm text-muted-foreground">No taxonomy skills detected.</p> : null}
+              {!profile.extracted_skills?.length ? <p className="text-sm text-muted-foreground">No taxonomy skills detected.</p> : null}
             </div>
           </div>
         </section>
@@ -167,11 +168,11 @@ export function ResumeUpload() {
                   </div>
                 </div>
                 <p className="mt-3 text-sm text-muted-foreground">{recommendation.match_summary}</p>
-                {recommendation.missing_skills.length ? (
+                {recommendation.missing_skills?.length ? (
                   <p className="mt-3 text-sm"><span className="font-medium">Missing skills:</span> {recommendation.missing_skills.join(", ")}</p>
                 ) : null}
                 <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
-                  {recommendation.recommended_actions.map((action) => (
+                  {(recommendation.recommended_actions ?? []).map((action) => (
                     <li key={action}>{action}</li>
                   ))}
                 </ul>
