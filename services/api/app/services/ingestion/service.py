@@ -137,8 +137,8 @@ def seed_global_banks_sources(db: Session) -> list[JobSource]:
 
 
 def _index_jobs(indexer: JobSearchIndexer, jobs: list[Job]) -> dict[str, int]:
-    bulk_index = getattr(type(indexer), "index_jobs", None)
-    if callable(bulk_index):
+    # dir() lists class methods and explicitly configured attributes, without auto-creating them on mocks.
+    if "index_jobs" in dir(indexer) and callable(getattr(indexer, "index_jobs", None)):
         return indexer.index_jobs(jobs)
     return _index_jobs_compat(indexer, jobs)
 

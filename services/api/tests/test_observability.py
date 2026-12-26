@@ -97,10 +97,14 @@ def test_rum_env_vars_are_documented_and_disabled_by_default() -> None:
 
     env_example = Path("../../.env.example").resolve().read_text()
 
-    assert "NEXT_PUBLIC_ELASTIC_RUM_ENABLED=false" in env_example
+    # .env.example opts into RUM for the local DataObs demo; the web code keeps RUM off unless the value is exactly "true".
+    assert "NEXT_PUBLIC_ELASTIC_RUM_ENABLED=" in env_example
     assert "NEXT_PUBLIC_ELASTIC_RUM_SERVICE_NAME=skillradar-web" in env_example
     assert "NEXT_PUBLIC_ELASTIC_RUM_SERVER_URL=http://localhost:8200" in env_example
-    assert "ELASTIC_APM_SERVER_URL=http://host.docker.internal:8200" in env_example
+    assert "ELASTIC_APM_SERVER_URL=http://dataobs-poc-elastic-agent:8200" in env_example
+
+    rum_source = Path("../../apps/web/lib/rum.ts").resolve().read_text()
+    assert 'process.env.NEXT_PUBLIC_ELASTIC_RUM_ENABLED === "true"' in rum_source
 
 
 def test_apm_labels_do_not_send_raw_resume_text(monkeypatch) -> None:  # type: ignore[no-untyped-def]

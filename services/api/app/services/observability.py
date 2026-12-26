@@ -88,11 +88,11 @@ def emit_ingestion_run_failed(*, source: str | None = None, **extra: Any) -> Non
 
 
 def emit_ingestion_provider_fetch_started(*, source: str | None = None, provider: str | None = None, mode: str | None = None, **extra: Any) -> None:
-    _emit("ingestion.provider.fetch.started", event_category="ingestion", source=source, provider=provider, mode=mode, **extra)
+    _emit("ingestion.provider_fetch.started", event_category="ingestion", source=source, provider=provider, mode=mode, **extra)
 
 
 def emit_ingestion_provider_fetch_completed(*, source: str | None = None, provider: str | None = None, mode: str | None = None, jobs_found: int | None = None, **extra: Any) -> None:
-    _emit("ingestion.provider.fetch.completed", event_category="ingestion", source=source, provider=provider, mode=mode, jobs_found=jobs_found, **extra)
+    _emit("ingestion.provider_fetch.completed", event_category="ingestion", source=source, provider=provider, mode=mode, jobs_found=jobs_found, **extra)
 
 
 def emit_ingestion_parse_completed(*, source: str | None = None, provider: str | None = None, mode: str | None = None, jobs_found: int | None = None, jobs_parsed: int | None = None, **extra: Any) -> None:

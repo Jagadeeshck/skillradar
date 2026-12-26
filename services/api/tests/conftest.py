@@ -30,6 +30,7 @@ def _db_engine_and_sessionmaker():  # type: ignore[no-untyped-def]
 
 @pytest.fixture(scope="session")
 def _database_schema() -> Generator[None, None, None]:
+    import app.models  # noqa: F401  (registers every table on Base.metadata)
     from app.db.base import Base
 
     engine, _ = _db_engine_and_sessionmaker()
@@ -42,6 +43,7 @@ def _database_schema() -> Generator[None, None, None]:
 
 @pytest.fixture
 def _clean_database(_database_schema: None) -> Generator[None, None, None]:
+    import app.models  # noqa: F401  (registers every table on Base.metadata)
     from app.db.base import Base
 
     engine, _ = _db_engine_and_sessionmaker()
