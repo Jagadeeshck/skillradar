@@ -54,3 +54,25 @@ def test_user_cannot_reach_another_users_letters_or_interview_prep(raw_client, m
     assert raw_client.get(f"/application-documents/{doc_id}/download?format=pdf", headers=headers).status_code == 404
     assert raw_client.get(f"/interview-preps/{prep_id}", headers=headers).status_code == 404
     assert raw_client.get(f"/interview-preps/{prep_id}/attempts", headers=headers).status_code == 404
+
+
+def test_user_cannot_reach_another_users_agent_items(raw_client, make_user, auth_headers, db_session):
+    from datetime import UTC, datetime
+
+    from agent_helpers import live_job, seeker
+
+    owner, other = seeker(db_session, make_user), seeker(db_session, make_user)
+    live_job(db_session, base=datetime.now(UTC))
+    owner_headers, headers = auth_headers(owner), auth_headers(other)
+    assert raw_client.post("/agent/shortlist/run", headers=owner_headers).json()["created"] == 1
+    item_id = raw_client.get("/agent/queue", headers=owner_headers).json()[0]["id"]
+    assert raw_client.get("/agent/queue", headers=headers).json() == []
+    assert raw_client.get(f"/agent/items/{item_id}", headers=headers).status_code == 404
+    assert raw_client.patch(f"/agent/items/{item_id}/pack", json={"cover_letter": {"body": "x"}}, headers=headers).status_code == 404
+    assert raw_client.post(f"/agent/items/{item_id}/regenerate", headers=headers).status_code == 404
+    assert raw_client.post(f"/agent/items/{item_id}/approve", headers=headers).status_code == 404
+    assert raw_client.post(f"/agent/items/{item_id}/dismiss", json={"reason": "other"}, headers=headers).status_code == 404
+    assert raw_client.post(f"/agent/items/{item_id}/mark-applied", headers=headers).status_code == 404
+    assert raw_client.get(f"/agent/items/{item_id}", headers=owner_headers).status_code == 200
+    assert raw_client.get("/agent/activity", headers=headers).json() == []
+    assert raw_client.get("/applications", headers=headers).json() == []

@@ -1,4 +1,8 @@
 from app.models.entities import (
+    AgentActivity,
+    AgentApplyPack,
+    AgentPreferences,
+    AgentShortlistItem,
     ApplicationDocument,
     ApplicationEvent,
     Company,
@@ -26,6 +30,10 @@ from app.models.entities import (
 )
 
 __all__ = [
+    "AgentActivity",
+    "AgentApplyPack",
+    "AgentPreferences",
+    "AgentShortlistItem",
     "ApplicationDocument",
     "ApplicationEvent",
     "Company",

@@ -127,6 +127,212 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/agent/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Activity */
+        get: operations["get_activity_agent_activity_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/agent/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Dashboard */
+        get: operations["get_dashboard_agent_dashboard_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/agent/items/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Item */
+        get: operations["get_item_agent_items__item_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/agent/items/{item_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve Item */
+        post: operations["approve_item_agent_items__item_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/agent/items/{item_id}/dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Dismiss Item */
+        post: operations["dismiss_item_agent_items__item_id__dismiss_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/agent/items/{item_id}/mark-applied": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark Item Applied */
+        post: operations["mark_item_applied_agent_items__item_id__mark_applied_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/agent/items/{item_id}/pack": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Patch Pack */
+        patch: operations["patch_pack_agent_items__item_id__pack_patch"];
+        trace?: never;
+    };
+    "/agent/items/{item_id}/regenerate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Regenerate Pack */
+        post: operations["regenerate_pack_agent_items__item_id__regenerate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/agent/preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Preferences */
+        get: operations["get_preferences_agent_preferences_get"];
+        /** Put Preferences */
+        put: operations["put_preferences_agent_preferences_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Patch Preferences */
+        patch: operations["patch_preferences_agent_preferences_patch"];
+        trace?: never;
+    };
+    "/agent/queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Queue */
+        get: operations["get_queue_agent_queue_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/agent/shortlist/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Run Shortlist */
+        post: operations["run_shortlist_agent_shortlist_run_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/agent/stats/outcomes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Outcomes */
+        get: operations["get_outcomes_agent_stats_outcomes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/application-documents/{document_id}": {
         parameters: {
             query?: never;
@@ -1359,6 +1565,385 @@ export interface components {
             skill: string;
             /** Steps */
             steps: string[];
+        };
+        /** AgentActivityRead */
+        AgentActivityRead: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Detail */
+            detail: {
+                [key: string]: unknown;
+            };
+            /** Id */
+            id: number;
+            /** Item Id */
+            item_id: number | null;
+            /** Kind */
+            kind: string;
+        };
+        /** AgentAts */
+        AgentAts: {
+            /**
+             * Ats
+             * @enum {string}
+             */
+            ats: "greenhouse" | "lever" | "ashby" | "smartrecruiters" | "workable" | "workday" | "oracle" | "other";
+            /**
+             * Route
+             * @enum {string}
+             */
+            route: "extension" | "open_apply_page" | "copy_paste";
+        };
+        /** AgentDashboard */
+        AgentDashboard: {
+            /** Enabled */
+            enabled: boolean;
+            /** Last Shortlist On */
+            last_shortlist_on: string | null;
+            /** Manual Runs Left */
+            manual_runs_left: number;
+            /** Paused */
+            paused: boolean;
+            /** Pipeline */
+            pipeline: {
+                [key: string]: number;
+            };
+            /** Queue */
+            queue: {
+                [key: string]: number;
+            };
+            /** Shortlisted Today */
+            shortlisted_today: number;
+            /**
+             * Today
+             * Format: date
+             */
+            today: string;
+        };
+        /** AgentDismiss */
+        AgentDismiss: {
+            /** Note */
+            note?: string | null;
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "not_interested" | "wrong_location" | "salary_too_low" | "wrong_seniority" | "company" | "visa" | "other";
+        };
+        /** AgentItemRead */
+        AgentItemRead: {
+            /** Application Id */
+            application_id?: number | null;
+            ats: components["schemas"]["AgentAts"];
+            /** Decided At */
+            decided_at?: string | null;
+            /** Dismiss Note */
+            dismiss_note?: string | null;
+            /** Dismiss Reason */
+            dismiss_reason?: string | null;
+            /** Explanation */
+            explanation: {
+                [key: string]: unknown;
+            };
+            /** Id */
+            id: number;
+            job: components["schemas"]["AgentJobSummary"];
+            pack?: components["schemas"]["AgentPackRead"] | null;
+            /** Rank */
+            rank: number;
+            /**
+             * Run Date
+             * Format: date
+             */
+            run_date: string;
+            /** Score */
+            score: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "approved" | "dismissed" | "applied" | "expired";
+        };
+        /** AgentJobSummary */
+        AgentJobSummary: {
+            /** Apply Url */
+            apply_url?: string | null;
+            /** City */
+            city?: string | null;
+            /** Company Name */
+            company_name?: string | null;
+            /** Country */
+            country?: string | null;
+            /** Id */
+            id: number;
+            /**
+             * Is Open
+             * @default true
+             */
+            is_open: boolean;
+            /** Title */
+            title: string;
+            /** Work Mode */
+            work_mode?: string | null;
+        };
+        /** AgentOutcomes */
+        AgentOutcomes: {
+            /** By Role Family */
+            by_role_family: components["schemas"]["OutcomeGroup"][];
+            /** By Source */
+            by_source: components["schemas"]["OutcomeGroup"][];
+            /** Min Sample */
+            min_sample: number;
+        };
+        /** AgentPackPatch */
+        AgentPackPatch: {
+            cover_letter?: components["schemas"]["PackLetterPatch"] | null;
+            recruiter_email?: components["schemas"]["PackLetterPatch"] | null;
+            /** Screening Answers */
+            screening_answers?: components["schemas"]["ScreeningAnswerPatch"][] | null;
+        };
+        /** AgentPackRead */
+        AgentPackRead: {
+            /** Cover Letter */
+            cover_letter?: {
+                [key: string]: unknown;
+            };
+            /** Edited At */
+            edited_at?: string | null;
+            /** Guardrail */
+            guardrail?: {
+                [key: string]: unknown;
+            };
+            /** Interview Link */
+            interview_link?: string | null;
+            /**
+             * Mode
+             * @default rules
+             */
+            mode: string;
+            /** Needs Input */
+            needs_input?: string[];
+            /** Recruiter Email */
+            recruiter_email?: {
+                [key: string]: unknown;
+            };
+            /** Resume Document Id */
+            resume_document_id?: number | null;
+            /** Screening Answers */
+            screening_answers?: components["schemas"]["ScreeningAnswer"][];
+        };
+        /** AgentPackUpdated */
+        AgentPackUpdated: {
+            /** Application Id */
+            application_id?: number | null;
+            ats: components["schemas"]["AgentAts"];
+            /** Decided At */
+            decided_at?: string | null;
+            /** Dismiss Note */
+            dismiss_note?: string | null;
+            /** Dismiss Reason */
+            dismiss_reason?: string | null;
+            /** Explanation */
+            explanation: {
+                [key: string]: unknown;
+            };
+            /** Flags */
+            flags?: components["schemas"]["PackFlag"][];
+            /** Id */
+            id: number;
+            job: components["schemas"]["AgentJobSummary"];
+            pack?: components["schemas"]["AgentPackRead"] | null;
+            /** Rank */
+            rank: number;
+            /**
+             * Run Date
+             * Format: date
+             */
+            run_date: string;
+            /** Score */
+            score: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "approved" | "dismissed" | "applied" | "expired";
+        };
+        /**
+         * AgentPreferencesPatch
+         * @description PATCH body: only the fields sent change. null is allowed only for salary_floor.
+         */
+        AgentPreferencesPatch: {
+            /** Avoid Companies */
+            avoid_companies?: string[] | null;
+            /** Cities */
+            cities?: string[] | null;
+            /** Countries */
+            countries?: string[] | null;
+            /** Currency */
+            currency?: string | null;
+            /** Employment Types */
+            employment_types?: ("permanent" | "contract" | "freelance" | "part_time" | "internship")[] | null;
+            /** Enabled */
+            enabled?: boolean | null;
+            /** Followup Days */
+            followup_days?: number | null;
+            /** Include Companies */
+            include_companies?: string[] | null;
+            /** Needs Sponsorship */
+            needs_sponsorship?: boolean | null;
+            /** Paused */
+            paused?: boolean | null;
+            profile_answers?: components["schemas"]["ProfileAnswers"] | null;
+            /** Role Families */
+            role_families?: string[] | null;
+            /** Salary Floor */
+            salary_floor?: number | null;
+            /** Seniority */
+            seniority?: ("Graduate" | "Junior" | "Mid" | "Senior" | "Lead" | "Principal" | "Architect")[] | null;
+            /** Shortlist Size */
+            shortlist_size?: number | null;
+            /** Timezone */
+            timezone?: string | null;
+            /** Titles */
+            titles?: string[] | null;
+            /** Use Ai */
+            use_ai?: boolean | null;
+            /** Work Modes */
+            work_modes?: ("remote" | "hybrid" | "onsite")[] | null;
+        };
+        /** AgentPreferencesRead */
+        AgentPreferencesRead: {
+            /** Avoid Companies */
+            avoid_companies: string[];
+            /** Cities */
+            cities: string[];
+            /** Countries */
+            countries: string[];
+            /** Currency */
+            currency: string;
+            /** Employment Types */
+            employment_types: string[];
+            /** Enabled */
+            enabled: boolean;
+            /** Followup Days */
+            followup_days: number;
+            /** Include Companies */
+            include_companies: string[];
+            /** Last Shortlist On */
+            last_shortlist_on: string | null;
+            /** Needs Sponsorship */
+            needs_sponsorship: boolean;
+            /** Paused */
+            paused: boolean;
+            profile_answers: components["schemas"]["ProfileAnswers"];
+            /** Role Families */
+            role_families: string[];
+            /** Salary Floor */
+            salary_floor: number | null;
+            /** Seniority */
+            seniority: string[];
+            /** Shortlist Size */
+            shortlist_size: number;
+            /** Timezone */
+            timezone: string;
+            /** Titles */
+            titles: string[];
+            /** Use Ai */
+            use_ai: boolean;
+            /** Work Modes */
+            work_modes: string[];
+        };
+        /**
+         * AgentPreferencesWrite
+         * @description PUT body: replaces every setting. Omitted fields return to their defaults.
+         */
+        AgentPreferencesWrite: {
+            /** Avoid Companies */
+            avoid_companies?: string[];
+            /** Cities */
+            cities?: string[];
+            /** Countries */
+            countries?: string[];
+            /**
+             * Currency
+             * @default GBP
+             */
+            currency: string;
+            /** Employment Types */
+            employment_types?: ("permanent" | "contract" | "freelance" | "part_time" | "internship")[];
+            /**
+             * Enabled
+             * @default true
+             */
+            enabled: boolean;
+            /**
+             * Followup Days
+             * @default 7
+             */
+            followup_days: number;
+            /** Include Companies */
+            include_companies?: string[];
+            /**
+             * Needs Sponsorship
+             * @default false
+             */
+            needs_sponsorship: boolean;
+            /**
+             * Paused
+             * @default false
+             */
+            paused: boolean;
+            profile_answers?: components["schemas"]["ProfileAnswers"];
+            /** Role Families */
+            role_families?: string[];
+            /** Salary Floor */
+            salary_floor?: number | null;
+            /** Seniority */
+            seniority?: ("Graduate" | "Junior" | "Mid" | "Senior" | "Lead" | "Principal" | "Architect")[];
+            /**
+             * Shortlist Size
+             * @default 5
+             */
+            shortlist_size: number;
+            /**
+             * Timezone
+             * @default Europe/London
+             */
+            timezone: string;
+            /** Titles */
+            titles?: string[];
+            /**
+             * Use Ai
+             * @default false
+             */
+            use_ai: boolean;
+            /** Work Modes */
+            work_modes?: ("remote" | "hybrid" | "onsite")[];
+        };
+        /**
+         * AgentRegenerate
+         * @description use_ai only takes effect when the user has also turned use_ai on in the agent settings.
+         */
+        AgentRegenerate: {
+            /**
+             * Use Ai
+             * @default false
+             */
+            use_ai: boolean;
+        };
+        /** AgentRunResponse */
+        AgentRunResponse: {
+            /** Created */
+            created: number;
+            /** Manual Runs Left */
+            manual_runs_left?: number | null;
+            /** Run Date */
+            run_date?: string | null;
+            /** Skipped Reason */
+            skipped_reason?: string | null;
         };
         /** AlertCriteria */
         AlertCriteria: {
@@ -2978,6 +3563,42 @@ export interface components {
             /** Minimum */
             minimum?: number | null;
         };
+        /** OutcomeGroup */
+        OutcomeGroup: {
+            /** Applied */
+            applied: number;
+            /** Group */
+            group: string;
+            /** Interview Rate */
+            interview_rate: number | null;
+            /** Interviews */
+            interviews: number;
+            /** Responded */
+            responded: number;
+            /** Response Rate */
+            response_rate: number | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "insufficient_data";
+        };
+        /** PackFlag */
+        PackFlag: {
+            /** Kind */
+            kind: string;
+            /** Part */
+            part: string;
+            /** Value */
+            value: string;
+        };
+        /** PackLetterPatch */
+        PackLetterPatch: {
+            /** Body */
+            body?: string | null;
+            /** Subject */
+            subject?: string | null;
+        };
         /** PracticeRequest */
         PracticeRequest: {
             /** Answer */
@@ -3026,6 +3647,26 @@ export interface components {
             user_has: boolean;
             /** Weight */
             weight: number;
+        };
+        /**
+         * ProfileAnswers
+         * @description Facts the user typed for screening questions. Nothing here is guessed or inferred.
+         */
+        ProfileAnswers: {
+            /** Earliest Start */
+            earliest_start?: string | null;
+            /** Links */
+            links?: string[];
+            /** Notice Period */
+            notice_period?: string | null;
+            /** Right To Work */
+            right_to_work?: {
+                [key: string]: string;
+            };
+            /** Salary Expectation Note */
+            salary_expectation_note?: string | null;
+            /** Willing To Relocate */
+            willing_to_relocate?: boolean | null;
         };
         /** ResumeAnalyseResponse */
         ResumeAnalyseResponse: {
@@ -3378,6 +4019,41 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+        };
+        /** ScreeningAnswer */
+        ScreeningAnswer: {
+            /** Answer */
+            answer?: string | null;
+            /**
+             * Edited
+             * @default false
+             */
+            edited: boolean;
+            /** Guardrail */
+            guardrail?: {
+                [key: string]: unknown;
+            };
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /**
+             * Needs Input
+             * @default false
+             */
+            needs_input: boolean;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "cv" | "profile" | "preferences" | "job";
+        };
+        /** ScreeningAnswerPatch */
+        ScreeningAnswerPatch: {
+            /** Answer */
+            answer: string;
+            /** Key */
+            key: string;
         };
         /** SeedResult */
         SeedResult: {
@@ -4065,6 +4741,412 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_activity_agent_activity_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentActivityRead"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_dashboard_agent_dashboard_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentDashboard"];
+                };
+            };
+        };
+    };
+    get_item_agent_items__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentItemRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approve_item_agent_items__item_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentItemRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dismiss_item_agent_items__item_id__dismiss_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AgentDismiss"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentItemRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mark_item_applied_agent_items__item_id__mark_applied_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentItemRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_pack_agent_items__item_id__pack_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AgentPackPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentPackUpdated"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    regenerate_pack_agent_items__item_id__regenerate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["AgentRegenerate"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentItemRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_preferences_agent_preferences_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentPreferencesRead"];
+                };
+            };
+        };
+    };
+    put_preferences_agent_preferences_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AgentPreferencesWrite"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentPreferencesRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_preferences_agent_preferences_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AgentPreferencesPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentPreferencesRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_queue_agent_queue_get: {
+        parameters: {
+            query?: {
+                status?: ("pending" | "approved" | "dismissed" | "applied" | "expired") | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentItemRead"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    run_shortlist_agent_shortlist_run_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentRunResponse"];
+                };
+            };
+        };
+    };
+    get_outcomes_agent_stats_outcomes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentOutcomes"];
                 };
             };
         };

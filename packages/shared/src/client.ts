@@ -1,4 +1,17 @@
 import type {
+  AgentActivityRead,
+  AgentDashboard,
+  AgentDismiss,
+  AgentItemRead,
+  AgentItemStatus,
+  AgentOutcomes,
+  AgentPackPatch,
+  AgentPackUpdated,
+  AgentPreferencesPatch,
+  AgentPreferencesRead,
+  AgentPreferencesWrite,
+  AgentRegenerate,
+  AgentRunResponse,
   AlertRunResponse,
   ApplicationCreate,
   ApplicationDetail,
@@ -428,6 +441,56 @@ export function createApiClient(options: ApiClientOptions) {
     },
     deleteInterviewPrep(id: number): Promise<void> {
       return request<void>(`/interview-preps/${id}`, { method: "DELETE" });
+    },
+    /** SkillRadar Agent. There is no submit route: the user applies on the employer's page (plan D1). Creates default settings on first call. */
+    getAgentPreferences(): Promise<AgentPreferencesRead> {
+      return request<AgentPreferencesRead>("/agent/preferences");
+    },
+    /** Replaces every setting. */
+    putAgentPreferences(payload: AgentPreferencesWrite): Promise<AgentPreferencesRead> {
+      return request<AgentPreferencesRead>("/agent/preferences", jsonBody(payload, "PUT"));
+    },
+    /** Changes only the fields sent. null is allowed only for salary_floor. */
+    patchAgentPreferences(payload: AgentPreferencesPatch): Promise<AgentPreferencesRead> {
+      return request<AgentPreferencesRead>("/agent/preferences", jsonBody(payload, "PATCH"));
+    },
+    /** 409 agent_paused while paused, 429 manual_run_limit_reached after the daily limit. */
+    runAgentShortlist(): Promise<AgentRunResponse> {
+      return request<AgentRunResponse>("/agent/shortlist/run", { method: "POST" });
+    },
+    /** Without a status: pending and approved items. */
+    getAgentQueue(status?: AgentItemStatus): Promise<AgentItemRead[]> {
+      return request<AgentItemRead[]>(`/agent/queue${queryString({ status })}`);
+    },
+    getAgentItem(id: number): Promise<AgentItemRead> {
+      return request<AgentItemRead>(`/agent/items/${id}`);
+    },
+    /** Edits are flagged by the guardrail in `flags`, never blocked. */
+    updateAgentPack(id: number, payload: AgentPackPatch): Promise<AgentPackUpdated> {
+      return request<AgentPackUpdated>(`/agent/items/${id}/pack`, jsonBody(payload, "PATCH"));
+    },
+    regenerateAgentPack(id: number, payload: AgentRegenerate = {}): Promise<AgentItemRead> {
+      return request<AgentItemRead>(`/agent/items/${id}/regenerate`, jsonBody(payload));
+    },
+    /** Creates or reuses the tracker row with status saved. 409 when the item is dismissed, applied or expired. */
+    approveAgentItem(id: number): Promise<AgentItemRead> {
+      return request<AgentItemRead>(`/agent/items/${id}/approve`, { method: "POST" });
+    },
+    dismissAgentItem(id: number, payload: AgentDismiss): Promise<AgentItemRead> {
+      return request<AgentItemRead>(`/agent/items/${id}/dismiss`, jsonBody(payload));
+    },
+    /** Call after the user submitted on the employer's page. 409 unless the item is approved. */
+    markAgentItemApplied(id: number): Promise<AgentItemRead> {
+      return request<AgentItemRead>(`/agent/items/${id}/mark-applied`, { method: "POST" });
+    },
+    getAgentDashboard(): Promise<AgentDashboard> {
+      return request<AgentDashboard>("/agent/dashboard");
+    },
+    getAgentActivity(limit?: number): Promise<AgentActivityRead[]> {
+      return request<AgentActivityRead[]>(`/agent/activity${queryString({ limit })}`);
+    },
+    getAgentOutcomes(): Promise<AgentOutcomes> {
+      return request<AgentOutcomes>("/agent/stats/outcomes");
     },
   };
 }

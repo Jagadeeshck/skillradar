@@ -396,3 +396,78 @@ class InterviewAttempt(Base):
     feedback: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
     mode: Mapped[str] = mapped_column(String(10), nullable=False, default="rules")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class AgentPreferences(TimestampMixin, Base):
+    """Per-user settings of the SkillRadar Agent. A row exists once the user has saved settings or run the agent."""
+    __tablename__ = "agent_preferences"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), nullable=False, unique=True, index=True)
+    enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    paused: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    titles: Mapped[list[str]] = mapped_column(JSONB, default=list)
+    role_families: Mapped[list[str]] = mapped_column(JSONB, default=list)
+    countries: Mapped[list[str]] = mapped_column(JSONB, default=list)
+    cities: Mapped[list[str]] = mapped_column(JSONB, default=list)
+    work_modes: Mapped[list[str]] = mapped_column(JSONB, default=list)
+    employment_types: Mapped[list[str]] = mapped_column(JSONB, default=list)
+    seniority: Mapped[list[str]] = mapped_column(JSONB, default=list)
+    include_companies: Mapped[list[str]] = mapped_column(JSONB, default=list)
+    avoid_companies: Mapped[list[str]] = mapped_column(JSONB, default=list)
+    salary_floor: Mapped[int | None] = mapped_column(Integer)
+    currency: Mapped[str] = mapped_column(String(3), nullable=False, default="GBP")
+    needs_sponsorship: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    shortlist_size: Mapped[int] = mapped_column(Integer, nullable=False, default=5)
+    timezone: Mapped[str] = mapped_column(String(64), nullable=False, default="Europe/London")
+    use_ai: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    followup_days: Mapped[int] = mapped_column(Integer, nullable=False, default=7)
+    profile_answers: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+    last_shortlist_on: Mapped[date | None] = mapped_column(Date)
+
+
+class AgentShortlistItem(Base):
+    """One job the agent picked for one user. Only the user's approval turns it into a tracked application."""
+    __tablename__ = "agent_shortlist_items"
+    __table_args__ = (UniqueConstraint("user_id", "job_id", name="uq_agent_shortlist_items_user_job"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), nullable=False, index=True)
+    job_id: Mapped[int] = mapped_column(ForeignKey("jobs.id", ondelete="CASCADE"), nullable=False, index=True)
+    run_date: Mapped[date] = mapped_column(Date, nullable=False)
+    rank: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    score: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
+    explanation: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="pending", index=True)
+    dismiss_reason: Mapped[str | None] = mapped_column(String(30))
+    dismiss_note: Mapped[str | None] = mapped_column(String(300))
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    job: Mapped[Job] = relationship()
+    pack: Mapped["AgentApplyPack | None"] = relationship(back_populates="item", uselist=False, cascade="all, delete-orphan")
+
+
+class AgentApplyPack(TimestampMixin, Base):
+    """Prepared application material for one shortlist item (1:1)."""
+    __tablename__ = "agent_apply_packs"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    item_id: Mapped[int] = mapped_column(ForeignKey("agent_shortlist_items.id", ondelete="CASCADE"), nullable=False, unique=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), nullable=False, index=True)
+    resume_document_id: Mapped[int | None] = mapped_column(ForeignKey("resume_documents.id", ondelete="SET NULL"))
+    cover_letter: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+    recruiter_email: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+    screening_answers: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list)
+    interview_link: Mapped[str | None] = mapped_column(String(100))
+    guardrail: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+    mode: Mapped[str] = mapped_column(String(10), nullable=False, default="rules")
+    edited_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    item: Mapped[AgentShortlistItem] = relationship(back_populates="pack")
+
+
+class AgentActivity(Base):
+    """Audit trail of agent actions. The detail holds job id, title and company only, never CV text."""
+    __tablename__ = "agent_activity"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), nullable=False, index=True)
+    kind: Mapped[str] = mapped_column(String(40), nullable=False)
+    item_id: Mapped[int | None] = mapped_column(ForeignKey("agent_shortlist_items.id", ondelete="SET NULL"))
+    detail: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

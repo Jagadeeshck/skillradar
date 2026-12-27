@@ -1,0 +1,224 @@
+{
+  "version": 1,
+  "notes": "Closed bank of screening questions the agent may answer. Answers come only from the approved profile (base CV plus the facts the user saved in the agent settings). A missing fact gives answer null and needs_input true. never_answer categories are never drafted and the extension leaves them alone.",
+  "questions": [
+    {
+      "key": "right_to_work",
+      "label": "Right to work",
+      "builder": "right_to_work",
+      "source": "profile",
+      "label_patterns": [
+        "right to work",
+        "authorised to work",
+        "authorized to work",
+        "eligible to work",
+        "work permit"
+      ]
+    },
+    {
+      "key": "requires_sponsorship",
+      "label": "Requires visa sponsorship",
+      "builder": "requires_sponsorship",
+      "source": "preferences",
+      "label_patterns": [
+        "require sponsorship",
+        "visa sponsorship",
+        "need sponsorship",
+        "sponsorship to work"
+      ]
+    },
+    {
+      "key": "notice_period",
+      "label": "Notice period",
+      "builder": "notice_period",
+      "source": "profile",
+      "label_patterns": [
+        "notice period",
+        "current notice",
+        "how much notice"
+      ]
+    },
+    {
+      "key": "earliest_start",
+      "label": "Earliest start date",
+      "builder": "earliest_start",
+      "source": "profile",
+      "label_patterns": [
+        "earliest start",
+        "start date",
+        "when can you start",
+        "available to start"
+      ]
+    },
+    {
+      "key": "salary_expectation",
+      "label": "Salary expectation",
+      "builder": "salary_expectation",
+      "source": "preferences",
+      "label_patterns": [
+        "salary expectation",
+        "expected salary",
+        "desired salary",
+        "salary requirements",
+        "compensation expectation"
+      ]
+    },
+    {
+      "key": "relocation",
+      "label": "Willing to relocate",
+      "builder": "relocation",
+      "source": "profile",
+      "label_patterns": [
+        "willing to relocate",
+        "relocation",
+        "open to relocating"
+      ]
+    },
+    {
+      "key": "work_mode_preference",
+      "label": "Preferred work mode",
+      "builder": "work_mode_preference",
+      "source": "preferences",
+      "label_patterns": [
+        "work mode",
+        "remote or office",
+        "preferred working arrangement",
+        "hybrid or remote"
+      ]
+    },
+    {
+      "key": "years_experience",
+      "label": "Years of experience",
+      "builder": "years_experience",
+      "source": "cv",
+      "label_patterns": [
+        "years of experience",
+        "years experience",
+        "how many years"
+      ]
+    },
+    {
+      "key": "current_title",
+      "label": "Current job title",
+      "builder": "current_title",
+      "source": "cv",
+      "label_patterns": [
+        "current job title",
+        "current title",
+        "most recent job title",
+        "present job title"
+      ]
+    },
+    {
+      "key": "current_employer",
+      "label": "Current employer",
+      "builder": "current_employer",
+      "source": "cv",
+      "label_patterns": [
+        "current employer",
+        "current company",
+        "most recent employer",
+        "present employer"
+      ]
+    },
+    {
+      "key": "key_skills_for_role",
+      "label": "Key skills for this role",
+      "builder": "key_skills_for_role",
+      "source": "job",
+      "label_patterns": [
+        "key skills",
+        "relevant skills",
+        "relevant experience",
+        "technical skills"
+      ]
+    },
+    {
+      "key": "why_this_role",
+      "label": "Why this role",
+      "builder": "why_this_role",
+      "source": "job",
+      "label_patterns": [
+        "why this role",
+        "why are you interested",
+        "why do you want to work",
+        "why apply"
+      ]
+    },
+    {
+      "key": "profile_links",
+      "label": "Profile links",
+      "builder": "profile_links",
+      "source": "profile",
+      "label_patterns": [
+        "linkedin",
+        "github",
+        "portfolio",
+        "website",
+        "personal site"
+      ]
+    }
+  ],
+  "never_answer": [
+    {
+      "key": "diversity",
+      "label": "Diversity",
+      "label_patterns": [
+        "gender",
+        "ethnicity",
+        "race",
+        "sexual orientation",
+        "diversity",
+        "religion",
+        "pronouns"
+      ]
+    },
+    {
+      "key": "eeo",
+      "label": "Eeo",
+      "label_patterns": [
+        "equal opportunity",
+        "eeo",
+        "demographic"
+      ]
+    },
+    {
+      "key": "disability",
+      "label": "Disability",
+      "label_patterns": [
+        "disability",
+        "disabled",
+        "health condition"
+      ]
+    },
+    {
+      "key": "veteran",
+      "label": "Veteran",
+      "label_patterns": [
+        "veteran",
+        "military service",
+        "armed forces"
+      ]
+    },
+    {
+      "key": "criminal_record",
+      "label": "Criminal record",
+      "label_patterns": [
+        "criminal",
+        "convicted",
+        "conviction",
+        "background check consent"
+      ]
+    },
+    {
+      "key": "clearance",
+      "label": "Clearance",
+      "label_patterns": [
+        "security clearance",
+        "clearance level",
+        "sc clearance",
+        "dv clearance"
+      ]
+    }
+  ]
+}

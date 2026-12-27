@@ -47,6 +47,1264 @@
         "title": "ActionPlanItem",
         "type": "object"
       },
+      "AgentActivityRead": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "detail": {
+            "additionalProperties": true,
+            "title": "Detail",
+            "type": "object"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "item_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Item Id"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "item_id",
+          "detail",
+          "created_at"
+        ],
+        "title": "AgentActivityRead",
+        "type": "object"
+      },
+      "AgentAts": {
+        "properties": {
+          "ats": {
+            "enum": [
+              "greenhouse",
+              "lever",
+              "ashby",
+              "smartrecruiters",
+              "workable",
+              "workday",
+              "oracle",
+              "other"
+            ],
+            "title": "Ats",
+            "type": "string"
+          },
+          "route": {
+            "enum": [
+              "extension",
+              "open_apply_page",
+              "copy_paste"
+            ],
+            "title": "Route",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ats",
+          "route"
+        ],
+        "title": "AgentAts",
+        "type": "object"
+      },
+      "AgentDashboard": {
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "last_shortlist_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Shortlist On"
+          },
+          "manual_runs_left": {
+            "title": "Manual Runs Left",
+            "type": "integer"
+          },
+          "paused": {
+            "title": "Paused",
+            "type": "boolean"
+          },
+          "pipeline": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Pipeline",
+            "type": "object"
+          },
+          "queue": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Queue",
+            "type": "object"
+          },
+          "shortlisted_today": {
+            "title": "Shortlisted Today",
+            "type": "integer"
+          },
+          "today": {
+            "format": "date",
+            "title": "Today",
+            "type": "string"
+          }
+        },
+        "required": [
+          "enabled",
+          "paused",
+          "last_shortlist_on",
+          "today",
+          "shortlisted_today",
+          "queue",
+          "pipeline",
+          "manual_runs_left"
+        ],
+        "title": "AgentDashboard",
+        "type": "object"
+      },
+      "AgentDismiss": {
+        "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "reason": {
+            "enum": [
+              "not_interested",
+              "wrong_location",
+              "salary_too_low",
+              "wrong_seniority",
+              "company",
+              "visa",
+              "other"
+            ],
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "AgentDismiss",
+        "type": "object"
+      },
+      "AgentItemRead": {
+        "properties": {
+          "application_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Application Id"
+          },
+          "ats": {
+            "$ref": "#/components/schemas/AgentAts"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "dismiss_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dismiss Note"
+          },
+          "dismiss_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dismiss Reason"
+          },
+          "explanation": {
+            "additionalProperties": true,
+            "title": "Explanation",
+            "type": "object"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "job": {
+            "$ref": "#/components/schemas/AgentJobSummary"
+          },
+          "pack": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AgentPackRead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rank": {
+            "title": "Rank",
+            "type": "integer"
+          },
+          "run_date": {
+            "format": "date",
+            "title": "Run Date",
+            "type": "string"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "approved",
+              "dismissed",
+              "applied",
+              "expired"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "job",
+          "run_date",
+          "rank",
+          "score",
+          "explanation",
+          "status",
+          "ats"
+        ],
+        "title": "AgentItemRead",
+        "type": "object"
+      },
+      "AgentJobSummary": {
+        "properties": {
+          "apply_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Apply Url"
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "company_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Company Name"
+          },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "is_open": {
+            "default": true,
+            "title": "Is Open",
+            "type": "boolean"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "work_mode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Work Mode"
+          }
+        },
+        "required": [
+          "id",
+          "title"
+        ],
+        "title": "AgentJobSummary",
+        "type": "object"
+      },
+      "AgentOutcomes": {
+        "properties": {
+          "by_role_family": {
+            "items": {
+              "$ref": "#/components/schemas/OutcomeGroup"
+            },
+            "title": "By Role Family",
+            "type": "array"
+          },
+          "by_source": {
+            "items": {
+              "$ref": "#/components/schemas/OutcomeGroup"
+            },
+            "title": "By Source",
+            "type": "array"
+          },
+          "min_sample": {
+            "title": "Min Sample",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "min_sample",
+          "by_role_family",
+          "by_source"
+        ],
+        "title": "AgentOutcomes",
+        "type": "object"
+      },
+      "AgentPackPatch": {
+        "additionalProperties": false,
+        "properties": {
+          "cover_letter": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PackLetterPatch"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recruiter_email": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PackLetterPatch"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "screening_answers": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ScreeningAnswerPatch"
+                },
+                "maxItems": 30,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Screening Answers"
+          }
+        },
+        "title": "AgentPackPatch",
+        "type": "object"
+      },
+      "AgentPackRead": {
+        "properties": {
+          "cover_letter": {
+            "additionalProperties": true,
+            "title": "Cover Letter",
+            "type": "object"
+          },
+          "edited_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edited At"
+          },
+          "guardrail": {
+            "additionalProperties": true,
+            "title": "Guardrail",
+            "type": "object"
+          },
+          "interview_link": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interview Link"
+          },
+          "mode": {
+            "default": "rules",
+            "title": "Mode",
+            "type": "string"
+          },
+          "needs_input": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Needs Input",
+            "type": "array"
+          },
+          "recruiter_email": {
+            "additionalProperties": true,
+            "title": "Recruiter Email",
+            "type": "object"
+          },
+          "resume_document_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resume Document Id"
+          },
+          "screening_answers": {
+            "items": {
+              "$ref": "#/components/schemas/ScreeningAnswer"
+            },
+            "title": "Screening Answers",
+            "type": "array"
+          }
+        },
+        "title": "AgentPackRead",
+        "type": "object"
+      },
+      "AgentPackUpdated": {
+        "properties": {
+          "application_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Application Id"
+          },
+          "ats": {
+            "$ref": "#/components/schemas/AgentAts"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "dismiss_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dismiss Note"
+          },
+          "dismiss_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dismiss Reason"
+          },
+          "explanation": {
+            "additionalProperties": true,
+            "title": "Explanation",
+            "type": "object"
+          },
+          "flags": {
+            "items": {
+              "$ref": "#/components/schemas/PackFlag"
+            },
+            "title": "Flags",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "job": {
+            "$ref": "#/components/schemas/AgentJobSummary"
+          },
+          "pack": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AgentPackRead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rank": {
+            "title": "Rank",
+            "type": "integer"
+          },
+          "run_date": {
+            "format": "date",
+            "title": "Run Date",
+            "type": "string"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "approved",
+              "dismissed",
+              "applied",
+              "expired"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "job",
+          "run_date",
+          "rank",
+          "score",
+          "explanation",
+          "status",
+          "ats"
+        ],
+        "title": "AgentPackUpdated",
+        "type": "object"
+      },
+      "AgentPreferencesPatch": {
+        "additionalProperties": false,
+        "description": "PATCH body: only the fields sent change. null is allowed only for salary_floor.",
+        "properties": {
+          "avoid_companies": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avoid Companies"
+          },
+          "cities": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cities"
+          },
+          "countries": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Countries"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "employment_types": {
+            "anyOf": [
+              {
+                "items": {
+                  "enum": [
+                    "permanent",
+                    "contract",
+                    "freelance",
+                    "part_time",
+                    "internship"
+                  ],
+                  "type": "string"
+                },
+                "maxItems": 5,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Employment Types"
+          },
+          "enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enabled"
+          },
+          "followup_days": {
+            "anyOf": [
+              {
+                "maximum": 60.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Followup Days"
+          },
+          "include_companies": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Include Companies"
+          },
+          "needs_sponsorship": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Needs Sponsorship"
+          },
+          "paused": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paused"
+          },
+          "profile_answers": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProfileAnswers"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "role_families": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role Families"
+          },
+          "salary_floor": {
+            "anyOf": [
+              {
+                "maximum": 10000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Salary Floor"
+          },
+          "seniority": {
+            "anyOf": [
+              {
+                "items": {
+                  "enum": [
+                    "Graduate",
+                    "Junior",
+                    "Mid",
+                    "Senior",
+                    "Lead",
+                    "Principal",
+                    "Architect"
+                  ],
+                  "type": "string"
+                },
+                "maxItems": 7,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seniority"
+          },
+          "shortlist_size": {
+            "anyOf": [
+              {
+                "maximum": 10.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shortlist Size"
+          },
+          "timezone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timezone"
+          },
+          "titles": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Titles"
+          },
+          "use_ai": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Use Ai"
+          },
+          "work_modes": {
+            "anyOf": [
+              {
+                "items": {
+                  "enum": [
+                    "remote",
+                    "hybrid",
+                    "onsite"
+                  ],
+                  "type": "string"
+                },
+                "maxItems": 3,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Work Modes"
+          }
+        },
+        "title": "AgentPreferencesPatch",
+        "type": "object"
+      },
+      "AgentPreferencesRead": {
+        "properties": {
+          "avoid_companies": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Avoid Companies",
+            "type": "array"
+          },
+          "cities": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Cities",
+            "type": "array"
+          },
+          "countries": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Countries",
+            "type": "array"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "employment_types": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Employment Types",
+            "type": "array"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "followup_days": {
+            "title": "Followup Days",
+            "type": "integer"
+          },
+          "include_companies": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Include Companies",
+            "type": "array"
+          },
+          "last_shortlist_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Shortlist On"
+          },
+          "needs_sponsorship": {
+            "title": "Needs Sponsorship",
+            "type": "boolean"
+          },
+          "paused": {
+            "title": "Paused",
+            "type": "boolean"
+          },
+          "profile_answers": {
+            "$ref": "#/components/schemas/ProfileAnswers"
+          },
+          "role_families": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Role Families",
+            "type": "array"
+          },
+          "salary_floor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Salary Floor"
+          },
+          "seniority": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Seniority",
+            "type": "array"
+          },
+          "shortlist_size": {
+            "title": "Shortlist Size",
+            "type": "integer"
+          },
+          "timezone": {
+            "title": "Timezone",
+            "type": "string"
+          },
+          "titles": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Titles",
+            "type": "array"
+          },
+          "use_ai": {
+            "title": "Use Ai",
+            "type": "boolean"
+          },
+          "work_modes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Work Modes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "enabled",
+          "paused",
+          "titles",
+          "role_families",
+          "countries",
+          "cities",
+          "work_modes",
+          "employment_types",
+          "seniority",
+          "include_companies",
+          "avoid_companies",
+          "salary_floor",
+          "currency",
+          "needs_sponsorship",
+          "shortlist_size",
+          "timezone",
+          "use_ai",
+          "followup_days",
+          "profile_answers",
+          "last_shortlist_on"
+        ],
+        "title": "AgentPreferencesRead",
+        "type": "object"
+      },
+      "AgentPreferencesWrite": {
+        "additionalProperties": false,
+        "description": "PUT body: replaces every setting. Omitted fields return to their defaults.",
+        "properties": {
+          "avoid_companies": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Avoid Companies",
+            "type": "array"
+          },
+          "cities": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Cities",
+            "type": "array"
+          },
+          "countries": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Countries",
+            "type": "array"
+          },
+          "currency": {
+            "default": "GBP",
+            "title": "Currency",
+            "type": "string"
+          },
+          "employment_types": {
+            "items": {
+              "enum": [
+                "permanent",
+                "contract",
+                "freelance",
+                "part_time",
+                "internship"
+              ],
+              "type": "string"
+            },
+            "maxItems": 5,
+            "title": "Employment Types",
+            "type": "array"
+          },
+          "enabled": {
+            "default": true,
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "followup_days": {
+            "default": 7,
+            "maximum": 60.0,
+            "minimum": 1.0,
+            "title": "Followup Days",
+            "type": "integer"
+          },
+          "include_companies": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Include Companies",
+            "type": "array"
+          },
+          "needs_sponsorship": {
+            "default": false,
+            "title": "Needs Sponsorship",
+            "type": "boolean"
+          },
+          "paused": {
+            "default": false,
+            "title": "Paused",
+            "type": "boolean"
+          },
+          "profile_answers": {
+            "$ref": "#/components/schemas/ProfileAnswers"
+          },
+          "role_families": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Role Families",
+            "type": "array"
+          },
+          "salary_floor": {
+            "anyOf": [
+              {
+                "maximum": 10000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Salary Floor"
+          },
+          "seniority": {
+            "items": {
+              "enum": [
+                "Graduate",
+                "Junior",
+                "Mid",
+                "Senior",
+                "Lead",
+                "Principal",
+                "Architect"
+              ],
+              "type": "string"
+            },
+            "maxItems": 7,
+            "title": "Seniority",
+            "type": "array"
+          },
+          "shortlist_size": {
+            "default": 5,
+            "maximum": 10.0,
+            "minimum": 1.0,
+            "title": "Shortlist Size",
+            "type": "integer"
+          },
+          "timezone": {
+            "default": "Europe/London",
+            "title": "Timezone",
+            "type": "string"
+          },
+          "titles": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Titles",
+            "type": "array"
+          },
+          "use_ai": {
+            "default": false,
+            "title": "Use Ai",
+            "type": "boolean"
+          },
+          "work_modes": {
+            "items": {
+              "enum": [
+                "remote",
+                "hybrid",
+                "onsite"
+              ],
+              "type": "string"
+            },
+            "maxItems": 3,
+            "title": "Work Modes",
+            "type": "array"
+          }
+        },
+        "title": "AgentPreferencesWrite",
+        "type": "object"
+      },
+      "AgentRegenerate": {
+        "description": "use_ai only takes effect when the user has also turned use_ai on in the agent settings.",
+        "properties": {
+          "use_ai": {
+            "default": false,
+            "title": "Use Ai",
+            "type": "boolean"
+          }
+        },
+        "title": "AgentRegenerate",
+        "type": "object"
+      },
+      "AgentRunResponse": {
+        "properties": {
+          "created": {
+            "title": "Created",
+            "type": "integer"
+          },
+          "manual_runs_left": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manual Runs Left"
+          },
+          "run_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run Date"
+          },
+          "skipped_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skipped Reason"
+          }
+        },
+        "required": [
+          "created"
+        ],
+        "title": "AgentRunResponse",
+        "type": "object"
+      },
       "AlertCriteria": {
         "properties": {
           "city": {
@@ -5155,6 +6413,120 @@
         "title": "NumericRangeFilter",
         "type": "object"
       },
+      "OutcomeGroup": {
+        "properties": {
+          "applied": {
+            "title": "Applied",
+            "type": "integer"
+          },
+          "group": {
+            "title": "Group",
+            "type": "string"
+          },
+          "interview_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interview Rate"
+          },
+          "interviews": {
+            "title": "Interviews",
+            "type": "integer"
+          },
+          "responded": {
+            "title": "Responded",
+            "type": "integer"
+          },
+          "response_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Response Rate"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "insufficient_data"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "group",
+          "applied",
+          "responded",
+          "interviews",
+          "response_rate",
+          "interview_rate",
+          "status"
+        ],
+        "title": "OutcomeGroup",
+        "type": "object"
+      },
+      "PackFlag": {
+        "properties": {
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "part": {
+            "title": "Part",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "part",
+          "kind",
+          "value"
+        ],
+        "title": "PackFlag",
+        "type": "object"
+      },
+      "PackLetterPatch": {
+        "properties": {
+          "body": {
+            "anyOf": [
+              {
+                "maxLength": 6000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Body"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject"
+          }
+        },
+        "title": "PackLetterPatch",
+        "type": "object"
+      },
       "PracticeRequest": {
         "properties": {
           "answer": {
@@ -5301,6 +6673,76 @@
           "user_has"
         ],
         "title": "PrepTopic",
+        "type": "object"
+      },
+      "ProfileAnswers": {
+        "additionalProperties": false,
+        "description": "Facts the user typed for screening questions. Nothing here is guessed or inferred.",
+        "properties": {
+          "earliest_start": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Earliest Start"
+          },
+          "links": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Links",
+            "type": "array"
+          },
+          "notice_period": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notice Period"
+          },
+          "right_to_work": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Right To Work",
+            "type": "object"
+          },
+          "salary_expectation_note": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Salary Expectation Note"
+          },
+          "willing_to_relocate": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Willing To Relocate"
+          }
+        },
+        "title": "ProfileAnswers",
         "type": "object"
       },
       "ResumeAnalyseResponse": {
@@ -6334,6 +7776,82 @@
           "updated_at"
         ],
         "title": "SavedSearchRead",
+        "type": "object"
+      },
+      "ScreeningAnswer": {
+        "properties": {
+          "answer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer"
+          },
+          "edited": {
+            "default": false,
+            "title": "Edited",
+            "type": "boolean"
+          },
+          "guardrail": {
+            "additionalProperties": true,
+            "title": "Guardrail",
+            "type": "object"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "needs_input": {
+            "default": false,
+            "title": "Needs Input",
+            "type": "boolean"
+          },
+          "source": {
+            "enum": [
+              "cv",
+              "profile",
+              "preferences",
+              "job"
+            ],
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "source"
+        ],
+        "title": "ScreeningAnswer",
+        "type": "object"
+      },
+      "ScreeningAnswerPatch": {
+        "properties": {
+          "answer": {
+            "maxLength": 2000,
+            "title": "Answer",
+            "type": "string"
+          },
+          "key": {
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "answer"
+        ],
+        "title": "ScreeningAnswerPatch",
         "type": "object"
       },
       "SeedResult": {
@@ -7811,6 +9329,636 @@
         "summary": "Set User Role",
         "tags": [
           "admin"
+        ]
+      }
+    },
+    "/agent/activity": {
+      "get": {
+        "operationId": "get_activity_agent_activity_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AgentActivityRead"
+                  },
+                  "title": "Response Get Activity Agent Activity Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Activity",
+        "tags": [
+          "agent"
+        ]
+      }
+    },
+    "/agent/dashboard": {
+      "get": {
+        "operationId": "get_dashboard_agent_dashboard_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentDashboard"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Dashboard",
+        "tags": [
+          "agent"
+        ]
+      }
+    },
+    "/agent/items/{item_id}": {
+      "get": {
+        "operationId": "get_item_agent_items__item_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "title": "Item Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentItemRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Item",
+        "tags": [
+          "agent"
+        ]
+      }
+    },
+    "/agent/items/{item_id}/approve": {
+      "post": {
+        "operationId": "approve_item_agent_items__item_id__approve_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "title": "Item Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentItemRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Approve Item",
+        "tags": [
+          "agent"
+        ]
+      }
+    },
+    "/agent/items/{item_id}/dismiss": {
+      "post": {
+        "operationId": "dismiss_item_agent_items__item_id__dismiss_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "title": "Item Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentDismiss"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentItemRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Dismiss Item",
+        "tags": [
+          "agent"
+        ]
+      }
+    },
+    "/agent/items/{item_id}/mark-applied": {
+      "post": {
+        "operationId": "mark_item_applied_agent_items__item_id__mark_applied_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "title": "Item Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentItemRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Mark Item Applied",
+        "tags": [
+          "agent"
+        ]
+      }
+    },
+    "/agent/items/{item_id}/pack": {
+      "patch": {
+        "operationId": "patch_pack_agent_items__item_id__pack_patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "title": "Item Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentPackPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentPackUpdated"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Patch Pack",
+        "tags": [
+          "agent"
+        ]
+      }
+    },
+    "/agent/items/{item_id}/regenerate": {
+      "post": {
+        "operationId": "regenerate_pack_agent_items__item_id__regenerate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "title": "Item Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/AgentRegenerate"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentItemRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Regenerate Pack",
+        "tags": [
+          "agent"
+        ]
+      }
+    },
+    "/agent/preferences": {
+      "get": {
+        "operationId": "get_preferences_agent_preferences_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentPreferencesRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Preferences",
+        "tags": [
+          "agent"
+        ]
+      },
+      "patch": {
+        "operationId": "patch_preferences_agent_preferences_patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentPreferencesPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentPreferencesRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Patch Preferences",
+        "tags": [
+          "agent"
+        ]
+      },
+      "put": {
+        "operationId": "put_preferences_agent_preferences_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentPreferencesWrite"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentPreferencesRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Preferences",
+        "tags": [
+          "agent"
+        ]
+      }
+    },
+    "/agent/queue": {
+      "get": {
+        "operationId": "get_queue_agent_queue_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "pending",
+                    "approved",
+                    "dismissed",
+                    "applied",
+                    "expired"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AgentItemRead"
+                  },
+                  "title": "Response Get Queue Agent Queue Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Queue",
+        "tags": [
+          "agent"
+        ]
+      }
+    },
+    "/agent/shortlist/run": {
+      "post": {
+        "operationId": "run_shortlist_agent_shortlist_run_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentRunResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Run Shortlist",
+        "tags": [
+          "agent"
+        ]
+      }
+    },
+    "/agent/stats/outcomes": {
+      "get": {
+        "operationId": "get_outcomes_agent_stats_outcomes_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentOutcomes"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Outcomes",
+        "tags": [
+          "agent"
         ]
       }
     },

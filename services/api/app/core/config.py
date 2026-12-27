@@ -34,6 +34,8 @@ class Settings(BaseSettings):
     ai_embedding_model: str = "BAAI/bge-small-en-v1.5"
     match_use_embeddings: bool = False
     job_alerts_interval_minutes: int = 15
+    agent_shortlist_interval_minutes: int = 60
+    agent_max_manual_runs_per_day: int = 3
     ingestion_user_agent: str = "SkillRadar job-feed ingestion (+https://github.com/Jagadeeshck/skillradar)"
     ingestion_request_delay_seconds: float = 1.0
     ingestion_regions: str = "uk,eu"

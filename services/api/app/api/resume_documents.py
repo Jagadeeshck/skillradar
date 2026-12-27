@@ -5,7 +5,6 @@ names, emails and phone numbers never go to logs or span attributes; only hashed
 """
 from __future__ import annotations
 
-import copy
 import logging
 from typing import Any, Literal
 
@@ -34,7 +33,8 @@ from app.services.ats import target_from_job, target_from_role
 from app.services.guardrail import build_source_facts, check_generated, content_text_items, known_company_names
 from app.services.resume_parser import ROLE_FAMILIES
 from app.services.resume_render import render_docx, render_pdf
-from app.services.rewrite import apply_at_path, content_from_profile, generate_suggestions, get_at_path, order_skills
+from app.services.rewrite import apply_at_path, content_from_profile, generate_suggestions, get_at_path
+from app.services.tailoring import tailor_for_job
 
 logger = logging.getLogger("skillradar.resume_documents")
 
@@ -257,23 +257,12 @@ def tailor_document(
     if source.kind != "base":
         raise HTTPException(status_code=422, detail="Tailor from the base version.")
     job = _get_job_or_404(db, payload.job_id)
-    content = copy.deepcopy(source.content)
-    content["skills"] = order_skills([s for s in content.get("skills") or []], target_from_job(job))
-    title = f"Tailored for {job.title}"[:255]
-    existing = db.query(ResumeDocument).filter(ResumeDocument.user_id == user.id, ResumeDocument.target_job_id == job.id).first()
-    if existing is not None:
-        db.query(RewriteSuggestion).filter(RewriteSuggestion.document_id == existing.id).delete(synchronize_session=False)
-        existing.content, existing.title, existing.variant, existing.resume_profile_id = content, title, source.variant, source.resume_profile_id
-        document = existing
-    else:
-        document = ResumeDocument(
-            user_id=user.id, resume_profile_id=source.resume_profile_id, kind="tailored", target_job_id=job.id, title=title, variant=source.variant, content=content
-        )
-        db.add(document)
+    document, replaced = tailor_for_job(db, user, source, job)
+    if not replaced:
         response.status_code = status.HTTP_201_CREATED
     db.commit()
     db.refresh(document)
-    _log("resume_document.tailored", user, document, **{"skillradar.replaced": existing is not None})
+    _log("resume_document.tailored", user, document, **{"skillradar.replaced": replaced})
     return document
 
 

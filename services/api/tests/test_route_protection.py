@@ -87,6 +87,20 @@ SEEKER_ROUTES = [
     ("GET", "/interview-preps/1/attempts"),
     ("DELETE", "/interview-preps/1"),
     ("GET", "/graph/skill-network"),
+    ("GET", "/agent/preferences"),
+    ("PUT", "/agent/preferences"),
+    ("PATCH", "/agent/preferences"),
+    ("POST", "/agent/shortlist/run"),
+    ("GET", "/agent/queue"),
+    ("GET", "/agent/items/1"),
+    ("PATCH", "/agent/items/1/pack"),
+    ("POST", "/agent/items/1/regenerate"),
+    ("POST", "/agent/items/1/approve"),
+    ("POST", "/agent/items/1/dismiss"),
+    ("POST", "/agent/items/1/mark-applied"),
+    ("GET", "/agent/dashboard"),
+    ("GET", "/agent/activity"),
+    ("GET", "/agent/stats/outcomes"),
 ]
 @pytest.mark.parametrize(("method", "path"), SEEKER_ROUTES)
 def test_seeker_routes_require_authentication_and_the_job_seeker_role(raw_client, make_user, auth_headers, method, path):

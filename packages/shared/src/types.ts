@@ -106,3 +106,26 @@ export type SkillNetworkResponse = Schemas["SkillNetworkResponse"];
 export type GraphNode = Schemas["GraphNode"];
 export type GraphEdge = Schemas["GraphEdge"];
 export type GraphResource = Schemas["GraphResource"];
+/** PUT replaces every setting; omitted fields return to their defaults. */
+export type AgentPreferencesWrite = Partial<Schemas["AgentPreferencesWrite"]>;
+/** PATCH changes only the fields sent. */
+export type AgentPreferencesPatch = Schemas["AgentPreferencesPatch"];
+export type AgentPreferencesRead = Schemas["AgentPreferencesRead"];
+export type AgentProfileAnswers = Schemas["ProfileAnswers"];
+export type AgentRunResponse = Schemas["AgentRunResponse"];
+export type AgentItemStatus = Schemas["AgentItemRead"]["status"];
+export type AgentItemRead = Schemas["AgentItemRead"];
+export type AgentPackRead = Schemas["AgentPackRead"];
+export type AgentPackPatch = Schemas["AgentPackPatch"];
+export type AgentPackUpdated = Schemas["AgentPackUpdated"];
+export type AgentScreeningAnswer = Schemas["ScreeningAnswer"];
+export type AgentAts = Schemas["AgentAts"];
+export type AgentApplyRoute = AgentAts["route"];
+export type AgentDismiss = Schemas["AgentDismiss"];
+export type AgentDismissReason = AgentDismiss["reason"];
+/** use_ai only takes effect when the user also turned use_ai on in the agent settings. */
+export type AgentRegenerate = Partial<Schemas["AgentRegenerate"]>;
+export type AgentDashboard = Schemas["AgentDashboard"];
+export type AgentActivityRead = Schemas["AgentActivityRead"];
+export type AgentOutcomes = Schemas["AgentOutcomes"];
+export type AgentOutcomeGroup = Schemas["OutcomeGroup"];
