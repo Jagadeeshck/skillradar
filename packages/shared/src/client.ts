@@ -23,6 +23,16 @@ import type {
   LearningResourceRead,
   MarkAllReadResponse,
   NotificationRead,
+  ApplicationDocumentKind,
+  ApplicationDocumentPatch,
+  ApplicationDocumentRead,
+  ApplicationDocumentUpdated,
+  ChecklistUpdateItem,
+  InterviewAttemptRead,
+  InterviewPrepCreate,
+  InterviewPrepRead,
+  InterviewPrepSummary,
+  PracticeRequest,
   ResumeAnalyseResponse,
   ResumeDocumentFromProfile,
   ResumeDocumentPatch,
@@ -357,6 +367,46 @@ export function createApiClient(options: ApiClientOptions) {
     },
     downloadResumeDocument(id: number, format: ResumeDownloadFormat): Promise<Blob> {
       return requestBlob(`/resume-documents/${id}/download?format=${format}`);
+    },
+    /** Creates, or replaces, the cover letter or recruiter email stored with the application. */
+    generateApplicationDocument(applicationId: number, kind: ApplicationDocumentKind, useAi = false): Promise<ApplicationDocumentRead> {
+      return request<ApplicationDocumentRead>(`/applications/${applicationId}/documents/${kind}/generate`, jsonBody({ use_ai: useAi }));
+    },
+    listApplicationDocuments(applicationId: number): Promise<ApplicationDocumentRead[]> {
+      return request<ApplicationDocumentRead[]>(`/applications/${applicationId}/documents`);
+    },
+    /** Edits are flagged, not blocked: the response lists facts that are not in the CV. */
+    updateApplicationDocument(id: number, payload: ApplicationDocumentPatch): Promise<ApplicationDocumentUpdated> {
+      return request<ApplicationDocumentUpdated>(`/application-documents/${id}`, jsonBody(payload, "PATCH"));
+    },
+    deleteApplicationDocument(id: number): Promise<void> {
+      return request<void>(`/application-documents/${id}`, { method: "DELETE" });
+    },
+    /** Cover letters only. */
+    downloadApplicationDocument(id: number, format: ResumeDownloadFormat): Promise<Blob> {
+      return requestBlob(`/application-documents/${id}/download?format=${format}`);
+    },
+    /** Pass job_id or target_role. Returns the existing prep when one already exists for the same target. */
+    createInterviewPrep(payload: InterviewPrepCreate): Promise<InterviewPrepRead> {
+      return request<InterviewPrepRead>("/interview-preps", jsonBody(payload));
+    },
+    listInterviewPreps(): Promise<InterviewPrepSummary[]> {
+      return request<InterviewPrepSummary[]>("/interview-preps");
+    },
+    getInterviewPrep(id: number): Promise<InterviewPrepRead> {
+      return request<InterviewPrepRead>(`/interview-preps/${id}`);
+    },
+    updateInterviewChecklist(id: number, items: ChecklistUpdateItem[]): Promise<InterviewPrepRead> {
+      return request<InterviewPrepRead>(`/interview-preps/${id}/checklist`, jsonBody({ items }, "PATCH"));
+    },
+    practiceInterviewAnswer(id: number, payload: PracticeRequest): Promise<InterviewAttemptRead> {
+      return request<InterviewAttemptRead>(`/interview-preps/${id}/practice`, jsonBody({ use_ai: false, ...payload }));
+    },
+    listInterviewAttempts(id: number): Promise<InterviewAttemptRead[]> {
+      return request<InterviewAttemptRead[]>(`/interview-preps/${id}/attempts`);
+    },
+    deleteInterviewPrep(id: number): Promise<void> {
+      return request<void>(`/interview-preps/${id}`, { method: "DELETE" });
     },
   };
 }

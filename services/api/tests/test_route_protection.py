@@ -73,3 +73,22 @@ def test_telemetry_ignores_payload_user_id(raw_client, make_user, auth_headers, 
     assert events[-1].ecs["frontend.user_id"] == stable_hash(user.id)
     assert "spoofed-user-id" not in str(events[-1].ecs)
     assert user.id not in str(events[-1].ecs)
+SEEKER_ROUTES = [
+    ("POST", "/applications/1/documents/cover_letter/generate"),
+    ("GET", "/applications/1/documents"),
+    ("PATCH", "/application-documents/1"),
+    ("DELETE", "/application-documents/1"),
+    ("GET", "/application-documents/1/download?format=pdf"),
+    ("POST", "/interview-preps"),
+    ("GET", "/interview-preps"),
+    ("GET", "/interview-preps/1"),
+    ("PATCH", "/interview-preps/1/checklist"),
+    ("POST", "/interview-preps/1/practice"),
+    ("GET", "/interview-preps/1/attempts"),
+    ("DELETE", "/interview-preps/1"),
+]
+@pytest.mark.parametrize(("method", "path"), SEEKER_ROUTES)
+def test_seeker_routes_require_authentication_and_the_job_seeker_role(raw_client, make_user, auth_headers, method, path):
+    assert raw_client.request(method, path).status_code == 401
+    assert raw_client.request(method, path, headers=auth_headers(make_user("recruiter"))).status_code == 403
+    assert raw_client.request(method, path, headers=auth_headers(make_user("admin"))).status_code == 403

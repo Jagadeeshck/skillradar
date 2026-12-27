@@ -191,3 +191,47 @@ def render_pdf(content: dict[str, Any], variant: str = "en-GB") -> bytes:
             else:
                 write("\u2022 " + str(payload), indent=2, gap=1)
     return bytes(pdf.output())
+def _letter_paragraphs(body: str) -> list[str]:
+    return [p.strip() for p in re.split(r"\n\s*\n", body) if p.strip()]
+def render_letter_docx(body: str, name: str = "", variant: str = "en-GB") -> bytes:
+    """Cover letter as plain A4 paragraphs: no tables, images, headers or footers."""
+    document = Document()
+    section = document.sections[0]
+    section.page_width, section.page_height = Cm(21.0), Cm(29.7)
+    section.left_margin = section.right_margin = section.top_margin = section.bottom_margin = Cm(2.5)
+    normal = document.styles["Normal"]
+    _plain_fonts(normal)
+    normal.font.size = Pt(11)
+    normal.paragraph_format.space_after = Pt(10)
+    props = document.core_properties
+    props.title = f"{name} - cover letter" if name else "Cover letter"
+    props.author = name
+    props.last_modified_by = ""
+    props.comments = ""
+    props.language = variant
+    for paragraph in _letter_paragraphs(body):
+        lines = paragraph.split("\n")
+        target = document.add_paragraph(lines[0])
+        for line in lines[1:]:
+            target.add_run().add_break()
+            target.add_run(line)
+        target.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    buffer = io.BytesIO()
+    document.save(buffer)
+    return buffer.getvalue()
+def render_letter_pdf(body: str, name: str = "", variant: str = "en-GB") -> bytes:
+    pdf = FPDF(orientation="P", unit="mm", format="A4")
+    pdf.set_margins(25, 25, 25)
+    pdf.set_auto_page_break(True, margin=25)
+    pdf.add_font("LiberationSans", "", str(FONT_DIR / "LiberationSans-Regular.ttf"))
+    pdf.add_font("LiberationSans", "B", str(FONT_DIR / "LiberationSans-Bold.ttf"))
+    pdf.set_title(f"{name} - cover letter" if name else "Cover letter")
+    pdf.set_author(name)
+    pdf.set_creator("SkillRadar")
+    pdf.set_lang(variant)
+    pdf.add_page()
+    pdf.set_font("LiberationSans", "", 11)
+    for paragraph in _letter_paragraphs(body):
+        pdf.multi_cell(0, 5.5, paragraph, new_x="LMARGIN", new_y="NEXT")
+        pdf.ln(4)
+    return bytes(pdf.output())

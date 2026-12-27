@@ -1,8 +1,11 @@
 from app.models.entities import (
+    ApplicationDocument,
     ApplicationEvent,
     Company,
     CompanyBoard,
     IngestionRun,
+    InterviewAttempt,
+    InterviewPrep,
     Job,
     JobAlert,
     JobApplication,
@@ -23,10 +26,13 @@ from app.models.entities import (
 )
 
 __all__ = [
+    "ApplicationDocument",
     "ApplicationEvent",
     "Company",
     "CompanyBoard",
     "IngestionRun",
+    "InterviewAttempt",
+    "InterviewPrep",
     "Job",
     "JobAlert",
     "JobApplication",

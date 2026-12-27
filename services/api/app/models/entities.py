@@ -354,3 +354,45 @@ class SavedSearch(TimestampMixin, Base):
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), nullable=False, index=True)
     name: Mapped[str] = mapped_column(String(120), nullable=False)
     request: Mapped[dict] = mapped_column(JSONB, nullable=False)
+
+
+class ApplicationDocument(TimestampMixin, Base):
+    """A cover letter or recruiter email stored with one tracked application."""
+    __tablename__ = "application_documents"
+    __table_args__ = (UniqueConstraint("application_id", "kind", name="uq_application_documents_application_kind"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    application_id: Mapped[int] = mapped_column(ForeignKey("job_applications.id", ondelete="CASCADE"), nullable=False, index=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), nullable=False, index=True)
+    kind: Mapped[str] = mapped_column(String(20), nullable=False)
+    subject: Mapped[str] = mapped_column(String(300), nullable=False, default="")
+    body: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    mode: Mapped[str] = mapped_column(String(10), nullable=False, default="rules")
+    guardrail: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+
+
+class InterviewPrep(TimestampMixin, Base):
+    """Interview preparation for a saved job (linked to its application) or for a target role."""
+    __tablename__ = "interview_preps"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), nullable=False, index=True)
+    job_id: Mapped[int | None] = mapped_column(ForeignKey("jobs.id", ondelete="SET NULL"), index=True)
+    application_id: Mapped[int | None] = mapped_column(ForeignKey("job_applications.id", ondelete="SET NULL"), index=True)
+    target_role: Mapped[str | None] = mapped_column(String(100))
+    title: Mapped[str] = mapped_column(String(255), nullable=False)
+    content: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+
+
+class InterviewAttempt(Base):
+    __tablename__ = "interview_attempts"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    prep_id: Mapped[int] = mapped_column(ForeignKey("interview_preps.id", ondelete="CASCADE"), nullable=False, index=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), nullable=False, index=True)
+    question_key: Mapped[str] = mapped_column(String(60), nullable=False)
+    answer: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    score: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    feedback: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+    mode: Mapped[str] = mapped_column(String(10), nullable=False, default="rules")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

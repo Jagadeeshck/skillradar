@@ -38,3 +38,19 @@ def test_unowned_legacy_profile_is_inaccessible(raw_client, make_user, auth_head
     user = make_user("job_seeker")
     response = raw_client.post("/recommendations/jobs", json={"resume_profile_id": legacy.id}, headers=auth_headers(user))
     assert response.status_code == 404
+def test_user_cannot_reach_another_users_letters_or_interview_prep(raw_client, make_user, auth_headers, db_session):
+    from doc_helpers import make_document
+    from seeker_helpers import make_job, make_resume
+    owner, other = make_user("job_seeker"), make_user("job_seeker")
+    for user in (owner, other):
+        make_resume(db_session, user)
+        make_document(db_session, user)
+    job = make_job(db_session)
+    owner_headers, headers = auth_headers(owner), auth_headers(other)
+    app_id = raw_client.post("/applications", json={"job_id": job.id}, headers=owner_headers).json()["id"]
+    doc_id = raw_client.post(f"/applications/{app_id}/documents/cover_letter/generate", headers=owner_headers).json()["id"]
+    prep_id = raw_client.post("/interview-preps", json={"job_id": job.id}, headers=owner_headers).json()["id"]
+    assert raw_client.get(f"/applications/{app_id}/documents", headers=headers).status_code == 404
+    assert raw_client.get(f"/application-documents/{doc_id}/download?format=pdf", headers=headers).status_code == 404
+    assert raw_client.get(f"/interview-preps/{prep_id}", headers=headers).status_code == 404
+    assert raw_client.get(f"/interview-preps/{prep_id}/attempts", headers=headers).status_code == 404

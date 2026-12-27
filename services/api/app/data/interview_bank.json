@@ -1,0 +1,2774 @@
+{
+ "version": 1,
+ "technical": [
+  {
+   "key": "python-1",
+   "skill": "Python",
+   "question": "Explain how the Global Interpreter Lock affects threads in CPython and how you would work around it.",
+   "expected_points": [
+    [
+     "gil",
+     "global interpreter"
+    ],
+    [
+     "thread"
+    ],
+    [
+     "multiprocessing",
+     "process"
+    ],
+    [
+     "asyncio",
+     "async",
+     "i/o"
+    ]
+   ]
+  },
+  {
+   "key": "python-2",
+   "skill": "Python",
+   "question": "What is the difference between a list, a tuple, a set and a dict, and when would you choose each?",
+   "expected_points": [
+    [
+     "mutable",
+     "immutable"
+    ],
+    [
+     "tuple"
+    ],
+    [
+     "set",
+     "unique",
+     "duplicate"
+    ],
+    [
+     "dict",
+     "key",
+     "hash"
+    ]
+   ]
+  },
+  {
+   "key": "python-3",
+   "skill": "Python",
+   "question": "How do generators work and why would you use one instead of building a list?",
+   "expected_points": [
+    [
+     "yield"
+    ],
+    [
+     "lazy",
+     "on demand"
+    ],
+    [
+     "memory"
+    ],
+    [
+     "iterator",
+     "iterate"
+    ]
+   ]
+  },
+  {
+   "key": "typescript-1",
+   "skill": "TypeScript",
+   "question": "What does TypeScript add to JavaScript, and what does it not check at runtime?",
+   "expected_points": [
+    [
+     "static type",
+     "type check"
+    ],
+    [
+     "compile",
+     "transpil"
+    ],
+    [
+     "erase",
+     "runtime"
+    ],
+    [
+     "interface",
+     "generic"
+    ]
+   ]
+  },
+  {
+   "key": "typescript-2",
+   "skill": "TypeScript",
+   "question": "Explain the difference between an interface and a type alias, and when you would use a union type.",
+   "expected_points": [
+    [
+     "interface"
+    ],
+    [
+     "type alias",
+     "type "
+    ],
+    [
+     "union"
+    ],
+    [
+     "extend",
+     "intersection",
+     "merge"
+    ]
+   ]
+  },
+  {
+   "key": "typescript-3",
+   "skill": "TypeScript",
+   "question": "How do you stop 'any' spreading through a codebase?",
+   "expected_points": [
+    [
+     "unknown"
+    ],
+    [
+     "strict"
+    ],
+    [
+     "narrow",
+     "type guard"
+    ],
+    [
+     "lint",
+     "eslint"
+    ]
+   ]
+  },
+  {
+   "key": "javascript-1",
+   "skill": "JavaScript",
+   "question": "Explain the event loop and the difference between microtasks and macrotasks.",
+   "expected_points": [
+    [
+     "event loop",
+     "call stack"
+    ],
+    [
+     "promise",
+     "microtask"
+    ],
+    [
+     "settimeout",
+     "macrotask",
+     "task queue"
+    ],
+    [
+     "single-thread",
+     "single thread",
+     "non-blocking",
+     "non blocking"
+    ]
+   ]
+  },
+  {
+   "key": "javascript-2",
+   "skill": "JavaScript",
+   "question": "What is a closure and where have you seen one cause a bug?",
+   "expected_points": [
+    [
+     "closure",
+     "lexical"
+    ],
+    [
+     "scope"
+    ],
+    [
+     "loop",
+     "var"
+    ],
+    [
+     "memory",
+     "leak",
+     "reference"
+    ]
+   ]
+  },
+  {
+   "key": "javascript-3",
+   "skill": "JavaScript",
+   "question": "How do promises and async/await differ, and how do you handle errors in each?",
+   "expected_points": [
+    [
+     "promise"
+    ],
+    [
+     "await",
+     "async"
+    ],
+    [
+     "try",
+     "catch"
+    ],
+    [
+     "all",
+     "allsettled",
+     "parallel"
+    ]
+   ]
+  },
+  {
+   "key": "go-1",
+   "skill": "Go",
+   "question": "How do goroutines and channels work, and how do you avoid leaking goroutines?",
+   "expected_points": [
+    [
+     "goroutine"
+    ],
+    [
+     "channel"
+    ],
+    [
+     "context",
+     "cancel"
+    ],
+    [
+     "waitgroup",
+     "sync"
+    ]
+   ]
+  },
+  {
+   "key": "go-2",
+   "skill": "Go",
+   "question": "How does error handling in Go differ from exceptions, and how do you wrap errors?",
+   "expected_points": [
+    [
+     "error"
+    ],
+    [
+     "return",
+     "explicit"
+    ],
+    [
+     "wrap",
+     "%w",
+     "errors.is"
+    ],
+    [
+     "panic"
+    ]
+   ]
+  },
+  {
+   "key": "go-3",
+   "skill": "Go",
+   "question": "When would you use an interface in Go and what does implicit implementation give you?",
+   "expected_points": [
+    [
+     "interface"
+    ],
+    [
+     "implicit"
+    ],
+    [
+     "small",
+     "decouple",
+     "mock"
+    ],
+    [
+     "accept interfaces",
+     "return struct"
+    ]
+   ]
+  },
+  {
+   "key": "java-1",
+   "skill": "Java",
+   "question": "How does garbage collection work in the JVM and how would you diagnose a memory leak?",
+   "expected_points": [
+    [
+     "garbage",
+     "gc"
+    ],
+    [
+     "heap"
+    ],
+    [
+     "generation",
+     "young",
+     "old"
+    ],
+    [
+     "profiler",
+     "heap dump",
+     "jmap",
+     "visualvm"
+    ]
+   ]
+  },
+  {
+   "key": "java-2",
+   "skill": "Java",
+   "question": "Explain the difference between checked and unchecked exceptions and how you decide which to use.",
+   "expected_points": [
+    [
+     "checked"
+    ],
+    [
+     "unchecked",
+     "runtime"
+    ],
+    [
+     "recover",
+     "handle"
+    ],
+    [
+     "api",
+     "contract"
+    ]
+   ]
+  },
+  {
+   "key": "java-3",
+   "skill": "Java",
+   "question": "How do you design thread-safe code in Java?",
+   "expected_points": [
+    [
+     "synchronized",
+     "lock"
+    ],
+    [
+     "immutable"
+    ],
+    [
+     "concurrent",
+     "atomic"
+    ],
+    [
+     "executor",
+     "thread pool"
+    ]
+   ]
+  },
+  {
+   "key": "rust-1",
+   "skill": "Rust",
+   "question": "Explain ownership and borrowing in Rust and the problem they solve.",
+   "expected_points": [
+    [
+     "ownership",
+     "owner"
+    ],
+    [
+     "borrow"
+    ],
+    [
+     "lifetime"
+    ],
+    [
+     "memory safe",
+     "data race",
+     "garbage"
+    ]
+   ]
+  },
+  {
+   "key": "rust-2",
+   "skill": "Rust",
+   "question": "How does Rust handle errors, and when would you use Result instead of panic?",
+   "expected_points": [
+    [
+     "result"
+    ],
+    [
+     "option"
+    ],
+    [
+     "panic"
+    ],
+    [
+     "? operator",
+     "question mark",
+     "propagat"
+    ]
+   ]
+  },
+  {
+   "key": "rust-3",
+   "skill": "Rust",
+   "question": "What are traits and how do they compare to interfaces in other languages?",
+   "expected_points": [
+    [
+     "trait"
+    ],
+    [
+     "generic",
+     "bound"
+    ],
+    [
+     "impl",
+     "implement"
+    ],
+    [
+     "dyn",
+     "dynamic dispatch",
+     "static dispatch",
+     "monomorph"
+    ]
+   ]
+  },
+  {
+   "key": "swift-1",
+   "skill": "Swift",
+   "question": "What are optionals in Swift and how do you unwrap them safely?",
+   "expected_points": [
+    [
+     "optional"
+    ],
+    [
+     "if let",
+     "guard let"
+    ],
+    [
+     "nil"
+    ],
+    [
+     "force unwrap",
+     "crash",
+     "nil-coalescing",
+     "??"
+    ]
+   ]
+  },
+  {
+   "key": "swift-2",
+   "skill": "Swift",
+   "question": "Explain value types and reference types in Swift and when you would choose a struct over a class.",
+   "expected_points": [
+    [
+     "struct",
+     "value type"
+    ],
+    [
+     "class",
+     "reference type"
+    ],
+    [
+     "copy"
+    ],
+    [
+     "identity",
+     "inherit",
+     "mutab"
+    ]
+   ]
+  },
+  {
+   "key": "swift-3",
+   "skill": "Swift",
+   "question": "How does Swift manage memory and what causes a retain cycle?",
+   "expected_points": [
+    [
+     "arc",
+     "reference count"
+    ],
+    [
+     "retain cycle",
+     "cycle"
+    ],
+    [
+     "weak",
+     "unowned"
+    ],
+    [
+     "closure",
+     "capture"
+    ]
+   ]
+  },
+  {
+   "key": "r-1",
+   "skill": "R",
+   "question": "How do you clean and reshape a messy data set in R?",
+   "expected_points": [
+    [
+     "tidyverse",
+     "dplyr",
+     "tidyr"
+    ],
+    [
+     "missing",
+     "na"
+    ],
+    [
+     "pivot",
+     "reshape"
+    ],
+    [
+     "type",
+     "factor",
+     "validate"
+    ]
+   ]
+  },
+  {
+   "key": "r-2",
+   "skill": "R",
+   "question": "Explain how you would check whether a linear regression model is appropriate.",
+   "expected_points": [
+    [
+     "residual"
+    ],
+    [
+     "assumption",
+     "linear",
+     "normal"
+    ],
+    [
+     "r-squared",
+     "r squared",
+     "adjusted"
+    ],
+    [
+     "outlier",
+     "multicollinear"
+    ]
+   ]
+  },
+  {
+   "key": "r-3",
+   "skill": "R",
+   "question": "How do you make an analysis in R reproducible?",
+   "expected_points": [
+    [
+     "rmarkdown",
+     "quarto",
+     "notebook"
+    ],
+    [
+     "renv",
+     "package version",
+     "dependenc"
+    ],
+    [
+     "seed"
+    ],
+    [
+     "git",
+     "version control"
+    ]
+   ]
+  },
+  {
+   "key": "c-1",
+   "skill": "C",
+   "question": "How do you manage memory in C and what bugs does manual management cause?",
+   "expected_points": [
+    [
+     "malloc",
+     "free"
+    ],
+    [
+     "leak"
+    ],
+    [
+     "dangling",
+     "use after free",
+     "double free"
+    ],
+    [
+     "valgrind",
+     "sanitizer",
+     "asan"
+    ]
+   ]
+  },
+  {
+   "key": "c-2",
+   "skill": "C",
+   "question": "Explain pointers and the difference between a pointer and an array.",
+   "expected_points": [
+    [
+     "pointer",
+     "address"
+    ],
+    [
+     "array",
+     "decay"
+    ],
+    [
+     "arithmetic",
+     "dereference"
+    ],
+    [
+     "null",
+     "bounds"
+    ]
+   ]
+  },
+  {
+   "key": "c-3",
+   "skill": "C",
+   "question": "What is undefined behaviour in C and how do you avoid it?",
+   "expected_points": [
+    [
+     "undefined behavio"
+    ],
+    [
+     "overflow",
+     "out of bounds",
+     "uninitial"
+    ],
+    [
+     "sanitizer",
+     "static analysis",
+     "warning"
+    ],
+    [
+     "compiler",
+     "optimi"
+    ]
+   ]
+  },
+  {
+   "key": "cpp-1",
+   "skill": "C++",
+   "question": "What is RAII and how do smart pointers help?",
+   "expected_points": [
+    [
+     "raii",
+     "resource acquisition"
+    ],
+    [
+     "unique_ptr",
+     "unique ptr"
+    ],
+    [
+     "shared_ptr",
+     "shared ptr"
+    ],
+    [
+     "destructor",
+     "scope",
+     "leak"
+    ]
+   ]
+  },
+  {
+   "key": "cpp-2",
+   "skill": "C++",
+   "question": "Explain move semantics and why they matter for performance.",
+   "expected_points": [
+    [
+     "move"
+    ],
+    [
+     "rvalue",
+     "&&"
+    ],
+    [
+     "copy"
+    ],
+    [
+     "std::move",
+     "ownership",
+     "avoid"
+    ]
+   ]
+  },
+  {
+   "key": "cpp-3",
+   "skill": "C++",
+   "question": "How do templates differ from runtime polymorphism and what are the trade-offs?",
+   "expected_points": [
+    [
+     "template"
+    ],
+    [
+     "virtual",
+     "runtime polymorph",
+     "vtable"
+    ],
+    [
+     "compile",
+     "code bloat",
+     "instantiat"
+    ],
+    [
+     "inline",
+     "performance",
+     "overhead"
+    ]
+   ]
+  },
+  {
+   "key": "csharp-1",
+   "skill": "C#",
+   "question": "How do async and await work in C# and what is a common pitfall?",
+   "expected_points": [
+    [
+     "async",
+     "await"
+    ],
+    [
+     "task"
+    ],
+    [
+     "deadlock",
+     "configureawait",
+     ".result"
+    ],
+    [
+     "thread",
+     "synchronization context"
+    ]
+   ]
+  },
+  {
+   "key": "csharp-2",
+   "skill": "C#",
+   "question": "Explain the difference between value types and reference types in .NET.",
+   "expected_points": [
+    [
+     "struct",
+     "value type"
+    ],
+    [
+     "class",
+     "reference type"
+    ],
+    [
+     "heap",
+     "stack"
+    ],
+    [
+     "boxing",
+     "copy"
+    ]
+   ]
+  },
+  {
+   "key": "csharp-3",
+   "skill": "C#",
+   "question": "What is dependency injection in .NET and why use it?",
+   "expected_points": [
+    [
+     "dependency injection",
+     "inject"
+    ],
+    [
+     "interface"
+    ],
+    [
+     "lifetime",
+     "scoped",
+     "singleton",
+     "transient"
+    ],
+    [
+     "test",
+     "mock",
+     "decouple"
+    ]
+   ]
+  },
+  {
+   "key": "sql-1",
+   "skill": "SQL",
+   "question": "Explain the difference between INNER, LEFT and FULL joins with an example of each.",
+   "expected_points": [
+    [
+     "inner"
+    ],
+    [
+     "left"
+    ],
+    [
+     "full",
+     "outer"
+    ],
+    [
+     "null",
+     "unmatched"
+    ]
+   ]
+  },
+  {
+   "key": "sql-2",
+   "skill": "SQL",
+   "question": "How do indexes speed up queries and when can they hurt?",
+   "expected_points": [
+    [
+     "index"
+    ],
+    [
+     "b-tree",
+     "btree",
+     "scan"
+    ],
+    [
+     "write",
+     "insert",
+     "overhead"
+    ],
+    [
+     "explain",
+     "selectiv",
+     "plan"
+    ]
+   ]
+  },
+  {
+   "key": "sql-3",
+   "skill": "SQL",
+   "question": "What are window functions and when would you use one instead of GROUP BY?",
+   "expected_points": [
+    [
+     "window",
+     "over"
+    ],
+    [
+     "partition"
+    ],
+    [
+     "row_number",
+     "rank",
+     "lag",
+     "running"
+    ],
+    [
+     "group by",
+     "aggregate"
+    ]
+   ]
+  },
+  {
+   "key": "postgresql-1",
+   "skill": "PostgreSQL",
+   "question": "How does MVCC work in PostgreSQL and why does vacuum matter?",
+   "expected_points": [
+    [
+     "mvcc",
+     "multiversion",
+     "multi-version"
+    ],
+    [
+     "vacuum"
+    ],
+    [
+     "dead tuple",
+     "bloat"
+    ],
+    [
+     "snapshot",
+     "transaction"
+    ]
+   ]
+  },
+  {
+   "key": "postgresql-2",
+   "skill": "PostgreSQL",
+   "question": "How would you investigate a slow query in PostgreSQL?",
+   "expected_points": [
+    [
+     "explain"
+    ],
+    [
+     "analyze",
+     "analyse"
+    ],
+    [
+     "index"
+    ],
+    [
+     "pg_stat",
+     "statistics",
+     "seq scan",
+     "sequential"
+    ]
+   ]
+  },
+  {
+   "key": "postgresql-3",
+   "skill": "PostgreSQL",
+   "question": "When would you use JSONB, and what are the trade-offs against normalised columns?",
+   "expected_points": [
+    [
+     "jsonb"
+    ],
+    [
+     "gin",
+     "index"
+    ],
+    [
+     "schema",
+     "flexib"
+    ],
+    [
+     "constraint",
+     "join",
+     "normali"
+    ]
+   ]
+  },
+  {
+   "key": "elasticsearch-1",
+   "skill": "Elasticsearch",
+   "question": "Explain how an inverted index works and how analysers affect search results.",
+   "expected_points": [
+    [
+     "inverted index"
+    ],
+    [
+     "analy"
+    ],
+    [
+     "token"
+    ],
+    [
+     "relevan",
+     "bm25",
+     "score"
+    ]
+   ]
+  },
+  {
+   "key": "elasticsearch-2",
+   "skill": "Elasticsearch",
+   "question": "How do you size shards and replicas for an index?",
+   "expected_points": [
+    [
+     "shard"
+    ],
+    [
+     "replica"
+    ],
+    [
+     "size",
+     "gb"
+    ],
+    [
+     "oversharding",
+     "overshard",
+     "heap",
+     "node"
+    ]
+   ]
+  },
+  {
+   "key": "elasticsearch-3",
+   "skill": "Elasticsearch",
+   "question": "What is the difference between a match query and a term query?",
+   "expected_points": [
+    [
+     "match"
+    ],
+    [
+     "term"
+    ],
+    [
+     "analy",
+     "keyword"
+    ],
+    [
+     "text",
+     "exact"
+    ]
+   ]
+  },
+  {
+   "key": "opensearch-1",
+   "skill": "OpenSearch",
+   "question": "How does OpenSearch differ from Elasticsearch and why might a team choose it?",
+   "expected_points": [
+    [
+     "fork",
+     "apache",
+     "licen"
+    ],
+    [
+     "aws",
+     "amazon",
+     "managed"
+    ],
+    [
+     "compat"
+    ],
+    [
+     "plugin",
+     "security",
+     "dashboards"
+    ]
+   ]
+  },
+  {
+   "key": "opensearch-2",
+   "skill": "OpenSearch",
+   "question": "How would you implement k-NN or vector search in OpenSearch?",
+   "expected_points": [
+    [
+     "knn",
+     "k-nn",
+     "vector"
+    ],
+    [
+     "embedding"
+    ],
+    [
+     "hnsw",
+     "approximate",
+     "index"
+    ],
+    [
+     "hybrid",
+     "filter",
+     "recall"
+    ]
+   ]
+  },
+  {
+   "key": "opensearch-3",
+   "skill": "OpenSearch",
+   "question": "How do you monitor and tune cluster health in OpenSearch?",
+   "expected_points": [
+    [
+     "cluster health",
+     "green",
+     "yellow",
+     "red"
+    ],
+    [
+     "shard"
+    ],
+    [
+     "heap",
+     "jvm",
+     "memory"
+    ],
+    [
+     "alert",
+     "metric",
+     "monitor"
+    ]
+   ]
+  },
+  {
+   "key": "kubernetes-1",
+   "skill": "Kubernetes",
+   "question": "Explain what happens when you run kubectl apply on a Deployment.",
+   "expected_points": [
+    [
+     "api server",
+     "apiserver"
+    ],
+    [
+     "etcd",
+     "desired state"
+    ],
+    [
+     "controller",
+     "replicaset"
+    ],
+    [
+     "scheduler",
+     "kubelet",
+     "pod"
+    ]
+   ]
+  },
+  {
+   "key": "kubernetes-2",
+   "skill": "Kubernetes",
+   "question": "How do liveness, readiness and startup probes differ?",
+   "expected_points": [
+    [
+     "liveness"
+    ],
+    [
+     "readiness"
+    ],
+    [
+     "startup"
+    ],
+    [
+     "restart",
+     "traffic",
+     "service"
+    ]
+   ]
+  },
+  {
+   "key": "kubernetes-3",
+   "skill": "Kubernetes",
+   "question": "How would you debug a pod stuck in CrashLoopBackOff?",
+   "expected_points": [
+    [
+     "logs",
+     "describe"
+    ],
+    [
+     "previous",
+     "exit code",
+     "event"
+    ],
+    [
+     "resource",
+     "limit",
+     "oom"
+    ],
+    [
+     "config",
+     "image",
+     "probe"
+    ]
+   ]
+  },
+  {
+   "key": "docker-1",
+   "skill": "Docker",
+   "question": "What is the difference between an image and a container, and how do layers work?",
+   "expected_points": [
+    [
+     "image"
+    ],
+    [
+     "container"
+    ],
+    [
+     "layer"
+    ],
+    [
+     "cache",
+     "union",
+     "copy-on-write",
+     "copy on write"
+    ]
+   ]
+  },
+  {
+   "key": "docker-2",
+   "skill": "Docker",
+   "question": "How do you make a Docker image smaller and more secure?",
+   "expected_points": [
+    [
+     "multi-stage",
+     "multi stage"
+    ],
+    [
+     "slim",
+     "alpine",
+     "distroless",
+     "base image"
+    ],
+    [
+     "non-root",
+     "non root",
+     "user"
+    ],
+    [
+     "scan",
+     "vulnerab",
+     "dockerignore"
+    ]
+   ]
+  },
+  {
+   "key": "docker-3",
+   "skill": "Docker",
+   "question": "How do containers get persistent data and talk to each other?",
+   "expected_points": [
+    [
+     "volume",
+     "bind mount"
+    ],
+    [
+     "network",
+     "bridge"
+    ],
+    [
+     "compose",
+     "service name",
+     "dns"
+    ],
+    [
+     "port",
+     "expose",
+     "publish"
+    ]
+   ]
+  },
+  {
+   "key": "terraform-1",
+   "skill": "Terraform",
+   "question": "What is Terraform state, and how do you manage it safely in a team?",
+   "expected_points": [
+    [
+     "state"
+    ],
+    [
+     "remote",
+     "backend",
+     "s3"
+    ],
+    [
+     "lock"
+    ],
+    [
+     "secret",
+     "sensitive",
+     "encrypt"
+    ]
+   ]
+  },
+  {
+   "key": "terraform-2",
+   "skill": "Terraform",
+   "question": "How do you structure Terraform for several environments?",
+   "expected_points": [
+    [
+     "module"
+    ],
+    [
+     "workspace",
+     "directory",
+     "tfvars",
+     "environment"
+    ],
+    [
+     "variable"
+    ],
+    [
+     "pipeline",
+     "ci",
+     "plan"
+    ]
+   ]
+  },
+  {
+   "key": "terraform-3",
+   "skill": "Terraform",
+   "question": "What happens if someone changes a resource outside Terraform and how do you deal with it?",
+   "expected_points": [
+    [
+     "drift"
+    ],
+    [
+     "plan"
+    ],
+    [
+     "import",
+     "refresh"
+    ],
+    [
+     "policy",
+     "access",
+     "audit",
+     "ci"
+    ]
+   ]
+  },
+  {
+   "key": "aws-1",
+   "skill": "AWS",
+   "question": "How do IAM roles, policies and users differ, and what does least privilege look like?",
+   "expected_points": [
+    [
+     "role"
+    ],
+    [
+     "policy"
+    ],
+    [
+     "least privilege"
+    ],
+    [
+     "temporary",
+     "sts",
+     "assume",
+     "mfa"
+    ]
+   ]
+  },
+  {
+   "key": "aws-2",
+   "skill": "AWS",
+   "question": "How would you design a highly available web application on AWS?",
+   "expected_points": [
+    [
+     "multi-az",
+     "multiple availability",
+     "availability zone"
+    ],
+    [
+     "load balancer",
+     "alb",
+     "elb"
+    ],
+    [
+     "auto scaling",
+     "autoscal"
+    ],
+    [
+     "rds",
+     "database",
+     "replica",
+     "failover"
+    ]
+   ]
+  },
+  {
+   "key": "aws-3",
+   "skill": "AWS",
+   "question": "How do you control and reduce AWS costs?",
+   "expected_points": [
+    [
+     "tag",
+     "cost explorer",
+     "budget"
+    ],
+    [
+     "right-siz",
+     "rightsiz",
+     "instance size"
+    ],
+    [
+     "reserved",
+     "savings plan",
+     "spot"
+    ],
+    [
+     "idle",
+     "unused",
+     "lifecycle",
+     "delete"
+    ]
+   ]
+  },
+  {
+   "key": "azure-1",
+   "skill": "Azure",
+   "question": "How do Azure resource groups, subscriptions and management groups fit together?",
+   "expected_points": [
+    [
+     "resource group"
+    ],
+    [
+     "subscription"
+    ],
+    [
+     "management group"
+    ],
+    [
+     "policy",
+     "rbac",
+     "governance",
+     "billing"
+    ]
+   ]
+  },
+  {
+   "key": "azure-2",
+   "skill": "Azure",
+   "question": "How does Azure RBAC work and what is a managed identity?",
+   "expected_points": [
+    [
+     "rbac",
+     "role assignment",
+     "role-based"
+    ],
+    [
+     "scope"
+    ],
+    [
+     "managed identity"
+    ],
+    [
+     "secret",
+     "key vault",
+     "credential",
+     "least privilege"
+    ]
+   ]
+  },
+  {
+   "key": "azure-3",
+   "skill": "Azure",
+   "question": "How would you deploy and monitor an application on Azure?",
+   "expected_points": [
+    [
+     "app service",
+     "aks",
+     "container",
+     "function"
+    ],
+    [
+     "pipeline",
+     "devops",
+     "github actions",
+     "bicep",
+     "arm"
+    ],
+    [
+     "monitor",
+     "application insights",
+     "log analytics"
+    ],
+    [
+     "alert",
+     "slot",
+     "rollback"
+    ]
+   ]
+  },
+  {
+   "key": "gcp-1",
+   "skill": "GCP",
+   "question": "How do projects, IAM and service accounts work in Google Cloud?",
+   "expected_points": [
+    [
+     "project"
+    ],
+    [
+     "iam",
+     "role"
+    ],
+    [
+     "service account"
+    ],
+    [
+     "least privilege",
+     "key",
+     "workload identity"
+    ]
+   ]
+  },
+  {
+   "key": "gcp-2",
+   "skill": "GCP",
+   "question": "When would you choose BigQuery over Cloud SQL?",
+   "expected_points": [
+    [
+     "bigquery",
+     "analytic",
+     "olap"
+    ],
+    [
+     "cloud sql",
+     "transaction",
+     "oltp"
+    ],
+    [
+     "serverless",
+     "scale",
+     "columnar"
+    ],
+    [
+     "cost",
+     "slot",
+     "partition",
+     "query"
+    ]
+   ]
+  },
+  {
+   "key": "gcp-3",
+   "skill": "GCP",
+   "question": "How would you run a containerised service on Google Cloud?",
+   "expected_points": [
+    [
+     "cloud run",
+     "gke",
+     "kubernetes"
+    ],
+    [
+     "artifact registry",
+     "image",
+     "container"
+    ],
+    [
+     "autoscal",
+     "scale"
+    ],
+    [
+     "load balanc",
+     "revision",
+     "traffic",
+     "monitor"
+    ]
+   ]
+  },
+  {
+   "key": "kafka-1",
+   "skill": "Kafka",
+   "question": "Explain topics, partitions and consumer groups in Kafka.",
+   "expected_points": [
+    [
+     "topic"
+    ],
+    [
+     "partition"
+    ],
+    [
+     "consumer group"
+    ],
+    [
+     "offset",
+     "order",
+     "parallel"
+    ]
+   ]
+  },
+  {
+   "key": "kafka-2",
+   "skill": "Kafka",
+   "question": "How do you get at-least-once or exactly-once processing with Kafka?",
+   "expected_points": [
+    [
+     "at-least-once",
+     "at least once",
+     "commit",
+     "offset"
+    ],
+    [
+     "exactly-once",
+     "exactly once",
+     "transaction"
+    ],
+    [
+     "idempot"
+    ],
+    [
+     "duplicate",
+     "retry",
+     "dead letter"
+    ]
+   ]
+  },
+  {
+   "key": "kafka-3",
+   "skill": "Kafka",
+   "question": "A consumer group is lagging badly. How do you investigate?",
+   "expected_points": [
+    [
+     "lag"
+    ],
+    [
+     "partition",
+     "rebalance"
+    ],
+    [
+     "throughput",
+     "processing time",
+     "slow"
+    ],
+    [
+     "scale",
+     "consumer",
+     "batch",
+     "poll"
+    ]
+   ]
+  },
+  {
+   "key": "spark-1",
+   "skill": "Spark",
+   "question": "What causes a shuffle in Spark and how do you reduce its cost?",
+   "expected_points": [
+    [
+     "shuffle"
+    ],
+    [
+     "join",
+     "groupby",
+     "group by",
+     "repartition"
+    ],
+    [
+     "broadcast"
+    ],
+    [
+     "partition",
+     "skew"
+    ]
+   ]
+  },
+  {
+   "key": "spark-2",
+   "skill": "Spark",
+   "question": "Explain the difference between transformations and actions and why Spark is lazy.",
+   "expected_points": [
+    [
+     "transformation"
+    ],
+    [
+     "action"
+    ],
+    [
+     "lazy"
+    ],
+    [
+     "dag",
+     "lineage",
+     "optimi"
+    ]
+   ]
+  },
+  {
+   "key": "spark-3",
+   "skill": "Spark",
+   "question": "How do you fix data skew in a Spark job?",
+   "expected_points": [
+    [
+     "skew"
+    ],
+    [
+     "salt",
+     "key"
+    ],
+    [
+     "broadcast",
+     "repartition",
+     "aqe",
+     "adaptive"
+    ],
+    [
+     "partition",
+     "stage",
+     "spark ui"
+    ]
+   ]
+  },
+  {
+   "key": "databricks-1",
+   "skill": "Databricks",
+   "question": "What is Delta Lake and what does it add to a data lake?",
+   "expected_points": [
+    [
+     "delta"
+    ],
+    [
+     "acid",
+     "transaction"
+    ],
+    [
+     "time travel",
+     "version"
+    ],
+    [
+     "schema",
+     "merge",
+     "upsert"
+    ]
+   ]
+  },
+  {
+   "key": "databricks-2",
+   "skill": "Databricks",
+   "question": "How do you control cost on Databricks clusters?",
+   "expected_points": [
+    [
+     "autoscal",
+     "auto-terminat",
+     "terminat"
+    ],
+    [
+     "job cluster",
+     "all-purpose",
+     "serverless"
+    ],
+    [
+     "spot",
+     "instance"
+    ],
+    [
+     "tag",
+     "monitor",
+     "policy"
+    ]
+   ]
+  },
+  {
+   "key": "databricks-3",
+   "skill": "Databricks",
+   "question": "Explain the medallion architecture.",
+   "expected_points": [
+    [
+     "bronze"
+    ],
+    [
+     "silver"
+    ],
+    [
+     "gold"
+    ],
+    [
+     "quality",
+     "refine",
+     "clean"
+    ]
+   ]
+  },
+  {
+   "key": "dbt-1",
+   "skill": "dbt",
+   "question": "How do dbt models, sources and refs fit together?",
+   "expected_points": [
+    [
+     "model"
+    ],
+    [
+     "source"
+    ],
+    [
+     "ref"
+    ],
+    [
+     "dag",
+     "dependenc",
+     "lineage"
+    ]
+   ]
+  },
+  {
+   "key": "dbt-2",
+   "skill": "dbt",
+   "question": "What materialisations does dbt offer and how do you choose between them?",
+   "expected_points": [
+    [
+     "view"
+    ],
+    [
+     "table"
+    ],
+    [
+     "incremental"
+    ],
+    [
+     "ephemeral",
+     "cost",
+     "build time",
+     "snapshot"
+    ]
+   ]
+  },
+  {
+   "key": "dbt-3",
+   "skill": "dbt",
+   "question": "How do you test data quality in a dbt project?",
+   "expected_points": [
+    [
+     "test"
+    ],
+    [
+     "unique",
+     "not_null",
+     "not null"
+    ],
+    [
+     "relationship",
+     "accepted"
+    ],
+    [
+     "ci",
+     "freshness",
+     "documentation",
+     "docs"
+    ]
+   ]
+  },
+  {
+   "key": "airflow-1",
+   "skill": "Airflow",
+   "question": "Explain what a DAG is in Airflow and how scheduling and backfills work.",
+   "expected_points": [
+    [
+     "dag"
+    ],
+    [
+     "schedule"
+    ],
+    [
+     "backfill",
+     "catchup"
+    ],
+    [
+     "task",
+     "dependenc"
+    ]
+   ]
+  },
+  {
+   "key": "airflow-2",
+   "skill": "Airflow",
+   "question": "How do you make Airflow tasks idempotent and handle failures?",
+   "expected_points": [
+    [
+     "idempot"
+    ],
+    [
+     "retry"
+    ],
+    [
+     "alert",
+     "callback",
+     "sla"
+    ],
+    [
+     "partition",
+     "overwrite",
+     "execution date",
+     "logical date"
+    ]
+   ]
+  },
+  {
+   "key": "airflow-3",
+   "skill": "Airflow",
+   "question": "What are sensors and XComs, and when should you avoid them?",
+   "expected_points": [
+    [
+     "sensor"
+    ],
+    [
+     "xcom"
+    ],
+    [
+     "small",
+     "size",
+     "metadata"
+    ],
+    [
+     "reschedule",
+     "storage",
+     "worker slot",
+     "deferrable"
+    ]
+   ]
+  },
+  {
+   "key": "react-1",
+   "skill": "React",
+   "question": "Explain how React decides when to re-render a component.",
+   "expected_points": [
+    [
+     "state",
+     "props"
+    ],
+    [
+     "re-render",
+     "rerender",
+     "render"
+    ],
+    [
+     "virtual dom",
+     "reconcil",
+     "diff"
+    ],
+    [
+     "memo",
+     "key"
+    ]
+   ]
+  },
+  {
+   "key": "react-2",
+   "skill": "React",
+   "question": "When would you use useEffect, and what are the common mistakes?",
+   "expected_points": [
+    [
+     "useeffect",
+     "effect"
+    ],
+    [
+     "dependenc"
+    ],
+    [
+     "cleanup",
+     "unsubscribe"
+    ],
+    [
+     "infinite loop",
+     "stale",
+     "fetch"
+    ]
+   ]
+  },
+  {
+   "key": "react-3",
+   "skill": "React",
+   "question": "How do you manage state in a large React application?",
+   "expected_points": [
+    [
+     "context",
+     "redux",
+     "zustand",
+     "store"
+    ],
+    [
+     "local state",
+     "usestate",
+     "lift"
+    ],
+    [
+     "server state",
+     "react query",
+     "cache",
+     "swr"
+    ],
+    [
+     "performance",
+     "re-render",
+     "colocate"
+    ]
+   ]
+  },
+  {
+   "key": "fastapi-1",
+   "skill": "FastAPI",
+   "question": "How does FastAPI use type hints and Pydantic to validate requests?",
+   "expected_points": [
+    [
+     "pydantic"
+    ],
+    [
+     "type hint",
+     "annotation"
+    ],
+    [
+     "validation",
+     "422"
+    ],
+    [
+     "openapi",
+     "docs",
+     "schema"
+    ]
+   ]
+  },
+  {
+   "key": "fastapi-2",
+   "skill": "FastAPI",
+   "question": "Explain dependency injection in FastAPI and give a use case.",
+   "expected_points": [
+    [
+     "depends",
+     "dependency"
+    ],
+    [
+     "database",
+     "session",
+     "db"
+    ],
+    [
+     "auth",
+     "current user"
+    ],
+    [
+     "test",
+     "override"
+    ]
+   ]
+  },
+  {
+   "key": "fastapi-3",
+   "skill": "FastAPI",
+   "question": "When should an endpoint be async def and when plain def?",
+   "expected_points": [
+    [
+     "async"
+    ],
+    [
+     "blocking",
+     "event loop"
+    ],
+    [
+     "thread pool",
+     "threadpool",
+     "def"
+    ],
+    [
+     "i/o",
+     "database",
+     "driver"
+    ]
+   ]
+  },
+  {
+   "key": "machine-learning-1",
+   "skill": "Machine Learning",
+   "question": "How do you detect and reduce overfitting?",
+   "expected_points": [
+    [
+     "overfit"
+    ],
+    [
+     "validation",
+     "cross-validation",
+     "hold-out",
+     "test set"
+    ],
+    [
+     "regulari",
+     "dropout",
+     "early stopping"
+    ],
+    [
+     "more data",
+     "simpler",
+     "feature"
+    ]
+   ]
+  },
+  {
+   "key": "machine-learning-2",
+   "skill": "Machine Learning",
+   "question": "How do you choose evaluation metrics for an imbalanced classification problem?",
+   "expected_points": [
+    [
+     "precision",
+     "recall"
+    ],
+    [
+     "f1",
+     "auc",
+     "pr curve"
+    ],
+    [
+     "accuracy",
+     "misleading"
+    ],
+    [
+     "threshold",
+     "cost",
+     "business"
+    ]
+   ]
+  },
+  {
+   "key": "machine-learning-3",
+   "skill": "Machine Learning",
+   "question": "How do you prevent data leakage?",
+   "expected_points": [
+    [
+     "leak"
+    ],
+    [
+     "split",
+     "time"
+    ],
+    [
+     "pipeline",
+     "fit on train",
+     "preprocess"
+    ],
+    [
+     "feature",
+     "target",
+     "future"
+    ]
+   ]
+  },
+  {
+   "key": "llm-1",
+   "skill": "LLM",
+   "question": "How would you reduce hallucinations in an application built on a large language model?",
+   "expected_points": [
+    [
+     "retriev",
+     "rag",
+     "ground"
+    ],
+    [
+     "prompt",
+     "instruction"
+    ],
+    [
+     "evaluat",
+     "test"
+    ],
+    [
+     "cite",
+     "citation",
+     "verify",
+     "guardrail",
+     "temperature"
+    ]
+   ]
+  },
+  {
+   "key": "llm-2",
+   "skill": "LLM",
+   "question": "Explain how retrieval-augmented generation works and where it fails.",
+   "expected_points": [
+    [
+     "embedding",
+     "vector"
+    ],
+    [
+     "retriev",
+     "chunk"
+    ],
+    [
+     "context",
+     "prompt"
+    ],
+    [
+     "irrelevant",
+     "recall",
+     "chunk size",
+     "freshness"
+    ]
+   ]
+  },
+  {
+   "key": "llm-3",
+   "skill": "LLM",
+   "question": "How do you evaluate and monitor an LLM feature in production?",
+   "expected_points": [
+    [
+     "evaluation",
+     "benchmark",
+     "test set"
+    ],
+    [
+     "human",
+     "feedback",
+     "rating"
+    ],
+    [
+     "latency",
+     "cost",
+     "token"
+    ],
+    [
+     "drift",
+     "log",
+     "monitor"
+    ]
+   ]
+  },
+  {
+   "key": "mlops-1",
+   "skill": "MLOps",
+   "question": "What does a production machine learning pipeline need beyond the model?",
+   "expected_points": [
+    [
+     "data",
+     "feature"
+    ],
+    [
+     "version",
+     "registry",
+     "reproduc"
+    ],
+    [
+     "deploy",
+     "serving",
+     "ci"
+    ],
+    [
+     "monitor",
+     "drift",
+     "retrain"
+    ]
+   ]
+  },
+  {
+   "key": "mlops-2",
+   "skill": "MLOps",
+   "question": "How do you detect and respond to model drift?",
+   "expected_points": [
+    [
+     "drift"
+    ],
+    [
+     "monitor",
+     "metric",
+     "alert"
+    ],
+    [
+     "baseline",
+     "distribution",
+     "compare"
+    ],
+    [
+     "retrain",
+     "rollback",
+     "threshold"
+    ]
+   ]
+  },
+  {
+   "key": "mlops-3",
+   "skill": "MLOps",
+   "question": "How would you roll out a new model version safely?",
+   "expected_points": [
+    [
+     "canary",
+     "shadow",
+     "a/b",
+     "gradual"
+    ],
+    [
+     "rollback"
+    ],
+    [
+     "metric",
+     "compare",
+     "champion"
+    ],
+    [
+     "registry",
+     "version"
+    ]
+   ]
+  },
+  {
+   "key": "cicd-1",
+   "skill": "CI/CD",
+   "question": "What stages would you put in a CI/CD pipeline for a web service?",
+   "expected_points": [
+    [
+     "build"
+    ],
+    [
+     "test"
+    ],
+    [
+     "scan",
+     "lint",
+     "security"
+    ],
+    [
+     "deploy",
+     "staging",
+     "release"
+    ]
+   ]
+  },
+  {
+   "key": "cicd-2",
+   "skill": "CI/CD",
+   "question": "How do you deploy without downtime and roll back quickly?",
+   "expected_points": [
+    [
+     "blue-green",
+     "blue green",
+     "canary",
+     "rolling"
+    ],
+    [
+     "rollback",
+     "revert"
+    ],
+    [
+     "health check",
+     "probe",
+     "smoke"
+    ],
+    [
+     "feature flag",
+     "migration",
+     "backward"
+    ]
+   ]
+  },
+  {
+   "key": "cicd-3",
+   "skill": "CI/CD",
+   "question": "How do you keep a CI pipeline fast and reliable?",
+   "expected_points": [
+    [
+     "cache"
+    ],
+    [
+     "parallel"
+    ],
+    [
+     "flaky"
+    ],
+    [
+     "incremental",
+     "split",
+     "small",
+     "monitor"
+    ]
+   ]
+  }
+ ],
+ "generic": [
+  {
+   "key": "role-backend-1",
+   "role_family": "Backend Engineering",
+   "question": "How would you design a REST API that other teams will rely on for years?",
+   "expected_points": [
+    [
+     "version"
+    ],
+    [
+     "backward",
+     "compatib"
+    ],
+    [
+     "pagination",
+     "idempot"
+    ],
+    [
+     "document",
+     "openapi",
+     "contract",
+     "test"
+    ]
+   ]
+  },
+  {
+   "key": "role-backend-2",
+   "role_family": "Backend Engineering",
+   "question": "A service is slow only under load. How do you find the cause?",
+   "expected_points": [
+    [
+     "profil",
+     "trace",
+     "metric"
+    ],
+    [
+     "database",
+     "query",
+     "index"
+    ],
+    [
+     "cache",
+     "connection pool",
+     "pool"
+    ],
+    [
+     "load test",
+     "bottleneck",
+     "p99",
+     "latency"
+    ]
+   ]
+  },
+  {
+   "key": "role-platform-1",
+   "role_family": "Platform Engineering",
+   "question": "How do you decide what a platform team should provide as a paved road?",
+   "expected_points": [
+    [
+     "developer",
+     "user",
+     "customer"
+    ],
+    [
+     "self-service",
+     "self service",
+     "template"
+    ],
+    [
+     "standard",
+     "golden path",
+     "paved"
+    ],
+    [
+     "feedback",
+     "adoption",
+     "measure"
+    ]
+   ]
+  },
+  {
+   "key": "role-platform-2",
+   "role_family": "Platform Engineering",
+   "question": "How would you roll out a breaking change to a shared platform component?",
+   "expected_points": [
+    [
+     "deprecat"
+    ],
+    [
+     "communicat",
+     "notice",
+     "migration guide"
+    ],
+    [
+     "gradual",
+     "phase",
+     "canary"
+    ],
+    [
+     "rollback",
+     "support",
+     "owner"
+    ]
+   ]
+  },
+  {
+   "key": "role-sre-1",
+   "role_family": "DevOps/SRE",
+   "question": "What are SLIs, SLOs and error budgets and how do you use them?",
+   "expected_points": [
+    [
+     "sli",
+     "indicator"
+    ],
+    [
+     "slo",
+     "objective"
+    ],
+    [
+     "error budget"
+    ],
+    [
+     "release",
+     "reliab",
+     "trade-off",
+     "alert"
+    ]
+   ]
+  },
+  {
+   "key": "role-sre-2",
+   "role_family": "DevOps/SRE",
+   "question": "Walk through how you would handle and learn from a production incident.",
+   "expected_points": [
+    [
+     "mitigat",
+     "restore",
+     "stabil"
+    ],
+    [
+     "communicat",
+     "status",
+     "incident commander"
+    ],
+    [
+     "root cause",
+     "cause"
+    ],
+    [
+     "post-incident",
+     "postmortem",
+     "post-mortem",
+     "blameless",
+     "action"
+    ]
+   ]
+  },
+  {
+   "key": "role-data-1",
+   "role_family": "Data Engineering",
+   "question": "How do you make a data pipeline reliable and easy to re-run?",
+   "expected_points": [
+    [
+     "idempot"
+    ],
+    [
+     "test",
+     "quality",
+     "validation"
+    ],
+    [
+     "monitor",
+     "alert",
+     "freshness"
+    ],
+    [
+     "backfill",
+     "schema",
+     "retry"
+    ]
+   ]
+  },
+  {
+   "key": "role-data-2",
+   "role_family": "Data Engineering",
+   "question": "Batch or streaming: how do you decide?",
+   "expected_points": [
+    [
+     "latency"
+    ],
+    [
+     "cost",
+     "complex"
+    ],
+    [
+     "batch"
+    ],
+    [
+     "stream",
+     "event",
+     "requirement"
+    ]
+   ]
+  },
+  {
+   "key": "role-mlplatform-1",
+   "role_family": "MLOps/AI Platform",
+   "question": "How would you give data scientists a repeatable way to train and deploy models?",
+   "expected_points": [
+    [
+     "pipeline",
+     "template"
+    ],
+    [
+     "registry",
+     "version"
+    ],
+    [
+     "serving",
+     "deploy",
+     "ci"
+    ],
+    [
+     "monitor",
+     "reproduc",
+     "feature store"
+    ]
+   ]
+  },
+  {
+   "key": "role-mlplatform-2",
+   "role_family": "MLOps/AI Platform",
+   "question": "How do you control the cost and latency of model serving?",
+   "expected_points": [
+    [
+     "batch",
+     "cache"
+    ],
+    [
+     "gpu",
+     "autoscal",
+     "scale"
+    ],
+    [
+     "quantis",
+     "quantiz",
+     "distill",
+     "smaller"
+    ],
+    [
+     "latency",
+     "monitor",
+     "p99",
+     "token"
+    ]
+   ]
+  },
+  {
+   "key": "role-search-1",
+   "role_family": "Search/Elasticsearch/OpenSearch",
+   "question": "How would you improve the relevance of search results?",
+   "expected_points": [
+    [
+     "analy",
+     "tokeni",
+     "synonym"
+    ],
+    [
+     "boost",
+     "field",
+     "weight"
+    ],
+    [
+     "evaluat",
+     "judgement",
+     "metric",
+     "ndcg",
+     "click"
+    ],
+    [
+     "query",
+     "feedback",
+     "test"
+    ]
+   ]
+  },
+  {
+   "key": "role-search-2",
+   "role_family": "Search/Elasticsearch/OpenSearch",
+   "question": "How do you keep a search index in sync with the source database?",
+   "expected_points": [
+    [
+     "change data",
+     "cdc",
+     "event",
+     "queue"
+    ],
+    [
+     "reindex",
+     "alias"
+    ],
+    [
+     "idempot",
+     "retry",
+     "ordering",
+     "version"
+    ],
+    [
+     "lag",
+     "monitor",
+     "consisten"
+    ]
+   ]
+  },
+  {
+   "key": "role-security-1",
+   "role_family": "Security Engineering",
+   "question": "How do you approach threat modelling for a new service?",
+   "expected_points": [
+    [
+     "asset",
+     "data flow"
+    ],
+    [
+     "threat",
+     "stride",
+     "attacker"
+    ],
+    [
+     "mitigat",
+     "control"
+    ],
+    [
+     "risk",
+     "priorit",
+     "review"
+    ]
+   ]
+  },
+  {
+   "key": "role-security-2",
+   "role_family": "Security Engineering",
+   "question": "How do you manage secrets and access in a cloud environment?",
+   "expected_points": [
+    [
+     "secret",
+     "vault",
+     "key management"
+    ],
+    [
+     "least privilege",
+     "role"
+    ],
+    [
+     "rotat",
+     "short-lived",
+     "short lived"
+    ],
+    [
+     "audit",
+     "log",
+     "mfa"
+    ]
+   ]
+  }
+ ],
+ "behavioural": [
+  {
+   "key": "star-teamwork",
+   "competency": "Teamwork",
+   "prompt": "Tell me about a time you worked closely with others to deliver something none of you could have done alone.",
+   "keywords": [
+    "team",
+    "collaborat",
+    "pair",
+    "cross-functional",
+    "worked with",
+    "support"
+   ]
+  },
+  {
+   "key": "star-leadership",
+   "competency": "Leadership",
+   "prompt": "Tell me about a time you led or guided other people or a piece of work without being asked to.",
+   "keywords": [
+    "lead",
+    "led",
+    "mentor",
+    "coach",
+    "own",
+    "drove",
+    "train"
+   ]
+  },
+  {
+   "key": "star-problem_solving",
+   "competency": "Problem solving",
+   "prompt": "Tell me about a time you solved a difficult technical problem with no obvious answer.",
+   "keywords": [
+    "debug",
+    "fix",
+    "resolv",
+    "investigat",
+    "root cause",
+    "optimi",
+    "troubleshoot",
+    "reduc"
+   ]
+  },
+  {
+   "key": "star-conflict",
+   "competency": "Handling disagreement",
+   "prompt": "Tell me about a time you disagreed with a colleague or stakeholder and reached a decision.",
+   "keywords": [
+    "stakeholder",
+    "negotiat",
+    "agree",
+    "align",
+    "review",
+    "decision",
+    "compromise"
+   ]
+  },
+  {
+   "key": "star-failure",
+   "competency": "Learning from failure",
+   "prompt": "Tell me about a time you made a mistake or something went wrong and what you changed afterwards.",
+   "keywords": [
+    "incident",
+    "outage",
+    "rollback",
+    "postmortem",
+    "failure",
+    "recover",
+    "bug",
+    "support"
+   ]
+  },
+  {
+   "key": "star-deadline",
+   "competency": "Prioritising under pressure",
+   "prompt": "Tell me about a time you had too much to do and a fixed deadline.",
+   "keywords": [
+    "deadline",
+    "deliver",
+    "release",
+    "launch",
+    "priorit",
+    "migrat",
+    "schedule",
+    "plan"
+   ]
+  },
+  {
+   "key": "star-communication",
+   "competency": "Communicating with non-specialists",
+   "prompt": "Tell me about a time you explained something technical to people who were not technical.",
+   "keywords": [
+    "present",
+    "document",
+    "stakeholder",
+    "customer",
+    "client",
+    "explain",
+    "report",
+    "train"
+   ]
+  },
+  {
+   "key": "star-initiative",
+   "competency": "Taking initiative",
+   "prompt": "Tell me about a time you spotted an improvement nobody asked for and made it happen.",
+   "keywords": [
+    "automat",
+    "improv",
+    "introduc",
+    "implement",
+    "built",
+    "created",
+    "designed",
+    "streamlin"
+   ]
+  }
+ ]
+}

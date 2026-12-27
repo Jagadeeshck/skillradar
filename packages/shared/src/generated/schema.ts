@@ -127,6 +127,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/application-documents/{document_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Document */
+        delete: operations["delete_document_application_documents__document_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Document */
+        patch: operations["update_document_application_documents__document_id__patch"];
+        trace?: never;
+    };
+    "/application-documents/{document_id}/download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download Document */
+        get: operations["download_document_application_documents__document_id__download_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/applications": {
         parameters: {
             query?: never;
@@ -162,6 +197,40 @@ export interface paths {
         head?: never;
         /** Update Application */
         patch: operations["update_application_applications__application_id__patch"];
+        trace?: never;
+    };
+    "/applications/{application_id}/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Documents */
+        get: operations["list_documents_applications__application_id__documents_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/applications/{application_id}/documents/{kind}/generate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Generate Document */
+        post: operations["generate_document_applications__application_id__documents__kind__generate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/companies": {
@@ -448,6 +517,93 @@ export interface paths {
         get: operations["get_skill_trends_insights_trends_skills_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/interview-preps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Preps */
+        get: operations["list_preps_interview_preps_get"];
+        put?: never;
+        /** Create Prep */
+        post: operations["create_prep_interview_preps_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/interview-preps/{prep_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Prep */
+        get: operations["get_prep_interview_preps__prep_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Prep */
+        delete: operations["delete_prep_interview_preps__prep_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/interview-preps/{prep_id}/attempts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Attempts */
+        get: operations["list_attempts_interview_preps__prep_id__attempts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/interview-preps/{prep_id}/checklist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Checklist */
+        patch: operations["update_checklist_interview_preps__prep_id__checklist_patch"];
+        trace?: never;
+    };
+    "/interview-preps/{prep_id}/practice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Practice */
+        post: operations["practice_interview_preps__prep_id__practice_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1291,6 +1447,96 @@ export interface components {
              */
             updated_at: string;
         };
+        /** ApplicationDocumentGenerate */
+        ApplicationDocumentGenerate: {
+            /**
+             * Use Ai
+             * @default false
+             */
+            use_ai: boolean;
+        };
+        /** ApplicationDocumentPatch */
+        ApplicationDocumentPatch: {
+            /** Body */
+            body?: string | null;
+            /** Subject */
+            subject?: string | null;
+        };
+        /** ApplicationDocumentRead */
+        ApplicationDocumentRead: {
+            /** Application Id */
+            application_id: number;
+            /** Body */
+            body: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Guardrail */
+            guardrail: {
+                [key: string]: unknown;
+            };
+            /** Id */
+            id: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "cover_letter" | "recruiter_email";
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "rules" | "ai" | "edited";
+            /** Subject */
+            subject: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** ApplicationDocumentUpdated */
+        ApplicationDocumentUpdated: {
+            /** Application Id */
+            application_id: number;
+            /** Body */
+            body: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Flags
+             * @default []
+             */
+            flags: components["schemas"]["GuardrailViolation"][];
+            /** Guardrail */
+            guardrail: {
+                [key: string]: unknown;
+            };
+            /** Id */
+            id: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "cover_letter" | "recruiter_email";
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "rules" | "ai" | "edited";
+            /** Subject */
+            subject: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
         /** ApplicationEventRead */
         ApplicationEventRead: {
             /**
@@ -1441,6 +1687,21 @@ export interface components {
             kind: "job" | "role";
             /** Label */
             label: string;
+        };
+        /** AttemptFeedback */
+        AttemptFeedback: {
+            /** Ai Feedback */
+            ai_feedback?: string | null;
+            /** Breakdown */
+            breakdown: {
+                [key: string]: number;
+            };
+            /** Covered */
+            covered: string[];
+            /** Missed */
+            missed: string[];
+            /** Tips */
+            tips: string[];
         };
         /** Attribution */
         Attribution: {
@@ -1598,6 +1859,30 @@ export interface components {
             /** Total Relation */
             total_relation: string;
         };
+        /** ChecklistItem */
+        ChecklistItem: {
+            /**
+             * Done
+             * @default false
+             */
+            done: boolean;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+        };
+        /** ChecklistUpdate */
+        ChecklistUpdate: {
+            /** Items */
+            items: components["schemas"]["ChecklistUpdateItem"][];
+        };
+        /** ChecklistUpdateItem */
+        ChecklistUpdateItem: {
+            /** Done */
+            done: boolean;
+            /** Key */
+            key: string;
+        };
         /** CompanyBoardCreate */
         CompanyBoardCreate: {
             /** Board Id */
@@ -1664,6 +1949,13 @@ export interface components {
             /** Region Hint */
             region_hint?: ("uk" | "eu" | "global") | null;
         };
+        /** CompanyLocation */
+        CompanyLocation: {
+            /** Count */
+            count: number;
+            /** Location */
+            location: string;
+        };
         /** CompanyRead */
         CompanyRead: {
             /** Career Url */
@@ -1692,6 +1984,48 @@ export interface components {
             updated_at: string;
             /** Website */
             website?: string | null;
+        };
+        /** CompanySalary */
+        CompanySalary: {
+            /** Currency */
+            currency: string;
+            /** Max */
+            max?: number | null;
+            /** Min */
+            min?: number | null;
+            /** Sample */
+            sample: number;
+        };
+        /** CompanySummary */
+        CompanySummary: {
+            /** Company Size */
+            company_size?: string | null;
+            /** Hq Country */
+            hq_country?: string | null;
+            /** Industry */
+            industry?: string | null;
+            /** Locations */
+            locations: components["schemas"]["CompanyLocation"][];
+            /** Name */
+            name: string;
+            /** Open Jobs */
+            open_jobs: number;
+            salary?: components["schemas"]["CompanySalary"] | null;
+            /** Top Skills */
+            top_skills: components["schemas"]["CompanyTopSkill"][];
+            /** Website */
+            website?: string | null;
+            /** Work Modes */
+            work_modes: {
+                [key: string]: number;
+            };
+        };
+        /** CompanyTopSkill */
+        CompanyTopSkill: {
+            /** Count */
+            count: number;
+            /** Skill */
+            skill: string;
         };
         /** CompletenessItem */
         CompletenessItem: {
@@ -1907,6 +2241,100 @@ export interface components {
             top_roles: components["schemas"]["CountShare"][];
             /** Top Skills */
             top_skills: components["schemas"]["CountShare"][];
+        };
+        /** InterviewAttemptRead */
+        InterviewAttemptRead: {
+            /** Answer */
+            answer: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            feedback: components["schemas"]["AttemptFeedback"];
+            /** Id */
+            id: number;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "rules" | "ai";
+            /** Prep Id */
+            prep_id: number;
+            /** Question Key */
+            question_key: string;
+            /** Score */
+            score: number;
+        };
+        /** InterviewPrepContent */
+        InterviewPrepContent: {
+            /** Behavioural */
+            behavioural: components["schemas"]["PrepBehaviouralQuestion"][];
+            /** Checklist */
+            checklist: components["schemas"]["ChecklistItem"][];
+            company_summary?: components["schemas"]["CompanySummary"] | null;
+            /** Technical */
+            technical: components["schemas"]["PrepTechnicalQuestion"][];
+            /** Topics */
+            topics: components["schemas"]["PrepTopic"][];
+        };
+        /** InterviewPrepCreate */
+        InterviewPrepCreate: {
+            /** Job Id */
+            job_id?: number | null;
+            /** Target Role */
+            target_role?: string | null;
+        };
+        /** InterviewPrepRead */
+        InterviewPrepRead: {
+            /** Application Id */
+            application_id?: number | null;
+            content: components["schemas"]["InterviewPrepContent"];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Id */
+            id: number;
+            /** Job Id */
+            job_id?: number | null;
+            /** Target Role */
+            target_role?: string | null;
+            /** Title */
+            title: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** InterviewPrepSummary */
+        InterviewPrepSummary: {
+            /** Application Id */
+            application_id?: number | null;
+            /** Checklist Done */
+            checklist_done: number;
+            /** Checklist Total */
+            checklist_total: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Id */
+            id: number;
+            /** Job Id */
+            job_id?: number | null;
+            /** Target Role */
+            target_role?: string | null;
+            /** Title */
+            title: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
         };
         /** JobAlertCreate */
         JobAlertCreate: {
@@ -2453,6 +2881,55 @@ export interface components {
             maximum?: number | null;
             /** Minimum */
             minimum?: number | null;
+        };
+        /** PracticeRequest */
+        PracticeRequest: {
+            /** Answer */
+            answer: string;
+            /** Question Key */
+            question_key: string;
+            /**
+             * Use Ai
+             * @default false
+             */
+            use_ai: boolean;
+        };
+        /** PrepBehaviouralQuestion */
+        PrepBehaviouralQuestion: {
+            /** Competency */
+            competency: string;
+            experience?: components["schemas"]["PrepExperienceRef"] | null;
+            /** Key */
+            key: string;
+            /** Prompt */
+            prompt: string;
+        };
+        /** PrepExperienceRef */
+        PrepExperienceRef: {
+            /** Employer */
+            employer?: string | null;
+            /** Title */
+            title?: string | null;
+        };
+        /** PrepTechnicalQuestion */
+        PrepTechnicalQuestion: {
+            /** Expected Points */
+            expected_points: string[];
+            /** Key */
+            key: string;
+            /** Question */
+            question: string;
+            /** Skill */
+            skill?: string | null;
+        };
+        /** PrepTopic */
+        PrepTopic: {
+            /** Skill */
+            skill: string;
+            /** User Has */
+            user_has: boolean;
+            /** Weight */
+            weight: number;
         };
         /** ResumeAnalyseResponse */
         ResumeAnalyseResponse: {
@@ -3479,6 +3956,103 @@ export interface operations {
             };
         };
     };
+    delete_document_application_documents__document_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_document_application_documents__document_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApplicationDocumentPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationDocumentUpdated"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_document_application_documents__document_id__download_get: {
+        parameters: {
+            query: {
+                format: "docx" | "pdf";
+            };
+            header?: never;
+            path: {
+                document_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_applications_applications_get: {
         parameters: {
             query?: {
@@ -3625,6 +4199,73 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApplicationDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_documents_applications__application_id__documents_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                application_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationDocumentRead"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    generate_document_applications__application_id__documents__kind__generate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                application_id: number;
+                kind: "cover_letter" | "recruiter_email";
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ApplicationDocumentGenerate"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationDocumentRead"];
                 };
             };
             /** @description Validation Error */
@@ -4149,6 +4790,220 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TrendResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_preps_interview_preps_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InterviewPrepSummary"][];
+                };
+            };
+        };
+    };
+    create_prep_interview_preps_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InterviewPrepCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InterviewPrepRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_prep_interview_preps__prep_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prep_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InterviewPrepRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_prep_interview_preps__prep_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prep_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_attempts_interview_preps__prep_id__attempts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prep_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InterviewAttemptRead"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_checklist_interview_preps__prep_id__checklist_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prep_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChecklistUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InterviewPrepRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    practice_interview_preps__prep_id__practice_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prep_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PracticeRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InterviewAttemptRead"];
                 };
             };
             /** @description Validation Error */

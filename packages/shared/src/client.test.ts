@@ -265,4 +265,37 @@ describe("createApiClient", () => {
     expect(error).toBeInstanceOf(ApiError);
     expect((error as ApiError).status).toBe(404);
   });
+  it("calls the application document and interview prep routes", async () => {
+    const fetchMock = vi.fn(async () => jsonResponse({}));
+    const client = createApiClient({ baseUrl: "http://api", getAccessToken: () => "tok", fetch: fetchMock });
+    await client.generateApplicationDocument(3, "cover_letter");
+    await client.listApplicationDocuments(3);
+    await client.updateApplicationDocument(5, { body: "Dear Hiring Team," });
+    await client.createInterviewPrep({ job_id: 9 });
+    await client.updateInterviewChecklist(2, [{ key: "logistics", done: true }]);
+    await client.practiceInterviewAnswer(2, { question_key: "python-1", answer: "text" });
+    await client.listInterviewAttempts(2);
+    const calls = (fetchMock.mock.calls as unknown as [string, RequestInit][]).map(([url, init]) => ({ url, init }));
+    expect(calls.map((c) => `${c.init.method ?? "GET"} ${c.url}`)).toEqual([
+      "POST http://api/applications/3/documents/cover_letter/generate",
+      "GET http://api/applications/3/documents",
+      "PATCH http://api/application-documents/5",
+      "POST http://api/interview-preps",
+      "PATCH http://api/interview-preps/2/checklist",
+      "POST http://api/interview-preps/2/practice",
+      "GET http://api/interview-preps/2/attempts",
+    ]);
+    expect(calls[0].init.body).toBe(JSON.stringify({ use_ai: false }));
+    expect(calls[4].init.body).toBe(JSON.stringify({ items: [{ key: "logistics", done: true }] }));
+    expect(calls[5].init.body).toBe(JSON.stringify({ use_ai: false, question_key: "python-1", answer: "text" }));
+  });
+  it("downloads a cover letter with the token in the header only", async () => {
+    const fetchMock = vi.fn(async () => new Response(new Uint8Array([80, 75]), { status: 200 }));
+    const client = createApiClient({ baseUrl: "http://api", getAccessToken: () => "secret-token", fetch: fetchMock });
+    const blob = await client.downloadApplicationDocument(7, "docx");
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe("http://api/application-documents/7/download?format=docx");
+    expect(new Headers(init.headers).get("Authorization")).toBe("Bearer secret-token");
+    expect(blob.size).toBe(2);
+  });
 });
