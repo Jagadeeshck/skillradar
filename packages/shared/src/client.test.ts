@@ -216,4 +216,53 @@ describe("createApiClient", () => {
     expect(calls[3].init.body).toBe(JSON.stringify({ variant: "en-US" }));
     expect(calls.every((c) => new Headers(c.init.headers).get("Authorization") === "Bearer tok")).toBe(true);
   });
+  it("calls the resume document endpoints", async () => {
+    const fetchMock = vi.fn(async () => jsonResponse({}));
+    const client = createApiClient({ baseUrl: "http://api", getAccessToken: () => "tok", fetch: fetchMock });
+    await client.createResumeDocument();
+    await client.listResumeDocuments();
+    await client.getResumeDocument(4);
+    await client.updateResumeDocument(4, { title: "My CV" });
+    await client.createRewriteSuggestions(4, { job_id: 9, use_ai: false });
+    await client.listRewriteSuggestions(4);
+    await client.acceptRewriteSuggestion(11);
+    await client.rejectRewriteSuggestion(12);
+    await client.tailorResumeDocument(4, 9);
+    const calls = (fetchMock.mock.calls as unknown as [string, RequestInit][]).map(([url, init]) => ({ url, init }));
+    expect(calls.map((c) => `${c.init.method ?? "GET"} ${c.url}`)).toEqual([
+      "POST http://api/resume-documents/from-profile",
+      "GET http://api/resume-documents",
+      "GET http://api/resume-documents/4",
+      "PATCH http://api/resume-documents/4",
+      "POST http://api/resume-documents/4/suggestions",
+      "GET http://api/resume-documents/4/suggestions",
+      "POST http://api/resume-documents/suggestions/11/accept",
+      "POST http://api/resume-documents/suggestions/12/reject",
+      "POST http://api/resume-documents/4/tailor",
+    ]);
+    expect(calls[0].init.body).toBe("{}");
+    expect(calls[3].init.body).toBe(JSON.stringify({ title: "My CV" }));
+    expect(calls[4].init.body).toBe(JSON.stringify({ job_id: 9, use_ai: false }));
+    expect(calls[8].init.body).toBe(JSON.stringify({ job_id: 9 }));
+    expect(calls.every((c) => new Headers(c.init.headers).get("Authorization") === "Bearer tok")).toBe(true);
+    expect(calls.every((c) => !c.url.includes("tok"))).toBe(true);
+  });
+  it("downloads a resume document as a Blob with the token in the header only", async () => {
+    const fetchMock = vi.fn(async () => new Response(new Uint8Array([37, 80, 68, 70]), { status: 200, headers: { "Content-Type": "application/pdf" } }));
+    const client = createApiClient({ baseUrl: "http://api", getAccessToken: () => "secret-token", fetch: fetchMock });
+    const blob = await client.downloadResumeDocument(4, "pdf");
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe("http://api/resume-documents/4/download?format=pdf");
+    expect(url).not.toContain("secret-token");
+    expect(new Headers(init.headers).get("Authorization")).toBe("Bearer secret-token");
+    expect(blob).toBeInstanceOf(Blob);
+    expect(blob.size).toBe(4);
+  });
+  it("throws ApiError when a download fails", async () => {
+    const fetchMock = vi.fn(async () => jsonResponse({ detail: "Resume document not found" }, 404));
+    const client = createApiClient({ baseUrl: "http://api", fetch: fetchMock });
+    const error = await client.downloadResumeDocument(9, "docx").catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ApiError);
+    expect((error as ApiError).status).toBe(404);
+  });
 });

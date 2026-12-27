@@ -9,6 +9,7 @@ from app.api.learning import admin_router as learning_admin_router
 from app.api.learning import router as learning_router
 from app.api.learning import skills_router
 from app.api.people_search import router as people_search_router
+from app.api.resume_documents import router as resume_documents_router
 from app.api.resume_tools import router as resume_tools_router
 from app.api.routes import router
 from app.api.study_plans import router as study_plans_router
@@ -49,6 +50,7 @@ app.include_router(applications_router)
 app.include_router(alerts_router)
 app.include_router(notifications_router)
 app.include_router(resume_tools_router)
+app.include_router(resume_documents_router)
 
 
 @app.on_event("startup")

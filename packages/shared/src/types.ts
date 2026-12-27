@@ -71,3 +71,16 @@ export type AtsCheckItem = Schemas["AtsCheckItem"];
 export type AtsKeyword = Schemas["AtsKeyword"];
 export type CompletenessResponse = Schemas["CompletenessResponse"];
 export type CompletenessItem = Schemas["CompletenessItem"];
+export type ResumeContent = Schemas["ResumeContent"];
+export type ResumeDocumentRead = Schemas["ResumeDocumentRead"];
+export type ResumeDocumentFromProfile = Schemas["ResumeDocumentFromProfile"];
+export type ResumeDocumentPatch = Schemas["ResumeDocumentPatch"];
+export type ResumeDocumentUpdated = Schemas["ResumeDocumentUpdated"];
+export type ResumeContentFlag = Schemas["ResumeContentFlag"];
+/** Fields with server defaults are optional for callers. */
+export type RewriteSuggestionCreate = Partial<Schemas["RewriteSuggestionCreate"]>;
+export type RewriteSuggestionRead = Schemas["RewriteSuggestionRead"];
+export type RewriteSuggestionsResponse = Schemas["RewriteSuggestionsResponse"];
+export type RewriteAcceptResponse = Schemas["RewriteAcceptResponse"];
+export type RewriteTip = Schemas["RewriteTip"];
+export type GuardrailInfo = Schemas["GuardrailInfo"];

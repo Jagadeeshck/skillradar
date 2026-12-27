@@ -818,6 +818,145 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/resume-documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Documents */
+        get: operations["list_documents_resume_documents_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/resume-documents/from-profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create From Profile */
+        post: operations["create_from_profile_resume_documents_from_profile_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/resume-documents/suggestions/{suggestion_id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept Suggestion */
+        post: operations["accept_suggestion_resume_documents_suggestions__suggestion_id__accept_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/resume-documents/suggestions/{suggestion_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject Suggestion */
+        post: operations["reject_suggestion_resume_documents_suggestions__suggestion_id__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/resume-documents/{document_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Document */
+        get: operations["get_document_resume_documents__document_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Document */
+        delete: operations["delete_document_resume_documents__document_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Document */
+        patch: operations["update_document_resume_documents__document_id__patch"];
+        trace?: never;
+    };
+    "/resume-documents/{document_id}/download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download Document */
+        get: operations["download_document_resume_documents__document_id__download_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/resume-documents/{document_id}/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Suggestions */
+        get: operations["list_suggestions_resume_documents__document_id__suggestions_get"];
+        put?: never;
+        /** Create Suggestions */
+        post: operations["create_suggestions_resume_documents__document_id__suggestions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/resume-documents/{document_id}/tailor": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Tailor Document */
+        post: operations["tailor_document_resume_documents__document_id__tailor_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/resume/analyse": {
         parameters: {
             query?: never;
@@ -1632,6 +1771,20 @@ export interface components {
              */
             radius_miles: number;
         };
+        /** GuardrailInfo */
+        GuardrailInfo: {
+            /** Ok */
+            ok: boolean;
+            /** Violations */
+            violations?: components["schemas"]["GuardrailViolation"][];
+        };
+        /** GuardrailViolation */
+        GuardrailViolation: {
+            /** Kind */
+            kind: string;
+            /** Value */
+            value: string;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -2326,6 +2479,171 @@ export interface components {
             /** Years Experience */
             years_experience?: number | null;
         };
+        /** ResumeContact */
+        ResumeContact: {
+            /** Email */
+            email?: string | null;
+            /** Links */
+            links?: string[];
+            /** Location */
+            location?: string | null;
+            /** Name */
+            name?: string | null;
+            /** Phone */
+            phone?: string | null;
+        };
+        /** ResumeContent */
+        ResumeContent: {
+            /** Certifications */
+            certifications?: string[];
+            contact?: components["schemas"]["ResumeContact"];
+            /** Education */
+            education?: components["schemas"]["ResumeEducation"][];
+            /** Experience */
+            experience?: components["schemas"]["ResumeExperience"][];
+            /** Projects */
+            projects?: string[];
+            /** Skills */
+            skills?: string[];
+            /**
+             * Summary
+             * @default
+             */
+            summary: string;
+        };
+        /** ResumeContentFlag */
+        ResumeContentFlag: {
+            /** Path */
+            path: string;
+            /** Violations */
+            violations: components["schemas"]["GuardrailViolation"][];
+        };
+        /** ResumeDocumentFromProfile */
+        ResumeDocumentFromProfile: {
+            /**
+             * Variant
+             * @default en-GB
+             * @enum {string}
+             */
+            variant: "en-GB" | "en-US";
+        };
+        /** ResumeDocumentPatch */
+        ResumeDocumentPatch: {
+            content?: components["schemas"]["ResumeContent"] | null;
+            /** Title */
+            title?: string | null;
+            /** Variant */
+            variant?: ("en-GB" | "en-US") | null;
+        };
+        /** ResumeDocumentRead */
+        ResumeDocumentRead: {
+            content: components["schemas"]["ResumeContent"];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Id */
+            id: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "base" | "tailored";
+            /** Resume Profile Id */
+            resume_profile_id: number;
+            /** Target Job Id */
+            target_job_id?: number | null;
+            /** Target Role */
+            target_role?: string | null;
+            /** Template */
+            template: string;
+            /** Title */
+            title: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /**
+             * Variant
+             * @enum {string}
+             */
+            variant: "en-GB" | "en-US";
+        };
+        /** ResumeDocumentTailor */
+        ResumeDocumentTailor: {
+            /** Job Id */
+            job_id: number;
+        };
+        /** ResumeDocumentUpdated */
+        ResumeDocumentUpdated: {
+            content: components["schemas"]["ResumeContent"];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Flags */
+            flags?: components["schemas"]["ResumeContentFlag"][];
+            /** Id */
+            id: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "base" | "tailored";
+            /** Resume Profile Id */
+            resume_profile_id: number;
+            /** Target Job Id */
+            target_job_id?: number | null;
+            /** Target Role */
+            target_role?: string | null;
+            /** Template */
+            template: string;
+            /** Title */
+            title: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /**
+             * Variant
+             * @enum {string}
+             */
+            variant: "en-GB" | "en-US";
+        };
+        /** ResumeEducation */
+        ResumeEducation: {
+            /**
+             * Has Degree
+             * @default false
+             */
+            has_degree: boolean;
+            /** Text */
+            text: string;
+        };
+        /** ResumeExperience */
+        ResumeExperience: {
+            /** Bullets */
+            bullets?: string[];
+            /**
+             * Current
+             * @default false
+             */
+            current: boolean;
+            /** Employer */
+            employer?: string | null;
+            /** End */
+            end?: string | null;
+            /** Location */
+            location?: string | null;
+            /** Start */
+            start?: string | null;
+            /** Title */
+            title?: string | null;
+        };
         /** ResumeProfileRead */
         ResumeProfileRead: {
             /**
@@ -2355,6 +2673,70 @@ export interface components {
             titles?: string[];
             /** Years Experience */
             years_experience?: number | null;
+        };
+        /** RewriteAcceptResponse */
+        RewriteAcceptResponse: {
+            document: components["schemas"]["ResumeDocumentRead"];
+            suggestion: components["schemas"]["RewriteSuggestionRead"];
+        };
+        /** RewriteSuggestionCreate */
+        RewriteSuggestionCreate: {
+            /** Job Id */
+            job_id?: number | null;
+            /** Target Role */
+            target_role?: string | null;
+            /**
+             * Use Ai
+             * @default false
+             */
+            use_ai: boolean;
+        };
+        /** RewriteSuggestionRead */
+        RewriteSuggestionRead: {
+            /** After */
+            after: string;
+            /** Before */
+            before: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Document Id */
+            document_id: number;
+            guardrail: components["schemas"]["GuardrailInfo"];
+            /** Id */
+            id: number;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "rules" | "ai";
+            /** Path */
+            path: string;
+            /** Reason */
+            reason: string;
+            /** Section */
+            section: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "accepted" | "rejected" | "blocked";
+        };
+        /** RewriteSuggestionsResponse */
+        RewriteSuggestionsResponse: {
+            /** Suggestions */
+            suggestions: components["schemas"]["RewriteSuggestionRead"][];
+            /** Tips */
+            tips: components["schemas"]["RewriteTip"][];
+        };
+        /** RewriteTip */
+        RewriteTip: {
+            /** Path */
+            path: string;
+            /** Tip */
+            tip: string;
         };
         /** RoleUpdate */
         RoleUpdate: {
@@ -4557,6 +4939,350 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["JobRecommendationResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_documents_resume_documents_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResumeDocumentRead"][];
+                };
+            };
+        };
+    };
+    create_from_profile_resume_documents_from_profile_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ResumeDocumentFromProfile"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResumeDocumentRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    accept_suggestion_resume_documents_suggestions__suggestion_id__accept_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                suggestion_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RewriteAcceptResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reject_suggestion_resume_documents_suggestions__suggestion_id__reject_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                suggestion_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RewriteSuggestionRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_document_resume_documents__document_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResumeDocumentRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_document_resume_documents__document_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_document_resume_documents__document_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResumeDocumentPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResumeDocumentUpdated"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_document_resume_documents__document_id__download_get: {
+        parameters: {
+            query: {
+                format: "docx" | "pdf";
+            };
+            header?: never;
+            path: {
+                document_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_suggestions_resume_documents__document_id__suggestions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RewriteSuggestionRead"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_suggestions_resume_documents__document_id__suggestions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RewriteSuggestionCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RewriteSuggestionsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    tailor_document_resume_documents__document_id__tailor_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResumeDocumentTailor"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResumeDocumentRead"];
                 };
             };
             /** @description Validation Error */

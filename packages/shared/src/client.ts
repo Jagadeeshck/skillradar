@@ -24,6 +24,14 @@ import type {
   MarkAllReadResponse,
   NotificationRead,
   ResumeAnalyseResponse,
+  ResumeDocumentFromProfile,
+  ResumeDocumentPatch,
+  ResumeDocumentRead,
+  ResumeDocumentUpdated,
+  RewriteAcceptResponse,
+  RewriteSuggestionCreate,
+  RewriteSuggestionRead,
+  RewriteSuggestionsResponse,
   SavedSearchCreate,
   SalaryResponse,
   SavedSearchRead,
@@ -72,6 +80,7 @@ export type SalaryFilters = InsightFilters & {
 };
 /** Options for the ATS check. A job takes precedence over a role family. */
 export type AtsCheckOptions = { jobId?: number; targetRole?: string; variant?: SpellVariant };
+export type ResumeDownloadFormat = "docx" | "pdf";
 export type LearningResourceFilters = { skill?: string; is_free?: boolean; type?: string; level?: string; language?: string };
 
 function queryString(values: Record<string, string | number | boolean | undefined>): string {
@@ -98,7 +107,7 @@ export function createApiClient(options: ApiClientOptions) {
   const baseUrl = options.baseUrl.replace(/\/+$/, "");
   const doFetch: FetchLike = options.fetch ?? ((input, init) => fetch(input, init));
 
-  async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  async function send(path: string, init: RequestInit = {}): Promise<Response> {
     const headers = new Headers(init.headers);
     const token = options.getAccessToken ? await options.getAccessToken() : null;
     if (token) headers.set("Authorization", `Bearer ${token}`);
@@ -112,10 +121,17 @@ export function createApiClient(options: ApiClientOptions) {
       }
       throw new ApiError(response.status, `API request failed: ${response.status}`, body);
     }
+    return response;
+  }
+  async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+    const response = await send(path, init);
     if (response.status === 204) return undefined as T;
     return (await response.json()) as T;
   }
-
+  /** Binary download. The token goes in the Authorization header only, never in the URL. */
+  async function requestBlob(path: string, init: RequestInit = {}): Promise<Blob> {
+    return (await send(path, init)).blob();
+  }
   function jsonBody(payload: unknown, method = "POST"): RequestInit {
     return {
       method,
@@ -304,6 +320,43 @@ export function createApiClient(options: ApiClientOptions) {
     },
     deleteStudyPlan(id: number): Promise<void> {
       return request<void>(`/study-plans/${id}`, { method: "DELETE" });
+    },
+    /** Job seeker only. Returns the existing base CV (200) when one already exists for the latest resume. */
+    createResumeDocument(payload: Partial<ResumeDocumentFromProfile> = {}): Promise<ResumeDocumentRead> {
+      return request<ResumeDocumentRead>("/resume-documents/from-profile", jsonBody(payload));
+    },
+    listResumeDocuments(): Promise<ResumeDocumentRead[]> {
+      return request<ResumeDocumentRead[]>("/resume-documents");
+    },
+    getResumeDocument(id: number): Promise<ResumeDocumentRead> {
+      return request<ResumeDocumentRead>(`/resume-documents/${id}`);
+    },
+    /** User edits are flagged in the response, not blocked. */
+    updateResumeDocument(id: number, payload: ResumeDocumentPatch): Promise<ResumeDocumentUpdated> {
+      return request<ResumeDocumentUpdated>(`/resume-documents/${id}`, jsonBody(payload, "PATCH"));
+    },
+    deleteResumeDocument(id: number): Promise<void> {
+      return request<void>(`/resume-documents/${id}`, { method: "DELETE" });
+    },
+    createRewriteSuggestions(id: number, payload: Partial<RewriteSuggestionCreate> = {}): Promise<RewriteSuggestionsResponse> {
+      return request<RewriteSuggestionsResponse>(`/resume-documents/${id}/suggestions`, jsonBody(payload));
+    },
+    listRewriteSuggestions(id: number): Promise<RewriteSuggestionRead[]> {
+      return request<RewriteSuggestionRead[]>(`/resume-documents/${id}/suggestions`);
+    },
+    /** 409 when the suggestion is blocked, already decided, or the CV changed since it was made. */
+    acceptRewriteSuggestion(suggestionId: number): Promise<RewriteAcceptResponse> {
+      return request<RewriteAcceptResponse>(`/resume-documents/suggestions/${suggestionId}/accept`, { method: "POST" });
+    },
+    rejectRewriteSuggestion(suggestionId: number): Promise<RewriteSuggestionRead> {
+      return request<RewriteSuggestionRead>(`/resume-documents/suggestions/${suggestionId}/reject`, { method: "POST" });
+    },
+    /** Creates, or replaces, the one tailored version for the job. */
+    tailorResumeDocument(id: number, jobId: number): Promise<ResumeDocumentRead> {
+      return request<ResumeDocumentRead>(`/resume-documents/${id}/tailor`, jsonBody({ job_id: jobId }));
+    },
+    downloadResumeDocument(id: number, format: ResumeDownloadFormat): Promise<Blob> {
+      return requestBlob(`/resume-documents/${id}/download?format=${format}`);
     },
   };
 }

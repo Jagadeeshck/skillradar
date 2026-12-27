@@ -2,7 +2,7 @@ from datetime import date, datetime
 from enum import StrEnum
 from typing import Any
 
-from sqlalchemy import Boolean, Date, DateTime, Float, ForeignKey, Index, Integer, Numeric, String, Text, UniqueConstraint, func
+from sqlalchemy import Boolean, Date, DateTime, Float, ForeignKey, Index, Integer, Numeric, String, Text, UniqueConstraint, func, text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -242,6 +242,44 @@ class StudyPlan(Base):
     title: Mapped[str] = mapped_column(String(255), nullable=False)
     inputs: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
     plan: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+    mode: Mapped[str] = mapped_column(String(10), nullable=False, default="rules")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class ResumeDocument(TimestampMixin, Base):
+    """A stored CV version: the base built from a resume profile, or one tailored version per target job."""
+
+    __tablename__ = "resume_documents"
+    __table_args__ = (
+        Index("uq_resume_documents_user_target_job", "user_id", "target_job_id", unique=True, postgresql_where=text("target_job_id IS NOT NULL")),
+        Index("uq_resume_documents_user_profile_base", "user_id", "resume_profile_id", unique=True, postgresql_where=text("kind = 'base'")),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), nullable=False, index=True)
+    resume_profile_id: Mapped[int] = mapped_column(ForeignKey("resume_profiles.id"), nullable=False, index=True)
+    kind: Mapped[str] = mapped_column(String(10), nullable=False, default="base")
+    target_job_id: Mapped[int | None] = mapped_column(ForeignKey("jobs.id", ondelete="SET NULL"))
+    target_role: Mapped[str | None] = mapped_column(String(100))
+    title: Mapped[str] = mapped_column(String(255), nullable=False)
+    variant: Mapped[str] = mapped_column(String(10), nullable=False, default="en-GB")
+    template: Mapped[str] = mapped_column(String(30), nullable=False, default="ats-classic")
+    content: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+
+
+class RewriteSuggestion(Base):
+    __tablename__ = "rewrite_suggestions"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), nullable=False, index=True)
+    document_id: Mapped[int] = mapped_column(ForeignKey("resume_documents.id", ondelete="CASCADE"), nullable=False, index=True)
+    path: Mapped[str] = mapped_column(String(100), nullable=False)
+    section: Mapped[str] = mapped_column(String(30), nullable=False)
+    before: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    after: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    reason: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    status: Mapped[str] = mapped_column(String(10), nullable=False, default="pending")
+    guardrail: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
     mode: Mapped[str] = mapped_column(String(10), nullable=False, default="rules")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
