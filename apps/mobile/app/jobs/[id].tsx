@@ -2,6 +2,7 @@ import { ApiError, type JobMatchResponse, type JobRead } from "@skillradar/share
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { Linking, SafeAreaView, ScrollView, Text, View } from "react-native";
+import { ApplicationDocuments } from "../../src/components/application-documents";
 import { Button, Chip, ErrorText, Loading, styles } from "../../src/components/ui";
 import { api } from "../../src/lib/api";
 import { isMockOrigin, jobSalaryText } from "../../src/lib/insights";
@@ -83,6 +84,7 @@ export default function JobDetail() {
             ) : null}
           </View>
         ) : null}
+        {isSeeker ? <ApplicationDocuments jobId={Number(id)} /> : null}
         {isSeeker ? <Button title="Save job" variant="secondary" onPress={save} /> : null}
         {saveNote ? <Text style={styles.muted}>{saveNote}</Text> : null}
         <Text style={styles.body}>{job.description}</Text>

@@ -27,7 +27,8 @@
           "backgroundColor": "#312E81",
           "imageWidth": 200
         }
-      ]
+      ],
+      "expo-sharing"
     ],
     "icon": "./assets/icon.png",
     "web": {
