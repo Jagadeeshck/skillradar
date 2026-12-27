@@ -588,6 +588,238 @@
         "title": "ApplicationUpdate",
         "type": "object"
       },
+      "AtsCheckItem": {
+        "properties": {
+          "credit": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Credit"
+          },
+          "fixes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Fixes",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "pass",
+              "warn",
+              "fail",
+              "not_assessed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "weight": {
+            "title": "Weight",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "weight",
+          "credit",
+          "status",
+          "message"
+        ],
+        "title": "AtsCheckItem",
+        "type": "object"
+      },
+      "AtsCheckResponse": {
+        "properties": {
+          "band": {
+            "enum": [
+              "good",
+              "needs_work",
+              "at_risk"
+            ],
+            "title": "Band",
+            "type": "string"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/AtsCheckItem"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "disclaimer": {
+            "title": "Disclaimer",
+            "type": "string"
+          },
+          "file_assessed": {
+            "title": "File Assessed",
+            "type": "boolean"
+          },
+          "keyword_warning": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Keyword Warning"
+          },
+          "matched_keywords": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Matched Keywords",
+            "type": "array"
+          },
+          "missing_keywords": {
+            "items": {
+              "$ref": "#/components/schemas/AtsKeyword"
+            },
+            "title": "Missing Keywords",
+            "type": "array"
+          },
+          "resume_profile_id": {
+            "title": "Resume Profile Id",
+            "type": "integer"
+          },
+          "score": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Score",
+            "type": "integer"
+          },
+          "score_basis": {
+            "$ref": "#/components/schemas/AtsScoreBasis"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AtsTarget"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "variant": {
+            "enum": [
+              "en-GB",
+              "en-US"
+            ],
+            "title": "Variant",
+            "type": "string"
+          }
+        },
+        "required": [
+          "score",
+          "band",
+          "variant",
+          "resume_profile_id",
+          "file_assessed",
+          "checks",
+          "score_basis",
+          "matched_keywords",
+          "missing_keywords",
+          "disclaimer"
+        ],
+        "title": "AtsCheckResponse",
+        "type": "object"
+      },
+      "AtsKeyword": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "weight": {
+            "title": "Weight",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "weight"
+        ],
+        "title": "AtsKeyword",
+        "type": "object"
+      },
+      "AtsScoreBasis": {
+        "properties": {
+          "assessed_weight": {
+            "title": "Assessed Weight",
+            "type": "integer"
+          },
+          "not_assessed": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Not Assessed",
+            "type": "array"
+          },
+          "renormalised": {
+            "title": "Renormalised",
+            "type": "boolean"
+          },
+          "total_weight": {
+            "title": "Total Weight",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "assessed_weight",
+          "total_weight",
+          "not_assessed",
+          "renormalised"
+        ],
+        "title": "AtsScoreBasis",
+        "type": "object"
+      },
+      "AtsTarget": {
+        "properties": {
+          "keyword_count": {
+            "title": "Keyword Count",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "job",
+              "role"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "label",
+          "keyword_count"
+        ],
+        "title": "AtsTarget",
+        "type": "object"
+      },
       "Attribution": {
         "properties": {
           "text": {
@@ -619,6 +851,52 @@
           "file"
         ],
         "title": "Body_analyse_resume_resume_analyse_post",
+        "type": "object"
+      },
+      "Body_ats_check_resume_ats_check_post": {
+        "properties": {
+          "file": {
+            "anyOf": [
+              {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File"
+          },
+          "job_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Id"
+          },
+          "target_role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Role"
+          },
+          "variant": {
+            "default": "en-GB",
+            "title": "Variant",
+            "type": "string"
+          }
+        },
+        "title": "Body_ats_check_resume_ats_check_post",
         "type": "object"
       },
       "BooleanOperator": {
@@ -1390,6 +1668,76 @@
           "updated_at"
         ],
         "title": "CompanyRead",
+        "type": "object"
+      },
+      "CompletenessItem": {
+        "properties": {
+          "done": {
+            "title": "Done",
+            "type": "boolean"
+          },
+          "hint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hint"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "done"
+        ],
+        "title": "CompletenessItem",
+        "type": "object"
+      },
+      "CompletenessResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CompletenessItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "missing": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
+          "percent": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Percent",
+            "type": "integer"
+          },
+          "resume_profile_id": {
+            "title": "Resume Profile Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "resume_profile_id",
+          "percent",
+          "items",
+          "missing"
+        ],
+        "title": "CompletenessResponse",
         "type": "object"
       },
       "CountShare": {
@@ -4261,6 +4609,104 @@
           "id"
         ],
         "title": "SkillRead",
+        "type": "object"
+      },
+      "SpellIssueRead": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "spelling",
+              "variant",
+              "grammar"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "length": {
+            "title": "Length",
+            "type": "integer"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "offset": {
+            "title": "Offset",
+            "type": "integer"
+          },
+          "suggestions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Suggestions",
+            "type": "array"
+          },
+          "word": {
+            "title": "Word",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "offset",
+          "length",
+          "word",
+          "message"
+        ],
+        "title": "SpellIssueRead",
+        "type": "object"
+      },
+      "SpellcheckRequest": {
+        "properties": {
+          "variant": {
+            "default": "en-GB",
+            "enum": [
+              "en-GB",
+              "en-US"
+            ],
+            "title": "Variant",
+            "type": "string"
+          }
+        },
+        "title": "SpellcheckRequest",
+        "type": "object"
+      },
+      "SpellcheckResponse": {
+        "properties": {
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Counts",
+            "type": "object"
+          },
+          "issue_count": {
+            "title": "Issue Count",
+            "type": "integer"
+          },
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/SpellIssueRead"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
+          "variant": {
+            "enum": [
+              "en-GB",
+              "en-US"
+            ],
+            "title": "Variant",
+            "type": "string"
+          }
+        },
+        "required": [
+          "variant",
+          "issue_count",
+          "counts",
+          "issues"
+        ],
+        "title": "SpellcheckResponse",
         "type": "object"
       },
       "StudyPlanBody": {
@@ -8027,6 +8473,123 @@
           }
         ],
         "summary": "Analyse Resume"
+      }
+    },
+    "/resume/ats-check": {
+      "post": {
+        "operationId": "ats_check_resume_ats_check_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_ats_check_resume_ats_check_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AtsCheckResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ats Check",
+        "tags": [
+          "resume-tools"
+        ]
+      }
+    },
+    "/resume/completeness": {
+      "get": {
+        "operationId": "completeness_resume_completeness_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompletenessResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Completeness",
+        "tags": [
+          "resume-tools"
+        ]
+      }
+    },
+    "/resume/spellcheck": {
+      "post": {
+        "operationId": "spellcheck_resume_spellcheck_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SpellcheckRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpellcheckResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Spellcheck",
+        "tags": [
+          "resume-tools"
+        ]
       }
     },
     "/seed": {

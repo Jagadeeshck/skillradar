@@ -835,6 +835,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/resume/ats-check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ats Check */
+        post: operations["ats_check_resume_ats_check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/resume/completeness": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Completeness */
+        get: operations["completeness_resume_completeness_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/resume/spellcheck": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Spellcheck */
+        post: operations["spellcheck_resume_spellcheck_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/seed": {
         parameters: {
             query?: never;
@@ -1171,6 +1222,87 @@ export interface components {
             /** Status */
             status?: ("saved" | "applied" | "interviewing" | "offer" | "rejected") | null;
         };
+        /** AtsCheckItem */
+        AtsCheckItem: {
+            /** Credit */
+            credit: number | null;
+            /** Fixes */
+            fixes?: string[];
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Message */
+            message: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pass" | "warn" | "fail" | "not_assessed";
+            /** Weight */
+            weight: number;
+        };
+        /** AtsCheckResponse */
+        AtsCheckResponse: {
+            /**
+             * Band
+             * @enum {string}
+             */
+            band: "good" | "needs_work" | "at_risk";
+            /** Checks */
+            checks: components["schemas"]["AtsCheckItem"][];
+            /** Disclaimer */
+            disclaimer: string;
+            /** File Assessed */
+            file_assessed: boolean;
+            /** Keyword Warning */
+            keyword_warning?: string | null;
+            /** Matched Keywords */
+            matched_keywords: string[];
+            /** Missing Keywords */
+            missing_keywords: components["schemas"]["AtsKeyword"][];
+            /** Resume Profile Id */
+            resume_profile_id: number;
+            /** Score */
+            score: number;
+            score_basis: components["schemas"]["AtsScoreBasis"];
+            target?: components["schemas"]["AtsTarget"] | null;
+            /**
+             * Variant
+             * @enum {string}
+             */
+            variant: "en-GB" | "en-US";
+        };
+        /** AtsKeyword */
+        AtsKeyword: {
+            /** Name */
+            name: string;
+            /** Weight */
+            weight: number;
+        };
+        /** AtsScoreBasis */
+        AtsScoreBasis: {
+            /** Assessed Weight */
+            assessed_weight: number;
+            /** Not Assessed */
+            not_assessed: string[];
+            /** Renormalised */
+            renormalised: boolean;
+            /** Total Weight */
+            total_weight: number;
+        };
+        /** AtsTarget */
+        AtsTarget: {
+            /** Keyword Count */
+            keyword_count: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "job" | "role";
+            /** Label */
+            label: string;
+        };
         /** Attribution */
         Attribution: {
             /** Text */
@@ -1185,6 +1317,20 @@ export interface components {
              * Format: binary
              */
             file: string;
+        };
+        /** Body_ats_check_resume_ats_check_post */
+        Body_ats_check_resume_ats_check_post: {
+            /** File */
+            file?: string | null;
+            /** Job Id */
+            job_id?: number | null;
+            /** Target Role */
+            target_role?: string | null;
+            /**
+             * Variant
+             * @default en-GB
+             */
+            variant: string;
         };
         /**
          * BooleanOperator
@@ -1407,6 +1553,28 @@ export interface components {
             updated_at: string;
             /** Website */
             website?: string | null;
+        };
+        /** CompletenessItem */
+        CompletenessItem: {
+            /** Done */
+            done: boolean;
+            /** Hint */
+            hint?: string | null;
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+        };
+        /** CompletenessResponse */
+        CompletenessResponse: {
+            /** Items */
+            items: components["schemas"]["CompletenessItem"][];
+            /** Missing */
+            missing: string[];
+            /** Percent */
+            percent: number;
+            /** Resume Profile Id */
+            resume_profile_id: number;
         };
         /** CountShare */
         CountShare: {
@@ -2312,6 +2480,49 @@ export interface components {
             id: number;
             /** Name */
             name: string;
+        };
+        /** SpellIssueRead */
+        SpellIssueRead: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "spelling" | "variant" | "grammar";
+            /** Length */
+            length: number;
+            /** Message */
+            message: string;
+            /** Offset */
+            offset: number;
+            /** Suggestions */
+            suggestions?: string[];
+            /** Word */
+            word: string;
+        };
+        /** SpellcheckRequest */
+        SpellcheckRequest: {
+            /**
+             * Variant
+             * @default en-GB
+             * @enum {string}
+             */
+            variant: "en-GB" | "en-US";
+        };
+        /** SpellcheckResponse */
+        SpellcheckResponse: {
+            /** Counts */
+            counts: {
+                [key: string]: number;
+            };
+            /** Issue Count */
+            issue_count: number;
+            /** Issues */
+            issues: components["schemas"]["SpellIssueRead"][];
+            /**
+             * Variant
+             * @enum {string}
+             */
+            variant: "en-GB" | "en-US";
         };
         /** StudyPlanBody */
         StudyPlanBody: {
@@ -4379,6 +4590,92 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ResumeAnalyseResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ats_check_resume_ats_check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_ats_check_resume_ats_check_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AtsCheckResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    completeness_resume_completeness_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompletenessResponse"];
+                };
+            };
+        };
+    };
+    spellcheck_resume_spellcheck_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SpellcheckRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SpellcheckResponse"];
                 };
             };
             /** @description Validation Error */

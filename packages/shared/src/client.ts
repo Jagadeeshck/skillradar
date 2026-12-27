@@ -5,8 +5,10 @@ import type {
   ApplicationRead,
   ApplicationStatus,
   ApplicationUpdate,
+  AtsCheckResponse,
   CandidateSearchRequest,
   CandidateSearchResponse,
+  CompletenessResponse,
   DashboardStats,
   IngestionRunCreate,
   InsightJobList,
@@ -25,6 +27,8 @@ import type {
   SavedSearchCreate,
   SalaryResponse,
   SavedSearchRead,
+  SpellcheckResponse,
+  SpellVariant,
   SkillDemandResponse,
   StudyPlanCreate,
   StudyPlanRead,
@@ -66,6 +70,8 @@ export type SalaryFilters = InsightFilters & {
   skill?: string;
   employment_type?: "permanent" | "contract" | "freelance" | "part_time" | "internship" | "any";
 };
+/** Options for the ATS check. A job takes precedence over a role family. */
+export type AtsCheckOptions = { jobId?: number; targetRole?: string; variant?: SpellVariant };
 export type LearningResourceFilters = { skill?: string; is_free?: boolean; type?: string; level?: string; language?: string };
 
 function queryString(values: Record<string, string | number | boolean | undefined>): string {
@@ -156,6 +162,23 @@ export function createApiClient(options: ApiClientOptions) {
       // React Native accepts {uri,name,type} objects in place of a Blob.
       formData.append("file", file as Blob);
       return request<ResumeAnalyseResponse>("/resume/analyse", { method: "POST", body: formData });
+    },
+    /** Job seeker only. The file is optional and is never stored; without it file-level checks are not assessed. */
+    atsCheck(file?: Blob | NativeFile | null, options: AtsCheckOptions = {}): Promise<AtsCheckResponse> {
+      const formData = new FormData();
+      if (file) formData.append("file", file as Blob);
+      if (options.jobId !== undefined) formData.append("job_id", String(options.jobId));
+      if (options.targetRole) formData.append("target_role", options.targetRole);
+      if (options.variant) formData.append("variant", options.variant);
+      return request<AtsCheckResponse>("/resume/ats-check", { method: "POST", body: formData });
+    },
+    /** Job seeker only. Checks the caller's latest resume text. */
+    spellcheck(variant: SpellVariant = "en-GB"): Promise<SpellcheckResponse> {
+      return request<SpellcheckResponse>("/resume/spellcheck", jsonBody({ variant }));
+    },
+    /** Job seeker only. */
+    getResumeCompleteness(): Promise<CompletenessResponse> {
+      return request<CompletenessResponse>("/resume/completeness");
     },
     getJobRecommendations(resumeProfileId: number, limit?: number): Promise<JobRecommendationResponse> {
       return request<JobRecommendationResponse>(

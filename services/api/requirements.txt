@@ -17,3 +17,4 @@ elastic-apm==6.26.3
 
 PyJWT[crypto]==2.15.1
 fpdf2==2.9.0
+pyspellchecker==0.9.1

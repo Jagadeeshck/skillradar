@@ -94,27 +94,45 @@ def _check_magic(content: bytes, kind: str) -> None:
         raise ValueError("File content is not a valid DOCX.")
 
 
+MAX_PDF_PAGES = 20
+MAX_DOCX_ENTRIES = 1000
+MAX_DOCX_UNCOMPRESSED_BYTES = 50 * 1024 * 1024
+DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+def detect_file_kind(filename: str | None, content_type: str | None) -> str:
+    """Return pdf, docx or txt, or raise ValueError for an unsupported format."""
+    name = filename or "resume"
+    suffix = name.rsplit(".", 1)[-1].lower() if "." in name else ""
+    ctype = (content_type or "").lower()
+    if suffix == "pdf" or ctype == "application/pdf":
+        return "pdf"
+    if suffix == "docx" or ctype == DOCX_MIME:
+        return "docx"
+    if suffix in {"txt", "text"} or ctype.startswith("text/"):
+        return "txt"
+    raise ValueError("Unsupported resume format. Upload a PDF, DOCX, or TXT file.")
+def check_docx_zip(content: bytes) -> None:
+    """Reject zip bombs before python-docx opens the archive."""
+    import zipfile
+    with zipfile.ZipFile(io.BytesIO(content)) as archive:
+        entries = archive.infolist()
+        if len(entries) > MAX_DOCX_ENTRIES:
+            raise ValueError("DOCX file has too many parts.")
+        if sum(entry.file_size for entry in entries) > MAX_DOCX_UNCOMPRESSED_BYTES:
+            raise ValueError("DOCX file is too large when uncompressed.")
+def extract_text_from_bytes(content: bytes, filename: str | None, content_type: str | None) -> str:
+    kind = detect_file_kind(filename, content_type)
+    _check_magic(content, kind)
+    with capture_observed_span(f"resume.extract.{kind}", "skillradar.resume", {"skillradar.resume_file_type": kind, "skillradar.resume_size_bucket": _size_bucket(len(content))}):
+        if kind == "pdf":
+            return _extract_pdf_text(content)
+        if kind == "docx":
+            check_docx_zip(content)
+            return _extract_docx_text(content)
+        return _extract_txt_text(content)
 async def extract_resume_text(upload) -> str:
     with capture_observed_span("resume.extract.file", "skillradar.resume", {"skillradar.resume_file_type": (getattr(upload, "content_type", None) or "unknown")[:80]}):
         content = await _read_limited(upload)
-    filename = upload.filename or "resume"
-    suffix = filename.rsplit(".", 1)[-1].lower() if "." in filename else ""
-    content_type = (upload.content_type or "").lower()
-
-    if suffix == "pdf" or content_type == "application/pdf":
-        _check_magic(content, "pdf")
-        with capture_observed_span("resume.extract.pdf", "skillradar.resume", {"skillradar.resume_file_type": "pdf", "skillradar.resume_size_bucket": _size_bucket(len(content))}):
-            return _extract_pdf_text(content)
-    if suffix == "docx" or content_type == "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
-        _check_magic(content, "docx")
-        with capture_observed_span("resume.extract.docx", "skillradar.resume", {"skillradar.resume_file_type": "docx", "skillradar.resume_size_bucket": _size_bucket(len(content))}):
-            return _extract_docx_text(content)
-    if suffix in {"txt", "text"} or content_type.startswith("text/"):
-        with capture_observed_span("resume.extract.txt", "skillradar.resume", {"skillradar.resume_file_type": "txt", "skillradar.resume_size_bucket": _size_bucket(len(content))}):
-            return _extract_txt_text(content)
-    raise ValueError("Unsupported resume format. Upload a PDF, DOCX, or TXT file.")
-
-
+    return extract_text_from_bytes(content, upload.filename, upload.content_type)
 class ResumeParser:
     def analyse(self, resume_text: str, original_filename: str | None = None) -> ResumeAnalysis:
         raise NotImplementedError
@@ -393,7 +411,9 @@ def _extract_pdf_text(content: bytes) -> str:
     from pypdf import PdfReader
 
     reader = PdfReader(io.BytesIO(content), strict=False)
-    return "\n".join(page.extract_text() or "" for page in reader.pages).strip()
+    if reader.is_encrypted:
+        raise ValueError("Encrypted PDF files are not supported. Remove the password and upload again.")
+    return "\n".join(page.extract_text() or "" for page in reader.pages[:MAX_PDF_PAGES]).strip()
 
 
 def _extract_docx_text(content: bytes) -> str:

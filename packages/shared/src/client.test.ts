@@ -188,4 +188,32 @@ describe("createApiClient", () => {
     expect(calls[2].body).toBe(JSON.stringify({ weeks: 4, free_only: true }));
     expect(calls.every((c) => c.auth === "Bearer tok")).toBe(true);
   });
+  it("calls the resume tool endpoints", async () => {
+    const fetchMock = vi.fn(async () => jsonResponse({}));
+    const client = createApiClient({ baseUrl: "http://api", getAccessToken: () => "tok", fetch: fetchMock });
+    await client.atsCheck(new Blob(["cv"], { type: "text/plain" }), { jobId: 7, variant: "en-US" });
+    await client.atsCheck(null, { targetRole: "Backend Engineering" });
+    await client.spellcheck();
+    await client.spellcheck("en-US");
+    await client.getResumeCompleteness();
+    const calls = (fetchMock.mock.calls as unknown as [string, RequestInit][]).map(([url, init]) => ({ url, init }));
+    expect(calls.map((c) => `${c.init.method ?? "GET"} ${c.url}`)).toEqual([
+      "POST http://api/resume/ats-check",
+      "POST http://api/resume/ats-check",
+      "POST http://api/resume/spellcheck",
+      "POST http://api/resume/spellcheck",
+      "GET http://api/resume/completeness",
+    ]);
+    const withFile = calls[0].init.body as FormData;
+    expect(withFile.has("file")).toBe(true);
+    expect(withFile.get("job_id")).toBe("7");
+    expect(withFile.get("variant")).toBe("en-US");
+    expect(new Headers(calls[0].init.headers).has("Content-Type")).toBe(false);
+    const noFile = calls[1].init.body as FormData;
+    expect(noFile.has("file")).toBe(false);
+    expect(noFile.get("target_role")).toBe("Backend Engineering");
+    expect(calls[2].init.body).toBe(JSON.stringify({ variant: "en-GB" }));
+    expect(calls[3].init.body).toBe(JSON.stringify({ variant: "en-US" }));
+    expect(calls.every((c) => new Headers(c.init.headers).get("Authorization") === "Bearer tok")).toBe(true);
+  });
 });
