@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { BarChart3, Bell, BellRing, BookOpen, Briefcase, Building2, ClipboardList, DatabaseZap, FileText, Globe, LogIn, LogOut, Radar, Search, UserRound, type LucideIcon } from "lucide-react";
+import { BarChart3, Bell, BellRing, BookOpen, Briefcase, Building2, ClipboardList, DatabaseZap, FileText, Globe, LogIn, LogOut, MessagesSquare, Network, Radar, Search, UserRound, type LucideIcon } from "lucide-react";
 import { useAuth } from "@/components/auth/auth-provider";
 import { useUnreadCount } from "@/lib/use-unread-count";
 import { navFor, type NavIcon } from "@/lib/nav";
@@ -20,6 +20,8 @@ const icons: Record<NavIcon, LucideIcon> = {
   market: Globe,
   skills: Radar,
   studyplan: BookOpen,
+  interview: MessagesSquare,
+  graph: Network,
 };
 
 export function Sidebar() {

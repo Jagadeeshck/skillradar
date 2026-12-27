@@ -18,6 +18,14 @@ import {
   type SpellVariant,
   type SpellcheckResponse,
   type ApplicationDetail,
+  type ChecklistUpdateItem,
+  type InterviewAttemptRead,
+  type InterviewPrepCreate,
+  type InterviewPrepRead,
+  type InterviewPrepSummary,
+  type PracticeRequest,
+  type SkillNetworkFilters,
+  type SkillNetworkResponse,
   type ApplicationRead,
   type ApplicationStatus,
   type ApplicationUpdate,
@@ -350,5 +358,31 @@ function saveBlob(blob: Blob, filename: string): void {
 export async function downloadBlob(kind: "resume" | "application", id: number, format: ResumeDownloadFormat, filename: string): Promise<void> {
   const blob = kind === "resume" ? await browserClient.downloadResumeDocument(id, format) : await browserClient.downloadApplicationDocument(id, format);
   saveBlob(blob, `${filename}.${format}`);
+}
+// Interview preparation and the skill network graph.
+export type { InterviewAttemptRead, InterviewPrepRead, InterviewPrepSummary, SkillNetworkFilters, SkillNetworkResponse };
+export function createInterviewPrep(payload: InterviewPrepCreate): Promise<InterviewPrepRead> {
+  return browserClient.createInterviewPrep(payload);
+}
+export function listInterviewPreps(): Promise<InterviewPrepSummary[]> {
+  return browserClient.listInterviewPreps();
+}
+export function getInterviewPrep(id: number): Promise<InterviewPrepRead> {
+  return browserClient.getInterviewPrep(id);
+}
+export function updateInterviewChecklist(id: number, items: ChecklistUpdateItem[]): Promise<InterviewPrepRead> {
+  return browserClient.updateInterviewChecklist(id, items);
+}
+export function practiceInterviewAnswer(id: number, payload: PracticeRequest): Promise<InterviewAttemptRead> {
+  return browserClient.practiceInterviewAnswer(id, payload);
+}
+export function listInterviewAttempts(id: number): Promise<InterviewAttemptRead[]> {
+  return browserClient.listInterviewAttempts(id);
+}
+export function deleteInterviewPrep(id: number): Promise<void> {
+  return browserClient.deleteInterviewPrep(id);
+}
+export function getSkillNetwork(filters: SkillNetworkFilters = {}): Promise<SkillNetworkResponse> {
+  return browserClient.getSkillNetwork(filters);
 }
 export { ApiError } from "@skillradar/shared";
