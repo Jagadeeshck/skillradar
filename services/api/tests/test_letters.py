@@ -71,3 +71,18 @@ def test_ai_failures_fall_back(job):
     for reply in (RuntimeError("down"), {"subject": "x", "body": "short"}, {"body": "Dear Hiring Team,\n\n" + "x" * 80 + "\n\nKind regards,\n{{NAME}}{{NAME}}"}):
         _, _, mode, _ = generate_letter("cover_letter", sample_content(), job, use_ai=True, llm=_Fake(reply), fallback=_Fake(RuntimeError("down")))
         assert mode == "rules"
+
+
+@pytest.mark.parametrize("kind", ["cover_letter", "recruiter_email"])
+def test_rules_templates_pass_with_known_names(job, kind):
+    known = frozenset({"globex test ltd", "acme synthetic ltd", "example labs", "initech"})
+    subject, body, mode, guardrail = generate_letter(kind, sample_content(), job, known_names=known)
+    assert mode == "rules" and guardrail["ok"], (subject, body)
+
+
+def test_known_employer_in_letter_is_caught(job, monkeypatch):
+    known = frozenset({"initech", "globex test ltd"})
+    monkeypatch.setitem(letters._TEMPLATES, "cover_letter", lambda c: ("Application", "Dear Hiring Team,\n\nInitech trained me well.\n\nYours faithfully,\nAlex Example"))
+    with pytest.raises(LetterGuardrailError) as raised:
+        generate_letter("cover_letter", sample_content(), job, known_names=known)
+    assert "employer" in raised.value.kinds or "proper_noun" in raised.value.kinds

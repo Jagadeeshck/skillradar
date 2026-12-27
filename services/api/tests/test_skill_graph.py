@@ -139,3 +139,17 @@ def test_non_live_and_closed_jobs_are_not_in_the_graph(raw_client, make_user, au
     make_job(db_session, "Closed", skills=[("Python", True, True)], source="greenhouse", status="closed")
     body = raw_client.get(URL, headers=auth_headers(user)).json()
     assert body["total_jobs"] == 0 and [n["type"] for n in body["nodes"]] == ["user", "skill"]
+
+
+def test_graph_does_not_contain_another_users_skills(raw_client, make_user, auth_headers, db_session):
+    user_a = make_user("job_seeker")
+    user_b = make_user("job_seeker")
+    make_resume(db_session, user_a, skills=["Python", "Haskell"])  # Haskell is on no job, so only A's resume can put it in a graph
+    make_resume(db_session, user_b, skills=["Python"])
+    make_job(db_session, "Backend", skills=[("Python", True, True)])
+    labels_a = {n["label"] for n in raw_client.get(URL, headers=auth_headers(user_a)).json()["nodes"] if n["type"] == "skill"}
+    assert "Haskell" in labels_a
+    body_b = raw_client.get(URL, headers=auth_headers(user_b)).json()
+    labels_b = {n["label"] for n in body_b["nodes"] if n["type"] == "skill"}
+    assert "Haskell" not in labels_b and "haskell" not in {label.lower() for label in labels_b}
+    assert "skill:haskell" not in {n["id"] for n in body_b["nodes"]} | {e["source"] for e in body_b["edges"]}

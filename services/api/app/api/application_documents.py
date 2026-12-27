@@ -21,6 +21,7 @@ from app.schemas import (
     ApplicationDocumentUpdated,
 )
 from app.services.apm_observability import capture_observed_span, stable_hash
+from app.services.guardrail import known_company_names
 from app.services.letters import LetterGuardrailError, check_letter, generate_letter, letter_context
 from app.services.resume_render import render_letter_docx, render_letter_pdf
 from app.services.resume_source import load_source_content
@@ -67,7 +68,7 @@ def generate_document(
     try:
         with capture_observed_span("letters.generate", "skillradar.letters", {"skillradar.kind": kind, "skillradar.use_ai": use_ai}):
             subject, body, mode, guardrail = generate_letter(
-                kind, content, job, use_ai=use_ai, llm=llm, fallback=fallback, names=[user.display_name or ""]
+                kind, content, job, use_ai=use_ai, llm=llm, fallback=fallback, names=[user.display_name or ""], known_names=known_company_names(db)
             )
     except LetterGuardrailError as exc:
         _log("application_document.guardrail_failed", user, **{"skillradar.kinds": ",".join(exc.kinds), "skillradar.kind": kind})
@@ -110,7 +111,9 @@ def update_document(
     if source is not None:
         application = _get_application(db, user, document.application_id)
         job = _load_job(db, application.job_id)
-        result = check_letter(document.subject, document.body, source[0], letter_context(source[0], job))
+        result = check_letter(
+            document.subject, document.body, source[0], letter_context(source[0], job), known_company_names(db)
+        )
         flags = result.violations
         document.guardrail = result.as_dict()
     if payload.subject is not None or payload.body is not None:

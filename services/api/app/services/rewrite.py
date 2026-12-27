@@ -222,14 +222,14 @@ def _prompt(task: str, text: str, names: list[str], job: dict[str, Any] | None) 
     return redact_text("\n".join(lines))
 
 
-def _try_ai(providers: list[LLMProvider | None], prompt: str, facts: SourceFacts) -> str | None:
+def _try_ai(providers: list[LLMProvider | None], prompt: str, facts: SourceFacts, known_names: frozenset[str] | None = None) -> str | None:
     for provider in providers:
         if provider is None:
             continue
         try:
             raw = provider.complete_json(prompt, AIText.model_json_schema())
             text = re.sub(r"\s+", " ", AIText.model_validate(raw).text).strip()
-            if not text or not check_generated(text, facts).ok:
+            if not text or not check_generated(text, facts, known_names=known_names).ok:
                 logger.warning("ai rewrite rejected", extra={"parser": getattr(provider, "name", "unknown"), "error_class": "GuardrailOrEmpty"})
                 continue
             return text
@@ -239,8 +239,10 @@ def _try_ai(providers: list[LLMProvider | None], prompt: str, facts: SourceFacts
 
 
 # --------------------------------------------------------------- generation
-def _suggestion(path: str, section: str, before: str, after: str, reasons: list[str], mode: str, facts: SourceFacts) -> dict[str, Any]:
-    result = check_generated(after, facts)
+def _suggestion(
+    path: str, section: str, before: str, after: str, reasons: list[str], mode: str, facts: SourceFacts, known_names: frozenset[str] | None = None
+) -> dict[str, Any]:
+    result = check_generated(after, facts, known_names=known_names)
     return {
         "path": path, "section": section, "before": before, "after": after, "reason": " ".join(reasons) or "Reworded.",
         "mode": mode, "status": "pending" if result.ok else "blocked", "guardrail": result.as_dict(),
@@ -257,6 +259,7 @@ def generate_suggestions(
     llm: LLMProvider | None = None,
     fallback: LLMProvider | None = None,
     names: list[str] | None = None,
+    known_names: frozenset[str] | None = None,
 ) -> tuple[list[dict[str, Any]], list[dict[str, str]]]:
     """Return (suggestions, tips). Tips are advice and never rewritten text."""
     names = names or []
@@ -270,7 +273,7 @@ def generate_suggestions(
     summary_after, summary_reason, summary_mode = None, [], "rules"
     if providers and summary_before.strip() and ai_budget > 0:
         ai_budget -= 1
-        ai_text = _try_ai(providers, _prompt("Rewrite this CV personal profile in two or three plain sentences, in UK English.", summary_before, names, job), facts)
+        ai_text = _try_ai(providers, _prompt("Rewrite this CV personal profile in two or three plain sentences, in UK English.", summary_before, names, job), facts, known_names)
         if ai_text:
             summary_after, summary_reason, summary_mode = ai_text, ["Tightened by the AI model and checked against your CV facts."], "ai"
     if summary_after is None:
@@ -278,7 +281,7 @@ def generate_suggestions(
         if rebuilt:
             summary_after, summary_reason = rebuilt[0], [rebuilt[1]]
     if summary_after and summary_after.strip() != summary_before.strip():
-        suggestions.append(_suggestion("summary", "summary", summary_before, summary_after, summary_reason, summary_mode, facts))
+        suggestions.append(_suggestion("summary", "summary", summary_before, summary_after, summary_reason, summary_mode, facts, known_names))
 
     seen = 0
     for i, entry in enumerate(content.get("experience") or []):
@@ -290,13 +293,13 @@ def generate_suggestions(
             before = str(bullet)
             if providers and ai_budget > 0:
                 ai_budget -= 1
-                ai_text = _try_ai(providers, _prompt("Rewrite this CV bullet to start with a past-tense action verb and be concise, in UK English.", before, names, job), facts)
+                ai_text = _try_ai(providers, _prompt("Rewrite this CV bullet to start with a past-tense action verb and be concise, in UK English.", before, names, job), facts, known_names)
                 if ai_text and ai_text != before.strip():
-                    suggestions.append(_suggestion(path, "experience", before, ai_text, ["Reworded by the AI model and checked against your CV facts."], "ai", facts))
+                    suggestions.append(_suggestion(path, "experience", before, ai_text, ["Reworded by the AI model and checked against your CV facts."], "ai", facts, known_names))
                     continue
             after, reasons = rules_bullet(before, not entry.get("current"), variant)
             if after != before.strip():
-                suggestions.append(_suggestion(path, "experience", before, after, reasons, "rules", facts))
+                suggestions.append(_suggestion(path, "experience", before, after, reasons, "rules", facts, known_names))
             if not re.search(r"\d", before) and len(tips) < MAX_TIPS:
                 tips.append({"path": path, "tip": "Add a number if you have one, such as team size, time saved, users or volume. Only use figures you can support."})
 
@@ -304,6 +307,6 @@ def generate_suggestions(
     ordered = order_skills(skills, target)
     if ordered != skills:
         suggestions.append(
-            _suggestion("skills", "skills", ", ".join(skills), ", ".join(ordered), ["Skills the target asks for and you already list now come first."], "rules", facts)
+            _suggestion("skills", "skills", ", ".join(skills), ", ".join(ordered), ["Skills the target asks for and you already list now come first."], "rules", facts, known_names)
         )
     return suggestions, tips

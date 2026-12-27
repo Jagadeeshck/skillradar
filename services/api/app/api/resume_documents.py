@@ -31,7 +31,7 @@ from app.schemas import (
 )
 from app.services.apm_observability import capture_observed_span, stable_hash
 from app.services.ats import target_from_job, target_from_role
-from app.services.guardrail import build_source_facts, check_generated, content_text_items
+from app.services.guardrail import build_source_facts, check_generated, content_text_items, known_company_names
 from app.services.resume_parser import ROLE_FAMILIES
 from app.services.resume_render import render_docx, render_pdf
 from app.services.rewrite import apply_at_path, content_from_profile, generate_suggestions, get_at_path, order_skills
@@ -134,10 +134,11 @@ def update_document(
         profile = db.get(ResumeProfile, document.resume_profile_id)
         original = content_from_profile(profile) if profile is not None else {}
         facts = build_source_facts(original)
+        known_names = known_company_names(db)
         old = dict(content_text_items(document.content or {}))
         for path, text in content_text_items(new_content):
             if old.get(path) != text:
-                result = check_generated(text, facts)
+                result = check_generated(text, facts, known_names=known_names)
                 if not result.ok:
                     flags.append({"path": path, "violations": result.violations})
         document.content = new_content
@@ -181,7 +182,8 @@ def create_suggestions(
     fallback = get_fallback_provider() if payload.use_ai else None
     with capture_observed_span("resume.rewrite", "skillradar.resume", {"skillradar.document_hash": stable_hash(document.id), "skillradar.use_ai": payload.use_ai}):
         generated, tips = generate_suggestions(
-            document.content, variant=document.variant, target=target, job=job_context, use_ai=payload.use_ai, llm=llm, fallback=fallback, names=names
+            document.content, variant=document.variant, target=target, job=job_context, use_ai=payload.use_ai, llm=llm, fallback=fallback, names=names,
+            known_names=known_company_names(db),
         )
     db.query(RewriteSuggestion).filter(
         RewriteSuggestion.document_id == document.id, RewriteSuggestion.user_id == user.id, RewriteSuggestion.status.in_(("pending", "blocked"))
@@ -217,7 +219,7 @@ def accept_suggestion(suggestion_id: int, db: Session = Depends(get_db), user: U
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=f"Suggestion is already {suggestion.status}.")
     if get_at_path(document.content, suggestion.path) != suggestion.before:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Your CV changed since this suggestion was made. Generate new suggestions.")
-    result = check_generated(suggestion.after, build_source_facts(document.content))
+    result = check_generated(suggestion.after, build_source_facts(document.content), known_names=known_company_names(db))
     if not result.ok:
         suggestion.status = "blocked"
         suggestion.guardrail = result.as_dict()

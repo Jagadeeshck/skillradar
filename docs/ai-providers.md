@@ -44,5 +44,22 @@ Three features may call a model. All have a rules result that is used when no mo
 | Cover letter and recruiter email (`services/letters.py`) | Redacted CV facts and public job data, with `{{NAME}}` as the name | `guardrail.check_generated`; a violation falls back to the template |
 | Interview practice score (`services/interview_scoring.py`) | The question and your answer | Integer 0 to 100; covered and missed points still come from the rules |
 Before a cloud fallback call the text goes through `redact_text` and your own name tokens are removed (`strip_name_tokens`). The contact block, employer addresses and the full resume are never sent. Letters keep a `{{NAME}}` placeholder that is filled locally. Logs and APM spans carry hashed ids, counts and exception class names only. See [`resume-tools.md`](resume-tools.md) and [`interview-prep.md`](interview-prep.md).
+## Data that can reach a cloud provider
+The only cloud provider is Gemini, and it receives a request only when `AI_FALLBACK_PROVIDER=gemini` and `GEMINI_API_KEY` are both set. With the defaults (`AI_FALLBACK_PROVIDER=none`) nothing leaves the machine except through a local Ollama server you run yourself. `GeminiProvider` runs `redact_text` on every prompt again before sending. The table lists what each prompt builder puts in the text, read from the code.
+| Prompt builder | Sent when | What the text contains |
+|---|---|---|
+| `rewrite._prompt` (CV suggestions) | The request sets `use_ai`, a local model failed or is absent, and the fallback is configured | One CV bullet or the summary, verbatim after redaction and name removal; the target job title and its public skill names |
+| `letters._prompt` (cover letter, recruiter email) | The request sets `use_ai`, same condition | Job title, company name, the skills you hold that the job asks for, years of work history, your most recent job title. No bullets, no employer history, no contact block |
+| `interview_scoring._ai_prompt` (practice answer) | The request sets `use_ai`, same condition | The question and your typed answer, verbatim after redaction and name removal |
+| `study_plan.build_prompt` (study plan) | The request sets `use_ai`, same condition | Skill names in your gap, learning resource ids, skills and titles, week and hour counts. No resume text |
+| Resume parser (`StructuredResumeParser`, `app/services/resume_parser.py`) | Upload time, rule confidence below `AI_CONFIDENCE_THRESHOLD` and the local model did not lift it. There is no per-upload opt-in: the server setting decides | Up to 12,000 characters of the resume text after `redact_text`. `strip_name_tokens` is not applied here, so your name is included |
+Removed before sending:
+- `redact_text` (`app/ai/redact.py`) removes email addresses, URLs, phone numbers with nine or more digits, and lines that look like street addresses.
+- `strip_name_tokens` (`rewrite.py`) removes every token of your contact name and display name from rewrite, letter and interview prompts. Letters carry `{{NAME}}`, which is filled locally.
+Not removed:
+- Employer, colleague, client, school and city names that appear inside bullets, the summary and practice answers. The model needs them to rewrite the text, and no pattern can tell them from other words.
+- Job titles, skill names and the company name of the job you target.
+- In the resume parser path, your name.
+The agent builds application packs in rules mode. A pack calls a model only when you opt in for that request, and then it follows the same rules as the table above. Logs and APM spans carry hashed ids, counts and exception class names, never prompt text. If this is not acceptable, keep `AI_FALLBACK_PROVIDER=none`.
 ## Optional embeddings extra
 `services/api/requirements-ai.txt` pins `sentence-transformers`. It is not installed in CI or the default Docker image, is not wired into routes yet, and its torch wheels on Python 3.15 are unverified. Install it in a separate virtual environment: `pip install -r services/api/requirements-ai.txt`.

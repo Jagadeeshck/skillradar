@@ -31,6 +31,12 @@ _SENIOR_TITLE = re.compile(
 _TITLE_NOUNS = frozenset({"manager", "director", "architect", "consultant", "officer", "cto", "ceo", "cio", "vp", "president", "head"})
 _MONTH_WORDS = frozenset({"january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december", "sept", *MONTHS})
 _SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+|\n+")
+_NAME_TOKEN = re.compile(r"[^\W_]+", re.UNICODE)
+MAX_NAME_TOKENS = 4
+# A single-token company name counts as an ordinary English word when its share of the pyspellchecker
+# corpus is at least this. "apple", "shell", "target" and "wise" are above it; "stripe", "oracle" and
+# "amazon" are below it. Ordinary words are only flagged when capitalised and not at the start of a sentence.
+COMMON_WORD_FREQUENCY = 3e-6
 
 
 @dataclass
@@ -62,6 +68,26 @@ def _tech_terms() -> frozenset[str]:
     return frozenset(terms)
 
 
+@lru_cache(maxsize=1)
+def _sentence_starters() -> frozenset[str]:
+    words: set[str] = set()
+    for line in (DATA_DIR / "guardrail_sentence_starters.txt").read_text(encoding="utf-8").splitlines():
+        line = line.strip().lower()
+        if line and not line.startswith("#"):
+            words.add(line)
+    return frozenset(words)
+def normalise_name(value: str) -> str:
+    """Lower case, punctuation stripped, single spaces: 'Initech, Ltd.' becomes 'initech ltd'."""
+    return " ".join(t.lower() for t in _NAME_TOKEN.findall(value or ""))
+def known_company_names(db: Any) -> frozenset[str]:
+    """Normalised names from the companies table, for the employer check in check_generated."""
+    from app.models import Company
+    names = (normalise_name(name) for (name,) in db.query(Company.name).all())
+    return frozenset(n for n in names if n)
+@lru_cache(maxsize=4096)
+def _is_common_word(word: str) -> bool:
+    from app.services.spellcheck import _speller
+    return _speller().word_usage_frequency(word) >= COMMON_WORD_FREQUENCY
 def content_text_items(content: dict[str, Any]) -> list[tuple[str, str]]:
     """Every user-visible string of the structured content with its path (for example experience.0.bullets.1)."""
     items: list[tuple[str, str]] = []
@@ -188,8 +214,13 @@ def _degree_key(word: str) -> str:
     return re.sub(r"s$", "", re.sub(r"['’]s$", "s", re.sub(r"[.]", "", word.lower())))
 
 
-def check_generated(text: str, facts: SourceFacts, allow: Iterable[str] | None = None) -> GuardrailResult:
-    """allow: extra strings that may appear, for letters the target job's company name and title."""
+def check_generated(
+    text: str, facts: SourceFacts, allow: Iterable[str] | None = None, known_names: frozenset[str] | None = None
+) -> GuardrailResult:
+    """allow: extra strings that may appear, for letters the target job's company name and title.
+    known_names: normalised employer and company names (known_company_names). A 1 to 4 word window of the text that
+    equals one is an 'employer' violation unless the name is in the CV text or allow. Documented limit: a lower case
+    unknown word that is not a known name or tech term is not flagged."""
     facts = _extend(facts, allow)
     seen: set[tuple[str, str]] = set()
     violations: list[dict[str, str]] = []
@@ -207,15 +238,34 @@ def check_generated(text: str, facts: SourceFacts, allow: Iterable[str] | None =
     for term in sorted(present & _tech_terms()):
         if term not in facts.vocab:
             flag("tech_term", term)
-    for sentence in _SENTENCE_SPLIT.split(text):
+    starters = _sentence_starters()
+    sentences = _SENTENCE_SPLIT.split(text)
+    for sentence in sentences:
         tokens = _WORD.findall(sentence)
-        for token in tokens[1:]:
+        for index, token in enumerate(tokens):
             if token.lower() in _MONTH_WORDS:
+                continue
+            if index == 0 and token.lower() in starters:
                 continue
             if token[0].isupper() and not token.isupper() and token.lower() not in facts.vocab:
                 flag("proper_noun", token)
             elif token.isupper() and len(token) > 1 and token.lower() not in facts.vocab and token.lower() not in _tech_terms():
                 flag("proper_noun", token)
+    if known_names:
+        cv_text = f" {normalise_name(facts.text)} "
+        for sentence in sentences:
+            words = _NAME_TOKEN.findall(sentence)
+            for start in range(len(words)):
+                for size in range(1, MAX_NAME_TOKENS + 1):
+                    window = words[start:start + size]
+                    if len(window) < size:
+                        break
+                    key = " ".join(w.lower() for w in window)
+                    if key not in known_names or f" {key} " in cv_text:
+                        continue
+                    if size == 1 and _is_common_word(key) and (start == 0 or not window[0][0].isupper()):
+                        continue
+                    flag("employer", " ".join(window))
     for match in _MONTH_YEAR.finditer(text):
         pair = (match.group(1).lower(), match.group(2))
         if pair not in facts.month_years:

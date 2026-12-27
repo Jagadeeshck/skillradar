@@ -79,10 +79,12 @@ def template_recruiter_email(ctx: dict[str, Any]) -> tuple[str, str]:
 _TEMPLATES = {"cover_letter": template_cover_letter, "recruiter_email": template_recruiter_email}
 def allowed_terms(ctx: dict[str, Any]) -> list[str]:
     return [t for t in (ctx["company"], ctx["title"], "Hiring Team") if t]
-def check_letter(subject: str, body: str, content: dict[str, Any], ctx: dict[str, Any]) -> GuardrailResult:
+def check_letter(
+    subject: str, body: str, content: dict[str, Any], ctx: dict[str, Any], known_names: frozenset[str] | None = None
+) -> GuardrailResult:
     facts = build_source_facts(content)
     allow = allowed_terms(ctx)
-    result = check_generated(f"{subject}\n{body}", facts, allow=allow)
+    result = check_generated(f"{subject}\n{body}", facts, allow=allow, known_names=known_names)
     return result
 def _prompt(kind: str, ctx: dict[str, Any], names: list[str]) -> str:
     what = "a cover letter" if kind == "cover_letter" else "a short email to a recruiter"
@@ -102,7 +104,9 @@ def _prompt(kind: str, ctx: dict[str, Any], names: list[str]) -> str:
     if ctx["recent_title"]:
         lines.append(f"Most recent job title: {ctx['recent_title']}.")
     return strip_name_tokens(redact_text("\n".join(lines)), names)
-def _try_ai(providers: list[LLMProvider | None], prompt: str, content: dict[str, Any], ctx: dict[str, Any]) -> tuple[str, str] | None:
+def _try_ai(
+    providers: list[LLMProvider | None], prompt: str, content: dict[str, Any], ctx: dict[str, Any], known_names: frozenset[str] | None = None
+) -> tuple[str, str] | None:
     for provider in providers:
         if provider is None:
             continue
@@ -111,7 +115,7 @@ def _try_ai(providers: list[LLMProvider | None], prompt: str, content: dict[str,
             parsed = AILetter.model_validate(raw)
             body = parsed.body.replace(NAME_PLACEHOLDER, ctx["name"]).strip()
             subject = re.sub(r"\s+", " ", parsed.subject).strip() or f"Application for {ctx['title']}"
-            if NAME_PLACEHOLDER in body or not check_letter(subject, body, content, ctx).ok:
+            if NAME_PLACEHOLDER in body or not check_letter(subject, body, content, ctx, known_names).ok:
                 logger.warning("ai letter rejected", extra={"parser": getattr(provider, "name", "unknown"), "error_class": "GuardrailOrPlaceholder"})
                 continue
             return subject, body
@@ -127,15 +131,16 @@ def generate_letter(
     llm: LLMProvider | None = None,
     fallback: LLMProvider | None = None,
     names: list[str] | None = None,
+    known_names: frozenset[str] | None = None,
 ) -> tuple[str, str, str, dict[str, Any]]:
     """Return (subject, body, mode, guardrail). Raises LetterGuardrailError if even the template fails the guardrail."""
     ctx = letter_context(content, job)
     if use_ai:
-        ai = _try_ai([llm, fallback], _prompt(kind, ctx, [*(names or []), ctx["name"]]), content, ctx)
+        ai = _try_ai([llm, fallback], _prompt(kind, ctx, [*(names or []), ctx["name"]]), content, ctx, known_names)
         if ai is not None:
-            return ai[0], ai[1], "ai", check_letter(ai[0], ai[1], content, ctx).as_dict()
+            return ai[0], ai[1], "ai", check_letter(ai[0], ai[1], content, ctx, known_names).as_dict()
     subject, body = _TEMPLATES[kind](ctx)
-    result = check_letter(subject, body, content, ctx)
+    result = check_letter(subject, body, content, ctx, known_names)
     if not result.ok:
         raise LetterGuardrailError(sorted({v["kind"] for v in result.violations}))
     return subject, body, "rules", result.as_dict()
