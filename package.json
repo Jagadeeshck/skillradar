@@ -10,6 +10,11 @@
     "typecheck": "pnpm -r typecheck",
     "build": "pnpm -r --if-present build",
     "lint": "pnpm -r --if-present lint",
-    "test": "pnpm -r --if-present test"
+    "test": "pnpm -r --if-present test",
+    "brand:sync": "node scripts/brand/sync-brand.mjs",
+    "brand:check": "node scripts/brand/check-brand.mjs"
+  },
+  "devDependencies": {
+    "sharp": "0.35.6"
   }
 }
