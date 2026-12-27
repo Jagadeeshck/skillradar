@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ApplyLink } from "@/components/telemetry/apply-link";
 import { JobViewTracker } from "@/components/telemetry/job-view-tracker";
 import { MatchPanel } from "@/components/jobs/match-panel";
+import { ApplicationDocuments } from "@/components/jobs/application-documents";
 import { TrackButtons } from "@/components/jobs/track-buttons";
 import { Card, CardTitle } from "@/components/ui/card";
 import { MockBadge } from "@/components/jobs/mock-badge";
@@ -78,6 +79,7 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
         </div>
       </Card>
 
+      <ApplicationDocuments jobId={job.id} />
       <Card>
         <CardTitle>Description</CardTitle>
         <p className="mt-4 whitespace-pre-wrap text-sm leading-6 text-muted-foreground">{job.description}</p>

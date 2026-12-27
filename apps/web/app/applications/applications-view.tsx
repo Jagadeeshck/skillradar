@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { ApplicationDocuments } from "@/components/jobs/application-documents";
 import { deleteApplication, listApplications, updateApplication, type ApplicationRead, type ApplicationStatus } from "@/lib/api";
 const STATUSES: ApplicationStatus[] = ["saved", "applied", "interviewing", "offer", "rejected"];
 function errorMessage(err: unknown, fallback: string): string {
@@ -102,6 +103,12 @@ export function ApplicationsView() {
               className="mt-3 w-full rounded-lg border p-2 text-sm"
               rows={2}
             />
+            <details className="mt-3">
+              <summary className="cursor-pointer text-sm font-semibold text-primary">Cover letter and recruiter email</summary>
+              <div className="mt-3">
+                <ApplicationDocuments applicationId={item.id} />
+              </div>
+            </details>
           </article>
         ))}
       </div>

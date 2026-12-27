@@ -1,5 +1,6 @@
 import { Card, CardTitle } from "@/components/ui/card";
 import { RoleGuard } from "@/components/auth/role-guard";
+import { ResumeTools } from "./resume-tools";
 import { ResumeUpload } from "./resume-upload";
 
 export default function ResumePage() {
@@ -21,6 +22,14 @@ export default function ResumePage() {
         <div className="mt-5">
           <RoleGuard role="job_seeker">
             <ResumeUpload />
+          </RoleGuard>
+        </div>
+      </Card>
+      <Card>
+        <CardTitle>Resume tools</CardTitle>
+        <div className="mt-5">
+          <RoleGuard role="job_seeker">
+            <ResumeTools />
           </RoleGuard>
         </div>
       </Card>

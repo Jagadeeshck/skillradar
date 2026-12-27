@@ -2,6 +2,21 @@ import {
   createApiClient,
   type AlertCriteria,
   type AlertRunResponse,
+  type ApplicationDocumentKind,
+  type ApplicationDocumentPatch,
+  type ApplicationDocumentRead,
+  type ApplicationDocumentUpdated,
+  type AtsCheckResponse,
+  type CompletenessResponse,
+  type ResumeDocumentPatch,
+  type ResumeDocumentRead,
+  type ResumeDocumentUpdated,
+  type ResumeDownloadFormat,
+  type RewriteAcceptResponse,
+  type RewriteSuggestionRead,
+  type RewriteSuggestionsResponse,
+  type SpellVariant,
+  type SpellcheckResponse,
   type ApplicationDetail,
   type ApplicationRead,
   type ApplicationStatus,
@@ -244,3 +259,96 @@ export function getStudyPlan(id: number): Promise<StudyPlanRead> {
 export function deleteStudyPlan(id: number): Promise<void> {
   return browserClient.deleteStudyPlan(id);
 }
+
+// Resume tools (job seeker). Types come from the shared package; nothing is duplicated here.
+export type {
+  ApplicationDocumentKind,
+  ApplicationDocumentPatch,
+  ApplicationDocumentRead,
+  ApplicationDocumentUpdated,
+  AtsCheckResponse,
+  CompletenessResponse,
+  ResumeDocumentPatch,
+  ResumeDocumentRead,
+  ResumeDocumentUpdated,
+  ResumeDownloadFormat,
+  RewriteAcceptResponse,
+  RewriteSuggestionRead,
+  RewriteSuggestionsResponse,
+  SpellVariant,
+  SpellcheckResponse,
+};
+// Role families accepted by the ATS check (same list as the API's ROLE_FAMILIES).
+export const ROLE_FAMILIES = [
+  "Backend Engineering",
+  "Platform Engineering",
+  "DevOps/SRE",
+  "Data Engineering",
+  "MLOps/AI Platform",
+  "Search/Elasticsearch/OpenSearch",
+  "Security Engineering",
+] as const;
+export function searchJobsByKeyword(keyword: string): Promise<Job[]> {
+  return browserClient.listJobs({ keyword });
+}
+export function checkAts(file: File | null, options: { jobId?: number; targetRole?: string; variant?: SpellVariant } = {}): Promise<AtsCheckResponse> {
+  return browserClient.atsCheck(file, options);
+}
+export function checkSpelling(variant: SpellVariant = "en-GB"): Promise<SpellcheckResponse> {
+  return browserClient.spellcheck(variant);
+}
+export function getResumeCompleteness(): Promise<CompletenessResponse> {
+  return browserClient.getResumeCompleteness();
+}
+export function createResumeDocument(variant: SpellVariant = "en-GB"): Promise<ResumeDocumentRead> {
+  return browserClient.createResumeDocument({ variant });
+}
+export function listResumeDocuments(): Promise<ResumeDocumentRead[]> {
+  return browserClient.listResumeDocuments();
+}
+export function updateResumeDocument(id: number, payload: ResumeDocumentPatch): Promise<ResumeDocumentUpdated> {
+  return browserClient.updateResumeDocument(id, payload);
+}
+export function deleteResumeDocument(id: number): Promise<void> {
+  return browserClient.deleteResumeDocument(id);
+}
+export function createRewriteSuggestions(id: number, target: { jobId?: number; targetRole?: string }, useAi = false): Promise<RewriteSuggestionsResponse> {
+  return browserClient.createRewriteSuggestions(id, { job_id: target.jobId ?? null, target_role: target.targetRole ?? null, use_ai: useAi });
+}
+export function listRewriteSuggestions(id: number): Promise<RewriteSuggestionRead[]> {
+  return browserClient.listRewriteSuggestions(id);
+}
+export function acceptRewriteSuggestion(id: number): Promise<RewriteAcceptResponse> {
+  return browserClient.acceptRewriteSuggestion(id);
+}
+export function rejectRewriteSuggestion(id: number): Promise<RewriteSuggestionRead> {
+  return browserClient.rejectRewriteSuggestion(id);
+}
+export function tailorResumeDocument(id: number, jobId: number): Promise<ResumeDocumentRead> {
+  return browserClient.tailorResumeDocument(id, jobId);
+}
+export function generateApplicationDocument(applicationId: number, kind: ApplicationDocumentKind, useAi = false): Promise<ApplicationDocumentRead> {
+  return browserClient.generateApplicationDocument(applicationId, kind, useAi);
+}
+export function listApplicationDocuments(applicationId: number): Promise<ApplicationDocumentRead[]> {
+  return browserClient.listApplicationDocuments(applicationId);
+}
+export function updateApplicationDocument(id: number, payload: ApplicationDocumentPatch): Promise<ApplicationDocumentUpdated> {
+  return browserClient.updateApplicationDocument(id, payload);
+}
+// Downloads use the Authorization header (never a URL token), then a temporary object URL and anchor.
+function saveBlob(blob: Blob, filename: string): void {
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = filename;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  URL.revokeObjectURL(url);
+}
+export async function downloadBlob(kind: "resume" | "application", id: number, format: ResumeDownloadFormat, filename: string): Promise<void> {
+  const blob = kind === "resume" ? await browserClient.downloadResumeDocument(id, format) : await browserClient.downloadApplicationDocument(id, format);
+  saveBlob(blob, `${filename}.${format}`);
+}
+export { ApiError } from "@skillradar/shared";
