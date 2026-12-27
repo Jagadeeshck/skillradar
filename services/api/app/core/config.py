@@ -36,6 +36,10 @@ class Settings(BaseSettings):
     job_alerts_interval_minutes: int = 15
     agent_shortlist_interval_minutes: int = 60
     agent_max_manual_runs_per_day: int = 3
+    agent_nudge_interval_minutes: int = 60
+    push_enabled: bool = True
+    expo_push_url: str = "https://exp.host/--/api/v2/push/send"
+    expo_access_token: str = ""
     ingestion_user_agent: str = "SkillRadar job-feed ingestion (+https://github.com/Jagadeeshck/skillradar)"
     ingestion_request_delay_seconds: float = 1.0
     ingestion_regions: str = "uk,eu"

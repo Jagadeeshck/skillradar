@@ -176,6 +176,7 @@ class NotificationRead(BaseModel):
     body: str | None = None
     job_id: int | None = None
     alert_id: int | None = None
+    link: str | None = None
     read_at: datetime | None = None
     created_at: datetime
 

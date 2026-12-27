@@ -3,7 +3,10 @@ import logging
 from app.db.session import SessionLocal
 from app.services.ingestion.scheduler import run_scheduled_ingestion as _run_scheduled_ingestion
 from app.services.agent_shortlist import run_scheduled as _run_agent_shortlist
+from app.services.agent_nudges import run_scheduled as _run_agent_nudges
 from app.services.job_alerts import evaluate_alerts
+from app.services.push import check_receipts as _check_push_receipts
+from app.services.push import deliver_pushes as _deliver_pushes
 from app.workers.celery_app import celery_app
 
 logger = logging.getLogger(__name__)
@@ -43,6 +46,45 @@ def run_agent_shortlist() -> dict:
     except Exception as exc:
         db.rollback()
         logger.error("agent shortlist run failed: %s", type(exc).__name__)
+        raise
+    finally:
+        db.close()
+
+
+@celery_app.task(name="skillradar.run_agent_nudges")
+def run_agent_nudges() -> dict:
+    db = SessionLocal()
+    try:
+        return _run_agent_nudges(db)
+    except Exception as exc:
+        db.rollback()
+        logger.error("agent nudges run failed: %s", type(exc).__name__)
+        raise
+    finally:
+        db.close()
+
+
+@celery_app.task(name="skillradar.deliver_pushes")
+def deliver_pushes() -> dict:
+    db = SessionLocal()
+    try:
+        return _deliver_pushes(db)
+    except Exception as exc:
+        db.rollback()
+        logger.error("push delivery failed: %s", type(exc).__name__)
+        raise
+    finally:
+        db.close()
+
+
+@celery_app.task(name="skillradar.check_push_receipts")
+def check_push_receipts() -> dict:
+    db = SessionLocal()
+    try:
+        return _check_push_receipts(db)
+    except Exception as exc:
+        db.rollback()
+        logger.error("push receipt check failed: %s", type(exc).__name__)
         raise
     finally:
         db.close()

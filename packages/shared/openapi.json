@@ -6359,6 +6359,17 @@
             "title": "Kind",
             "type": "string"
           },
+          "link": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link"
+          },
           "read_at": {
             "anyOf": [
               {
@@ -6383,6 +6394,113 @@
           "created_at"
         ],
         "title": "NotificationRead",
+        "type": "object"
+      },
+      "NotificationSettingsRead": {
+        "properties": {
+          "in_app_enabled": {
+            "title": "In App Enabled",
+            "type": "boolean"
+          },
+          "kinds": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "title": "Kinds",
+            "type": "object"
+          },
+          "push_enabled": {
+            "title": "Push Enabled",
+            "type": "boolean"
+          },
+          "quiet_end": {
+            "anyOf": [
+              {
+                "format": "time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quiet End"
+          },
+          "quiet_start": {
+            "anyOf": [
+              {
+                "format": "time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quiet Start"
+          },
+          "timezone": {
+            "title": "Timezone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "push_enabled",
+          "in_app_enabled",
+          "timezone",
+          "kinds"
+        ],
+        "title": "NotificationSettingsRead",
+        "type": "object"
+      },
+      "NotificationSettingsWrite": {
+        "properties": {
+          "in_app_enabled": {
+            "default": true,
+            "title": "In App Enabled",
+            "type": "boolean"
+          },
+          "kinds": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "title": "Kinds",
+            "type": "object"
+          },
+          "push_enabled": {
+            "default": true,
+            "title": "Push Enabled",
+            "type": "boolean"
+          },
+          "quiet_end": {
+            "anyOf": [
+              {
+                "format": "time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quiet End"
+          },
+          "quiet_start": {
+            "anyOf": [
+              {
+                "format": "time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quiet Start"
+          },
+          "timezone": {
+            "default": "Europe/London",
+            "title": "Timezone",
+            "type": "string"
+          }
+        },
+        "title": "NotificationSettingsWrite",
         "type": "object"
       },
       "NumericRangeFilter": {
@@ -6743,6 +6861,65 @@
           }
         },
         "title": "ProfileAnswers",
+        "type": "object"
+      },
+      "PushDeviceCreate": {
+        "properties": {
+          "expo_token": {
+            "maxLength": 255,
+            "title": "Expo Token",
+            "type": "string"
+          },
+          "platform": {
+            "enum": [
+              "ios",
+              "android"
+            ],
+            "title": "Platform",
+            "type": "string"
+          }
+        },
+        "required": [
+          "expo_token",
+          "platform"
+        ],
+        "title": "PushDeviceCreate",
+        "type": "object"
+      },
+      "PushDeviceRead": {
+        "description": "Never carries the token: only a masked suffix to tell devices apart.",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "last_seen_at": {
+            "format": "date-time",
+            "title": "Last Seen At",
+            "type": "string"
+          },
+          "platform": {
+            "title": "Platform",
+            "type": "string"
+          },
+          "token_suffix": {
+            "title": "Token Suffix",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "platform",
+          "token_suffix",
+          "created_at",
+          "last_seen_at"
+        ],
+        "title": "PushDeviceRead",
         "type": "object"
       },
       "ResumeAnalyseResponse": {
@@ -12749,6 +12926,76 @@
         ]
       }
     },
+    "/notification-settings": {
+      "get": {
+        "operationId": "get_notification_settings_notification_settings_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationSettingsRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Notification Settings",
+        "tags": [
+          "push"
+        ]
+      },
+      "put": {
+        "operationId": "put_notification_settings_notification_settings_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotificationSettingsWrite"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationSettingsRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Notification Settings",
+        "tags": [
+          "push"
+        ]
+      }
+    },
     "/notifications": {
       "get": {
         "operationId": "list_notifications_notifications_get",
@@ -13243,6 +13490,120 @@
         "summary": "Update Saved Search",
         "tags": [
           "people-search"
+        ]
+      }
+    },
+    "/push/devices": {
+      "get": {
+        "operationId": "list_devices_push_devices_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PushDeviceRead"
+                  },
+                  "title": "Response List Devices Push Devices Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Devices",
+        "tags": [
+          "push"
+        ]
+      },
+      "post": {
+        "operationId": "register_device_push_devices_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PushDeviceCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PushDeviceRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Register Device",
+        "tags": [
+          "push"
+        ]
+      }
+    },
+    "/push/devices/{device_id}": {
+      "delete": {
+        "operationId": "delete_device_push_devices__device_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "device_id",
+            "required": true,
+            "schema": {
+              "title": "Device Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Device",
+        "tags": [
+          "push"
         ]
       }
     },

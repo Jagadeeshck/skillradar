@@ -1,8 +1,8 @@
-from datetime import date, datetime
+from datetime import date, datetime, time
 from enum import StrEnum
 from typing import Any
 
-from sqlalchemy import Boolean, Date, DateTime, Float, ForeignKey, Index, Integer, Numeric, String, Text, UniqueConstraint, func, text
+from sqlalchemy import Boolean, Date, DateTime, Float, ForeignKey, Index, Integer, Numeric, String, Text, Time, UniqueConstraint, func, text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -331,7 +331,10 @@ class JobAlert(TimestampMixin, Base):
 
 class Notification(Base):
     __tablename__ = "notifications"
-    __table_args__ = (UniqueConstraint("user_id", "alert_id", "job_id", name="uq_notifications_user_alert_job"),)
+    __table_args__ = (
+        UniqueConstraint("user_id", "alert_id", "job_id", name="uq_notifications_user_alert_job"),
+        Index("uq_notifications_user_dedupe_key", "user_id", "dedupe_key", unique=True, postgresql_where=text("dedupe_key is not null")),
+    )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), nullable=False, index=True)
@@ -342,6 +345,51 @@ class Notification(Base):
     alert_id: Mapped[int | None] = mapped_column(ForeignKey("job_alerts.id", ondelete="SET NULL"), index=True)
     read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    dedupe_key: Mapped[str | None] = mapped_column(String(120))
+    link: Mapped[str | None] = mapped_column(String(255))
+
+
+class NotificationSettings(TimestampMixin, Base):
+    """Per-user notification switches, quiet hours (local time in `timezone`) and per-kind switches."""
+    __tablename__ = "notification_settings"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), nullable=False, unique=True, index=True)
+    push_enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    in_app_enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    quiet_start: Mapped[time | None] = mapped_column(Time)
+    quiet_end: Mapped[time | None] = mapped_column(Time)
+    timezone: Mapped[str] = mapped_column(String(64), nullable=False, default="Europe/London")
+    kinds: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+
+
+class PushDevice(Base):
+    """An Expo push token of one signed-in user. The token is a credential: never logged, never listed in full."""
+    __tablename__ = "push_devices"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), nullable=False, index=True)
+    expo_token: Mapped[str] = mapped_column(String(255), nullable=False, unique=True)
+    platform: Mapped[str] = mapped_column(String(20), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    last_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    disabled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    failure_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+
+
+class PushOutbox(Base):
+    """One push message for one device, created from a notification and sent only by the worker task."""
+    __tablename__ = "push_outbox"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), nullable=False, index=True)
+    notification_id: Mapped[int] = mapped_column(ForeignKey("notifications.id", ondelete="CASCADE"), nullable=False, index=True)
+    device_id: Mapped[int] = mapped_column(ForeignKey("push_devices.id", ondelete="CASCADE"), nullable=False, index=True)
+    status: Mapped[str] = mapped_column(String(10), nullable=False, default="pending", index=True)  # pending|sent|dead|expired
+    attempts: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    next_attempt_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    ticket_id: Mapped[str | None] = mapped_column(String(100))
+    last_error_class: Mapped[str | None] = mapped_column(String(60))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    receipt_checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class SavedSearch(TimestampMixin, Base):

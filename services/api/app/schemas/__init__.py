@@ -10,3 +10,4 @@ from app.schemas.application_documents import *  # noqa: F403
 from app.schemas.interview import *  # noqa: F403
 from app.schemas.graph import *  # noqa: F403
 from app.schemas.agent import *  # noqa: F403
+from app.schemas.push import *  # noqa: F403

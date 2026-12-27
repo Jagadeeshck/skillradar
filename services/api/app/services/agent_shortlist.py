@@ -25,7 +25,6 @@ from app.models import (
     Job,
     JobApplication,
     JobSkill,
-    Notification,
     ResumeProfile,
     User,
 )
@@ -33,6 +32,7 @@ from app.services import insights
 from app.services.agent_pack import build_pack
 from app.services.apm_observability import capture_observed_span, stable_hash
 from app.services.job_origin import LIVE_SOURCES
+from app.services.notify import create_notification
 from app.services.matching import SENIORITY_RANK, _infer_seniority_rank, explain_match, get_embedder
 
 logger = logging.getLogger("skillradar.agent_shortlist")
@@ -424,13 +424,12 @@ def run_for_user(db: Session, user: User, now: datetime, *, manual: bool = False
 
 
 def _notify(db: Session, user_id: str, today: date, count: int) -> None:
-    """One in-app notification per local day (the title carries the date, which is the dedupe key)."""
-    title = f"Your shortlist for {today.isoformat()} is ready"
-    exists = db.query(Notification.id).filter(Notification.user_id == user_id, Notification.kind == "agent_shortlist_ready", Notification.title == title).first()
-    if exists is None:
-        db.add(Notification(user_id=user_id, kind="agent_shortlist_ready", title=title, body=f"{count} job{'s' if count != 1 else ''} to review in your approval queue."))
-
-
+    """One in-app notification (and push through D6) per local day, deduplicated by `shortlist:<local date>`."""
+    create_notification(
+        db, user_id, "agent_shortlist_ready", f"Your shortlist for {today.isoformat()} is ready",
+        f"{count} job{'s' if count != 1 else ''} to review in your approval queue.",
+        link="/agent", dedupe_key=f"shortlist:{today.isoformat()}",
+    )
 def run_scheduled(db: Session, now: datetime | None = None) -> dict[str, int]:
     """Beat entry (plan D11): every due user in its own transaction, so one failure never stops the others."""
     now = now or datetime.now(UTC)

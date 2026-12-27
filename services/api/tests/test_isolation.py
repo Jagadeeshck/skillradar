@@ -76,3 +76,14 @@ def test_user_cannot_reach_another_users_agent_items(raw_client, make_user, auth
     assert raw_client.get(f"/agent/items/{item_id}", headers=owner_headers).status_code == 200
     assert raw_client.get("/agent/activity", headers=headers).json() == []
     assert raw_client.get("/applications", headers=headers).json() == []
+
+
+def test_user_cannot_see_or_remove_another_users_push_device(raw_client, make_user, auth_headers):
+    owner, other = auth_headers(make_user("job_seeker")), auth_headers(make_user("job_seeker"))
+    token = "ExponentPushToken[isolationtoken0001]"
+    device_id = raw_client.post("/push/devices", json={"expo_token": token, "platform": "android"}, headers=owner).json()["id"]
+    assert raw_client.get("/push/devices", headers=other).json() == []
+    assert raw_client.delete(f"/push/devices/{device_id}", headers=other).status_code == 404
+    assert token not in raw_client.get("/push/devices", headers=owner).text
+    assert raw_client.put("/notification-settings", json={"push_enabled": False}, headers=owner).status_code == 200
+    assert raw_client.get("/notification-settings", headers=other).json()["push_enabled"] is True

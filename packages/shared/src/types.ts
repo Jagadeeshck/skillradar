@@ -32,6 +32,11 @@ export type JobAlertUpdate = Schemas["JobAlertUpdate"];
 export type JobAlertRead = Schemas["JobAlertRead"];
 export type AlertRunResponse = Schemas["AlertRunResponse"];
 export type NotificationRead = Schemas["NotificationRead"];
+export type PushDeviceCreate = Schemas["PushDeviceCreate"];
+export type PushDeviceRead = Schemas["PushDeviceRead"];
+/** PUT replaces every setting; omitted fields return to their defaults. */
+export type NotificationSettingsWrite = Partial<Schemas["NotificationSettingsWrite"]>;
+export type NotificationSettingsRead = Schemas["NotificationSettingsRead"];
 export type UnreadCountResponse = Schemas["UnreadCountResponse"];
 export type MarkAllReadResponse = Schemas["MarkAllReadResponse"];
 /** Fields with server defaults are optional for callers. */

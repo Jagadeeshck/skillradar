@@ -35,7 +35,11 @@ import type {
   JobRecommendationResponse,
   LearningResourceRead,
   MarkAllReadResponse,
+  PushDeviceCreate,
+  PushDeviceRead,
   NotificationRead,
+  NotificationSettingsRead,
+  NotificationSettingsWrite,
   ApplicationDocumentKind,
   ApplicationDocumentPatch,
   ApplicationDocumentRead,
@@ -491,6 +495,24 @@ export function createApiClient(options: ApiClientOptions) {
     },
     getAgentOutcomes(): Promise<AgentOutcomes> {
       return request<AgentOutcomes>("/agent/stats/outcomes");
+    },
+    /** Registers or refreshes an Expo push token. 409 device_limit_reached after 10 active devices. */
+    registerPushDevice(payload: PushDeviceCreate): Promise<PushDeviceRead> {
+      return request<PushDeviceRead>("/push/devices", jsonBody(payload));
+    },
+    /** Devices carry a masked token suffix only, never the token. */
+    listPushDevices(): Promise<PushDeviceRead[]> {
+      return request<PushDeviceRead[]>("/push/devices");
+    },
+    deletePushDevice(id: number): Promise<void> {
+      return request<void>(`/push/devices/${id}`, { method: "DELETE" });
+    },
+    getNotificationSettings(): Promise<NotificationSettingsRead> {
+      return request<NotificationSettingsRead>("/notification-settings");
+    },
+    /** PUT replaces every setting; omitted fields return to their defaults. */
+    putNotificationSettings(payload: NotificationSettingsWrite): Promise<NotificationSettingsRead> {
+      return request<NotificationSettingsRead>("/notification-settings", jsonBody(payload, "PUT"));
     },
   };
 }

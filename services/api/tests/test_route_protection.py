@@ -101,6 +101,11 @@ SEEKER_ROUTES = [
     ("GET", "/agent/dashboard"),
     ("GET", "/agent/activity"),
     ("GET", "/agent/stats/outcomes"),
+    ("POST", "/push/devices"),
+    ("GET", "/push/devices"),
+    ("DELETE", "/push/devices/1"),
+    ("GET", "/notification-settings"),
+    ("PUT", "/notification-settings"),
 ]
 @pytest.mark.parametrize(("method", "path"), SEEKER_ROUTES)
 def test_seeker_routes_require_authentication_and_the_job_seeker_role(raw_client, make_user, auth_headers, method, path):

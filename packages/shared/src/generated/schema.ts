@@ -1007,6 +1007,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/notification-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Notification Settings */
+        get: operations["get_notification_settings_notification_settings_get"];
+        /** Put Notification Settings */
+        put: operations["put_notification_settings_notification_settings_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/notifications": {
         parameters: {
             query?: never;
@@ -1175,6 +1193,41 @@ export interface paths {
         post?: never;
         /** Delete Saved Search */
         delete: operations["delete_saved_search_people_search_saved__saved_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/push/devices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Devices */
+        get: operations["list_devices_push_devices_get"];
+        put?: never;
+        /** Register Device */
+        post: operations["register_device_push_devices_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/push/devices/{device_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Device */
+        delete: operations["delete_device_push_devices__device_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -3551,10 +3604,55 @@ export interface components {
             job_id?: number | null;
             /** Kind */
             kind: string;
+            /** Link */
+            link?: string | null;
             /** Read At */
             read_at?: string | null;
             /** Title */
             title: string;
+        };
+        /** NotificationSettingsRead */
+        NotificationSettingsRead: {
+            /** In App Enabled */
+            in_app_enabled: boolean;
+            /** Kinds */
+            kinds: {
+                [key: string]: boolean;
+            };
+            /** Push Enabled */
+            push_enabled: boolean;
+            /** Quiet End */
+            quiet_end?: string | null;
+            /** Quiet Start */
+            quiet_start?: string | null;
+            /** Timezone */
+            timezone: string;
+        };
+        /** NotificationSettingsWrite */
+        NotificationSettingsWrite: {
+            /**
+             * In App Enabled
+             * @default true
+             */
+            in_app_enabled: boolean;
+            /** Kinds */
+            kinds?: {
+                [key: string]: boolean;
+            };
+            /**
+             * Push Enabled
+             * @default true
+             */
+            push_enabled: boolean;
+            /** Quiet End */
+            quiet_end?: string | null;
+            /** Quiet Start */
+            quiet_start?: string | null;
+            /**
+             * Timezone
+             * @default Europe/London
+             */
+            timezone: string;
         };
         /** NumericRangeFilter */
         NumericRangeFilter: {
@@ -3667,6 +3765,38 @@ export interface components {
             salary_expectation_note?: string | null;
             /** Willing To Relocate */
             willing_to_relocate?: boolean | null;
+        };
+        /** PushDeviceCreate */
+        PushDeviceCreate: {
+            /** Expo Token */
+            expo_token: string;
+            /**
+             * Platform
+             * @enum {string}
+             */
+            platform: "ios" | "android";
+        };
+        /**
+         * PushDeviceRead
+         * @description Never carries the token: only a masked suffix to tell devices apart.
+         */
+        PushDeviceRead: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Id */
+            id: number;
+            /**
+             * Last Seen At
+             * Format: date-time
+             */
+            last_seen_at: string;
+            /** Platform */
+            platform: string;
+            /** Token Suffix */
+            token_suffix: string;
         };
         /** ResumeAnalyseResponse */
         ResumeAnalyseResponse: {
@@ -6662,6 +6792,59 @@ export interface operations {
             };
         };
     };
+    get_notification_settings_notification_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationSettingsRead"];
+                };
+            };
+        };
+    };
+    put_notification_settings_notification_settings_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NotificationSettingsWrite"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationSettingsRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_notifications_notifications_get: {
         parameters: {
             query?: {
@@ -6985,6 +7168,88 @@ export interface operations {
             header?: never;
             path: {
                 saved_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_devices_push_devices_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PushDeviceRead"][];
+                };
+            };
+        };
+    };
+    register_device_push_devices_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PushDeviceCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PushDeviceRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_device_push_devices__device_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                device_id: number;
             };
             cookie?: never;
         };
