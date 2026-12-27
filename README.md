@@ -116,6 +116,8 @@ New variables in `.env.example`: `ALLOW_RECRUITER_SELF_SIGNUP` (default `false`)
 Phase 3 adds real UK and Europe job sources, public market insights and skill development. New variables in `.env.example` (all documented there): `INGESTION_USER_AGENT`, `INGESTION_REQUEST_DELAY_SECONDS`, `INGESTION_REGIONS` (default `uk,eu`), `JOB_STALE_AFTER_DAYS` (14), `INGESTION_SCHEDULE_ENABLED` and `INGESTION_INTERVAL_MINUTES` (360, minimum 15), `ADZUNA_APP_ID`, `ADZUNA_APP_KEY`, `ADZUNA_COUNTRIES`, `ADZUNA_MAX_PAGES`, `ADZUNA_CATEGORY`, `MIN_SALARY_SAMPLE` (5), `PUBLIC_RATE_LIMIT_PER_MINUTE` (120) and `TRUST_PROXY_HEADERS` (false). Adzuna stays off until you add keys, and you must read its terms first (see `docs/job-source-strategy.md`). Load the company board registry with `make seed-boards` and the learning catalog with `make seed-resources`. The home page `/` is now a public market insights page. Jobs from mock providers show a "Mock data" badge and are never counted in insights.
 ## Phase 4 settings
 Phase 4 adds no new environment variables. The new database tables come from migrations `0008_resume_tools` and `0009_app_documents_interview`; run `python -m alembic upgrade head` from `services/api` to apply them. Resume text is never logged or sent to a cloud model without redaction, and SkillRadar sends no email.
+## Phase 5 settings
+Phase 5 adds the SkillRadar Agent: a daily shortlist, application packs, an approval queue, push notifications and a Chrome extension that fills forms you then submit yourself. Nothing is applied for you. New variables in `.env.example`, none required: `AGENT_SHORTLIST_INTERVAL_MINUTES` (60), `AGENT_MAX_MANUAL_RUNS_PER_DAY` (3), `AGENT_NUDGE_INTERVAL_MINUTES` (60), `PUSH_ENABLED` (true), `EXPO_PUSH_URL`, `EXPO_ACCESS_TOKEN` and `EXPO_PUBLIC_EAS_PROJECT_ID`. Run `python -m alembic upgrade head` from `services/api` to apply migrations `0010` to `0012`. See [`docs/skillradar-agent.md`](docs/skillradar-agent.md) and [`docs/browser-extension.md`](docs/browser-extension.md).
 ## Documentation map
 - [`docs/resume-tools.md`](docs/resume-tools.md): ATS check weights, spelling engine, rewrite flow, guardrail, downloads, privacy.
 - [`docs/interview-prep.md`](docs/interview-prep.md): question sources, STAR mapping, practice rubric, AI fallback.
@@ -129,6 +131,8 @@ Phase 4 adds no new environment variables. The new database tables come from mig
 - [`docs/ai-providers.md`](docs/ai-providers.md): local models, fallback, redaction, degradation.
 - [`docs/market-insights.md`](docs/market-insights.md): public insights definitions, salary rules, cache TTLs, rate limits, regions.
 - [`docs/skill-development.md`](docs/skill-development.md): skill demand, learning catalog, study plan modes and AI fallback.
+- [`docs/skillradar-agent.md`](docs/skillradar-agent.md): agent flow, ranking, packs, approval, submission routes and sources, nudges, push, privacy.
+- [`docs/browser-extension.md`](docs/browser-extension.md): extension permissions, pairing, loading it unpacked.
 - [`docs/job-seeker-flow.md`](docs/job-seeker-flow.md): match scoring, tracker, alerts, notifications.
 - [`docs/recruiter-search.md`](docs/recruiter-search.md): recruiter search UI, filters, saved searches.
 - [`docs/web-auth.md`](docs/web-auth.md): web sign-in behaviour.

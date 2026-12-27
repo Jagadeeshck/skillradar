@@ -1,5 +1,21 @@
 import {
   createApiClient,
+  type AgentActivityRead,
+  type AgentDashboard,
+  type AgentDismiss,
+  type AgentItemRead,
+  type AgentItemStatus,
+  type AgentOutcomes,
+  type AgentPackPatch,
+  type AgentPackUpdated,
+  type AgentPreferencesPatch,
+  type AgentPreferencesRead,
+  type AgentRunResponse,
+  type ExtensionPairingCode,
+  type ExtensionTokenRead,
+  type NotificationSettingsRead,
+  type NotificationSettingsWrite,
+  type PushDeviceRead,
   type AlertCriteria,
   type AlertRunResponse,
   type ApplicationDocumentKind,
@@ -384,5 +400,81 @@ export function deleteInterviewPrep(id: number): Promise<void> {
 }
 export function getSkillNetwork(filters: SkillNetworkFilters = {}): Promise<SkillNetworkResponse> {
   return browserClient.getSkillNetwork(filters);
+}
+// SkillRadar Agent. There is no submit call: the user approves here and applies on the employer's page.
+export type {
+  AgentActivityRead,
+  AgentDashboard,
+  AgentDismiss,
+  AgentItemRead,
+  AgentItemStatus,
+  AgentOutcomes,
+  AgentPackPatch,
+  AgentPackUpdated,
+  AgentPreferencesPatch,
+  AgentPreferencesRead,
+  AgentRunResponse,
+  ExtensionPairingCode,
+  ExtensionTokenRead,
+  NotificationSettingsRead,
+  NotificationSettingsWrite,
+  PushDeviceRead,
+};
+export function getAgentDashboard(): Promise<AgentDashboard> {
+  return browserClient.getAgentDashboard();
+}
+export function getAgentQueue(status?: AgentItemStatus): Promise<AgentItemRead[]> {
+  return browserClient.getAgentQueue(status);
+}
+export function getAgentItem(id: number): Promise<AgentItemRead> {
+  return browserClient.getAgentItem(id);
+}
+export function getAgentActivity(limit = 20): Promise<AgentActivityRead[]> {
+  return browserClient.getAgentActivity(limit);
+}
+export function getAgentOutcomes(): Promise<AgentOutcomes> {
+  return browserClient.getAgentOutcomes();
+}
+export function runAgentShortlist(): Promise<AgentRunResponse> {
+  return browserClient.runAgentShortlist();
+}
+export function updateAgentPack(id: number, payload: AgentPackPatch): Promise<AgentPackUpdated> {
+  return browserClient.updateAgentPack(id, payload);
+}
+export function approveAgentItem(id: number): Promise<AgentItemRead> {
+  return browserClient.approveAgentItem(id);
+}
+export function dismissAgentItem(id: number, payload: AgentDismiss): Promise<AgentItemRead> {
+  return browserClient.dismissAgentItem(id, payload);
+}
+export function markAgentItemApplied(id: number): Promise<AgentItemRead> {
+  return browserClient.markAgentItemApplied(id);
+}
+export function getAgentPreferences(): Promise<AgentPreferencesRead> {
+  return browserClient.getAgentPreferences();
+}
+export function patchAgentPreferences(payload: AgentPreferencesPatch): Promise<AgentPreferencesRead> {
+  return browserClient.patchAgentPreferences(payload);
+}
+export function getNotificationSettings(): Promise<NotificationSettingsRead> {
+  return browserClient.getNotificationSettings();
+}
+export function putNotificationSettings(payload: NotificationSettingsWrite): Promise<NotificationSettingsRead> {
+  return browserClient.putNotificationSettings(payload);
+}
+export function listPushDevices(): Promise<PushDeviceRead[]> {
+  return browserClient.listPushDevices();
+}
+export function deletePushDevice(id: number): Promise<void> {
+  return browserClient.deletePushDevice(id);
+}
+export function createExtensionPairingCode(): Promise<ExtensionPairingCode> {
+  return browserClient.createExtensionPairingCode();
+}
+export function listExtensionTokens(): Promise<ExtensionTokenRead[]> {
+  return browserClient.listExtensionTokens();
+}
+export function revokeExtensionToken(id: number): Promise<void> {
+  return browserClient.revokeExtensionToken(id);
 }
 export { ApiError } from "@skillradar/shared";

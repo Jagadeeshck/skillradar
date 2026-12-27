@@ -30,6 +30,8 @@ Only open jobs created after the alert's `last_checked_at` count (new alerts sta
 The Celery task `skillradar.run_job_alerts` (`app/workers/tasks.py`) runs every `JOB_ALERTS_INTERVAL_MINUTES` (default 15) through Celery beat. The Compose `worker` service runs `celery -A app.workers.celery_app worker --beat`. `POST /job-alerts/run` evaluates only the caller's alerts immediately.
 ## Notifications
 Rows in `notifications` (`kind=job_alert_match`, title, body, `job_id`, `alert_id`, `read_at`). A unique key on user, alert and job prevents duplicates. Deleting an alert keeps its notifications (`alert_id` becomes null). The web header and mobile alerts tab show the unread count.
+## Agent
+The SkillRadar Agent adds a daily shortlist, approval queue and apply packs on top of this flow. Approving an item saves the job here as `saved`; only you move it to `applied`. Notifications can carry a `link` (for example `/agent` or `/interview?job_id=<id>`), which the web list shows as **Open**. See [`skillradar-agent.md`](skillradar-agent.md).
 ## Endpoints
 | Endpoint | Purpose |
 |---|---|

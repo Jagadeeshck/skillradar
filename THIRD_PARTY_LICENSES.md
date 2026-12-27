@@ -2,7 +2,7 @@
 SkillRadar is proprietary software of KJC InfoTech Limited (see `LICENSE`). It depends on
 third-party components, each under its own license. Their licenses are not changed by the
 SkillRadar license.
-Generated 2026-12-27 from the API `requirements.txt` closure (installed in a clean virtual environment) and the production dependencies of `apps/web`, `apps/mobile` and `packages/shared`. Regenerate on dependency changes with `make licenses` (or `python3 scripts/generate-third-party-licenses.py` after `pnpm install`). `make licenses-check` fails when the file is out of date.
+Generated 2026-12-27 from the API `requirements.txt` closure (installed in a clean virtual environment) and the production dependencies of `apps/web`, `apps/mobile`, `apps/extension` and `packages/shared`. Regenerate on dependency changes with `make licenses` (or `python3 scripts/generate-third-party-licenses.py` after `pnpm install`). `make licenses-check` fails when the file is out of date.
 ## Notes
 - **psycopg / psycopg-binary (LGPL-3.0)**: installed as separate libraries and not modified or statically linked, so users can replace them.
 - **fpdf2 (LGPL-3.0-only)**: used as a separate, unmodified library for PDF generation, so users can replace it.
@@ -210,7 +210,7 @@ Generated 2026-12-27 from the API `requirements.txt` closure (installed in a cle
 | use-sync-external-store | 1.7.0 | MIT |
 | victory-vendor | 38.2.1 | MIT AND ISC AND BSD-3-Clause |
 | yallist | 3.1.1 | ISC |
-## Mobile production dependencies (516)
+## Mobile production dependencies (523)
 | Package | Version | License |
 |---|---|---|
 | 2g | 1.0.1 | MIT |
@@ -386,6 +386,7 @@ Generated 2026-12-27 from the API `requirements.txt` closure (installed in a cle
 | @ungap/structured-clone | 1.4.1 | ISC |
 | @xmldom/xmldom | 0.8.15 | MIT |
 | @xmldom/xmldom | 0.9.12 | MIT |
+| abort-controller | 3.0.0 | MIT |
 | accepts | 1.3.9 | MIT |
 | accepts | 2.0.0 | MIT |
 | acorn | 8.19.2 | MIT |
@@ -408,6 +409,7 @@ Generated 2026-12-27 from the API `requirements.txt` closure (installed in a cle
 | babel-plugin-react-native-web | 0.21.4 | MIT |
 | babel-plugin-transform-flow-enums | 0.0.2 | MIT |
 | babel-preset-expo | 58.0.32 | MIT |
+| badgin | 1.2.3 | MIT |
 | balanced-match | 4.0.4 | MIT |
 | base64-js | 1.5.1 | MIT |
 | baseline-browser-mapping | 2.11.46 | Apache-2.0 |
@@ -474,10 +476,13 @@ Generated 2026-12-27 from the API `requirements.txt` closure (installed in a cle
 | escape-html | 1.0.3 | MIT |
 | escape-string-regexp | 1.0.5 | MIT |
 | etag | 1.8.1 | MIT |
+| event-target-shim | 5.0.1 | MIT |
 | expo | 58.1.5 | MIT |
+| expo-application | 58.1.2 | MIT |
 | expo-asset | 58.0.21 | MIT |
 | expo-clipboard | 58.0.4 | MIT |
 | expo-constants | 58.0.16 | MIT |
+| expo-device | 58.0.5 | MIT |
 | expo-document-picker | 58.0.5 | MIT |
 | expo-file-system | 58.0.18 | MIT |
 | expo-font | 58.0.12 | MIT |
@@ -489,6 +494,7 @@ Generated 2026-12-27 from the API `requirements.txt` closure (installed in a cle
 | expo-modules-core | 58.2.4 | MIT |
 | expo-modules-jsi | 58.0.24 | MIT |
 | expo-modules-macros | 0.33.0 | MIT |
+| expo-notifications | 58.1.12 | MIT |
 | expo-router | 58.1.2 | MIT |
 | expo-secure-store | 58.0.4 | MIT |
 | expo-server | 58.1.2 | MIT |
@@ -701,6 +707,7 @@ Generated 2026-12-27 from the API `requirements.txt` closure (installed in a cle
 | tslib | 2.8.1 | 0BSD |
 | type-fest | 0.21.3 | (MIT OR CC0-1.0) |
 | type-fest | 0.7.1 | (MIT OR CC0-1.0) |
+| ua-parser-js | 0.7.42 | MIT |
 | undici-types | 8.9.0 | MIT |
 | unicode-canonical-property-names-ecmascript | 2.0.1 | MIT |
 | unicode-match-property-ecmascript | 2.0.0 | MIT |
@@ -730,4 +737,6 @@ Generated 2026-12-27 from the API `requirements.txt` closure (installed in a cle
 | yargs | 17.7.3 | MIT |
 | yargs-parser | 21.1.1 | ISC |
 ## Shared package production dependencies (0)
+No production dependencies.
+## Extension production dependencies (0)
 No production dependencies.

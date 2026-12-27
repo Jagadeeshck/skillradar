@@ -1,12 +1,12 @@
 import type { SignupRole, UserRole } from "@skillradar/shared";
 
-export type TabName = "market" | "skills" | "jobs" | "resume" | "applications" | "alerts" | "search" | "profile";
+export type TabName = "market" | "skills" | "jobs" | "resume" | "applications" | "agent" | "alerts" | "search" | "profile";
 
-/** Everyone sees market and jobs. Job seekers also get skills, resume, applications and alerts; recruiters get search. */
+/** Everyone sees market and jobs. Job seekers also get skills, resume, applications, the agent and alerts; recruiters get search. */
 export function visibleTabs(role: UserRole | null | undefined): TabName[] {
   if (role === "recruiter") return ["market", "jobs", "search", "profile"];
   if (role === "admin") return ["market", "jobs", "profile"];
-  return ["market", "jobs", "skills", "resume", "applications", "alerts", "profile"];
+  return ["market", "jobs", "skills", "resume", "applications", "agent", "alerts", "profile"];
 }
 
 export function isTabVisible(role: UserRole | null | undefined, tab: TabName): boolean {

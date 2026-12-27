@@ -21,6 +21,8 @@ function RootStack() {
         <Stack.Screen name="jobs/[id]" options={{ headerShown: true, title: "Job" }} />
         <Stack.Screen name="resume/versions" options={{ headerShown: true, title: "CV versions" }} />
         <Stack.Screen name="interview/[id]" options={{ headerShown: true, title: "Interview preparation" }} />
+        <Stack.Screen name="agent/[id]" options={{ headerShown: true, title: "Review job" }} />
+        <Stack.Screen name="agent/settings" options={{ headerShown: true, title: "Agent settings" }} />
         <Stack.Screen name="graph" options={{ headerShown: true, title: "Skill network" }} />
       </Stack.Protected>
     </Stack>

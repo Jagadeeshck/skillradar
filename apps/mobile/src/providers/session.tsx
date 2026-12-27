@@ -2,6 +2,7 @@ import type { Session } from "@supabase/supabase-js";
 import { ApiError, type UserRead } from "@skillradar/shared";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { api } from "../lib/api";
+import { unregisterPush } from "../lib/push";
 import { supabase } from "../lib/supabase";
 
 type SessionState = {
@@ -59,6 +60,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       profile,
       refreshProfile: () => loadProfile(session),
       signOut: async () => {
+        // Remove this phone from push while the access token is still valid.
+        await unregisterPush(api);
         await supabase.auth.signOut();
       },
     }),

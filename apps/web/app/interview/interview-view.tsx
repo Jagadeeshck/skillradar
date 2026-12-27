@@ -26,7 +26,27 @@ export function InterviewView() {
   const [error, setError] = useState<string | null>(null);
   const [needsResume, setNeedsResume] = useState(false);
   useEffect(() => {
-    listInterviewPreps().then(setPreps, (err) => setError(errorMessage(err, "Could not load your interview preparations.")));
+    // ?job_id=<id> (from the agent) opens the preparation for that job, or creates it.
+    const raw = new URLSearchParams(window.location.search).get("job_id");
+    const wanted = raw && /^\d+$/.test(raw) ? Number(raw) : null;
+    (async () => {
+      try {
+        const existing = await listInterviewPreps();
+        setPreps(existing);
+        if (wanted === null) return;
+        const match = existing.find((prep) => prep.job_id === wanted);
+        if (match) {
+          setSelectedId(match.id);
+          return;
+        }
+        const prep = await createInterviewPrep({ job_id: wanted });
+        setPreps(await listInterviewPreps());
+        setSelectedId(prep.id);
+      } catch (err) {
+        if (err instanceof ApiError && err.status === 404) setNeedsResume(true);
+        setError(errorMessage(err, "Could not load your interview preparations."));
+      }
+    })();
   }, []);
   async function refresh() {
     setPreps(await listInterviewPreps());

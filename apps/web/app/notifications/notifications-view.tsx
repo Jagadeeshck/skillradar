@@ -3,6 +3,10 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { listNotifications, markAllNotificationsRead, markNotificationRead, type NotificationRead } from "@/lib/api";
 import { UNREAD_CHANGED_EVENT } from "@/lib/use-unread-count";
+// Only same-site paths become links.
+function safeLink(link: string | null | undefined): string | null {
+  return link && link.startsWith("/") && !link.startsWith("//") ? link : null;
+}
 export function NotificationsView() {
   const [items, setItems] = useState<NotificationRead[]>([]);
   const [loading, setLoading] = useState(true);
@@ -55,6 +59,7 @@ export function NotificationsView() {
                 <p className="font-semibold">{item.title}</p>
                 {item.body ? <p className="text-sm text-muted-foreground">{item.body}</p> : null}
                 <p className="mt-1 text-xs text-muted-foreground">{new Date(item.created_at).toLocaleString()}</p>
+                {safeLink(item.link) ? <Link className="mr-3 text-sm font-semibold text-primary hover:underline" href={safeLink(item.link) as string}>Open</Link> : null}
                 {item.job_id ? <Link className="text-sm font-semibold text-primary hover:underline" href={`/jobs/${item.job_id}`}>View job</Link> : null}
               </div>
               {!item.read_at ? <button type="button" onClick={() => void read(item)} className="rounded-lg border px-3 py-1 text-sm">Mark read</button> : null}

@@ -36,6 +36,7 @@ NODE_SECTIONS = (
     ("Web production dependencies", "skillradar-web"),
     ("Mobile production dependencies", "@skillradar/mobile"),
     ("Shared package production dependencies", "@skillradar/shared"),
+    ("Extension production dependencies", "@skillradar/extension"),
 )
 OWN_PREFIX = "@skillradar/"
 
@@ -44,7 +45,7 @@ SkillRadar is proprietary software of KJC InfoTech Limited (see `LICENSE`). It d
 third-party components, each under its own license. Their licenses are not changed by the
 SkillRadar license.
 """
-GENERATED = "Generated {date} from the API `requirements.txt` closure (installed in a clean virtual environment) and the production dependencies of `apps/web`, `apps/mobile` and `packages/shared`. Regenerate on dependency changes with `make licenses` (or `python3 scripts/generate-third-party-licenses.py` after `pnpm install`). `make licenses-check` fails when the file is out of date."
+GENERATED = "Generated {date} from the API `requirements.txt` closure (installed in a clean virtual environment) and the production dependencies of `apps/web`, `apps/mobile`, `apps/extension` and `packages/shared`. Regenerate on dependency changes with `make licenses` (or `python3 scripts/generate-third-party-licenses.py` after `pnpm install`). `make licenses-check` fails when the file is out of date."
 NOTES = (
     "- **psycopg / psycopg-binary (LGPL-3.0)**: installed as separate libraries and not modified or statically linked, so users can replace them.",
     "- **fpdf2 (LGPL-3.0-only)**: used as a separate, unmodified library for PDF generation, so users can replace it.",
