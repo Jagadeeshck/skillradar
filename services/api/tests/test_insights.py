@@ -211,3 +211,20 @@ def test_adzuna_attribution_in_data_status(db_session) -> None:  # type: ignore[
     assert insights.data_status(db_session)["attribution"] == []
     seed_job(db_session, source="adzuna")
     assert insights.data_status(db_session)["attribution"][0]["text"] == "Jobs by Adzuna"
+
+
+def test_remoteok_attribution_in_data_status(db_session) -> None:  # type: ignore[no-untyped-def]
+    assert insights.data_status(db_session)["attribution"] == []
+    seed_job(db_session, source="remoteok", status="closed")
+    assert insights.data_status(db_session)["attribution"] == []
+    seed_job(db_session, source="remoteok")
+    assert insights.data_status(db_session)["attribution"] == [{"text": "Jobs via Remote OK", "url": "https://remoteok.com"}]
+    seed_job(db_session, source="adzuna")
+    assert [a["text"] for a in insights.data_status(db_session)["attribution"]] == ["Jobs by Adzuna", "Jobs via Remote OK"]
+
+
+def test_source_attribution_for_remoteok() -> None:
+    from app.services.job_origin import source_attribution
+
+    assert source_attribution("RemoteOK") == {"text": "Jobs via Remote OK", "url": "https://remoteok.com"}
+    assert source_attribution("lever") is None

@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session, aliased
 from app.core.config import settings
 from app.models import Company, IngestionRun, Job, JobSkill, Skill
 from app.services.classifier import ROLE_RULES
-from app.services.job_origin import ADZUNA_ATTRIBUTION, LIVE_SOURCES, source_attribution
+from app.services.job_origin import ADZUNA_ATTRIBUTION, LIVE_SOURCES, REMOTEOK_ATTRIBUTION, source_attribution
 
 DEFAULT_ROLE_FAMILY = "Software Engineering"
 ROLE_FAMILIES: tuple[str, ...] = (DEFAULT_ROLE_FAMILY, *(family for family, _ in ROLE_RULES))
@@ -59,11 +59,15 @@ def _round(value: float | None, digits: int = 1) -> float | None:
 def data_status(db: Session) -> dict[str, Any]:
     real_jobs = db.scalar(select(func.count(Job.id)).where(*_conditions())) or 0
     last = db.scalar(select(func.max(IngestionRun.completed_at)).where(IngestionRun.status == "completed", IngestionRun.source.in_(sorted(LIVE_SOURCES))))
-    has_adzuna = bool(db.scalar(select(func.count(Job.id)).where(Job.source == "adzuna", Job.status == "open")))
+    attribution = [
+        dict(entry)
+        for source, entry in (("adzuna", ADZUNA_ATTRIBUTION), ("remoteok", REMOTEOK_ATTRIBUTION))
+        if db.scalar(select(func.count(Job.id)).where(Job.source == source, Job.status == "open"))
+    ]
     return {
         "real_jobs_count": int(real_jobs),
         "last_ingested_at": last.isoformat() if isinstance(last, datetime) else None,
-        "attribution": [dict(ADZUNA_ATTRIBUTION)] if has_adzuna else [],
+        "attribution": attribution,
     }
 
 

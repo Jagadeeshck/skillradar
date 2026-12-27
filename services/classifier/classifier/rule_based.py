@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 SKILL_KEYWORDS: dict[str, list[str]] = {
     "Java": ["java", "spring", "jvm"],
-    "Go": ["golang", " go "],
+    "Go": ["golang"],
     "Python": ["python", "django", "fastapi"],
     "Kubernetes": ["kubernetes", "k8s"],
     "Docker": ["docker", "container"],

@@ -834,5 +834,137 @@
     "is_free": true,
     "language": "en",
     "est_hours": 6
+  },
+  {
+    "skill_name": "Rust",
+    "title": "The Rust Programming Language",
+    "url": "https://doc.rust-lang.org/book/",
+    "provider": "Rust Project",
+    "type": "docs",
+    "level": "beginner",
+    "is_free": true,
+    "language": "en",
+    "est_hours": 30
+  },
+  {
+    "skill_name": "Rust",
+    "title": "Rust By Example",
+    "url": "https://doc.rust-lang.org/rust-by-example/",
+    "provider": "Rust Project",
+    "type": "tutorial",
+    "level": "beginner",
+    "is_free": true,
+    "language": "en",
+    "est_hours": 12
+  },
+  {
+    "skill_name": "Swift",
+    "title": "The Swift Programming Language",
+    "url": "https://docs.swift.org/swift-book/documentation/the-swift-programming-language/",
+    "provider": "Swift.org",
+    "type": "docs",
+    "level": "beginner",
+    "is_free": true,
+    "language": "en",
+    "est_hours": 20
+  },
+  {
+    "skill_name": "Swift",
+    "title": "Swift documentation",
+    "url": "https://www.swift.org/documentation/",
+    "provider": "Swift.org",
+    "type": "docs",
+    "level": "intermediate",
+    "is_free": true,
+    "language": "en",
+    "est_hours": 10
+  },
+  {
+    "skill_name": "R",
+    "title": "An Introduction to R",
+    "url": "https://cran.r-project.org/doc/manuals/r-release/R-intro.html",
+    "provider": "R Core Team",
+    "type": "docs",
+    "level": "beginner",
+    "is_free": true,
+    "language": "en",
+    "est_hours": 12
+  },
+  {
+    "skill_name": "R",
+    "title": "R for Data Science",
+    "url": "https://r4ds.hadley.nz/",
+    "provider": "Posit",
+    "type": "tutorial",
+    "level": "beginner",
+    "is_free": true,
+    "language": "en",
+    "est_hours": 25
+  },
+  {
+    "skill_name": "C",
+    "title": "C reference",
+    "url": "https://en.cppreference.com/w/c",
+    "provider": "cppreference.com",
+    "type": "docs",
+    "level": "intermediate",
+    "is_free": true,
+    "language": "en",
+    "est_hours": 15
+  },
+  {
+    "skill_name": "C",
+    "title": "GNU C Manual",
+    "url": "https://www.gnu.org/software/gnu-c-manual/gnu-c-manual.html",
+    "provider": "GNU Project",
+    "type": "docs",
+    "level": "intermediate",
+    "is_free": true,
+    "language": "en",
+    "est_hours": 15
+  },
+  {
+    "skill_name": "C++",
+    "title": "Get Started with C++",
+    "url": "https://isocpp.org/get-started",
+    "provider": "Standard C++ Foundation",
+    "type": "tutorial",
+    "level": "beginner",
+    "is_free": true,
+    "language": "en",
+    "est_hours": 6
+  },
+  {
+    "skill_name": "C++",
+    "title": "C++ reference",
+    "url": "https://en.cppreference.com/w/cpp",
+    "provider": "cppreference.com",
+    "type": "docs",
+    "level": "intermediate",
+    "is_free": true,
+    "language": "en",
+    "est_hours": 15
+  },
+  {
+    "skill_name": "C#",
+    "title": "A tour of C#",
+    "url": "https://learn.microsoft.com/en-us/dotnet/csharp/tour-of-csharp/",
+    "provider": "Microsoft",
+    "type": "tutorial",
+    "level": "beginner",
+    "is_free": true,
+    "language": "en",
+    "est_hours": 6
+  },
+  {
+    "skill_name": "C#",
+    "title": "C# documentation",
+    "url": "https://learn.microsoft.com/en-us/dotnet/csharp/",
+    "provider": "Microsoft",
+    "type": "docs",
+    "level": "intermediate",
+    "is_free": true,
+    "language": "en",
+    "est_hours": 15
   }
 ]

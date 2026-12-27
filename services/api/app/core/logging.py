@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import ipaddress
 import json
 import logging as py_logging
 import sys
@@ -107,6 +108,20 @@ class ECSAccessLogMiddleware(BaseHTTPMiddleware):
             request_id_var.reset(token)
 
 
+def truncate_ip(host: str | None) -> str | None:
+    """Drop the host part of a client IP: IPv4 keeps /24, IPv6 keeps /48. Invalid input returns None."""
+    if not host:
+        return None
+    try:
+        address = ipaddress.ip_address(host.split("%", 1)[0])
+    except ValueError:
+        return None
+    if isinstance(address, ipaddress.IPv6Address) and address.ipv4_mapped is not None:
+        address = address.ipv4_mapped
+    prefix = 24 if address.version == 4 else 48
+    return str(ipaddress.ip_network(f"{address}/{prefix}", strict=False).network_address)
+
+
 def _request_fields(request: Request, status_code: int, duration_ns: int, request_id: str, action: str) -> dict[str, Any]:
     fields: dict[str, Any] = {
         "event.dataset": "skillradar.api",
@@ -120,8 +135,9 @@ def _request_fields(request: Request, status_code: int, duration_ns: int, reques
     user_agent = request.headers.get("user-agent")
     if user_agent:
         fields["user_agent.original"] = user_agent[:300]
-    if request.client and request.client.host:
-        fields["client.address"] = request.client.host
+    address = truncate_ip(request.client.host) if request.client else None
+    if address:
+        fields["client.address"] = address
     return fields
 
 

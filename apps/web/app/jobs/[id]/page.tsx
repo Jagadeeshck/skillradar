@@ -8,6 +8,7 @@ import { Card, CardTitle } from "@/components/ui/card";
 import { MockBadge } from "@/components/jobs/mock-badge";
 import { salaryRangeText, titleCase } from "@/lib/insights";
 import { getJob } from "@/lib/api";
+import { attributionRel } from "@/lib/attribution";
 
 export const dynamic = "force-dynamic";
 
@@ -81,7 +82,13 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
         <CardTitle>Description</CardTitle>
         <p className="mt-4 whitespace-pre-wrap text-sm leading-6 text-muted-foreground">{job.description}</p>
         {attribution?.url && attribution.text ? (
-          <a href={attribution.url} target="_blank" rel="noopener noreferrer" className="mt-4 inline-block text-xs text-muted-foreground hover:underline">{attribution.text}</a>
+          <a href={attribution.url} target="_blank" rel={attributionRel(attribution.url)} className="mt-4 inline-block text-xs text-muted-foreground hover:underline">{attribution.text}</a>
+        ) : null}
+        {job.source === "remoteok" && job.apply_url ? (
+          <p className="mt-2 text-xs text-muted-foreground">
+            Source:{" "}
+            <a href={job.apply_url} target="_blank" rel={attributionRel(job.apply_url)} className="hover:underline">this job on Remote OK</a>
+          </p>
         ) : null}
       </Card>
     </div>

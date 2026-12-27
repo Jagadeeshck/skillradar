@@ -73,3 +73,8 @@ def test_classifier_role_patterns(
     assert result.role_family == expected_role
     assert min_score <= result.skillradar_score <= max_score
     assert all(skill.evidence_text for skill in result.skills)
+
+
+def test_go_is_not_reported_for_the_english_word() -> None:
+    skills = {skill.name for skill in classify_job("Account Executive", "We go the extra mile. Own go-to-market plans and ready to go.").skills}
+    assert "Go" not in skills

@@ -4,7 +4,7 @@ The home page (`/` on web, the Market tab on mobile) shows a public view of the 
 
 ## What counts as real data
 
-Only these sources feed insights: `greenhouse`, `lever`, `ashby`, `smartrecruiters`, `workable`, `adzuna`, `remoteok`. Mock providers, `manual`, `csv_import`, `json_import` and `global_banks_watchlist` are excluded. Jobs hidden by cross-source dedup (see [`job-feed-ingestion.md`](job-feed-ingestion.md)) are not counted twice. Every response carries `data_status` with `real_jobs_count`, `last_ingested_at` and any `attribution` entries (Adzuna when open Adzuna jobs exist).
+Only these sources feed insights: `greenhouse`, `lever`, `ashby`, `smartrecruiters`, `workable`, `adzuna`, `remoteok`. Mock providers, `manual`, `csv_import`, `json_import` and `global_banks_watchlist` are excluded. Jobs hidden by cross-source dedup (see [`job-feed-ingestion.md`](job-feed-ingestion.md)) are not counted twice. Every response carries `data_status` with `real_jobs_count`, `last_ingested_at` and any `attribution` entries (Adzuna and Remote OK when open jobs from those sources exist).
 
 ## Regions
 
@@ -43,3 +43,7 @@ Jobs from Adzuna show "Jobs by Adzuna" with a link on job pages and the insights
 ## Not verified
 
 Real Redis behavior, behavior behind a reverse proxy, salary statistics on large real data sets, and query performance on a large `jobs` table were tested only with seeded rows and a fake Redis.
+
+## Remote OK attribution
+
+Open Remote OK jobs add "Jobs via Remote OK" (link to remoteok.com) to `data_status.attribution`, and Remote OK job pages link the job's own Remote OK page as the source. Remote OK's terms ask for a followed link back and a mention of Remote OK as the source, so these links use `rel="noopener"` without `nofollow` or `noreferrer`. The Remote OK logo is not used. The mobile Market screen lists the attribution text.

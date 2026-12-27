@@ -4,7 +4,7 @@ import { Card, CardTitle } from "@/components/ui/card";
 import { MetricCard } from "@/components/dashboard/metric-card";
 import { BarRow } from "@/components/insights/bars";
 import { formatDate, percent, salaryItemText, salaryRangeText, titleCase } from "@/lib/insights";
-
+import { attributionRel } from "@/lib/attribution";
 function Unavailable() {
   return <p className="mt-4 text-sm text-muted-foreground">This section is unavailable right now. Try again in a few minutes.</p>;
 }
@@ -62,7 +62,7 @@ function JobRow({ job }: { job: InsightJob }) {
       {salary ? <p className="mt-1 text-sm font-medium">{salary}</p> : null}
       {job.posted_date ? <p className="text-xs text-muted-foreground">Posted {formatDate(job.posted_date)}</p> : null}
       {job.attribution ? (
-        <a href={job.attribution.url} target="_blank" rel="noopener noreferrer" className="text-xs text-muted-foreground hover:underline">{job.attribution.text}</a>
+        <a href={job.attribution.url} target="_blank" rel={attributionRel(job.attribution.url)} className="text-xs text-muted-foreground hover:underline">{job.attribution.text}</a>
       ) : null}
     </li>
   );
@@ -130,7 +130,7 @@ export function FreshnessFooter({ status }: { status: DataStatus | undefined }) 
       </p>
       {(status?.attribution ?? []).map((item) => (
         <p key={item.url}>
-          <a href={item.url} target="_blank" rel="noopener noreferrer" className="font-medium hover:underline">{item.text}</a>
+          <a href={item.url} target="_blank" rel={attributionRel(item.url)} className="font-medium hover:underline">{item.text}</a>
         </p>
       ))}
     </footer>

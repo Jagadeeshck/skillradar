@@ -14,7 +14,7 @@ from app.ai.redact import redact_text
 from app.core.apm import capture_span
 from app.core.config import settings
 from app.services.apm_observability import capture_observed_span
-from app.services.classifier import SKILL_CATALOG, ExtractedSkill
+from app.services.classifier import SKILL_CATALOG, ExtractedSkill, match_skill, role_keyword_hit
 
 logger = logging.getLogger("skillradar.ai")
 
@@ -40,7 +40,7 @@ SENIORITY_PATTERNS: tuple[tuple[str, tuple[str, ...]], ...] = (
 )
 
 ROLE_RULES: dict[str, tuple[str, ...]] = {
-    "Backend Engineering": ("backend", "back end", "api", "microservice", "distributed system", "fastapi", "django", "java", "golang", "go "),
+    "Backend Engineering": ("backend", "back end", "api", "microservice", "distributed system", "fastapi", "django", "java", "golang", "go"),
     "Platform Engineering": ("platform", "kubernetes", "terraform", "infrastructure", "developer platform", "cloud platform"),
     "DevOps/SRE": ("devops", "sre", "site reliability", "observability", "incident", "ci/cd", "on-call", "on call"),
     "Data Engineering": ("data engineer", "data pipeline", "etl", "spark", "databricks", "airflow", "dbt", "warehouse"),
@@ -339,25 +339,21 @@ def get_resume_parser() -> ResumeParser:
 
 
 def extract_resume_skills(resume_text: str) -> list[ExtractedSkill]:
-    normalized = f" {resume_text.lower()} "
     extracted: list[ExtractedSkill] = []
-    for name, (category, aliases) in SKILL_CATALOG.items():
-        for alias in aliases:
-            alias_text = alias.strip()
-            if re.search(rf"(?<![a-z0-9+#.]){re.escape(alias_text)}(?![a-z0-9+#])", normalized):
-                extracted.append(
-                    ExtractedSkill(
-                        name=name,
-                        category=category,
-                        confidence=0.9,
-                        evidence_text=_evidence_snippet(resume_text, alias_text),
-                        is_required=False,
-                        is_core=category in {"Platform", "Cloud", "Data", "Search", "AI/ML", "Backend"},
-                    )
+    for name, (category, _aliases) in SKILL_CATALOG.items():
+        evidence = match_skill(name, resume_text)
+        if evidence is not None:
+            extracted.append(
+                ExtractedSkill(
+                    name=name,
+                    category=category,
+                    confidence=0.9,
+                    evidence_text=evidence,
+                    is_required=False,
+                    is_core=category in {"Platform", "Cloud", "Data", "Search", "AI/ML", "Backend"},
                 )
-                break
+            )
     return sorted(extracted, key=lambda skill: (skill.category, skill.name))
-
 
 def detect_seniority(resume_text: str) -> str:
     normalized = f" {resume_text.lower()} "
@@ -381,11 +377,10 @@ def detect_seniority(resume_text: str) -> str:
 
 
 def detect_target_roles(resume_text: str, skill_names: list[str]) -> list[str]:
-    normalized = f" {resume_text.lower()} "
     skill_set = set(skill_names)
     scored: list[tuple[int, str]] = []
     for role, keywords in ROLE_RULES.items():
-        score = sum(3 if keyword.strip() in normalized[:500].lower() else 1 for keyword in keywords if keyword in normalized)
+        score = sum(3 if role_keyword_hit(keyword, resume_text[:500]) else 1 for keyword in keywords if role_keyword_hit(keyword, resume_text))
         score += len(skill_set & ROLE_SKILL_HINTS.get(role, set()))
         if score > 0:
             scored.append((score, role))

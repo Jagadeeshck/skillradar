@@ -23,7 +23,7 @@ Every run is traced with Elastic APM and emits ECS business events for fetch, pa
 | SmartRecruiters | Public Posting API for published postings | Public for published postings. Terms page not re-read in this phase. |
 | Workable | Public widget API per account | Public, unauthenticated endpoint meant for career pages. Terms page not re-read in this phase. |
 | Adzuna | Official API with app id and key | Read from developer.adzuna.com/docs/terms_of_service, see below. |
-| RemoteOK | Public API | Used respectfully with a User-Agent and the scheduler's delay. |
+| RemoteOK | Public API | Used respectfully with a User-Agent and the scheduler's delay. Terms (from the first element of the API response): link back to the job's Remote OK URL with a followed link (no `nofollow`) and mention Remote OK as the source. Do not use the Remote OK logo. SkillRadar shows the text "Jobs via Remote OK" and links each Remote OK job's own `apply_url` (a remoteok.com page) as the source, with `rel="noopener"` only. |
 | LinkedIn, Indeed | Mock providers only | Not scraped. Clearly labelled "Mock data" in the web and mobile apps and "Mock (not real data)" on the ingestion page. |
 The registry in `app/data/company_boards.json` holds only boards that answered with a jobs list when probed. Boards that returned 404 are not listed and must not be added. Re-run `python -m app.scripts.verify_company_boards` before committing registry changes. The ATS rows rely on the endpoints being public by design; the ATS terms pages were not fetched when this was written, so check them before commercial use.
 ### Adzuna terms and quotas (as read from the official pages)
