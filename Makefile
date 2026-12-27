@@ -1,4 +1,4 @@
-.PHONY: help dev dev-observability demo people-search-poc demo-traffic down api web seed seed-api seed-boards seed-resources reclassify-jobs grant-role test lint format logs-api logs-web logs-elasticsearch logs-agent ps smoke-test check-apm-data web-typecheck web-build gen-api supabase-up supabase-down supabase-status ollama-pull mobile licenses licenses-check
+.PHONY: help dev dev-observability demo people-search-poc demo-traffic down api web seed seed-api seed-boards seed-resources reclassify-jobs grant-role test lint format logs-api logs-web logs-elasticsearch logs-agent ps smoke-test check-apm-data web-typecheck web-build gen-api supabase-up supabase-down supabase-status ollama-pull mobile extension-build extension-test licenses licenses-check
 
 help:
 	@echo "SkillRadar local commands"
@@ -33,6 +33,8 @@ help:
 	@echo "  make supabase-status Show local Supabase URLs and keys"
 	@echo "  make ollama-pull Pull the default local model (Ollama on the host)"
 	@echo "  make mobile  Start the Expo dev server for apps/mobile"
+	@echo "  make extension-build Build the browser extension into apps/extension/dist (set SKILLRADAR_API_URL for a non-local API)"
+	@echo "  make extension-test Run the browser extension tests"
 
 dev:
 	docker compose up --build
@@ -120,6 +122,12 @@ ollama-pull:
 	ollama pull qwen2.5:7b-instruct
 mobile:
 	pnpm --filter @skillradar/mobile start
+
+extension-build:
+	pnpm --filter @skillradar/extension build
+
+extension-test:
+	pnpm --filter @skillradar/extension test
 
 licenses:
 	python3 scripts/generate-third-party-licenses.py

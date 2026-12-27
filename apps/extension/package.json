@@ -1,0 +1,21 @@
+{
+  "name": "@skillradar/extension",
+  "version": "0.1.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "description": "SkillRadar apply assistant: fills application forms from an approved pack. Never submits.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@skillradar/shared": "workspace:*",
+    "@types/chrome": "^0.3.10",
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "jsdom": "^31.3.0",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

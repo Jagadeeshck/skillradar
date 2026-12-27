@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Apply - Acme (synthetic SmartRecruiters-style form, web components)</title></head>
+<body>
+<h1>Apply - Acme (synthetic SmartRecruiters-style form, web components)</h1>
+<form id="application" action="/submit" method="post">
+<spl-input data-shadow-host label="First name"><template data-shadow><div><label>First name <input type="text" data-expect="first_name"></label></div></template></spl-input>
+<spl-input data-shadow-host label="Last name"><template data-shadow><div><label>Last name <input type="text" data-expect="last_name"></label></div></template></spl-input>
+<spl-input data-shadow-host label="Email"><template data-shadow><div><label>Email <input data-expect="email" type="email"></label></div></template></spl-input>
+<spl-input data-shadow-host label="Confirm email"><template data-shadow><div><label>Confirm email <input data-expect="email_confirm" type="email"></label></div></template></spl-input>
+<spl-input data-shadow-host label="Phone number"><template data-shadow><div><label>Phone number <input data-expect="phone" type="tel"></label></div></template></spl-input>
+<spl-input data-shadow-host label="City"><template data-shadow><div><label>City <input type="text" data-expect="city"></label></div></template></spl-input>
+<spl-input data-shadow-host label="LinkedIn"><template data-shadow><div><label>LinkedIn <input type="text" data-expect="linkedin"></label></div></template></spl-input>
+<spl-file data-shadow-host label="Resume"><template data-shadow><div><label>Resume <input type="file" data-expect="resume"></label></div></template></spl-file>
+<spl-textarea data-shadow-host label="Cover letter"><template data-shadow><div><label>Cover letter <textarea data-expect="cover_letter"></textarea></label></div></template></spl-textarea>
+<spl-input data-shadow-host label="Are you legally authorised to work in the UK?"><template data-shadow><div><label>Are you legally authorised to work in the UK? <select data-expect="right_to_work"><option value="">Select...</option><option value="yes">Yes</option><option value="no">No</option></select></label></div></template></spl-input>
+<spl-input data-shadow-host label="Will you now or in the future require visa sponsorship?"><template data-shadow><div><label>Will you now or in the future require visa sponsorship? <select data-expect="requires_sponsorship"><option value="">Select...</option><option value="yes">Yes</option><option value="no">No</option></select></label></div></template></spl-input>
+<spl-input data-shadow-host label="Notice period"><template data-shadow><div><label>Notice period <input type="text" data-expect="notice_period"></label></div></template></spl-input>
+<spl-input data-shadow-host label="Salary expectations"><template data-shadow><div><label>Salary expectations <input type="text" data-expect="salary_expectation"></label></div></template></spl-input>
+<spl-input data-shadow-host label="Current company"><template data-shadow><div><label>Current company <input type="text" data-expect="current_employer"></label></div></template></spl-input>
+<spl-textarea data-shadow-host label="Why do you want to work here?"><template data-shadow><div><label>Why do you want to work here? <textarea data-expect="why_this_role"></textarea></label></div></template></spl-textarea>
+<spl-input data-shadow-host label="Emergency contact phone"><template data-shadow><div><label>Emergency contact phone <input type="text" ></label></div></template></spl-input>
+<spl-input data-shadow-host label="Company name of referrer"><template data-shadow><div><label>Company name of referrer <input type="text" ></label></div></template></spl-input>
+<spl-input data-shadow-host label="Gender"><template data-shadow><div><label>Gender <select data-never="true"><option value="">Select...</option><option value="prefer not to say">Prefer not to say</option><option value="female">Female</option><option value="male">Male</option><option value="non-binary">Non-binary</option></select></label></div></template></spl-input>
+<spl-input data-shadow-host label="Do you have a disability?"><template data-shadow><div><label>Do you have a disability? <select data-never="true"><option value="">Select...</option><option value="yes">Yes</option><option value="no">No</option><option value="prefer not to say">Prefer not to say</option></select></label></div></template></spl-input>
+<spl-input data-shadow-host label="I agree to the privacy policy and consent to my data being stored"><template data-shadow><div><label>I agree to the privacy policy and consent to my data being stored <input type="checkbox" data-never="true"></label></div></template></spl-input>
+<input type="hidden" name="csrf" value="synthetic-token">
+<button type="submit" id="submit-application">Submit application</button>
+</form>
+</body></html>

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Apply - Acme (synthetic Lever-style form)</title></head>
+<body>
+<h1>Apply - Acme (synthetic Lever-style form)</h1>
+<form id="application" action="/submit" method="post">
+<div><input type="file" data-expect="resume" id="xlq4g" name="xlq4g" placeholder="Resume/CV"></div>
+<div><input type="text" data-expect="full_name" id="xlw8f" name="xlw8f" placeholder="Full name"></div>
+<div><input data-expect="email" id="xm2ce" name="xm2ce" type="email" placeholder="Email"></div>
+<div><input data-expect="phone" id="xm8gd" name="xm8gd" type="tel" placeholder="Phone"></div>
+<div><input type="text" data-expect="current_employer" id="xmekc" name="xmekc" placeholder="Current company"></div>
+<div><input type="text" data-expect="linkedin" id="xmkob" name="xmkob" placeholder="LinkedIn URL"></div>
+<div><input type="text" data-expect="github" id="xmqsa" name="xmqsa" placeholder="GitHub URL"></div>
+<div><input type="text" data-expect="website" id="xmww9" name="xmww9" placeholder="Portfolio URL"></div>
+<div><textarea data-expect="cover_letter" id="xn308" name="xn308" placeholder="Add a cover letter or anything else you want to share"></textarea></div>
+<fieldset data-expect="requires_sponsorship"><label><input type="radio" name="xn947" value="yes" data-expect-group="requires_sponsorship"> Yes</label><label><input type="radio" name="xn947" value="no" > No</label></fieldset>
+<div><select data-expect="right_to_work" id="xnf86" name="xnf86" placeholder="Are you legally authorised to work in the UK?"><option value="">Select...</option><option value="yes">Yes</option><option value="no">No</option></select></div>
+<div><input type="text" data-expect="notice_period" id="xnlc5" name="xnlc5" placeholder="Notice period"></div>
+<div><input type="text" id="xnrg4" name="xnrg4" placeholder="Emergency contact phone"></div>
+<div><input type="text" id="xnxk3" name="xnxk3" placeholder="Company name of referrer"></div>
+<div><select data-never="true" id="xo3o2" name="xo3o2" placeholder="Gender"><option value="">Select...</option><option value="prefer not to say">Prefer not to say</option><option value="female">Female</option><option value="male">Male</option><option value="non-binary">Non-binary</option></select></div>
+<div><select data-never="true" id="xo9s1" name="xo9s1" placeholder="Do you have a disability?"><option value="">Select...</option><option value="yes">Yes</option><option value="no">No</option><option value="prefer not to say">Prefer not to say</option></select></div>
+<div><input type="checkbox" data-never="true" id="xofw0" name="xofw0" placeholder="I agree to the privacy policy and consent to my data being stored"></div>
+<input type="hidden" name="csrf" value="synthetic-token">
+<button type="submit" id="submit-application">Submit application</button>
+</form>
+</body></html>

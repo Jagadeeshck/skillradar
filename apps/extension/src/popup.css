@@ -1,0 +1,8 @@
+body { width: 320px; margin: 0; font: 13px/1.4 system-ui, sans-serif; color: #0f172a; }
+main { padding: 12px; }
+h1 { font-size: 16px; margin: 0 0 8px; }
+input, select, button { width: 100%; box-sizing: border-box; margin: 4px 0; padding: 6px; font: inherit; }
+button { cursor: pointer; }
+button.link { background: none; border: 0; color: #475569; text-decoration: underline; }
+.note { color: #475569; margin: 2px 0 8px; }
+[hidden] { display: none; }

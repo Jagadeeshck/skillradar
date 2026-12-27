@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>SkillRadar</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main>
+      <h1>SkillRadar</h1>
+      <p id="status" role="status"></p>
+      <section id="pair" hidden>
+        <p>Paste the pairing code from SkillRadar, Agent, Browser extension. It works once, for 2 minutes.</p>
+        <input id="code" type="text" autocomplete="off" spellcheck="false" maxlength="14" aria-label="Pairing code" />
+        <button id="pair-button" type="button">Connect</button>
+      </section>
+      <section id="connected" hidden>
+        <p id="hint"></p>
+        <label for="pack">Approved application</label>
+        <select id="pack"></select>
+        <button id="fill" type="button">Fill this page</button>
+        <p class="note">You review the form and press Submit yourself.</p>
+        <button id="applied" type="button">I submitted this application</button>
+        <div id="confirm" hidden>
+          <p>Mark this application as submitted in SkillRadar?</p>
+          <button id="confirm-yes" type="button">Yes, I submitted it</button>
+          <button id="confirm-no" type="button">Cancel</button>
+        </div>
+        <button id="disconnect" type="button" class="link">Disconnect</button>
+      </section>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>

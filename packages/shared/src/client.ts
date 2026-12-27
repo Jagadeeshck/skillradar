@@ -35,6 +35,14 @@ import type {
   JobRecommendationResponse,
   LearningResourceRead,
   MarkAllReadResponse,
+  ExtensionApplied,
+  ExtensionMe,
+  ExtensionPack,
+  ExtensionPackSummary,
+  ExtensionPairingCode,
+  ExtensionPairRequest,
+  ExtensionPairResponse,
+  ExtensionTokenRead,
   PushDeviceCreate,
   PushDeviceRead,
   NotificationRead,
@@ -513,6 +521,38 @@ export function createApiClient(options: ApiClientOptions) {
     /** PUT replaces every setting; omitted fields return to their defaults. */
     putNotificationSettings(payload: NotificationSettingsWrite): Promise<NotificationSettingsRead> {
       return request<NotificationSettingsRead>("/notification-settings", jsonBody(payload, "PUT"));
+    },
+    /** Browser extension, signed-in web app: the code is shown once and expires after 120 seconds. 409 too_many_pairing_codes after 5 live codes. */
+    createExtensionPairingCode(): Promise<ExtensionPairingCode> {
+      return request<ExtensionPairingCode>("/agent/extension/pairing-codes", { method: "POST" });
+    },
+    /** Active extension tokens (never the secret). */
+    listExtensionTokens(): Promise<ExtensionTokenRead[]> {
+      return request<ExtensionTokenRead[]>("/agent/extension/tokens");
+    },
+    revokeExtensionToken(id: number): Promise<void> {
+      return request<void>(`/agent/extension/tokens/${id}`, { method: "DELETE" });
+    },
+    /** Extension side, no credential: exchanges a pairing code for an extension token. 400 invalid_pairing_code, 429 after 5 failures a minute. */
+    pairExtension(payload: ExtensionPairRequest): Promise<ExtensionPairResponse> {
+      return request<ExtensionPairResponse>("/extension/pair", jsonBody(payload));
+    },
+    /** Extension side routes below need the extension token as the access token. */
+    getExtensionMe(): Promise<ExtensionMe> {
+      return request<ExtensionMe>("/extension/me");
+    },
+    listExtensionPacks(): Promise<ExtensionPackSummary[]> {
+      return request<ExtensionPackSummary[]>("/extension/packs");
+    },
+    getExtensionPack(id: number): Promise<ExtensionPack> {
+      return request<ExtensionPack>(`/extension/packs/${id}`);
+    },
+    downloadExtensionCv(id: number, format: ResumeDownloadFormat): Promise<Blob> {
+      return requestBlob(`/extension/packs/${id}/cv${queryString({ format })}`);
+    },
+    /** 409 unless the item is approved. */
+    markExtensionPackApplied(id: number): Promise<ExtensionApplied> {
+      return request<ExtensionApplied>(`/extension/packs/${id}/applied`, { method: "POST" });
     },
   };
 }

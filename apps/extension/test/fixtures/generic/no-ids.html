@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Apply - Acme (synthetic unknown site)</title></head>
+<body>
+<h1>Apply - Acme (synthetic unknown site)</h1>
+<form id="application" action="/submit" method="post">
+<div><label>First name <input type="text" data-expect="first_name"></label></div>
+<div><label>Last name <input type="text" data-expect="last_name"></label></div>
+<div><label>Email address <input data-expect="email" type="email"></label></div>
+<div><label>Mobile phone <input data-expect="phone" type="tel"></label></div>
+<div><label>Cover letter <textarea data-expect="cover_letter"></textarea></label></div>
+<div><label>Emergency contact phone <input type="text" ></label></div>
+<div><label>Company name of referrer <input type="text" ></label></div>
+<div><label>Gender <select data-never="true"><option value="">Select...</option><option value="prefer not to say">Prefer not to say</option><option value="female">Female</option><option value="male">Male</option><option value="non-binary">Non-binary</option></select></label></div>
+<div><label>Do you have a disability? <select data-never="true"><option value="">Select...</option><option value="yes">Yes</option><option value="no">No</option><option value="prefer not to say">Prefer not to say</option></select></label></div>
+<div><label>I agree to the privacy policy and consent to my data being stored <input type="checkbox" data-never="true"></label></div>
+<input type="hidden" name="csrf" value="synthetic-token">
+<button type="submit" id="submit-application">Submit application</button>
+</form>
+</body></html>

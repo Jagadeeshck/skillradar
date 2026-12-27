@@ -65,3 +65,18 @@ def public_rate_limit(request: Request) -> None:
             detail="Rate limit exceeded. Try again later.",
             headers={"Retry-After": str(retry_after)},
         )
+def _failure_key(request: Request, scope: str) -> tuple[str, int]:
+    bucket = int(time.time()) // WINDOW_SECONDS
+    return f"{scope}:{hashlib.sha256(client_ip(request).encode('utf-8')).hexdigest()[:24]}:{bucket}", bucket
+def failures_reached(request: Request, scope: str, limit: int) -> bool:
+    """True when this client IP already has `limit` recorded failures in the current window (read only)."""
+    key, bucket = _failure_key(request, scope)
+    try:
+        raw = get_redis_client().get(f"skillradar:ratelimit:{key}")
+        return int(raw or 0) >= limit
+    except Exception:
+        with _lock:
+            return _local_counts.get(key, 0) >= limit and key.endswith(f":{bucket}")
+def record_failure(request: Request, scope: str) -> None:
+    key, bucket = _failure_key(request, scope)
+    _hit(key, bucket)

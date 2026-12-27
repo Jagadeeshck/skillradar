@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Apply - Acme (synthetic Greenhouse-style form)</title></head>
+<body>
+<h1>Apply - Acme (synthetic Greenhouse-style form)</h1>
+<form id="application" action="/submit" method="post">
+<div><input type="text" data-expect="first_name" id="x9uee" name="x9uee" placeholder="First Name"></div>
+<div><input type="text" data-expect="last_name" id="xa0id" name="xa0id" placeholder="Last Name"></div>
+<div><input data-expect="email" id="xa6mc" name="xa6mc" type="email" placeholder="Email"></div>
+<div><input data-expect="phone" id="xacqb" name="xacqb" type="tel" placeholder="Phone"></div>
+<div><input type="file" data-expect="resume" id="xaiua" name="xaiua" placeholder="Resume/CV"></div>
+<div><textarea data-expect="cover_letter" id="xaoy9" name="xaoy9" placeholder="Cover Letter"></textarea></div>
+<div><input type="text" data-expect="linkedin" id="xav28" name="xav28" placeholder="LinkedIn Profile"></div>
+<div><input type="text" data-expect="website" id="xb167" name="xb167" placeholder="Website"></div>
+<div><select data-expect="right_to_work" id="xb7a6" name="xb7a6" placeholder="Are you legally authorised to work in the UK?"><option value="">Select...</option><option value="yes">Yes</option><option value="no">No</option></select></div>
+<div><select data-expect="requires_sponsorship" id="xbde5" name="xbde5" placeholder="Will you now or in the future require visa sponsorship?"><option value="">Select...</option><option value="yes">Yes</option><option value="no">No</option></select></div>
+<div><input type="text" data-expect="notice_period" id="xbji4" name="xbji4" placeholder="Notice period"></div>
+<div><input type="text" data-expect="salary_expectation" id="xbpm3" name="xbpm3" placeholder="Salary expectations"></div>
+<div><input type="text" data-expect="current_employer" id="xbvq2" name="xbvq2" placeholder="Current company"></div>
+<div><textarea data-expect="why_this_role" id="xc1u1" name="xc1u1" placeholder="Why do you want to work here?"></textarea></div>
+<div><input type="text" id="xc7y0" name="xc7y0" placeholder="Emergency contact phone"></div>
+<div><input type="text" id="xce1z" name="xce1z" placeholder="Company name of referrer"></div>
+<div><select data-never="true" id="xck5y" name="xck5y" placeholder="Gender"><option value="">Select...</option><option value="prefer not to say">Prefer not to say</option><option value="female">Female</option><option value="male">Male</option><option value="non-binary">Non-binary</option></select></div>
+<div><select data-never="true" id="xcq9x" name="xcq9x" placeholder="Do you have a disability?"><option value="">Select...</option><option value="yes">Yes</option><option value="no">No</option><option value="prefer not to say">Prefer not to say</option></select></div>
+<div><input type="checkbox" data-never="true" id="xcwdw" name="xcwdw" placeholder="I agree to the privacy policy and consent to my data being stored"></div>
+<input type="hidden" name="csrf" value="synthetic-token">
+<button type="submit" id="submit-application">Submit application</button>
+</form>
+</body></html>

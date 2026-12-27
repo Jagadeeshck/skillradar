@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Apply - Acme (synthetic Oracle Recruiting-style form)</title></head>
+<body>
+<h1>Apply - Acme (synthetic Oracle Recruiting-style form)</h1>
+<form id="application" action="/submit" method="post">
+<div><label for="firstName-1">First Name</label><input type="text" data-expect="first_name" id="firstName-1" name="firstName"></div>
+<div><label for="lastName-1">Last Name</label><input type="text" data-expect="last_name" id="lastName-1" name="lastName"></div>
+<div><label for="primary-email-1">Email</label><input data-expect="email" id="primary-email-1" name="primaryEmail" type="email"></div>
+<div><label for="confirm-email-1">Confirm Email</label><input data-expect="email_confirm" id="confirm-email-1" name="confirmEmail" type="email"></div>
+<div><label for="phone-number-1">Phone Number</label><input data-expect="phone" id="phone-number-1" name="phoneNumber" type="tel"></div>
+<div><label for="city-1">City</label><input type="text" data-expect="city" id="city-1" name="city"></div>
+<div><label for="resume-1">Resume</label><input type="file" data-expect="resume" id="resume-1" name="resume"></div>
+<div><label for="linkedin-1">LinkedIn</label><input type="text" data-expect="linkedin" id="linkedin-1" name="linkedin"></div>
+<div><label for="cover-1">Cover Letter</label><textarea data-expect="cover_letter" id="cover-1" name="cover"></textarea></div>
+<div><label for="orc-rtw">Are you legally authorised to work in the UK?</label><select data-expect="right_to_work" id="orc-rtw" name="orc-rtw"><option value="">Select...</option><option value="yes">Yes</option><option value="no">No</option></select></div>
+<div><label for="orc-spons">Will you now or in the future require visa sponsorship?</label><select data-expect="requires_sponsorship" id="orc-spons" name="orc-spons"><option value="">Select...</option><option value="yes">Yes</option><option value="no">No</option></select></div>
+<div><label for="orc-notice">Notice period</label><input type="text" data-expect="notice_period" id="orc-notice" name="orc-notice"></div>
+<div><label for="orc-salary">Salary expectations</label><input type="text" data-expect="salary_expectation" id="orc-salary" name="orc-salary"></div>
+<div><label for="orc-employer">Current company</label><input type="text" data-expect="current_employer" id="orc-employer" name="orc-employer"></div>
+<div><label for="orc-why">Why do you want to work here?</label><textarea data-expect="why_this_role" id="orc-why" name="orc-why"></textarea></div>
+<div><label for="orc9-emergency">Emergency contact phone</label><input type="text" id="orc9-emergency" name="orc9-emergency"></div>
+<div><label for="orc9-referrer">Company name of referrer</label><input type="text" id="orc9-referrer" name="orc9-referrer"></div>
+<div><label for="orc8-gender">Gender</label><select data-never="true" id="orc8-gender" name="orc8-gender"><option value="">Select...</option><option value="prefer not to say">Prefer not to say</option><option value="female">Female</option><option value="male">Male</option><option value="non-binary">Non-binary</option></select></div>
+<div><label for="orc8-disability">Do you have a disability?</label><select data-never="true" id="orc8-disability" name="orc8-disability"><option value="">Select...</option><option value="yes">Yes</option><option value="no">No</option><option value="prefer not to say">Prefer not to say</option></select></div>
+<div><label for="orc8-consent">I agree to the privacy policy and consent to my data being stored</label><input type="checkbox" data-never="true" id="orc8-consent" name="orc8-consent"></div>
+<input type="hidden" name="csrf" value="synthetic-token">
+<button type="submit" id="submit-application">Submit application</button>
+</form>
+</body></html>

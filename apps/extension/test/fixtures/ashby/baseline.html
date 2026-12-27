@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Application - Acme (synthetic Ashby-style form)</title></head>
+<body>
+<h1>Application - Acme (synthetic Ashby-style form)</h1>
+<form id="application" action="/submit" method="post">
+<div><label for="_systemfield_name">Full name</label><input type="text" data-expect="full_name" id="_systemfield_name" name="_systemfield_name"></div>
+<div><label for="_systemfield_email">Email</label><input data-expect="email" id="_systemfield_email" name="_systemfield_email" type="email"></div>
+<div><label for="c0a1-phone">Phone number</label><input data-expect="phone" id="c0a1-phone" name="c0a1-phone" type="tel"></div>
+<div><label for="_systemfield_resume">Resume</label><input type="file" data-expect="resume" id="_systemfield_resume" name="_systemfield_resume"></div>
+<div><label for="c0a2-linkedin">LinkedIn profile</label><input type="text" data-expect="linkedin" id="c0a2-linkedin" name="c0a2-linkedin"></div>
+<div><label for="c0a3-cover">Cover letter</label><textarea data-expect="cover_letter" id="c0a3-cover" name="c0a3-cover"></textarea></div>
+<div><label for="c0a4-rtw">Are you legally authorised to work in the UK?</label><select data-expect="right_to_work" id="c0a4-rtw" name="c0a4-rtw"><option value="">Select...</option><option value="yes">Yes</option><option value="no">No</option></select></div>
+<div><label for="c0a4-spons">Will you now or in the future require visa sponsorship?</label><select data-expect="requires_sponsorship" id="c0a4-spons" name="c0a4-spons"><option value="">Select...</option><option value="yes">Yes</option><option value="no">No</option></select></div>
+<div><label for="c0a4-notice">Notice period</label><input type="text" data-expect="notice_period" id="c0a4-notice" name="c0a4-notice"></div>
+<div><label for="c0a4-salary">Salary expectations</label><input type="text" data-expect="salary_expectation" id="c0a4-salary" name="c0a4-salary"></div>
+<div><label for="c0a4-employer">Current company</label><input type="text" data-expect="current_employer" id="c0a4-employer" name="c0a4-employer"></div>
+<div><label for="c0a4-why">Why do you want to work here?</label><textarea data-expect="why_this_role" id="c0a4-why" name="c0a4-why"></textarea></div>
+<div><label for="c0a9-emergency">Emergency contact phone</label><input type="text" id="c0a9-emergency" name="c0a9-emergency"></div>
+<div><label for="c0a9-referrer">Company name of referrer</label><input type="text" id="c0a9-referrer" name="c0a9-referrer"></div>
+<div><label for="c0a8-gender">Gender</label><select data-never="true" id="c0a8-gender" name="c0a8-gender"><option value="">Select...</option><option value="prefer not to say">Prefer not to say</option><option value="female">Female</option><option value="male">Male</option><option value="non-binary">Non-binary</option></select></div>
+<div><label for="c0a8-disability">Do you have a disability?</label><select data-never="true" id="c0a8-disability" name="c0a8-disability"><option value="">Select...</option><option value="yes">Yes</option><option value="no">No</option><option value="prefer not to say">Prefer not to say</option></select></div>
+<div><label for="c0a8-consent">I agree to the privacy policy and consent to my data being stored</label><input type="checkbox" data-never="true" id="c0a8-consent" name="c0a8-consent"></div>
+<input type="hidden" name="csrf" value="synthetic-token">
+<button type="submit" id="submit-application">Submit application</button>
+</form>
+</body></html>

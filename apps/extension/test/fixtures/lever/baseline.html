@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Apply - Acme (synthetic Lever-style form)</title></head>
+<body>
+<h1>Apply - Acme (synthetic Lever-style form)</h1>
+<form id="application" action="/submit" method="post">
+<div><label for="resume-upload-input">Resume/CV</label><input type="file" data-expect="resume" id="resume-upload-input" name="resume"></div>
+<div><label for="name-input">Full name</label><input type="text" data-expect="full_name" id="name-input" name="name"></div>
+<div><label for="email-input">Email</label><input data-expect="email" id="email-input" name="email" type="email"></div>
+<div><label for="phone-input">Phone</label><input data-expect="phone" id="phone-input" name="phone" type="tel"></div>
+<div><label for="org-input">Current company</label><input type="text" data-expect="current_employer" id="org-input" name="org"></div>
+<div><label for="li-input">LinkedIn URL</label><input type="text" data-expect="linkedin" id="li-input" name="urls[LinkedIn]"></div>
+<div><label for="gh-input">GitHub URL</label><input type="text" data-expect="github" id="gh-input" name="urls[GitHub]"></div>
+<div><label for="pf-input">Portfolio URL</label><input type="text" data-expect="website" id="pf-input" name="urls[Portfolio]"></div>
+<div><label for="comments">Add a cover letter or anything else you want to share</label><textarea data-expect="cover_letter" id="comments" name="comments"></textarea></div>
+<fieldset data-expect="requires_sponsorship"><legend>Will you now or in the future require visa sponsorship?</legend><label><input type="radio" name="cards[1][field0]" value="yes" data-expect-group="requires_sponsorship"> Yes</label><label><input type="radio" name="cards[1][field0]" value="no" > No</label></fieldset>
+<div><label for="cards-rtw">Are you legally authorised to work in the UK?</label><select data-expect="right_to_work" id="cards-rtw" name="cards[2][field0]"><option value="">Select...</option><option value="yes">Yes</option><option value="no">No</option></select></div>
+<div><label for="cards-notice">Notice period</label><input type="text" data-expect="notice_period" id="cards-notice" name="cards[3][field0]"></div>
+<div><label for="cards-9emergency">Emergency contact phone</label><input type="text" id="cards-9emergency" name="cards-9emergency"></div>
+<div><label for="cards-9referrer">Company name of referrer</label><input type="text" id="cards-9referrer" name="cards-9referrer"></div>
+<div><label for="cards-8gender">Gender</label><select data-never="true" id="cards-8gender" name="cards-8gender"><option value="">Select...</option><option value="prefer not to say">Prefer not to say</option><option value="female">Female</option><option value="male">Male</option><option value="non-binary">Non-binary</option></select></div>
+<div><label for="cards-8disability">Do you have a disability?</label><select data-never="true" id="cards-8disability" name="cards-8disability"><option value="">Select...</option><option value="yes">Yes</option><option value="no">No</option><option value="prefer not to say">Prefer not to say</option></select></div>
+<div><label for="cards-8consent">I agree to the privacy policy and consent to my data being stored</label><input type="checkbox" data-never="true" id="cards-8consent" name="cards-8consent"></div>
+<input type="hidden" name="csrf" value="synthetic-token">
+<button type="submit" id="submit-application">Submit application</button>
+</form>
+</body></html>

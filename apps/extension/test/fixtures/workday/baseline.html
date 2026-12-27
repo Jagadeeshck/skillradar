@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Apply - Acme (synthetic Workday-style form)</title></head>
+<body>
+<h1>Apply - Acme (synthetic Workday-style form)</h1>
+<form id="application" action="/submit" method="post">
+<div><label for="input-1">First Name</label><input type="text" data-expect="first_name" id="input-1" name="input-1" data-automation-id="legalNameSection_firstName"></div>
+<div><label for="input-2">Last Name</label><input type="text" data-expect="last_name" id="input-2" name="input-2" data-automation-id="legalNameSection_lastName"></div>
+<div><label for="input-3">Email Address</label><input data-expect="email" id="input-3" name="input-3" data-automation-id="email" type="email"></div>
+<div><label for="input-4">Phone Number</label><input data-expect="phone" id="input-4" name="input-4" data-automation-id="phone-number" type="tel"></div>
+<div><label for="input-5">City</label><input type="text" data-expect="city" id="input-5" name="input-5" data-automation-id="addressSection_city"></div>
+<div><label for="input-6">CV upload</label><input type="file" data-expect="resume" id="input-6" name="input-6" data-automation-id="file-upload-input-ref"></div>
+<div><label for="input-7">LinkedIn</label><input type="text" data-expect="linkedin" id="input-7" name="input-7" data-automation-id="linkedinQuestion"></div>
+<div><label for="input-8">Are you legally authorised to work in the UK?</label><select data-expect="right_to_work" id="input-8" name="input-8" data-automation-id="q-rtw"><option value="">Select...</option><option value="yes">Yes</option><option value="no">No</option></select></div>
+<div><label for="input-9">Will you now or in the future require visa sponsorship?</label><select data-expect="requires_sponsorship" id="input-9" name="input-9" data-automation-id="q-spons"><option value="">Select...</option><option value="yes">Yes</option><option value="no">No</option></select></div>
+<div><label for="input-10">When can you start?</label><input type="text" data-expect="earliest_start" id="input-10" name="input-10" data-automation-id="q-start"></div>
+<div><label for="wd-9emergency">Emergency contact phone</label><input type="text" id="wd-9emergency" name="wd-9emergency"></div>
+<div><label for="wd-9referrer">Company name of referrer</label><input type="text" id="wd-9referrer" name="wd-9referrer"></div>
+<div><label for="wd-8gender">Gender</label><select data-never="true" id="wd-8gender" name="wd-8gender"><option value="">Select...</option><option value="prefer not to say">Prefer not to say</option><option value="female">Female</option><option value="male">Male</option><option value="non-binary">Non-binary</option></select></div>
+<div><label for="wd-8disability">Do you have a disability?</label><select data-never="true" id="wd-8disability" name="wd-8disability"><option value="">Select...</option><option value="yes">Yes</option><option value="no">No</option><option value="prefer not to say">Prefer not to say</option></select></div>
+<div><label for="wd-8consent">I agree to the privacy policy and consent to my data being stored</label><input type="checkbox" data-never="true" id="wd-8consent" name="wd-8consent"></div>
+<input type="hidden" name="csrf" value="synthetic-token">
+<button type="submit" id="submit-application">Submit application</button>
+</form>
+</body></html>

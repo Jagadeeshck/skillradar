@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Apply - Acme (synthetic Workday-style form)</title></head>
+<body>
+<h1>Apply - Acme (synthetic Workday-style form)</h1>
+<form id="application" action="/submit" method="post">
+<div><label for="x1uj94">First Name</label><input type="text" data-expect="first_name" id="x1uj94" data-automation-id="x1uj94"></div>
+<div><label for="x1upd3">Last Name</label><input type="text" data-expect="last_name" id="x1upd3" data-automation-id="x1upd3"></div>
+<div><label for="x1uvh2">Email Address</label><input data-expect="email" id="x1uvh2" data-automation-id="x1uvh2" type="email"></div>
+<div><label for="x1v1l1">Phone Number</label><input data-expect="phone" id="x1v1l1" data-automation-id="x1v1l1" type="tel"></div>
+<div><label for="x1v7p0">City</label><input type="text" data-expect="city" id="x1v7p0" data-automation-id="x1v7p0"></div>
+<div><label for="x1vdsz">CV upload</label><input type="file" data-expect="resume" id="x1vdsz" data-automation-id="x1vdsz"></div>
+<div><label for="x1vjwy">LinkedIn</label><input type="text" data-expect="linkedin" id="x1vjwy" data-automation-id="x1vjwy"></div>
+<div><label for="x1vq0x">Are you legally authorised to work in the UK?</label><select data-expect="right_to_work" id="x1vq0x" data-automation-id="x1vq0x"><option value="">Select...</option><option value="yes">Yes</option><option value="no">No</option></select></div>
+<div><label for="x1vw4w">Will you now or in the future require visa sponsorship?</label><select data-expect="requires_sponsorship" id="x1vw4w" data-automation-id="x1vw4w"><option value="">Select...</option><option value="yes">Yes</option><option value="no">No</option></select></div>
+<div><label for="x1w28v">When can you start?</label><input type="text" data-expect="earliest_start" id="x1w28v" data-automation-id="x1w28v"></div>
+<div><label for="x1w8cu">Emergency contact phone</label><input type="text" id="x1w8cu" name="x1w8cu"></div>
+<div><label for="x1wegt">Company name of referrer</label><input type="text" id="x1wegt" name="x1wegt"></div>
+<div><label for="x1wkks">Gender</label><select data-never="true" id="x1wkks" name="x1wkks"><option value="">Select...</option><option value="prefer not to say">Prefer not to say</option><option value="female">Female</option><option value="male">Male</option><option value="non-binary">Non-binary</option></select></div>
+<div><label for="x1wqor">Do you have a disability?</label><select data-never="true" id="x1wqor" name="x1wqor"><option value="">Select...</option><option value="yes">Yes</option><option value="no">No</option><option value="prefer not to say">Prefer not to say</option></select></div>
+<div><label for="x1wwsq">I agree to the privacy policy and consent to my data being stored</label><input type="checkbox" data-never="true" id="x1wwsq" name="x1wwsq"></div>
+<input type="hidden" name="csrf" value="synthetic-token">
+<button type="submit" id="submit-application">Submit application</button>
+</form>
+</body></html>

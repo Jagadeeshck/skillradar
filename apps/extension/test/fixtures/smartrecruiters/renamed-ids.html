@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Apply - Acme (synthetic SmartRecruiters-style form, web components)</title></head>
+<body>
+<h1>Apply - Acme (synthetic SmartRecruiters-style form, web components)</h1>
+<form id="application" action="/submit" method="post">
+<spl-input data-shadow-host label="First name"><template data-shadow><div data-test="first-name"><label for="x13jpj">First name</label><input type="text" data-expect="first_name" id="x13jpj" name="x13jpj"></div></template></spl-input>
+<spl-input data-shadow-host label="Last name"><template data-shadow><div data-test="last-name"><label for="x13pti">Last name</label><input type="text" data-expect="last_name" id="x13pti" name="x13pti"></div></template></spl-input>
+<spl-input data-shadow-host label="Email"><template data-shadow><div data-test="email"><label for="x13vxh">Email</label><input data-expect="email" id="x13vxh" name="x13vxh" type="email"></div></template></spl-input>
+<spl-input data-shadow-host label="Confirm email"><template data-shadow><div data-test="confirm-email"><label for="x1421g">Confirm email</label><input data-expect="email_confirm" id="x1421g" name="x1421g" type="email"></div></template></spl-input>
+<spl-input data-shadow-host label="Phone number"><template data-shadow><div data-test="phone-number"><label for="x1485f">Phone number</label><input data-expect="phone" id="x1485f" name="x1485f" type="tel"></div></template></spl-input>
+<spl-input data-shadow-host label="City"><template data-shadow><div data-test="city"><label for="x14e9e">City</label><input type="text" data-expect="city" id="x14e9e" name="x14e9e"></div></template></spl-input>
+<spl-input data-shadow-host label="LinkedIn"><template data-shadow><div><label for="x14kdd">LinkedIn</label><input type="text" data-expect="linkedin" id="x14kdd" name="x14kdd"></div></template></spl-input>
+<spl-file data-shadow-host label="Resume"><template data-shadow><div><label for="x14qhc">Resume</label><input type="file" data-expect="resume" id="x14qhc" name="x14qhc"></div></template></spl-file>
+<spl-textarea data-shadow-host label="Cover letter"><template data-shadow><div><label for="x14wlb">Cover letter</label><textarea data-expect="cover_letter" id="x14wlb" name="x14wlb"></textarea></div></template></spl-textarea>
+<spl-input data-shadow-host label="Are you legally authorised to work in the UK?"><template data-shadow><div><label for="x152pa">Are you legally authorised to work in the UK?</label><select data-expect="right_to_work" id="x152pa" name="x152pa"><option value="">Select...</option><option value="yes">Yes</option><option value="no">No</option></select></div></template></spl-input>
+<spl-input data-shadow-host label="Will you now or in the future require visa sponsorship?"><template data-shadow><div><label for="x158t9">Will you now or in the future require visa sponsorship?</label><select data-expect="requires_sponsorship" id="x158t9" name="x158t9"><option value="">Select...</option><option value="yes">Yes</option><option value="no">No</option></select></div></template></spl-input>
+<spl-input data-shadow-host label="Notice period"><template data-shadow><div><label for="x15ex8">Notice period</label><input type="text" data-expect="notice_period" id="x15ex8" name="x15ex8"></div></template></spl-input>
+<spl-input data-shadow-host label="Salary expectations"><template data-shadow><div><label for="x15l17">Salary expectations</label><input type="text" data-expect="salary_expectation" id="x15l17" name="x15l17"></div></template></spl-input>
+<spl-input data-shadow-host label="Current company"><template data-shadow><div><label for="x15r56">Current company</label><input type="text" data-expect="current_employer" id="x15r56" name="x15r56"></div></template></spl-input>
+<spl-textarea data-shadow-host label="Why do you want to work here?"><template data-shadow><div><label for="x15x95">Why do you want to work here?</label><textarea data-expect="why_this_role" id="x15x95" name="x15x95"></textarea></div></template></spl-textarea>
+<spl-input data-shadow-host label="Emergency contact phone"><template data-shadow><div><label for="x163d4">Emergency contact phone</label><input type="text" id="x163d4" name="x163d4"></div></template></spl-input>
+<spl-input data-shadow-host label="Company name of referrer"><template data-shadow><div><label for="x169h3">Company name of referrer</label><input type="text" id="x169h3" name="x169h3"></div></template></spl-input>
+<spl-input data-shadow-host label="Gender"><template data-shadow><div><label for="x16fl2">Gender</label><select data-never="true" id="x16fl2" name="x16fl2"><option value="">Select...</option><option value="prefer not to say">Prefer not to say</option><option value="female">Female</option><option value="male">Male</option><option value="non-binary">Non-binary</option></select></div></template></spl-input>
+<spl-input data-shadow-host label="Do you have a disability?"><template data-shadow><div><label for="x16lp1">Do you have a disability?</label><select data-never="true" id="x16lp1" name="x16lp1"><option value="">Select...</option><option value="yes">Yes</option><option value="no">No</option><option value="prefer not to say">Prefer not to say</option></select></div></template></spl-input>
+<spl-input data-shadow-host label="I agree to the privacy policy and consent to my data being stored"><template data-shadow><div><label for="x16rt0">I agree to the privacy policy and consent to my data being stored</label><input type="checkbox" data-never="true" id="x16rt0" name="x16rt0"></div></template></spl-input>
+<input type="hidden" name="csrf" value="synthetic-token">
+<button type="submit" id="submit-application">Submit application</button>
+</form>
+</body></html>

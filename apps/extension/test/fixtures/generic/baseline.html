@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Apply - Acme (synthetic unknown site)</title></head>
+<body>
+<h1>Apply - Acme (synthetic unknown site)</h1>
+<form id="application" action="/submit" method="post">
+<div><label for="fn">First name</label><input type="text" data-expect="first_name" id="fn" name="fn"></div>
+<div><label for="ln">Last name</label><input type="text" data-expect="last_name" id="ln" name="ln"></div>
+<div><label for="em">Email address</label><input data-expect="email" id="em" name="em" type="email"></div>
+<div><label for="ph">Mobile phone</label><input data-expect="phone" id="ph" name="ph" type="tel"></div>
+<div><label for="cl">Cover letter</label><textarea data-expect="cover_letter" id="cl" name="cl"></textarea></div>
+<div><label for="g9-emergency">Emergency contact phone</label><input type="text" id="g9-emergency" name="g9-emergency"></div>
+<div><label for="g9-referrer">Company name of referrer</label><input type="text" id="g9-referrer" name="g9-referrer"></div>
+<div><label for="g8-gender">Gender</label><select data-never="true" id="g8-gender" name="g8-gender"><option value="">Select...</option><option value="prefer not to say">Prefer not to say</option><option value="female">Female</option><option value="male">Male</option><option value="non-binary">Non-binary</option></select></div>
+<div><label for="g8-disability">Do you have a disability?</label><select data-never="true" id="g8-disability" name="g8-disability"><option value="">Select...</option><option value="yes">Yes</option><option value="no">No</option><option value="prefer not to say">Prefer not to say</option></select></div>
+<div><label for="g8-consent">I agree to the privacy policy and consent to my data being stored</label><input type="checkbox" data-never="true" id="g8-consent" name="g8-consent"></div>
+<input type="hidden" name="csrf" value="synthetic-token">
+<button type="submit" id="submit-application">Submit application</button>
+</form>
+</body></html>

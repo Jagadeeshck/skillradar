@@ -81,6 +81,12 @@ jobs:
         run: pnpm --filter @skillradar/shared test
       - name: Mobile tests
         run: pnpm --filter @skillradar/mobile test
+      - name: Extension tests
+        run: pnpm --filter @skillradar/extension test
+      - name: Extension build
+        run: |
+          pnpm --filter @skillradar/extension build
+          test -f apps/extension/dist/manifest.json
       - name: Web lint
         run: pnpm --filter skillradar-web lint
       - name: Web build

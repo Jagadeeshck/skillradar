@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Application - Acme (synthetic Ashby-style form)</title></head>
+<body>
+<h1>Application - Acme (synthetic Ashby-style form)</h1>
+<form id="application" action="/submit" method="post">
+<div><label for="xrhvi">Full name</label><input type="text" data-expect="full_name" id="xrhvi" name="xrhvi"></div>
+<div><label for="xrnzh">Email</label><input data-expect="email" id="xrnzh" name="xrnzh" type="email"></div>
+<div><label for="xru3g">Phone number</label><input data-expect="phone" id="xru3g" name="xru3g" type="tel"></div>
+<div><label for="xs07f">Resume</label><input type="file" data-expect="resume" id="xs07f" name="xs07f"></div>
+<div><label for="xs6be">LinkedIn profile</label><input type="text" data-expect="linkedin" id="xs6be" name="xs6be"></div>
+<div><label for="xscfd">Cover letter</label><textarea data-expect="cover_letter" id="xscfd" name="xscfd"></textarea></div>
+<div><label for="xsijc">Are you legally authorised to work in the UK?</label><select data-expect="right_to_work" id="xsijc" name="xsijc"><option value="">Select...</option><option value="yes">Yes</option><option value="no">No</option></select></div>
+<div><label for="xsonb">Will you now or in the future require visa sponsorship?</label><select data-expect="requires_sponsorship" id="xsonb" name="xsonb"><option value="">Select...</option><option value="yes">Yes</option><option value="no">No</option></select></div>
+<div><label for="xsura">Notice period</label><input type="text" data-expect="notice_period" id="xsura" name="xsura"></div>
+<div><label for="xt0v9">Salary expectations</label><input type="text" data-expect="salary_expectation" id="xt0v9" name="xt0v9"></div>
+<div><label for="xt6z8">Current company</label><input type="text" data-expect="current_employer" id="xt6z8" name="xt6z8"></div>
+<div><label for="xtd37">Why do you want to work here?</label><textarea data-expect="why_this_role" id="xtd37" name="xtd37"></textarea></div>
+<div><label for="xtj76">Emergency contact phone</label><input type="text" id="xtj76" name="xtj76"></div>
+<div><label for="xtpb5">Company name of referrer</label><input type="text" id="xtpb5" name="xtpb5"></div>
+<div><label for="xtvf4">Gender</label><select data-never="true" id="xtvf4" name="xtvf4"><option value="">Select...</option><option value="prefer not to say">Prefer not to say</option><option value="female">Female</option><option value="male">Male</option><option value="non-binary">Non-binary</option></select></div>
+<div><label for="xu1j3">Do you have a disability?</label><select data-never="true" id="xu1j3" name="xu1j3"><option value="">Select...</option><option value="yes">Yes</option><option value="no">No</option><option value="prefer not to say">Prefer not to say</option></select></div>
+<div><label for="xu7n2">I agree to the privacy policy and consent to my data being stored</label><input type="checkbox" data-never="true" id="xu7n2" name="xu7n2"></div>
+<input type="hidden" name="csrf" value="synthetic-token">
+<button type="submit" id="submit-application">Submit application</button>
+</form>
+</body></html>

@@ -1,0 +1,327 @@
+{
+  "ats": "oracle",
+  "version": 1,
+  "hosts": [
+    "*.oraclecloud.com",
+    "*.taleo.net"
+  ],
+  "fields": [
+    {
+      "key": "first_name",
+      "kind": "text",
+      "selectors": [
+        "input[id^='firstName']",
+        "input[id='name_first']"
+      ],
+      "labels": [
+        "first name",
+        "given name",
+        "forename"
+      ],
+      "names": [
+        "firstName",
+        "name_first"
+      ],
+      "autocomplete": [
+        "given-name"
+      ],
+      "exclude": [
+        "last",
+        "family",
+        "middle",
+        "company",
+        "preferred"
+      ]
+    },
+    {
+      "key": "last_name",
+      "kind": "text",
+      "selectors": [
+        "input[id^='lastName']",
+        "input[id='name_last']"
+      ],
+      "labels": [
+        "last name",
+        "surname",
+        "family name"
+      ],
+      "names": [
+        "lastName",
+        "name_last"
+      ],
+      "autocomplete": [
+        "family-name"
+      ],
+      "exclude": [
+        "first",
+        "given",
+        "middle",
+        "company"
+      ]
+    },
+    {
+      "key": "email",
+      "kind": "text",
+      "selectors": [
+        "input[id^='primary-email']",
+        "input[id='email']"
+      ],
+      "labels": [
+        "email",
+        "email address",
+        "e-mail"
+      ],
+      "names": [
+        "primaryEmail"
+      ],
+      "autocomplete": [
+        "email"
+      ],
+      "exclude": [
+        "confirm",
+        "verify",
+        "re-enter",
+        "reenter"
+      ]
+    },
+    {
+      "key": "email_confirm",
+      "kind": "text",
+      "selectors": [
+        "input[id^='confirm-email']"
+      ],
+      "labels": [
+        "confirm email",
+        "verify email",
+        "re-enter email"
+      ],
+      "names": [
+        "confirmEmail"
+      ]
+    },
+    {
+      "key": "phone",
+      "kind": "text",
+      "selectors": [
+        "input[id^='phone-number']"
+      ],
+      "labels": [
+        "phone",
+        "phone number",
+        "mobile",
+        "telephone"
+      ],
+      "names": [
+        "phoneNumber"
+      ],
+      "autocomplete": [
+        "tel"
+      ],
+      "exclude": [
+        "alternate",
+        "emergency",
+        "reference"
+      ]
+    },
+    {
+      "key": "city",
+      "kind": "text",
+      "selectors": [
+        "input[id^='city']"
+      ],
+      "labels": [
+        "city",
+        "town",
+        "current location",
+        "location"
+      ],
+      "names": [
+        "city"
+      ],
+      "autocomplete": [
+        "address-level2"
+      ],
+      "exclude": [
+        "country",
+        "relocat",
+        "work",
+        "preferred"
+      ]
+    },
+    {
+      "key": "linkedin",
+      "kind": "text",
+      "selectors": [],
+      "labels": [
+        "linkedin",
+        "linkedin profile",
+        "linkedin url"
+      ],
+      "names": [],
+      "exclude": [
+        "github"
+      ]
+    },
+    {
+      "key": "website",
+      "kind": "text",
+      "selectors": [],
+      "labels": [
+        "website",
+        "portfolio",
+        "personal website"
+      ],
+      "names": [],
+      "exclude": [
+        "linkedin",
+        "github"
+      ]
+    },
+    {
+      "key": "resume",
+      "kind": "file",
+      "selectors": [
+        "input[type='file']"
+      ],
+      "labels": [
+        "resume",
+        "cv",
+        "resume cv",
+        "upload your cv"
+      ],
+      "names": [
+        "resume"
+      ]
+    },
+    {
+      "key": "cover_letter",
+      "kind": "textarea",
+      "selectors": [],
+      "labels": [
+        "cover letter"
+      ],
+      "names": []
+    },
+    {
+      "key": "right_to_work",
+      "kind": "select",
+      "selectors": [],
+      "labels": [
+        "right to work",
+        "authorised to work",
+        "authorized to work",
+        "eligible to work",
+        "legally authorised"
+      ],
+      "names": []
+    },
+    {
+      "key": "requires_sponsorship",
+      "kind": "select",
+      "selectors": [],
+      "labels": [
+        "require sponsorship",
+        "visa sponsorship",
+        "need sponsorship",
+        "sponsorship to work"
+      ],
+      "names": []
+    },
+    {
+      "key": "notice_period",
+      "kind": "text",
+      "selectors": [],
+      "labels": [
+        "notice period"
+      ],
+      "names": []
+    },
+    {
+      "key": "earliest_start",
+      "kind": "text",
+      "selectors": [],
+      "labels": [
+        "earliest start",
+        "start date",
+        "when can you start",
+        "available to start"
+      ],
+      "names": [],
+      "exclude": [
+        "end date"
+      ]
+    },
+    {
+      "key": "salary_expectation",
+      "kind": "text",
+      "selectors": [],
+      "labels": [
+        "salary expectation",
+        "salary expectations",
+        "expected salary",
+        "desired salary"
+      ],
+      "names": []
+    },
+    {
+      "key": "relocation",
+      "kind": "select",
+      "selectors": [],
+      "labels": [
+        "relocate",
+        "relocation"
+      ],
+      "names": []
+    },
+    {
+      "key": "years_experience",
+      "kind": "text",
+      "selectors": [],
+      "labels": [
+        "years of experience",
+        "years experience"
+      ],
+      "names": []
+    },
+    {
+      "key": "current_title",
+      "kind": "text",
+      "selectors": [],
+      "labels": [
+        "current job title",
+        "current title",
+        "current position"
+      ],
+      "names": [],
+      "exclude": [
+        "desired",
+        "target"
+      ]
+    },
+    {
+      "key": "current_employer",
+      "kind": "text",
+      "selectors": [],
+      "labels": [
+        "current employer",
+        "current company",
+        "most recent employer"
+      ],
+      "names": [],
+      "exclude": [
+        "previous"
+      ]
+    },
+    {
+      "key": "why_this_role",
+      "kind": "textarea",
+      "selectors": [],
+      "labels": [
+        "why do you want",
+        "why are you interested",
+        "why this role"
+      ],
+      "names": []
+    }
+  ]
+}

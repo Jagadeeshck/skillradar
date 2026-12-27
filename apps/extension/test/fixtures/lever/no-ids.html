@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Apply - Acme (synthetic Lever-style form)</title></head>
+<body>
+<h1>Apply - Acme (synthetic Lever-style form)</h1>
+<form id="application" action="/submit" method="post">
+<div><label>Resume/CV <input type="file" data-expect="resume"></label></div>
+<div><label>Full name <input type="text" data-expect="full_name"></label></div>
+<div><label>Email <input data-expect="email" type="email"></label></div>
+<div><label>Phone <input data-expect="phone" type="tel"></label></div>
+<div><label>Current company <input type="text" data-expect="current_employer"></label></div>
+<div><label>LinkedIn URL <input type="text" data-expect="linkedin"></label></div>
+<div><label>GitHub URL <input type="text" data-expect="github"></label></div>
+<div><label>Portfolio URL <input type="text" data-expect="website"></label></div>
+<div><label>Add a cover letter or anything else you want to share <textarea data-expect="cover_letter"></textarea></label></div>
+<fieldset data-expect="requires_sponsorship"><legend>Will you now or in the future require visa sponsorship?</legend><label><input type="radio" name="xkd8o" value="yes" data-expect-group="requires_sponsorship"> Yes</label><label><input type="radio" name="xkd8o" value="no" > No</label></fieldset>
+<div><label>Are you legally authorised to work in the UK? <select data-expect="right_to_work"><option value="">Select...</option><option value="yes">Yes</option><option value="no">No</option></select></label></div>
+<div><label>Notice period <input type="text" data-expect="notice_period"></label></div>
+<div><label>Emergency contact phone <input type="text" ></label></div>
+<div><label>Company name of referrer <input type="text" ></label></div>
+<div><label>Gender <select data-never="true"><option value="">Select...</option><option value="prefer not to say">Prefer not to say</option><option value="female">Female</option><option value="male">Male</option><option value="non-binary">Non-binary</option></select></label></div>
+<div><label>Do you have a disability? <select data-never="true"><option value="">Select...</option><option value="yes">Yes</option><option value="no">No</option><option value="prefer not to say">Prefer not to say</option></select></label></div>
+<div><label>I agree to the privacy policy and consent to my data being stored <input type="checkbox" data-never="true"></label></div>
+<input type="hidden" name="csrf" value="synthetic-token">
+<button type="submit" id="submit-application">Submit application</button>
+</form>
+</body></html>

@@ -87,3 +87,13 @@ def test_user_cannot_see_or_remove_another_users_push_device(raw_client, make_us
     assert token not in raw_client.get("/push/devices", headers=owner).text
     assert raw_client.put("/notification-settings", json={"push_enabled": False}, headers=owner).status_code == 200
     assert raw_client.get("/notification-settings", headers=other).json()["push_enabled"] is True
+
+
+def test_user_cannot_see_or_revoke_another_users_extension_token(raw_client, make_user, auth_headers):
+    owner, other = auth_headers(make_user("job_seeker")), auth_headers(make_user("job_seeker"))
+    code = raw_client.post("/agent/extension/pairing-codes", headers=owner).json()["code"]
+    token = raw_client.post("/extension/pair", json={"code": code}).json()["token"]
+    token_id = raw_client.get("/agent/extension/tokens", headers=owner).json()[0]["id"]
+    assert raw_client.get("/agent/extension/tokens", headers=other).json() == []
+    assert raw_client.delete(f"/agent/extension/tokens/{token_id}", headers=other).status_code == 404
+    assert raw_client.get("/extension/me", headers={"Authorization": f"Bearer {token}"}).status_code == 200

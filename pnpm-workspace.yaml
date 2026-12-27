@@ -3,6 +3,7 @@ packages:
   - packages/*
 allowBuilds:
   '@parcel/watcher': false
+  esbuild: false
 nodeLinker: hoisted
 overrides:
   react: 19.3.0

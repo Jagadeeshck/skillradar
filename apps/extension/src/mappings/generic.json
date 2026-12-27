@@ -1,0 +1,315 @@
+{
+  "ats": "generic",
+  "version": 1,
+  "hosts": [],
+  "fields": [
+    {
+      "key": "first_name",
+      "kind": "text",
+      "selectors": [],
+      "labels": [
+        "first name",
+        "given name",
+        "forename"
+      ],
+      "names": [],
+      "autocomplete": [
+        "given-name"
+      ],
+      "exclude": [
+        "last",
+        "family",
+        "middle",
+        "company",
+        "preferred"
+      ]
+    },
+    {
+      "key": "last_name",
+      "kind": "text",
+      "selectors": [],
+      "labels": [
+        "last name",
+        "surname",
+        "family name"
+      ],
+      "names": [],
+      "autocomplete": [
+        "family-name"
+      ],
+      "exclude": [
+        "first",
+        "given",
+        "middle",
+        "company"
+      ]
+    },
+    {
+      "key": "full_name",
+      "kind": "text",
+      "selectors": [],
+      "labels": [
+        "full name",
+        "your name"
+      ],
+      "names": [],
+      "autocomplete": [
+        "name"
+      ],
+      "exclude": [
+        "first",
+        "last",
+        "given",
+        "family",
+        "company",
+        "user",
+        "preferred"
+      ]
+    },
+    {
+      "key": "email",
+      "kind": "text",
+      "selectors": [],
+      "labels": [
+        "email",
+        "email address",
+        "e-mail"
+      ],
+      "names": [],
+      "autocomplete": [
+        "email"
+      ],
+      "exclude": [
+        "confirm",
+        "verify",
+        "re-enter",
+        "reenter"
+      ]
+    },
+    {
+      "key": "phone",
+      "kind": "text",
+      "selectors": [],
+      "labels": [
+        "phone",
+        "phone number",
+        "mobile",
+        "telephone"
+      ],
+      "names": [],
+      "autocomplete": [
+        "tel"
+      ],
+      "exclude": [
+        "alternate",
+        "emergency",
+        "reference"
+      ]
+    },
+    {
+      "key": "city",
+      "kind": "text",
+      "selectors": [],
+      "labels": [
+        "city",
+        "town",
+        "current location",
+        "location"
+      ],
+      "names": [],
+      "autocomplete": [
+        "address-level2"
+      ],
+      "exclude": [
+        "country",
+        "relocat",
+        "work",
+        "preferred"
+      ]
+    },
+    {
+      "key": "linkedin",
+      "kind": "text",
+      "selectors": [],
+      "labels": [
+        "linkedin",
+        "linkedin profile",
+        "linkedin url"
+      ],
+      "names": [],
+      "exclude": [
+        "github"
+      ]
+    },
+    {
+      "key": "github",
+      "kind": "text",
+      "selectors": [],
+      "labels": [
+        "github",
+        "github url"
+      ],
+      "names": [],
+      "exclude": [
+        "linkedin"
+      ]
+    },
+    {
+      "key": "website",
+      "kind": "text",
+      "selectors": [],
+      "labels": [
+        "website",
+        "portfolio",
+        "personal website"
+      ],
+      "names": [],
+      "exclude": [
+        "linkedin",
+        "github"
+      ]
+    },
+    {
+      "key": "cover_letter",
+      "kind": "textarea",
+      "selectors": [],
+      "labels": [
+        "cover letter"
+      ],
+      "names": []
+    },
+    {
+      "key": "resume",
+      "kind": "file",
+      "selectors": [],
+      "labels": [
+        "resume",
+        "cv",
+        "resume cv",
+        "upload your cv"
+      ],
+      "names": []
+    },
+    {
+      "key": "right_to_work",
+      "kind": "select",
+      "selectors": [],
+      "labels": [
+        "right to work",
+        "authorised to work",
+        "authorized to work",
+        "eligible to work",
+        "legally authorised"
+      ],
+      "names": []
+    },
+    {
+      "key": "requires_sponsorship",
+      "kind": "select",
+      "selectors": [],
+      "labels": [
+        "require sponsorship",
+        "visa sponsorship",
+        "need sponsorship",
+        "sponsorship to work"
+      ],
+      "names": []
+    },
+    {
+      "key": "notice_period",
+      "kind": "text",
+      "selectors": [],
+      "labels": [
+        "notice period"
+      ],
+      "names": []
+    },
+    {
+      "key": "earliest_start",
+      "kind": "text",
+      "selectors": [],
+      "labels": [
+        "earliest start",
+        "start date",
+        "when can you start",
+        "available to start"
+      ],
+      "names": [],
+      "exclude": [
+        "end date"
+      ]
+    },
+    {
+      "key": "salary_expectation",
+      "kind": "text",
+      "selectors": [],
+      "labels": [
+        "salary expectation",
+        "salary expectations",
+        "expected salary",
+        "desired salary"
+      ],
+      "names": []
+    },
+    {
+      "key": "relocation",
+      "kind": "select",
+      "selectors": [],
+      "labels": [
+        "relocate",
+        "relocation"
+      ],
+      "names": []
+    },
+    {
+      "key": "years_experience",
+      "kind": "text",
+      "selectors": [],
+      "labels": [
+        "years of experience",
+        "years experience"
+      ],
+      "names": []
+    },
+    {
+      "key": "current_title",
+      "kind": "text",
+      "selectors": [],
+      "labels": [
+        "current job title",
+        "current title",
+        "current position"
+      ],
+      "names": [],
+      "exclude": [
+        "desired",
+        "target"
+      ]
+    },
+    {
+      "key": "current_employer",
+      "kind": "text",
+      "selectors": [],
+      "labels": [
+        "current employer",
+        "current company",
+        "most recent employer"
+      ],
+      "names": [],
+      "exclude": [
+        "previous"
+      ]
+    },
+    {
+      "key": "why_this_role",
+      "kind": "textarea",
+      "selectors": [],
+      "labels": [
+        "why do you want",
+        "why are you interested",
+        "why this role"
+      ],
+      "names": []
+    }
+  ]
+}

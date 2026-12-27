@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Application - Acme (synthetic Ashby-style form)</title></head>
+<body>
+<h1>Application - Acme (synthetic Ashby-style form)</h1>
+<form id="application" action="/submit" method="post">
+<div><input type="text" data-expect="full_name" id="xx9mk" name="xx9mk" placeholder="Full name"></div>
+<div><input data-expect="email" id="xxfqj" name="xxfqj" type="email" placeholder="Email"></div>
+<div><input data-expect="phone" id="xxlui" name="xxlui" type="tel" placeholder="Phone number"></div>
+<div><input type="file" data-expect="resume" id="xxryh" name="xxryh" placeholder="Resume"></div>
+<div><input type="text" data-expect="linkedin" id="xxy2g" name="xxy2g" placeholder="LinkedIn profile"></div>
+<div><textarea data-expect="cover_letter" id="xy46f" name="xy46f" placeholder="Cover letter"></textarea></div>
+<div><select data-expect="right_to_work" id="xyaae" name="xyaae" placeholder="Are you legally authorised to work in the UK?"><option value="">Select...</option><option value="yes">Yes</option><option value="no">No</option></select></div>
+<div><select data-expect="requires_sponsorship" id="xyged" name="xyged" placeholder="Will you now or in the future require visa sponsorship?"><option value="">Select...</option><option value="yes">Yes</option><option value="no">No</option></select></div>
+<div><input type="text" data-expect="notice_period" id="xymic" name="xymic" placeholder="Notice period"></div>
+<div><input type="text" data-expect="salary_expectation" id="xysmb" name="xysmb" placeholder="Salary expectations"></div>
+<div><input type="text" data-expect="current_employer" id="xyyqa" name="xyyqa" placeholder="Current company"></div>
+<div><textarea data-expect="why_this_role" id="xz4u9" name="xz4u9" placeholder="Why do you want to work here?"></textarea></div>
+<div><input type="text" id="xzay8" name="xzay8" placeholder="Emergency contact phone"></div>
+<div><input type="text" id="xzh27" name="xzh27" placeholder="Company name of referrer"></div>
+<div><select data-never="true" id="xzn66" name="xzn66" placeholder="Gender"><option value="">Select...</option><option value="prefer not to say">Prefer not to say</option><option value="female">Female</option><option value="male">Male</option><option value="non-binary">Non-binary</option></select></div>
+<div><select data-never="true" id="xzta5" name="xzta5" placeholder="Do you have a disability?"><option value="">Select...</option><option value="yes">Yes</option><option value="no">No</option><option value="prefer not to say">Prefer not to say</option></select></div>
+<div><input type="checkbox" data-never="true" id="xzze4" name="xzze4" placeholder="I agree to the privacy policy and consent to my data being stored"></div>
+<input type="hidden" name="csrf" value="synthetic-token">
+<button type="submit" id="submit-application">Submit application</button>
+</form>
+</body></html>
