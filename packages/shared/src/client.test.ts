@@ -298,4 +298,13 @@ describe("createApiClient", () => {
     expect(new Headers(init.headers).get("Authorization")).toBe("Bearer secret-token");
     expect(blob.size).toBe(2);
   });
+  it("builds the skill network query from the filters and skips empty ones", async () => {
+    const fetchMock = vi.fn(async () => jsonResponse({ nodes: [], edges: [] }));
+    const client = createApiClient({ baseUrl: "http://api", fetch: fetchMock });
+    await client.getSkillNetwork();
+    await client.getSkillNetwork({ country: "GB", min_score: 0.5, min_salary: 0, role_family: "Data Engineering", limit: 50, work_mode: undefined });
+    const urls = (fetchMock.mock.calls as unknown as [string, RequestInit][]).map(([url]) => url);
+    expect(urls[0]).toBe("http://api/graph/skill-network");
+    expect(urls[1]).toBe("http://api/graph/skill-network?country=GB&min_score=0.5&min_salary=0&role_family=Data+Engineering&limit=50");
+  });
 });

@@ -86,6 +86,7 @@ SEEKER_ROUTES = [
     ("POST", "/interview-preps/1/practice"),
     ("GET", "/interview-preps/1/attempts"),
     ("DELETE", "/interview-preps/1"),
+    ("GET", "/graph/skill-network"),
 ]
 @pytest.mark.parametrize(("method", "path"), SEEKER_ROUTES)
 def test_seeker_routes_require_authentication_and_the_job_seeker_role(raw_client, make_user, auth_headers, method, path):

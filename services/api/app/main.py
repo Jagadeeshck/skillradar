@@ -4,6 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.admin import router as admin_router
 from app.api.application_documents import router as application_documents_router
 from app.api.company_boards import router as company_boards_router
+from app.api.graph import router as graph_router
 from app.api.insights import router as insights_router
 from app.api.interview import router as interview_router
 from app.api.job_seeker import alerts_router, applications_router, match_router, notifications_router
@@ -55,6 +56,7 @@ app.include_router(resume_tools_router)
 app.include_router(resume_documents_router)
 app.include_router(application_documents_router)
 app.include_router(interview_router)
+app.include_router(graph_router)
 
 
 @app.on_event("startup")

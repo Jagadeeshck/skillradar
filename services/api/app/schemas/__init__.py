@@ -8,3 +8,4 @@ from app.schemas.resume_tools import *  # noqa: F403
 from app.schemas.resume_documents import *  # noqa: F403
 from app.schemas.application_documents import *  # noqa: F403
 from app.schemas.interview import *  # noqa: F403
+from app.schemas.graph import *  # noqa: F403

@@ -15,7 +15,12 @@ CANDIDATE_LIMIT = 300
 
 
 def candidate_jobs(
-    db: Session, profile: ResumeProfile, region: str = "all", limit: int = CANDIDATE_LIMIT, roles: list[str] | None = None
+    db: Session,
+    profile: ResumeProfile,
+    region: str = "all",
+    limit: int = CANDIDATE_LIMIT,
+    roles: list[str] | None = None,
+    conditions: list[Any] | None = None,
 ) -> list[Job]:
     """Most recent open real-source jobs that share a skill or the role family with the profile."""
     resume_skills = {str(name).lower() for name in (profile.extracted_skills or [])}
@@ -38,6 +43,8 @@ def candidate_jobs(
     )
     if region != "all":
         query = query.filter(Job.region == region)
+    if conditions:
+        query = query.filter(*conditions)
     event = func.coalesce(Job.posted_date, cast(Job.first_seen_at, Date), cast(Job.created_at, Date))
     return query.order_by(event.desc(), Job.id.desc()).limit(limit).all()
 

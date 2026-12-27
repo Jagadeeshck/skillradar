@@ -29,6 +29,7 @@ import type {
   ApplicationDocumentUpdated,
   ChecklistUpdateItem,
   InterviewAttemptRead,
+  SkillNetworkResponse,
   InterviewPrepCreate,
   InterviewPrepRead,
   InterviewPrepSummary,
@@ -77,6 +78,17 @@ export type JobFilters = {
   role_family?: string;
   skill?: string;
   min_skillradar_score?: number | string;
+};
+
+/** Skill network filters. country is an ISO-2 code, min_salary is annual in the job currency, min_score is 0 to 1, limit is 1 to 300. */
+export type SkillNetworkFilters = {
+  country?: string;
+  work_mode?: "remote" | "hybrid" | "onsite" | "unknown";
+  employment_type?: "permanent" | "contract" | "freelance" | "part_time" | "internship" | "unknown";
+  min_salary?: number;
+  min_score?: number;
+  role_family?: string;
+  limit?: number;
 };
 
 /** Public market insight filters. Region is uk, eu or all; country is an ISO-2 code from the region registry. */
@@ -404,6 +416,15 @@ export function createApiClient(options: ApiClientOptions) {
     },
     listInterviewAttempts(id: number): Promise<InterviewAttemptRead[]> {
       return request<InterviewAttemptRead[]>(`/interview-preps/${id}/attempts`);
+    },
+    /** 404 when the user has no resume. */
+    getSkillNetwork(filters: SkillNetworkFilters = {}): Promise<SkillNetworkResponse> {
+      const params = new URLSearchParams();
+      Object.entries(filters).forEach(([key, value]) => {
+        if (value !== undefined && value !== "") params.set(key, String(value));
+      });
+      const suffix = params.toString() ? `?${params.toString()}` : "";
+      return request<SkillNetworkResponse>(`/graph/skill-network${suffix}`);
     },
     deleteInterviewPrep(id: number): Promise<void> {
       return request<void>(`/interview-preps/${id}`, { method: "DELETE" });

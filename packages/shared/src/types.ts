@@ -102,3 +102,7 @@ export type ChecklistUpdateItem = Schemas["ChecklistUpdateItem"];
 export type PracticeRequest = Partial<Schemas["PracticeRequest"]> & Pick<Schemas["PracticeRequest"], "question_key" | "answer">;
 export type InterviewAttemptRead = Schemas["InterviewAttemptRead"];
 export type AttemptFeedback = Schemas["AttemptFeedback"];
+export type SkillNetworkResponse = Schemas["SkillNetworkResponse"];
+export type GraphNode = Schemas["GraphNode"];
+export type GraphEdge = Schemas["GraphEdge"];
+export type GraphResource = Schemas["GraphResource"];

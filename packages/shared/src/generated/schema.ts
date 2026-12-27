@@ -284,6 +284,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/graph/skill-network": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Skill Network */
+        get: operations["get_skill_network_graph_skill_network_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -2105,6 +2122,85 @@ export interface components {
              */
             radius_miles: number;
         };
+        /** GraphEdge */
+        GraphEdge: {
+            /** Source */
+            source: string;
+            /** Target */
+            target: string;
+            /** Weight */
+            weight: number;
+        };
+        /**
+         * GraphNode
+         * @description One node of the skill network. Fields not used by the node type stay null.
+         */
+        GraphNode: {
+            /** Apply Url */
+            apply_url?: string | null;
+            /** Avg Score */
+            avg_score?: number | null;
+            /** Category */
+            category?: string | null;
+            /** Company */
+            company?: string | null;
+            /** Count */
+            count?: number | null;
+            /** Country Code */
+            country_code?: string | null;
+            /** Currency */
+            currency?: string | null;
+            /** Id */
+            id: string;
+            /** Job Id */
+            job_id?: number | null;
+            /** Jobs Requiring */
+            jobs_requiring?: number | null;
+            /** Jobs Unlocked */
+            jobs_unlocked?: number | null;
+            /** Label */
+            label: string;
+            /** Resources */
+            resources?: components["schemas"]["GraphResource"][] | null;
+            /** Role Family */
+            role_family?: string | null;
+            /** Salary Max */
+            salary_max?: number | null;
+            /** Salary Min */
+            salary_min?: number | null;
+            /** Score */
+            score?: number | null;
+            /** Status */
+            status?: ("strong" | "partial" | "missing") | null;
+            /** Title */
+            title?: string | null;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "user" | "skill" | "job" | "cluster";
+            /** Work Mode */
+            work_mode?: string | null;
+        };
+        /** GraphResource */
+        GraphResource: {
+            /** Est Hours */
+            est_hours?: number | null;
+            /** Id */
+            id: number;
+            /** Is Free */
+            is_free: boolean;
+            /** Level */
+            level: string;
+            /** Provider */
+            provider: string;
+            /** Title */
+            title: string;
+            /** Type */
+            type: string;
+            /** Url */
+            url: string;
+        };
         /** GuardrailInfo */
         GuardrailInfo: {
             /** Ok */
@@ -3331,6 +3427,23 @@ export interface components {
             /** Skills */
             skills: components["schemas"]["SkillDemandItem"][];
         };
+        /** SkillNetworkResponse */
+        SkillNetworkResponse: {
+            /** Clustered Jobs */
+            clustered_jobs: number;
+            /** Edges */
+            edges: components["schemas"]["GraphEdge"][];
+            /** Limit */
+            limit: number;
+            /** Nodes */
+            nodes: components["schemas"]["GraphNode"][];
+            /** Resume Profile Id */
+            resume_profile_id: number;
+            /** Shown Jobs */
+            shown_jobs: number;
+            /** Total Jobs */
+            total_jobs: number;
+        };
         /** SkillRead */
         SkillRead: {
             /** Category */
@@ -4346,6 +4459,45 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DashboardStats"];
+                };
+            };
+        };
+    };
+    get_skill_network_graph_skill_network_get: {
+        parameters: {
+            query?: {
+                /** @description ISO-2 code of a supported country */
+                country?: string | null;
+                work_mode?: ("remote" | "hybrid" | "onsite" | "unknown") | null;
+                employment_type?: ("permanent" | "contract" | "freelance" | "part_time" | "internship" | "unknown") | null;
+                /** @description Annual salary in the job's currency */
+                min_salary?: number | null;
+                min_score?: number | null;
+                role_family?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SkillNetworkResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
