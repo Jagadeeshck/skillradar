@@ -53,7 +53,7 @@ make smoke-test
 Optional endpoints can be overridden:
 
 ```bash
-API_URL=http://localhost:8000 ELASTICSEARCH_URL=http://localhost:9201 ./scripts/smoke-test.sh
+API_URL=http://localhost:8000 HOST_ELASTICSEARCH_URL=http://localhost:9201 ./scripts/smoke-test.sh
 ```
 
 The standard smoke test checks API health, `x-request-id` propagation, sample job seeding, `/jobs`, `/dashboard/stats`, Elasticsearch reachability, the `jobs-v1` index, accepted frontend telemetry, and rejected invalid telemetry. It prints `PASS`/`FAIL` per check and exits non-zero on any failure.

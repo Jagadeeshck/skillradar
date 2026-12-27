@@ -4,7 +4,6 @@ set -euo pipefail
 API_URL="${API_URL:-http://localhost:8000}"
 HOST_ELASTICSEARCH_URL="${HOST_ELASTICSEARCH_URL:-http://localhost:9201}"
 DOCKER_ELASTICSEARCH_URL="${DOCKER_ELASTICSEARCH_URL:-http://elasticsearch:9201}"
-ELASTICSEARCH_URL="${ELASTICSEARCH_URL:-$HOST_ELASTICSEARCH_URL}"
 PYTHON_BIN="${PYTHON_BIN:-}"
 
 if [[ -z "$PYTHON_BIN" ]]; then
@@ -131,14 +130,14 @@ check_dashboard_stats() {
 }
 
 check_elasticsearch_indices() {
-  request GET "$ELASTICSEARCH_URL/_cat/indices?v"
+  request GET "$HOST_ELASTICSEARCH_URL/_cat/indices?v"
   if [[ "$LAST_STATUS" == "200" && "$LAST_BODY" == *"jobs-v1"* ]]; then
     pass "Elasticsearch jobs-v1 index is listed"
   else
     fail "Elasticsearch jobs-v1 index is listed" "status=$LAST_STATUS body=$LAST_BODY"
   fi
 
-  request GET "$ELASTICSEARCH_URL/jobs-v1/_search?pretty"
+  request GET "$HOST_ELASTICSEARCH_URL/jobs-v1/_search?pretty"
   if [[ "$LAST_STATUS" == "200" && "$LAST_BODY" == *'"hits"'* ]]; then
     pass "Elasticsearch jobs-v1 search returned hits payload"
   else

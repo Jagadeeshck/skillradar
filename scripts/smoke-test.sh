@@ -2,10 +2,21 @@
 set -u -o pipefail
 
 API_URL="${API_URL:-http://localhost:8000}"
-ELASTICSEARCH_URL="${ELASTICSEARCH_URL:-${ES_URL:-http://localhost:9201}}"
+HOST_ELASTICSEARCH_URL="${HOST_ELASTICSEARCH_URL:-${ES_URL:-http://localhost:9201}}"
 REQUEST_ID="smoke-test-$(date +%s)"
 # Optional bearer token for routes that need a signed-in user (telemetry).
 API_TOKEN="${API_TOKEN:-}"
+PYTHON_BIN="${PYTHON_BIN:-}"
+if [[ -z "$PYTHON_BIN" ]]; then
+  if command -v python3 >/dev/null 2>&1; then
+    PYTHON_BIN="python3"
+  elif command -v python >/dev/null 2>&1; then
+    PYTHON_BIN="python"
+  else
+    echo "FAIL Python is required for JSON validation. Install python3 or set PYTHON_BIN." >&2
+    exit 1
+  fi
+fi
 FAILURES=0
 LAST_BODY=""
 LAST_STATUS=""
@@ -45,7 +56,7 @@ request() {
 }
 
 json_query() {
-  python -c 'import json,sys
+  "$PYTHON_BIN" -c 'import json,sys
 path=sys.argv[1].split(".") if sys.argv[1] else []
 data=json.load(sys.stdin)
 for item in path:
@@ -84,7 +95,7 @@ seed_jobs() {
 check_jobs() {
   request GET "$API_URL/jobs"
   local count
-  count="$(python -c 'import json,sys; print(len(json.load(sys.stdin)))' <<<"$LAST_BODY" 2>/dev/null || echo 0)"
+  count="$("$PYTHON_BIN" -c 'import json,sys; print(len(json.load(sys.stdin)))' <<<"$LAST_BODY" 2>/dev/null || echo 0)"
   if [[ "$LAST_STATUS" == "200" ]] && [[ "$count" -gt 0 ]]; then
     pass "/jobs returned jobs"
   else
@@ -104,7 +115,7 @@ check_dashboard_stats() {
 }
 
 check_elasticsearch() {
-  request GET "$ELASTICSEARCH_URL"
+  request GET "$HOST_ELASTICSEARCH_URL"
   if [[ "$LAST_STATUS" == "200" ]]; then
     pass "Elasticsearch reachable"
   else
@@ -113,7 +124,7 @@ check_elasticsearch() {
 }
 
 check_jobs_index() {
-  request GET "$ELASTICSEARCH_URL/jobs-v1"
+  request GET "$HOST_ELASTICSEARCH_URL/jobs-v1"
   if [[ "$LAST_STATUS" == "200" ]]; then
     pass "jobs-v1 index exists"
   else
@@ -151,7 +162,7 @@ check_invalid_telemetry() {
   fi
 }
 
-printf 'SkillRadar local smoke test\nAPI_URL=%s\nELASTICSEARCH_URL=%s\n\n' "$API_URL" "$ELASTICSEARCH_URL"
+printf 'SkillRadar local smoke test\nAPI_URL=%s\nHOST_ELASTICSEARCH_URL=%s\n\n' "$API_URL" "$HOST_ELASTICSEARCH_URL"
 check_api_health
 check_request_id_header
 seed_jobs

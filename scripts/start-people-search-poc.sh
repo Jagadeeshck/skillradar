@@ -2,7 +2,7 @@
 set -euo pipefail
 
 API_URL="${API_URL:-http://localhost:8000}"
-ELASTICSEARCH_URL="${ELASTICSEARCH_URL:-http://localhost:9201}"
+HOST_ELASTICSEARCH_URL="${HOST_ELASTICSEARCH_URL:-http://localhost:9201}"
 PYTHON_BIN="${PYTHON_BIN:-}"
 DATAOBS_NETWORK="${DATAOBS_NETWORK:-dataobs-poc}"
 
@@ -95,16 +95,16 @@ docker compose up -d --build
 printf 'PASS Docker Compose services started\n'
 
 wait_for_url "API health" "$API_URL/health"
-wait_for_url "Elasticsearch" "$ELASTICSEARCH_URL"
+wait_for_url "Elasticsearch" "$HOST_ELASTICSEARCH_URL"
 
 capabilities="$(curl -sS "$API_URL/people-search/capabilities")"
 validate_capabilities "$capabilities"
 printf 'PASS People-search capabilities are available\n'
 
-wait_for_url "Candidate index" "$ELASTICSEARCH_URL/candidate-profiles-v1"
-wait_for_url "Candidate alias" "$ELASTICSEARCH_URL/_alias/candidate-profiles"
+wait_for_url "Candidate index" "$HOST_ELASTICSEARCH_URL/candidate-profiles-v1"
+wait_for_url "Candidate alias" "$HOST_ELASTICSEARCH_URL/_alias/candidate-profiles"
 
-bulk_response="$(curl -sS -X POST "$ELASTICSEARCH_URL/candidate-profiles-v1/_bulk?refresh=wait_for" \
+bulk_response="$(curl -sS -X POST "$HOST_ELASTICSEARCH_URL/candidate-profiles-v1/_bulk?refresh=wait_for" \
   -H 'Content-Type: application/x-ndjson' \
   --data-binary @- <<'NDJSON'
 {"index":{"_id":"candidate-poc-001"}}
