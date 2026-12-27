@@ -1,0 +1,50 @@
+# Resume tools
+Phase 4 adds an ATS readiness check, spelling and grammar checks, guarded rewrite suggestions, CV versions with DOCX and PDF downloads, and tailored cover letters and recruiter emails. All of it runs locally with rules. A model is optional.
+## ATS readiness check
+`POST /resume/ats-check` (multipart: optional `file`, optional `job_id` or `target_role`, `variant`). The check always uses the caller's latest resume. A file is read in memory for the check only and is never stored. `job_id` wins over `target_role`.
+The score is SkillRadar's own heuristic. It is not the result of any real applicant tracking system, and the response says so.
+| Check | Weight |
+|---|---|
+| Text can be read from the file | 10 |
+| File type | 5 |
+| Formatting that parsers struggle with | 10 |
+| Standard section headings | 10 |
+| Contact details | 8 |
+| Dates in work history | 7 |
+| Keywords from the target | 25 |
+| Quantified achievements | 10 |
+| Length | 5 |
+| Spelling and grammar | 10 |
+A check that cannot be assessed is dropped and the others are renormalised. File checks need an uploaded file. Keyword coverage needs a target job or role. The response lists the checks that were not assessed.
+A per-check credit of 0.9 or more is `pass`, 0.5 or more is `warn`, and below that is `fail`. The overall score is `good` at 80 or more, `needs_work` from 60 to 79, and `at_risk` below 60. Keywords are only suggested for skills the resume already shows. The response warns against claiming skills you do not have.
+## Spelling and grammar
+`POST /resume/spellcheck` with `variant` `en-GB` (default) or `en-US`. `GET /resume/completeness` reports which CV sections are missing.
+- Engine: `pyspellchecker` 0.9.1 (MIT, pure Python, bundled word list, no network, no Java).
+- Its word list is US English only. A rule-based variant mapper in `app/services/spellcheck.py` and `app/data/uk_us_variants.json` (`-our/-or`, `-ise/-ize`, `-isation/-ization`, `-re/-er`, `-yse/-yze`, doubled `l`, plus an exception table) accepts the chosen variant and reports the other as a `variant` issue, not a misspelling.
+- Whitelist: skill names and aliases from the taxonomy, `Skill` table names, and `app/data/tech_terms.txt`.
+- Skipped tokens: emails, URLs, tokens with digits or `/ + # . _`, ALL-CAPS words, camelCase and capitalised mid-sentence words (treated as proper nouns).
+- Grammar rules: repeated word, a/an, first-person pronouns in a CV, double spaces, sentence without a capital, inconsistent bullet tense per role (past for ended roles, present for the current one), and "responsible for" passivity.
+Limits: there is no grammar model. Proper nouns that are not capitalised mid-sentence, unusual surnames and new product names can be flagged. Check each issue before you change your CV.
+## UK conventions
+The generated CV follows UK practice: A4, single column, no photo, no date of birth, no full home address, no "references available". Dates read `Mar 2021 – Present`. The default variant is `en-GB`.
+## Rewrite suggestions
+`POST /resume-documents/{id}/suggestions` returns suggestions for single bullets and the summary. They are deterministic transforms of your own text: "Responsible for managing X" becomes "Managed X", first-person and filler words are dropped, spelling and tense are normalised, and job-relevant skills you already list move to the front. Missing numbers appear as a tip ("add a number if you have one"), never as invented text. `accept` applies a suggestion and `reject` discards it. A suggestion marked `blocked` cannot be accepted.
+If a local or cloud model is configured it may propose wording for single items. The result is used only if it passes the guardrail. Otherwise the rule result is used.
+## No-invention guardrail
+`app/services/guardrail.py` builds source facts from your approved CV content: employers, titles, institutions, degrees, dates, skills, numerals and vocabulary. Generated text is checked for:
+- taxonomy skills and tech terms not in the source,
+- capitalised mid-sentence tokens not in the source (employer-like names),
+- years, month-years, percentages, currency amounts and numbers not in the source,
+- degree words (BSc, MSc, PhD, MBA, Bachelor, Master),
+- job-title phrases not in your titles,
+- qualification claims ("certified", "chartered", "licensed", "accredited", "fluent in X") not in the source.
+Cover letters and emails also allow the target job's title and company name. A violation blocks a rewrite suggestion. For a letter or email it makes the service fall back to the rules template. Text you type yourself is flagged (`flags[]`), not blocked.
+## CV versions and downloads
+One template, `ats-classic`: A4, Liberation Sans 10.5 pt, name 18 pt bold, section headings 11 pt bold uppercase, 2 cm margins. Sections: contact line, Personal profile, Key skills, Work experience, Education, Certifications, Projects. No tables, text boxes, images, headers or footers. DOCX uses real Heading and List Bullet styles. The PDF is single-flow text with Liberation Sans embedded, so European names render and extract. Tests re-check the generated files with our own ATS inspector.
+Endpoints under `/resume-documents`: create from the parsed resume (`/from-profile`), list, read, edit, delete, suggestions, accept, reject, `tailor` (a version for one job) and `download?format=docx|pdf`. Downloads are rendered on demand and streamed with a server-made filename slug, `X-Content-Type-Options: nosniff` and `Cache-Control: no-store`. They are not stored.
+## Cover letters and recruiter emails
+`POST /applications/{id}/documents/{cover_letter|recruiter_email}/generate`. A letter starts from a template filled from your CV and the job. With `use_ai` and a configured model, the model may draft the text. The draft must pass the guardrail or the template is used. Cover letters download as DOCX or PDF. Recruiter emails are plain text, and the clients open them with `mailto:` in your own mail app. SkillRadar sends no email.
+## Privacy
+Resumes are personal data. Logs, APM span attributes and embeddings never contain resume text, bullets, names, emails or phone numbers. They carry hashed ids, counts and error class names. Before any cloud fallback call the text is redacted and your own name tokens are removed. Letters use a `{{NAME}}` placeholder that is filled locally. Use synthetic CVs in development.
+## Versions
+`pyspellchecker==0.9.1` (MIT), `fpdf2==2.9.0` (LGPL-3.0-only), `python-docx==1.2.0` (MIT), Liberation Sans 2.1.5 (SIL OFL 1.1, bundled in `services/api/app/assets/fonts`).

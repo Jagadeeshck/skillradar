@@ -1,4 +1,4 @@
-.PHONY: help dev dev-observability demo people-search-poc demo-traffic down api web seed seed-api seed-boards seed-resources reclassify-jobs grant-role test lint format logs-api logs-web logs-elasticsearch logs-agent ps smoke-test check-apm-data web-typecheck web-build gen-api supabase-up supabase-down supabase-status ollama-pull mobile
+.PHONY: help dev dev-observability demo people-search-poc demo-traffic down api web seed seed-api seed-boards seed-resources reclassify-jobs grant-role test lint format logs-api logs-web logs-elasticsearch logs-agent ps smoke-test check-apm-data web-typecheck web-build gen-api supabase-up supabase-down supabase-status ollama-pull mobile licenses licenses-check
 
 help:
 	@echo "SkillRadar local commands"
@@ -20,6 +20,8 @@ help:
 	@echo "  make reclassify-jobs Re-run skill extraction on stored jobs (add ARGS=--dry-run to preview)"
 	@echo "  make grant-role USER_ID=<uuid> ROLE=<job_seeker|recruiter|admin> Set a user's role"
 	@echo "  make test    Run backend tests"
+	@echo "  make licenses Regenerate THIRD_PARTY_LICENSES.md (run pnpm install first)"
+	@echo "  make licenses-check Fail when THIRD_PARTY_LICENSES.md is out of date"
 	@echo "  make smoke-test Run local API/Elasticsearch smoke checks"
 	@echo "  make check-apm-data Verify APM transactions/spans in DataObs Elasticsearch"
 	@echo "  make demo-traffic Generate APM/RUM/ingestion demo API traffic"
@@ -118,3 +120,9 @@ ollama-pull:
 	ollama pull qwen2.5:7b-instruct
 mobile:
 	pnpm --filter @skillradar/mobile start
+
+licenses:
+	python3 scripts/generate-third-party-licenses.py
+
+licenses-check:
+	python3 scripts/generate-third-party-licenses.py --check

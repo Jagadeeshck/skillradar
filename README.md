@@ -21,6 +21,9 @@ Job search is noisy. Search portals often optimize for keywords rather than actu
 - Job seeker flow (Phase 2): explainable match scores with a missing-skill action plan, an application tracker with status history, job alerts evaluated by a Celery beat worker, and in-app notifications on web and mobile. See [`docs/job-seeker-flow.md`](docs/job-seeker-flow.md).
 - Recruiter search UI (Phase 2): web search builder with include/exclude facets, pagination and saved searches, plus a read-only mobile search tab. See [`docs/recruiter-search.md`](docs/recruiter-search.md).
 - Admin role (Phase 2): ingestion, seeding, source and APM routes require `admin`; roles are granted with `make grant-role`.
+- Resume tools (Phase 4): ATS readiness check with our own heuristic score, UK and US spelling and grammar checks, guarded rewrite suggestions, tailored CV versions with DOCX and PDF download, and cover letters and recruiter emails per application that never invent facts. See [`docs/resume-tools.md`](docs/resume-tools.md).
+- Interview preparation (Phase 4): questions per job or role, STAR prompts mapped to your CV, a company summary from our own data and a practice rubric. See [`docs/interview-prep.md`](docs/interview-prep.md).
+- Skill network graph (Phase 4): you, your skills and the best-matching jobs as a graph on web and mobile, with missing skills ranked by the jobs they unlock. See [`docs/skill-graph.md`](docs/skill-graph.md).
 - Recruiter people-search API foundation with a dedicated candidate index, include/exclude Boolean filters, facets, geo/range filtering, hybrid vector input, and `search_after` pagination.
 - A repeatable local people-search POC using synthetic candidate records and recruiter-style verification queries.
 
@@ -102,13 +105,21 @@ make demo              # Start and verify the job-intelligence demo
 make people-search-poc # Start and verify the recruiter people-search POC
 make down              # Stop Docker Compose
 make test              # Run backend tests
+make licenses          # Regenerate THIRD_PARTY_LICENSES.md (needs pnpm install first)
+make licenses-check    # Fail if THIRD_PARTY_LICENSES.md is out of date
+pnpm brand:sync         # Regenerate PNG and ICO brand files from brand/*.svg
 ```
 
 ## Phase 2 settings
 New variables in `.env.example`: `ALLOW_RECRUITER_SELF_SIGNUP` (default `false`), `NEXT_PUBLIC_ALLOW_RECRUITER_SIGNUP` and `EXPO_PUBLIC_ALLOW_RECRUITER_SIGNUP` (must match it), `MATCH_USE_EMBEDDINGS` (default `false`) and `JOB_ALERTS_INTERVAL_MINUTES` (default `15`). Grant a role to a registered user with `make grant-role USER_ID=<uuid> ROLE=<job_seeker|recruiter|admin>`.
 ## Phase 3 settings
 Phase 3 adds real UK and Europe job sources, public market insights and skill development. New variables in `.env.example` (all documented there): `INGESTION_USER_AGENT`, `INGESTION_REQUEST_DELAY_SECONDS`, `INGESTION_REGIONS` (default `uk,eu`), `JOB_STALE_AFTER_DAYS` (14), `INGESTION_SCHEDULE_ENABLED` and `INGESTION_INTERVAL_MINUTES` (360, minimum 15), `ADZUNA_APP_ID`, `ADZUNA_APP_KEY`, `ADZUNA_COUNTRIES`, `ADZUNA_MAX_PAGES`, `ADZUNA_CATEGORY`, `MIN_SALARY_SAMPLE` (5), `PUBLIC_RATE_LIMIT_PER_MINUTE` (120) and `TRUST_PROXY_HEADERS` (false). Adzuna stays off until you add keys, and you must read its terms first (see `docs/job-source-strategy.md`). Load the company board registry with `make seed-boards` and the learning catalog with `make seed-resources`. The home page `/` is now a public market insights page. Jobs from mock providers show a "Mock data" badge and are never counted in insights.
+## Phase 4 settings
+Phase 4 adds no new environment variables. The new database tables come from migrations `0008_resume_tools` and `0009_app_documents_interview`; run `python -m alembic upgrade head` from `services/api` to apply them. Resume text is never logged or sent to a cloud model without redaction, and SkillRadar sends no email.
 ## Documentation map
+- [`docs/resume-tools.md`](docs/resume-tools.md): ATS check weights, spelling engine, rewrite flow, guardrail, downloads, privacy.
+- [`docs/interview-prep.md`](docs/interview-prep.md): question sources, STAR mapping, practice rubric, AI fallback.
+- [`docs/skill-graph.md`](docs/skill-graph.md): graph nodes, statuses, caps, filters, libraries.
 
 - [`docs/architecture.md`](docs/architecture.md): current system boundaries and data flows.
 - [`docs/local-demo.md`](docs/local-demo.md): local job demo and high-level POC choices.

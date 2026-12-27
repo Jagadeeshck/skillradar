@@ -36,5 +36,13 @@ Settings: `AI_LLM_PROVIDER=ollama`, `OLLAMA_BASE_URL` (`http://localhost:11434`;
 - Only redacted text can leave the machine, and only to the optional fallback.
 - Embeddings use skills, titles and seniority, never raw resume text.
 - Upload limits: `RESUME_MAX_BYTES` (5 MB, 413), PDF and DOCX magic-byte checks (415).
+## Phase 4 AI uses
+Three features may call a model. All have a rules result that is used when no model is configured, when the call fails, or when the model output fails validation.
+| Use | Input sent to the model | Validation |
+|---|---|---|
+| Rewrite suggestions (`services/rewrite.py`) | One bullet or the summary, plus public job data | `guardrail.check_generated`; a violation blocks the suggestion |
+| Cover letter and recruiter email (`services/letters.py`) | Redacted CV facts and public job data, with `{{NAME}}` as the name | `guardrail.check_generated`; a violation falls back to the template |
+| Interview practice score (`services/interview_scoring.py`) | The question and your answer | Integer 0 to 100; covered and missed points still come from the rules |
+Before a cloud fallback call the text goes through `redact_text` and your own name tokens are removed (`strip_name_tokens`). The contact block, employer addresses and the full resume are never sent. Letters keep a `{{NAME}}` placeholder that is filled locally. Logs and APM spans carry hashed ids, counts and exception class names only. See [`resume-tools.md`](resume-tools.md) and [`interview-prep.md`](interview-prep.md).
 ## Optional embeddings extra
 `services/api/requirements-ai.txt` pins `sentence-transformers`. It is not installed in CI or the default Docker image, is not wired into routes yet, and its torch wheels on Python 3.15 are unverified. Install it in a separate virtual environment: `pip install -r services/api/requirements-ai.txt`.
