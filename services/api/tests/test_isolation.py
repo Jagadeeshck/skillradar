@@ -116,3 +116,10 @@ def test_recommended_companies_use_only_the_callers_resume(raw_client, make_user
     add_job(db_session, "Elastic", skills=["Python"])
     assert raw_client.get("/companies/recommended", headers=auth_headers(owner)).json()["needs_resume"] is False
     assert raw_client.get("/companies/recommended", headers=auth_headers(other)).json() == {"items": [], "needs_resume": True}
+def test_job_fit_uses_only_the_callers_resume(raw_client, make_user, auth_headers, db_session):
+    from seeker_helpers import make_job, make_resume
+    owner, other = make_user("job_seeker"), make_user("job_seeker")
+    make_resume(db_session, owner, skills=("Python",))
+    make_job(db_session, title="Backend Engineer", skills=[("Python", True, True)])
+    assert len(raw_client.get("/jobs/fit", headers=auth_headers(owner)).json()["items"]) == 1
+    assert raw_client.get("/jobs/fit", headers=auth_headers(other)).json() == {"mode": "keyword", "reason": "needs_resume", "needs_resume": True, "items": []}

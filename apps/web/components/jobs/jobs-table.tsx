@@ -3,6 +3,7 @@
 import Link from "next/link";
 
 import type { Job } from "@/lib/api";
+import type { JobSearchResponse } from "@skillradar/shared";
 import { trackEvent } from "@/lib/telemetry";
 import { Card } from "@/components/ui/card";
 import { MockBadge } from "@/components/jobs/mock-badge";
@@ -19,7 +20,16 @@ const filters = [
   { name: "min_skillradar_score", label: "Min score" },
 ];
 
-export function JobsTable({ jobs, searchParams }: { jobs: Job[]; searchParams: Record<string, string | string[] | undefined> }) {
+const REASONS: Record<string, string> = {
+  semantic_unavailable: "Semantic search is not installed on this server.",
+  semantic_failed: "Semantic search failed for this query.",
+  index_has_no_vectors: "The search index has no vectors yet. Run the reindex.",
+  search_unavailable: "The search index is unreachable.",
+  filters_only: "Only filters were found in your query.",
+};
+export function JobsTable({ jobs, searchParams, search = null }: { jobs: Job[]; searchParams: Record<string, string | string[] | undefined>; search?: JobSearchResponse | null }) {
+  const matchTypes = new Map((search?.items ?? []).map((hit) => [hit.job.id, hit.match_type]));
+  const parsed = search ? Object.entries(search.parsed_filters).filter(([key, value]) => value && !(Array.isArray(value) && value.length === 0) && key !== "skills" && key !== "role_family") : [];
   return (
     <div className="space-y-4">
       <Card>
@@ -27,6 +37,13 @@ export function JobsTable({ jobs, searchParams }: { jobs: Job[]; searchParams: R
           className="grid gap-3 md:grid-cols-4"
           onSubmit={() => void trackEvent("job.search.filtered", { filters_count: activeFiltersCount(searchParams) }, "/jobs")}
         >
+          <input
+            className="rounded-lg border px-3 py-2 text-sm md:col-span-4"
+            name="q"
+            aria-label="Describe the job you want"
+            placeholder="Describe the job you want, e.g. remote Kubernetes roles in Berlin paying over 70k"
+            defaultValue={fieldValue(searchParams.q)}
+          />
           {filters.map((filter) => (
             <input
               key={filter.name}
@@ -44,6 +61,20 @@ export function JobsTable({ jobs, searchParams }: { jobs: Job[]; searchParams: R
           </Link>
         </form>
       </Card>
+      {search ? (
+        <div className="flex flex-wrap items-center gap-2 text-sm" data-testid="search-mode">
+          <span className={`rounded-full px-3 py-1 text-xs font-semibold ${search.mode === "hybrid" ? "bg-primary text-primary-foreground" : "bg-muted"}`}>
+            {search.mode === "hybrid" ? "Hybrid" : "Keyword only"}
+          </span>
+          {search.mode === "keyword" && search.reason ? <span className="text-muted-foreground">{REASONS[search.reason] ?? search.reason}</span> : null}
+          {parsed.map(([key, value]) => (
+            <span key={key} className="rounded-full border px-2 py-1 text-xs">
+              {key.replace("_", " ")}: {String(value)}
+            </span>
+          ))}
+          <span className="text-xs text-muted-foreground">Filters in the form below are ignored while a description is set.</span>
+        </div>
+      ) : null}
       <Card className="overflow-hidden p-0">
         <table className="w-full text-left text-sm">
           <thead className="bg-muted text-muted-foreground">
@@ -77,6 +108,9 @@ export function JobsTable({ jobs, searchParams }: { jobs: Job[]; searchParams: R
                     {[job.work_mode && job.work_mode !== "unknown" ? job.work_mode : (job.remote_policy ?? "Policy not listed"), job.region ? job.region.toUpperCase() : null].filter(Boolean).join(" · ")}
                   </div>
                   <MockBadge origin={job.data_origin} />
+                  {matchTypes.get(job.id) === "semantic" || matchTypes.get(job.id) === "both" ? (
+                    <span className="mt-1 inline-block rounded-full bg-muted px-2 py-0.5 text-xs font-normal">semantic match</span>
+                  ) : null}
                   {salaryRangeText({ salary_min_annual: job.salary_min_annual ?? null, salary_max_annual: job.salary_max_annual ?? null, currency: job.currency ?? null }) ? (
                     <div className="text-xs font-normal text-muted-foreground">{salaryRangeText({ salary_min_annual: job.salary_min_annual ?? null, salary_max_annual: job.salary_max_annual ?? null, currency: job.currency ?? null })}</div>
                   ) : null}

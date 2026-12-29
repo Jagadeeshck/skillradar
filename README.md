@@ -23,6 +23,7 @@ Job search is noisy. Search portals often optimize for keywords rather than actu
 - Admin role (Phase 2): ingestion, seeding, source and APM routes require `admin`; roles are granted with `make grant-role`.
 - Resume tools (Phase 4): ATS readiness check with our own heuristic score, UK and US spelling and grammar checks, guarded rewrite suggestions, tailored CV versions with DOCX and PDF download, and cover letters and recruiter emails per application that never invent facts. See [`docs/resume-tools.md`](docs/resume-tools.md).
 - Interview preparation (Phase 4): questions per job or role, STAR prompts mapped to your CV, a company summary from our own data and a practice rubric. See [`docs/interview-prep.md`](docs/interview-prep.md).
+- Hybrid job search (Phase 6): natural-language search that parses filters and fuses BM25 with vector search, plus a resume-aware `/jobs/fit`. Keyword-only when the optional embedding model is not installed. After upgrading run `make reindex-jobs`. See [`docs/semantic-search.md`](docs/semantic-search.md).
 - Skill network graph (Phase 4): you, your skills and the best-matching jobs as a graph on web and mobile, with missing skills ranked by the jobs they unlock. See [`docs/skill-graph.md`](docs/skill-graph.md).
 - Recruiter people-search API foundation with a dedicated candidate index, include/exclude Boolean filters, facets, geo/range filtering, hybrid vector input, and `search_after` pagination.
 - A repeatable local people-search POC using synthetic candidate records and recruiter-style verification queries.
@@ -122,6 +123,7 @@ Phase 5 adds the SkillRadar Agent: a daily shortlist, application packs, an appr
 Phase 6 reworks the Companies tab so it is built from the jobs in the database instead of a fixed list. Migration `0013_companies_reviews` adds company identity columns and the first-party review tables; apply it with `docker compose exec api alembic upgrade head`, then run `make backfill-companies` (dry-run) and `make backfill-companies ARGS=--apply` once to normalize existing rows and merge duplicates. New variables in `.env.example`, none required: `REVIEW_MIN_COUNT` (5), `REVIEW_MAX_PER_DAY` (5), `REVIEW_MAX_REPORTS_PER_DAY` (20) and `COMPANIES_HOUSE_API_KEY` (empty disables the lookup). Employee reviews are first-party and anonymous; nothing is scraped from Glassdoor, Indeed or LinkedIn.
 
 ## Documentation map
+- [`docs/semantic-search.md`](docs/semantic-search.md): hybrid search design, ES licence finding, reindex runbook, privacy, evaluation.
 - [`docs/company-profiles.md`](docs/company-profiles.md): company list and profile derivation, benefits, HR open data, anonymous reviews, moderation, backfill.
 - [`docs/resume-tools.md`](docs/resume-tools.md): ATS check weights, spelling engine, rewrite flow, guardrail, downloads, privacy.
 - [`docs/interview-prep.md`](docs/interview-prep.md): question sources, STAR mapping, practice rubric, AI fallback.

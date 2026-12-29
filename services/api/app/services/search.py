@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 from datetime import date
 from typing import Any
 
@@ -17,13 +18,22 @@ except Exception:  # pragma: no cover - keeps local tests importable when option
     TransportError = RuntimeError  # type: ignore[assignment]
 
 from app.services.apm_observability import capture_observed_span, record_exception, set_safe_labels
+from app.ai.embeddings import build_job_embedding_text
 from app.core.config import settings
 from app.models import Job
 from app.services.observability import emit_elasticsearch_index_failure, emit_elasticsearch_index_success
 
-JOB_INDEX_NAME = "jobs-v1"
+logger = logging.getLogger(__name__)
+JOB_INDEX_V1 = "jobs-v1"
+JOB_INDEX_V2 = "jobs-v2"
+JOB_ALIAS = "jobs"
+JOB_INDEX_NAME = JOB_INDEX_V2  # writes always go to the newest index; reads use the alias (see JobSearchIndexer.read_index)
+EMBED_BATCH = 64
+_UNSET: Any = object()
 JOB_INDEX_MAPPING: dict[str, Any] = {
     "mappings": {
+        # Vectors are only needed for kNN, so they are not returned with hits.
+        "_source": {"excludes": ["embedding"]},
         "properties": {
             "title": {"type": "text", "fields": {"keyword": {"type": "keyword"}}},
             "description": {"type": "text"},
@@ -41,6 +51,7 @@ JOB_INDEX_MAPPING: dict[str, Any] = {
             "skills": {"type": "keyword"},
             "skillradar_score": {"type": "integer"},
             "posted_date": {"type": "date"},
+            "embedding": {"type": "dense_vector", "dims": settings.search_embedding_dim, "index": True, "similarity": "cosine"},
         }
     }
 }
@@ -51,8 +62,49 @@ def get_elasticsearch_client() -> Elasticsearch:
 
 
 class JobSearchIndexer:
-    def __init__(self, client: Elasticsearch | None = None) -> None:
+    def __init__(self, client: Elasticsearch | None = None, embedder: Any = _UNSET) -> None:
         self.client = client or get_elasticsearch_client()
+        self._embedder = embedder
+
+    @property
+    def embedder(self) -> Any:
+        if self._embedder is _UNSET:
+            from app.services.embeddings_runtime import get_search_embedder
+
+            self._embedder = get_search_embedder()
+        return self._embedder
+
+    def read_index(self) -> str:
+        """The alias 'jobs' once the reindex swapped it in, else the legacy jobs-v1 index."""
+        return JOB_ALIAS if self.client.indices.exists_alias(name=JOB_ALIAS) else JOB_INDEX_V1
+
+    def embed_jobs(self, jobs: list[Job]) -> list[list[float] | None]:
+        """One vector per job, or None for every job when there is no embedder or embedding fails (indexing continues without vectors)."""
+        embedder = self.embedder
+        if embedder is None or not jobs:
+            return [None] * len(jobs)
+        try:
+            vectors = embedder.embed([job_embedding_text(job) for job in jobs])
+        except Exception as exc:  # embedding must never block indexing
+            logger.warning("job embedding unavailable, indexing without vectors: %s", type(exc).__name__)
+            return [None] * len(jobs)
+        return [list(vector) for vector in vectors]
+
+    def bulk_index(self, jobs: list[Job]) -> dict[str, int]:
+        """Index many jobs with one _bulk request; used by the reindex command."""
+        if not jobs:
+            return {"indexed": 0, "failed": 0}
+        operations: list[dict[str, Any]] = []
+        for job, vector in zip(jobs, self.embed_jobs(jobs), strict=True):
+            operations.append({"index": {"_index": JOB_INDEX_NAME, "_id": str(job.id)}})
+            operations.append(job_to_document(job, vector))
+        response = self.client.bulk(operations=operations)
+        try:
+            items = response["items"]
+        except (KeyError, TypeError):
+            items = []
+        failed = sum(1 for item in items if (item.get("index") or {}).get("error"))
+        return {"indexed": len(jobs) - failed, "failed": failed}
 
     def ensure_index(self) -> bool:
         labels = {"elasticsearch.index": JOB_INDEX_NAME}
@@ -65,11 +117,13 @@ class JobSearchIndexer:
             record_exception(exc, {"elasticsearch.index": JOB_INDEX_NAME})
             return False
 
-    def index_job(self, job: Job) -> bool:
+    def index_job(self, job: Job, vector: list[float] | None | Any = _UNSET) -> bool:
+        if vector is _UNSET:
+            vector = self.embed_jobs([job])[0]
         try:
             with capture_observed_span("elasticsearch.index.job", "db.elasticsearch", {"elasticsearch.index": JOB_INDEX_NAME, "skillradar.jobs_indexed": 1}):
                 self.ensure_index()
-                self.client.index(index=JOB_INDEX_NAME, id=str(job.id), document=job_to_document(job))
+                self.client.index(index=JOB_INDEX_NAME, id=str(job.id), document=job_to_document(job, vector))
             emit_elasticsearch_index_success(
                 company=job.company.name if job.company else None,
                 role_family=job.role_family,
@@ -93,19 +147,21 @@ class JobSearchIndexer:
         indexed = 0
         failed = 0
         with capture_observed_span("elasticsearch.index.batch", "db.elasticsearch", {"elasticsearch.index": JOB_INDEX_NAME, "skillradar.jobs_indexed": len(jobs)}):
-            for job in jobs:
-                if self.index_job(job):
-                    indexed += 1
-                else:
-                    failed += 1
+            for start in range(0, len(jobs), EMBED_BATCH):
+                batch = jobs[start : start + EMBED_BATCH]
+                for job, vector in zip(batch, self.embed_jobs(batch), strict=True):
+                    if self.index_job(job, vector):
+                        indexed += 1
+                    else:
+                        failed += 1
         return {"indexed": indexed, "failed": failed}
 
     def search_jobs(self, query: str | None = None, size: int = 25) -> list[dict[str, Any]]:
-        labels = {"elasticsearch.index": JOB_INDEX_NAME, "skillradar.search_query_present": bool(query)}
+        labels = {"elasticsearch.index": JOB_ALIAS, "skillradar.search_query_present": bool(query)}
         try:
             with capture_observed_span("elasticsearch.search.jobs", "db.elasticsearch", labels):
                 body = {"query": {"multi_match": {"query": query, "fields": ["title^2", "description", "company", "skills"]}}} if query else {"query": {"match_all": {}}}
-                response = self.client.search(index=JOB_INDEX_NAME, size=size, **body)
+                response = self.client.search(index=self.read_index(), size=size, **body)
                 hits = response.get("hits", {}).get("hits", []) if isinstance(response, dict) else []
                 set_safe_labels({"skillradar.search_results_count": len(hits)})
             return [hit.get("_source", {}) for hit in hits]
@@ -122,7 +178,15 @@ class JobSearchIndexer:
             return False
 
 
-def job_to_document(job: Job) -> dict[str, Any]:
+def job_embedding_text(job: Job) -> str:
+    skills = [row.skill.name for row in sorted(job.skills or [], key=lambda r: (not r.is_core, r.skill.name if r.skill else "")) if row.skill]
+    return build_job_embedding_text(job.title, job.role_family, skills, job.description)
+def job_to_document(job: Job, embedding: list[float] | None = None) -> dict[str, Any]:
+    document = _base_document(job)
+    if embedding is not None:
+        document["embedding"] = embedding  # only the vector is stored, never the embedding input text
+    return document
+def _base_document(job: Job) -> dict[str, Any]:
     return {
         "title": job.title,
         "description": job.description,

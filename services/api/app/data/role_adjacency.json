@@ -1,0 +1,34 @@
+{
+  "groups": [
+    {
+      "name": "infrastructure",
+      "roles": ["devops engineer", "devops", "site reliability engineer", "sre", "platform engineer", "cloud engineer", "infrastructure engineer", "systems engineer", "release engineer"],
+      "families": ["Platform Engineering"]
+    },
+    {
+      "name": "software",
+      "roles": ["backend engineer", "backend developer", "software engineer", "software developer", "api engineer", "full stack engineer", "full stack developer", "java developer", "python developer"],
+      "families": ["Backend Engineering", "Software Engineering"]
+    },
+    {
+      "name": "data",
+      "roles": ["data engineer", "analytics engineer", "data platform engineer", "etl developer", "big data engineer", "bi engineer"],
+      "families": ["Data Engineering"]
+    },
+    {
+      "name": "machine-learning",
+      "roles": ["machine learning engineer", "ml engineer", "mlops engineer", "ai engineer", "data scientist", "applied scientist", "research engineer"],
+      "families": ["AI/ML Engineering"]
+    },
+    {
+      "name": "frontend",
+      "roles": ["frontend engineer", "frontend developer", "front end developer", "ui engineer", "web developer", "react developer"],
+      "families": ["Frontend Engineering"]
+    },
+    {
+      "name": "search",
+      "roles": ["search engineer", "relevance engineer", "elasticsearch engineer", "search developer", "observability engineer"],
+      "families": ["Search Engineering"]
+    }
+  ]
+}

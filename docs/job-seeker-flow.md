@@ -32,10 +32,14 @@ The Celery task `skillradar.run_job_alerts` (`app/workers/tasks.py`) runs every 
 Rows in `notifications` (`kind=job_alert_match`, title, body, `job_id`, `alert_id`, `read_at`). A unique key on user, alert and job prevents duplicates. Deleting an alert keeps its notifications (`alert_id` becomes null). The web header and mobile alerts tab show the unread count.
 ## Agent
 The SkillRadar Agent adds a daily shortlist, approval queue and apply packs on top of this flow. Approving an item saves the job here as `saved`; only you move it to `applied`. Notifications can carry a `link` (for example `/agent` or `/interview?job_id=<id>`), which the web list shows as **Open**. See [`skillradar-agent.md`](skillradar-agent.md).
+## Search and fit
+`GET /jobs/search?q=` understands natural language ("remote Kubernetes roles in Berlin paying over 70k") and ranks with BM25 plus vectors; `GET /jobs/fit` returns jobs that fit your latest resume with a score, reasons, missing skills and adjacent-role labels. Both fall back to keyword search when the embedding model is not installed. See [`semantic-search.md`](semantic-search.md).
 ## Endpoints
 | Endpoint | Purpose |
 |---|---|
 | `GET /jobs/{id}/match` | Score, skill statuses, action plan |
+| `GET /jobs/search?q=&country=&work_mode=&min_salary=&limit=&offset=` | Public hybrid search (mode, parsed filters, match type) |
+| `GET /jobs/fit?limit=` | Job seeker only: jobs that fit your resume (fit, why, missing, adjacent) |
 | `POST /applications`, `GET /applications?status=` | Track a job, list |
 | `GET`, `PATCH`, `DELETE /applications/{id}` | Detail with events, change status or notes, remove |
 | `POST /job-alerts`, `GET /job-alerts` | Create, list |

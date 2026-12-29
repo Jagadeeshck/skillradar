@@ -1229,6 +1229,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/jobs/fit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Job Fit */
+        get: operations["job_fit_jobs_fit_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/jobs/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Search Jobs */
+        get: operations["search_jobs_jobs_search_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/jobs/{job_id}": {
         parameters: {
             query?: never;
@@ -3846,6 +3880,39 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** JobFitItem */
+        JobFitItem: {
+            /** Adjacent To */
+            adjacent_to?: string | null;
+            /** Fit */
+            fit: number;
+            /** Is Adjacent */
+            is_adjacent: boolean;
+            job: components["schemas"]["JobRead"];
+            /**
+             * Match Type
+             * @enum {string}
+             */
+            match_type: "both" | "keyword" | "semantic";
+            /** Missing */
+            missing: string[];
+            /** Why */
+            why: string[];
+        };
+        /** JobFitResponse */
+        JobFitResponse: {
+            /** Items */
+            items: components["schemas"]["JobFitItem"][];
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "hybrid" | "keyword";
+            /** Needs Resume */
+            needs_resume: boolean;
+            /** Reason */
+            reason?: string | null;
+        };
         /** JobMatchResponse */
         JobMatchResponse: {
             /** Action Plan */
@@ -4011,6 +4078,34 @@ export interface components {
             message: string;
             /** Recommendations */
             recommendations?: components["schemas"]["JobRecommendationRead"][];
+        };
+        /** JobSearchHit */
+        JobSearchHit: {
+            job: components["schemas"]["JobRead"];
+            /**
+             * Match Type
+             * @enum {string}
+             */
+            match_type: "both" | "keyword" | "semantic";
+            /** Matched Filters */
+            matched_filters?: string[];
+            /** Rank */
+            rank: number;
+        };
+        /** JobSearchResponse */
+        JobSearchResponse: {
+            /** Items */
+            items: components["schemas"]["JobSearchHit"][];
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "hybrid" | "keyword";
+            parsed_filters: components["schemas"]["ParsedFilters"];
+            /** Reason */
+            reason?: string | null;
+            /** Semantic Text */
+            semantic_text: string;
         };
         /** JobSkillRead */
         JobSkillRead: {
@@ -4430,6 +4525,23 @@ export interface components {
             body?: string | null;
             /** Subject */
             subject?: string | null;
+        };
+        /** ParsedFilters */
+        ParsedFilters: {
+            /** City */
+            city?: string | null;
+            /** Country Code */
+            country_code?: string | null;
+            /** Employment Type */
+            employment_type?: string | null;
+            /** Min Salary */
+            min_salary?: number | null;
+            /** Role Family */
+            role_family?: string | null;
+            /** Skills */
+            skills?: string[];
+            /** Work Mode */
+            work_mode?: string | null;
         };
         /** PracticeRequest */
         PracticeRequest: {
@@ -8097,6 +8209,75 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["JobCountResponse"];
+                };
+            };
+        };
+    };
+    job_fit_jobs_fit_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobFitResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    search_jobs_jobs_search_get: {
+        parameters: {
+            query?: {
+                /** @description Natural language, for example: remote Kubernetes roles in Berlin paying over 70k */
+                q?: string;
+                /** @description ISO-2 code of a supported country */
+                country?: string | null;
+                work_mode?: ("remote" | "hybrid" | "onsite" | "unknown") | null;
+                min_salary?: number | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobSearchResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import hashlib
+import html
 import math
+import re
 
 from app.ai.base import AIProviderError
 
@@ -48,3 +50,16 @@ def build_embedding_text(skills: list[str], titles: list[str], seniority: str | 
     if seniority:
         parts.append(seniority)
     return ", ".join(parts)
+_TAG_RE = re.compile(r"<[^>]+>")
+_SPACE_RE = re.compile(r"\s+")
+JOB_DESCRIPTION_CHARS = 800
+def strip_html(value: str | None) -> str:
+    return _SPACE_RE.sub(" ", html.unescape(_TAG_RE.sub(" ", value or ""))).strip()
+def build_job_embedding_text(title: str, role_family: str | None, skills: list[str], description: str | None) -> str:
+    """Job posting text for the search index: title, role family, top skills and the start of the description (no PII in jobs)."""
+    parts = [title, role_family or "", ", ".join(skills[:12]), strip_html(description)[:JOB_DESCRIPTION_CHARS]]
+    return ". ".join(part for part in parts if part)
+def build_profile_text(skills: list[str], titles: list[str], seniority: str | None, domains: list[str]) -> str:
+    """Seeker profile text: skills, titles, seniority and domains only (no names, emails, employers or free text)."""
+    text = build_embedding_text(skills, titles, seniority)
+    return ", ".join(part for part in (text, *domains) if part)

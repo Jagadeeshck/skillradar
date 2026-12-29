@@ -1,4 +1,6 @@
 import type {
+  JobFitResponse,
+  JobSearchResponse,
   AgentActivityRead,
   AgentDashboard,
   AgentDismiss,
@@ -105,6 +107,15 @@ export type JobFilters = {
   min_skillradar_score?: number | string;
 };
 
+/** Hybrid job search. q is natural language ("remote Kubernetes roles in Berlin paying over 70k"); explicit filters win over parsed ones. */
+export type JobSearchOptions = {
+  q?: string;
+  country?: string;
+  work_mode?: "remote" | "hybrid" | "onsite" | "unknown";
+  min_salary?: number;
+  limit?: number;
+  offset?: number;
+};
 /** Skill network filters. country is an ISO-2 code, min_salary is annual in the job currency, min_score is 0 to 1, limit is 1 to 300. */
 export type SkillNetworkFilters = {
   country?: string;
@@ -195,6 +206,14 @@ export function createApiClient(options: ApiClientOptions) {
       });
       const suffix = params.toString() ? `?${params.toString()}` : "";
       return request<JobRead[]>(`/jobs${suffix}`);
+    },
+    /** Public. mode is "hybrid" or "keyword"; when keyword, reason says why semantic search was not used. */
+    searchJobs(options: JobSearchOptions = {}): Promise<JobSearchResponse> {
+      return request<JobSearchResponse>(`/jobs/search${queryString({ ...options })}`);
+    },
+    /** Job seeker only. needs_resume is true (and items empty) until the user has analysed a resume. */
+    getJobFit(limit?: number): Promise<JobFitResponse> {
+      return request<JobFitResponse>(`/jobs/fit${queryString({ limit })}`);
     },
     getJob(id: number | string): Promise<JobRead> {
       return request<JobRead>(`/jobs/${encodeURIComponent(String(id))}`);

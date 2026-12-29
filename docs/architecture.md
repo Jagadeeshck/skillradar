@@ -8,7 +8,7 @@ SkillRadar is an initial monorepo with separate frontend, API, ingestion, and cl
 - **API service**: FastAPI app exposing health, jobs, companies, resume analysis, recommendations, ingestion runs, and recruiter people-search contracts.
 - **Database**: PostgreSQL with SQLAlchemy models and Alembic migration scaffolding.
 - **Queue/cache**: Redis-ready configuration for Celery workers.
-- **Job search**: Elasticsearch `jobs-v1` mapping and best-effort indexing for created or updated jobs.
+- **Job search**: Elasticsearch `jobs-v2` (BM25 fields plus a 384-dim vector) behind the `jobs` read alias, best-effort indexing for created or updated jobs, and `GET /jobs/search` and `GET /jobs/fit` that fuse BM25 and kNN with client-side RRF. `jobs-v1` is the legacy index. See [`semantic-search.md`](semantic-search.md).
 - **People search**: Separate Elasticsearch `candidate-profiles-v1` projection behind the `candidate-profiles` alias, recruiter Boolean query builder, facets, geo/range filters, hybrid vector input, and `search_after` pagination.
 - **Ingestion**: In-process FastAPI service package for terms-compliant Greenhouse and Lever public ATS feeds, plus optional respectful RemoteOK public API ingestion. Legacy parser scaffolding remains in `services/ingestion` for future extraction if ingestion later becomes its own service.
 - **Market insights**: public, rate-limited `GET /insights/*` routes aggregate real jobs in PostgreSQL, cached in Redis by data version (see [`market-insights.md`](market-insights.md)). The web home page and the mobile Market tab read them.

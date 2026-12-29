@@ -130,21 +130,23 @@ check_dashboard_stats() {
 }
 
 check_elasticsearch_indices() {
+  # New writes go to jobs-v2; jobs-v1 may still exist from an older install until `make reindex-jobs` runs.
   request GET "$HOST_ELASTICSEARCH_URL/_cat/indices?v"
-  if [[ "$LAST_STATUS" == "200" && "$LAST_BODY" == *"jobs-v1"* ]]; then
-    pass "Elasticsearch jobs-v1 index is listed"
+  if [[ "$LAST_STATUS" == "200" && ( "$LAST_BODY" == *"jobs-v2"* || "$LAST_BODY" == *"jobs-v1"* ) ]]; then
+    pass "Elasticsearch jobs index is listed"
   else
-    fail "Elasticsearch jobs-v1 index is listed" "status=$LAST_STATUS body=$LAST_BODY"
+    fail "Elasticsearch jobs index is listed" "status=$LAST_STATUS body=$LAST_BODY"
   fi
-
-  request GET "$HOST_ELASTICSEARCH_URL/jobs-v1/_search?pretty"
+  request GET "$HOST_ELASTICSEARCH_URL/jobs-v2/_search?pretty"
+  if [[ "$LAST_STATUS" != "200" ]]; then
+    request GET "$HOST_ELASTICSEARCH_URL/jobs-v1/_search?pretty"
+  fi
   if [[ "$LAST_STATUS" == "200" && "$LAST_BODY" == *'"hits"'* ]]; then
-    pass "Elasticsearch jobs-v1 search returned hits payload"
+    pass "Elasticsearch jobs search returned hits payload"
   else
-    fail "Elasticsearch jobs-v1 search" "status=$LAST_STATUS body=$LAST_BODY"
+    fail "Elasticsearch jobs search" "status=$LAST_STATUS body=$LAST_BODY"
   fi
 }
-
 printf 'Starting SkillRadar local demo...\n'
 
 if [[ ! -f .env ]]; then

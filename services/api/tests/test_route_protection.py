@@ -25,7 +25,7 @@ ADMIN_ROUTES = [
     ("POST", "/admin/company-reviews/1/hide"),
     ("POST", "/admin/company-reviews/1/unhide"),
 ]
-PUBLIC_ROUTES = ["/health", "/jobs", "/jobs/count", "/companies", "/companies/graph", "/dashboard/stats"]
+PUBLIC_ROUTES = ["/health", "/jobs", "/jobs/count", "/jobs/search", "/companies", "/companies/graph", "/dashboard/stats"]
 
 
 @pytest.mark.parametrize(("method", "path"), ADMIN_ROUTES)
@@ -113,6 +113,7 @@ SEEKER_ROUTES = [
     ("GET", "/agent/extension/tokens"),
     ("DELETE", "/agent/extension/tokens/1"),
     ("GET", "/companies/recommended"),
+    ("GET", "/jobs/fit"),
 ]
 @pytest.mark.parametrize(("method", "path"), SEEKER_ROUTES)
 def test_seeker_routes_require_authentication_and_the_job_seeker_role(raw_client, make_user, auth_headers, method, path):

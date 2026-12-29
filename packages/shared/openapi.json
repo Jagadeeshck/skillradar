@@ -6105,6 +6105,108 @@
         "title": "JobCreate",
         "type": "object"
       },
+      "JobFitItem": {
+        "properties": {
+          "adjacent_to": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adjacent To"
+          },
+          "fit": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Fit",
+            "type": "number"
+          },
+          "is_adjacent": {
+            "title": "Is Adjacent",
+            "type": "boolean"
+          },
+          "job": {
+            "$ref": "#/components/schemas/JobRead"
+          },
+          "match_type": {
+            "enum": [
+              "both",
+              "keyword",
+              "semantic"
+            ],
+            "title": "Match Type",
+            "type": "string"
+          },
+          "missing": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
+          "why": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Why",
+            "type": "array"
+          }
+        },
+        "required": [
+          "job",
+          "fit",
+          "why",
+          "missing",
+          "is_adjacent",
+          "match_type"
+        ],
+        "title": "JobFitItem",
+        "type": "object"
+      },
+      "JobFitResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/JobFitItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "mode": {
+            "enum": [
+              "hybrid",
+              "keyword"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "needs_resume": {
+            "title": "Needs Resume",
+            "type": "boolean"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "required": [
+          "mode",
+          "needs_resume",
+          "items"
+        ],
+        "title": "JobFitResponse",
+        "type": "object"
+      },
       "JobMatchResponse": {
         "properties": {
           "action_plan": {
@@ -6653,6 +6755,85 @@
           }
         },
         "title": "JobRecommendationResponse",
+        "type": "object"
+      },
+      "JobSearchHit": {
+        "properties": {
+          "job": {
+            "$ref": "#/components/schemas/JobRead"
+          },
+          "match_type": {
+            "enum": [
+              "both",
+              "keyword",
+              "semantic"
+            ],
+            "title": "Match Type",
+            "type": "string"
+          },
+          "matched_filters": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Matched Filters",
+            "type": "array"
+          },
+          "rank": {
+            "title": "Rank",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "job",
+          "rank",
+          "match_type"
+        ],
+        "title": "JobSearchHit",
+        "type": "object"
+      },
+      "JobSearchResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/JobSearchHit"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "mode": {
+            "enum": [
+              "hybrid",
+              "keyword"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "parsed_filters": {
+            "$ref": "#/components/schemas/ParsedFilters"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "semantic_text": {
+            "title": "Semantic Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mode",
+          "semantic_text",
+          "parsed_filters",
+          "items"
+        ],
+        "title": "JobSearchResponse",
         "type": "object"
       },
       "JobSkillRead": {
@@ -7916,6 +8097,85 @@
           }
         },
         "title": "PackLetterPatch",
+        "type": "object"
+      },
+      "ParsedFilters": {
+        "properties": {
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "country_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country Code"
+          },
+          "employment_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Employment Type"
+          },
+          "min_salary": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Salary"
+          },
+          "role_family": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role Family"
+          },
+          "skills": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Skills",
+            "type": "array"
+          },
+          "work_mode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Work Mode"
+          }
+        },
+        "title": "ParsedFilters",
         "type": "object"
       },
       "PracticeRequest": {
@@ -15491,6 +15751,185 @@
           }
         },
         "summary": "Count Jobs"
+      }
+    },
+    "/jobs/fit": {
+      "get": {
+        "operationId": "job_fit_jobs_fit_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 30,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobFitResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Job Fit",
+        "tags": [
+          "job-search"
+        ]
+      }
+    },
+    "/jobs/search": {
+      "get": {
+        "operationId": "search_jobs_jobs_search_get",
+        "parameters": [
+          {
+            "description": "Natural language, for example: remote Kubernetes roles in Berlin paying over 70k",
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "default": "",
+              "description": "Natural language, for example: remote Kubernetes roles in Berlin paying over 70k",
+              "maxLength": 300,
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "description": "ISO-2 code of a supported country",
+            "in": "query",
+            "name": "country",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "ISO-2 code of a supported country",
+              "maxLength": 2,
+              "title": "Country"
+            }
+          },
+          {
+            "in": "query",
+            "name": "work_mode",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "remote",
+                    "hybrid",
+                    "onsite",
+                    "unknown"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Work Mode"
+            }
+          },
+          {
+            "in": "query",
+            "name": "min_salary",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 10000000,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Min Salary"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 1000,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobSearchResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Search Jobs",
+        "tags": [
+          "job-search"
+        ]
       }
     },
     "/jobs/{job_id}": {

@@ -12,6 +12,7 @@ from app.api.company_reviews import router as company_reviews_router
 from app.api.graph import router as graph_router
 from app.api.insights import router as insights_router
 from app.api.interview import router as interview_router
+from app.api.job_search import router as job_search_router
 from app.api.job_seeker import alerts_router, applications_router, match_router, notifications_router
 from app.api.learning import admin_router as learning_admin_router
 from app.api.learning import router as learning_router
@@ -46,6 +47,8 @@ app.add_middleware(
 # companies_router first: /companies/graph and /companies/recommended must win over /companies/{company_id}.
 app.include_router(companies_router)
 app.include_router(company_reviews_router)
+# job_search_router before routes.router: /jobs/search and /jobs/fit must win over /jobs/{job_id}.
+app.include_router(job_search_router)
 app.include_router(router)
 app.include_router(people_search_router)
 app.include_router(users_router)

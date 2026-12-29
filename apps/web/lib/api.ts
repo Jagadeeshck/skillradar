@@ -1,5 +1,6 @@
 import {
   createApiClient,
+  type JobSearchResponse,
   type AgentActivityRead,
   type AgentDashboard,
   type AgentDismiss,
@@ -114,6 +115,16 @@ export async function getJobs(filters?: Record<string, string | string[] | undef
   });
   const suffix = params.toString() ? `?${params.toString()}` : "";
   return fetchJson<Job[]>(`/jobs${suffix}`);
+}
+
+// Hybrid natural-language search (public). An unreachable API returns null so the page can fall back to the filter form.
+export async function getJobSearch(q: string, limit = 50): Promise<JobSearchResponse | null> {
+  const params = new URLSearchParams({ q, limit: String(limit) });
+  try {
+    return await fetchJson<JobSearchResponse>(`/jobs/search?${params.toString()}`);
+  } catch {
+    return null;
+  }
 }
 
 export async function getJob(id: string): Promise<Job | null> {

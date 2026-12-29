@@ -1,0 +1,862 @@
+[
+ {
+  "id": 1,
+  "title": "Site Reliability Engineer",
+  "company": "Company 01",
+  "role_family": "infra",
+  "skills": [
+   "Kubernetes",
+   "Terraform"
+  ],
+  "description": "Keep production services reliable with on-call rotations, SLOs and incident response.",
+  "city": "Berlin",
+  "work_mode": "remote",
+  "salary_max": 95000,
+  "concept": "infra"
+ },
+ {
+  "id": 2,
+  "title": "DevOps Engineer",
+  "company": "Company 02",
+  "role_family": "infra",
+  "skills": [
+   "Docker",
+   "CI/CD"
+  ],
+  "description": "Automate deployments and delivery pipelines for product engineering teams.",
+  "city": "Berlin",
+  "work_mode": "hybrid",
+  "salary_max": 72000,
+  "concept": "infra"
+ },
+ {
+  "id": 3,
+  "title": "Platform Engineer",
+  "company": "Company 03",
+  "role_family": "infra",
+  "skills": [
+   "Kubernetes",
+   "AWS"
+  ],
+  "description": "Build the internal developer platform on k8s and Helm charts.",
+  "city": "Berlin",
+  "work_mode": "remote",
+  "salary_max": 82000,
+  "concept": "infra"
+ },
+ {
+  "id": 4,
+  "title": "Cloud Infrastructure Engineer",
+  "company": "Company 04",
+  "role_family": "infra",
+  "skills": [
+   "AWS",
+   "Terraform"
+  ],
+  "description": "Design cloud landing zones and manage infrastructure as code.",
+  "city": "Amsterdam",
+  "work_mode": "hybrid",
+  "salary_max": 50000,
+  "concept": "infra"
+ },
+ {
+  "id": 5,
+  "title": "Systems Reliability Developer",
+  "company": "Company 05",
+  "role_family": "infra",
+  "skills": [
+   "Python"
+  ],
+  "description": "Improve uptime, observability and capacity planning for critical systems.",
+  "city": "Berlin",
+  "work_mode": "onsite",
+  "salary_max": 51250,
+  "concept": "infra"
+ },
+ {
+  "id": 6,
+  "title": "Release Engineer",
+  "company": "Company 06",
+  "role_family": "infra",
+  "skills": [
+   "CI/CD",
+   "Docker"
+  ],
+  "description": "Own build, release and container orchestration tooling.",
+  "city": "Dublin",
+  "work_mode": "remote",
+  "salary_max": 52500,
+  "concept": "infra"
+ },
+ {
+  "id": 7,
+  "title": "Backend Engineer",
+  "company": "Company 07",
+  "role_family": "backend",
+  "skills": [
+   "Python",
+   "FastAPI"
+  ],
+  "description": "Design REST services and microservices for the core product.",
+  "city": "London",
+  "work_mode": "remote",
+  "salary_max": 90000,
+  "concept": "backend"
+ },
+ {
+  "id": 8,
+  "title": "Software Engineer, Payments",
+  "company": "Company 08",
+  "role_family": "backend",
+  "skills": [
+   "Java"
+  ],
+  "description": "Build transaction APIs with strong consistency guarantees.",
+  "city": "Berlin",
+  "work_mode": "remote",
+  "salary_max": 75000,
+  "concept": "backend"
+ },
+ {
+  "id": 9,
+  "title": "Java Developer",
+  "company": "Company 09",
+  "role_family": "backend",
+  "skills": [
+   "Java",
+   "SQL"
+  ],
+  "description": "Develop Spring services and tune relational databases.",
+  "city": "Dublin",
+  "work_mode": "remote",
+  "salary_max": 68000,
+  "concept": "backend"
+ },
+ {
+  "id": 10,
+  "title": "API Developer",
+  "company": "Company 10",
+  "role_family": "backend",
+  "skills": [
+   "Go"
+  ],
+  "description": "Create public and partner APIs with clear contracts.",
+  "city": "Berlin",
+  "work_mode": "hybrid",
+  "salary_max": 57500,
+  "concept": "backend"
+ },
+ {
+  "id": 11,
+  "title": "Server-side Engineer",
+  "company": "Company 11",
+  "role_family": "backend",
+  "skills": [
+   "Python",
+   "PostgreSQL"
+  ],
+  "description": "Write scalable server code, queues and database schemas.",
+  "city": "Dublin",
+  "work_mode": "onsite",
+  "salary_max": 58750,
+  "concept": "backend"
+ },
+ {
+  "id": 12,
+  "title": "Python Developer",
+  "company": "Company 12",
+  "role_family": "backend",
+  "skills": [
+   "Python"
+  ],
+  "description": "Implement business logic and integrations behind our web services.",
+  "city": "London",
+  "work_mode": "remote",
+  "salary_max": 60000,
+  "concept": "backend"
+ },
+ {
+  "id": 13,
+  "title": "Data Engineer",
+  "company": "Company 13",
+  "role_family": "data",
+  "skills": [
+   "Spark",
+   "Airflow"
+  ],
+  "description": "Build batch and streaming data pipelines for analytics.",
+  "city": "Paris",
+  "work_mode": "hybrid",
+  "salary_max": 61250,
+  "concept": "data"
+ },
+ {
+  "id": 14,
+  "title": "ETL Developer",
+  "company": "Company 14",
+  "role_family": "data",
+  "skills": [
+   "SQL"
+  ],
+  "description": "Move and transform warehouse data on a nightly schedule.",
+  "city": "Amsterdam",
+  "work_mode": "onsite",
+  "salary_max": 62500,
+  "concept": "data"
+ },
+ {
+  "id": 15,
+  "title": "Analytics Engineer",
+  "company": "Company 15",
+  "role_family": "data",
+  "skills": [
+   "dbt",
+   "SQL"
+  ],
+  "description": "Model business data in the warehouse for self-serve reporting.",
+  "city": "Berlin",
+  "work_mode": "remote",
+  "salary_max": 63750,
+  "concept": "data"
+ },
+ {
+  "id": 16,
+  "title": "Big Data Developer",
+  "company": "Company 16",
+  "role_family": "data",
+  "skills": [
+   "Spark",
+   "Kafka"
+  ],
+  "description": "Process large event datasets on distributed clusters.",
+  "city": "Dublin",
+  "work_mode": "hybrid",
+  "salary_max": 65000,
+  "concept": "data"
+ },
+ {
+  "id": 17,
+  "title": "Data Platform Engineer",
+  "company": "Company 17",
+  "role_family": "data",
+  "skills": [
+   "Databricks"
+  ],
+  "description": "Run the lakehouse that feeds every data product.",
+  "city": "London",
+  "work_mode": "onsite",
+  "salary_max": 66250,
+  "concept": "data"
+ },
+ {
+  "id": 18,
+  "title": "Streaming Engineer",
+  "company": "Company 18",
+  "role_family": "data",
+  "skills": [
+   "Kafka"
+  ],
+  "description": "Deliver real-time event processing and low latency ingestion.",
+  "city": "Paris",
+  "work_mode": "remote",
+  "salary_max": 67500,
+  "concept": "data"
+ },
+ {
+  "id": 19,
+  "title": "Machine Learning Engineer",
+  "company": "Company 19",
+  "role_family": "ml",
+  "skills": [
+   "Machine Learning",
+   "Python"
+  ],
+  "description": "Train and ship prediction models to production.",
+  "city": "Amsterdam",
+  "work_mode": "hybrid",
+  "salary_max": 68750,
+  "concept": "ml"
+ },
+ {
+  "id": 20,
+  "title": "MLOps Engineer",
+  "company": "Company 20",
+  "role_family": "ml",
+  "skills": [
+   "MLOps",
+   "Docker"
+  ],
+  "description": "Deploy and monitor models, feature stores and training workflows.",
+  "city": "Berlin",
+  "work_mode": "onsite",
+  "salary_max": 70000,
+  "concept": "ml"
+ },
+ {
+  "id": 21,
+  "title": "Data Scientist",
+  "company": "Company 21",
+  "role_family": "ml",
+  "skills": [
+   "Python",
+   "Machine Learning"
+  ],
+  "description": "Explore data, run experiments and build statistical models.",
+  "city": "Dublin",
+  "work_mode": "remote",
+  "salary_max": 71250,
+  "concept": "ml"
+ },
+ {
+  "id": 22,
+  "title": "Applied AI Engineer",
+  "company": "Company 22",
+  "role_family": "ml",
+  "skills": [
+   "LLM",
+   "Python"
+  ],
+  "description": "Build applications with large language models and retrieval augmented generation.",
+  "city": "London",
+  "work_mode": "hybrid",
+  "salary_max": 72500,
+  "concept": "ml"
+ },
+ {
+  "id": 23,
+  "title": "NLP Engineer",
+  "company": "Company 23",
+  "role_family": "ml",
+  "skills": [
+   "Machine Learning"
+  ],
+  "description": "Work on language understanding, text classification and embeddings.",
+  "city": "Paris",
+  "work_mode": "onsite",
+  "salary_max": 73750,
+  "concept": "ml"
+ },
+ {
+  "id": 24,
+  "title": "Computer Vision Engineer",
+  "company": "Company 24",
+  "role_family": "ml",
+  "skills": [
+   "Machine Learning"
+  ],
+  "description": "Develop neural networks that interpret images and video.",
+  "city": "Amsterdam",
+  "work_mode": "remote",
+  "salary_max": 75000,
+  "concept": "ml"
+ },
+ {
+  "id": 25,
+  "title": "Frontend Engineer",
+  "company": "Company 25",
+  "role_family": "frontend",
+  "skills": [
+   "React",
+   "TypeScript"
+  ],
+  "description": "Build fast, accessible web interfaces.",
+  "city": "Berlin",
+  "work_mode": "hybrid",
+  "salary_max": 76250,
+  "concept": "frontend"
+ },
+ {
+  "id": 26,
+  "title": "UI Developer",
+  "company": "Company 26",
+  "role_family": "frontend",
+  "skills": [
+   "JavaScript"
+  ],
+  "description": "Turn designs into responsive CSS and components.",
+  "city": "Dublin",
+  "work_mode": "onsite",
+  "salary_max": 77500,
+  "concept": "frontend"
+ },
+ {
+  "id": 27,
+  "title": "Web Developer",
+  "company": "Company 27",
+  "role_family": "frontend",
+  "skills": [
+   "JavaScript"
+  ],
+  "description": "Maintain marketing and product web pages.",
+  "city": "London",
+  "work_mode": "remote",
+  "salary_max": 78750,
+  "concept": "frontend"
+ },
+ {
+  "id": 28,
+  "title": "React Developer",
+  "company": "Company 28",
+  "role_family": "frontend",
+  "skills": [
+   "React"
+  ],
+  "description": "Own a large single page application.",
+  "city": "Paris",
+  "work_mode": "hybrid",
+  "salary_max": 80000,
+  "concept": "frontend"
+ },
+ {
+  "id": 29,
+  "title": "Next.js Engineer",
+  "company": "Company 29",
+  "role_family": "frontend",
+  "skills": [
+   "React",
+   "TypeScript"
+  ],
+  "description": "Deliver server rendered experiences with great performance.",
+  "city": "Amsterdam",
+  "work_mode": "onsite",
+  "salary_max": 81250,
+  "concept": "frontend"
+ },
+ {
+  "id": 30,
+  "title": "Design Systems Engineer",
+  "company": "Company 30",
+  "role_family": "frontend",
+  "skills": [
+   "TypeScript"
+  ],
+  "description": "Maintain the component library used by every product team.",
+  "city": "Berlin",
+  "work_mode": "remote",
+  "salary_max": 82500,
+  "concept": "frontend"
+ },
+ {
+  "id": 31,
+  "title": "Search Engineer",
+  "company": "Company 31",
+  "role_family": "search",
+  "skills": [
+   "Elasticsearch"
+  ],
+  "description": "Improve how customers find products across millions of documents.",
+  "city": "London",
+  "work_mode": "hybrid",
+  "salary_max": 70000,
+  "concept": "search"
+ },
+ {
+  "id": 32,
+  "title": "Relevance Engineer",
+  "company": "Company 32",
+  "role_family": "search",
+  "skills": [
+   "Elasticsearch"
+  ],
+  "description": "Tune ranking, query understanding and click feedback.",
+  "city": "London",
+  "work_mode": "hybrid",
+  "salary_max": 80000,
+  "concept": "search"
+ },
+ {
+  "id": 33,
+  "title": "Elasticsearch Consultant",
+  "company": "Company 33",
+  "role_family": "search",
+  "skills": [
+   "Elasticsearch"
+  ],
+  "description": "Advise clients on cluster design, mappings and scaling.",
+  "city": "London",
+  "work_mode": "hybrid",
+  "salary_max": 65000,
+  "concept": "search"
+ },
+ {
+  "id": 34,
+  "title": "OpenSearch Developer",
+  "company": "Company 34",
+  "role_family": "search",
+  "skills": [
+   "OpenSearch"
+  ],
+  "description": "Build indexing pipelines and query services.",
+  "city": "Amsterdam",
+  "work_mode": "hybrid",
+  "salary_max": 87500,
+  "concept": "search"
+ },
+ {
+  "id": 35,
+  "title": "Observability Engineer",
+  "company": "Company 35",
+  "role_family": "search",
+  "skills": [
+   "Elasticsearch"
+  ],
+  "description": "Own logs, metrics and traces dashboards for engineering teams.",
+  "city": "Berlin",
+  "work_mode": "onsite",
+  "salary_max": 88750,
+  "concept": "search"
+ },
+ {
+  "id": 36,
+  "title": "Information Retrieval Scientist",
+  "company": "Company 36",
+  "role_family": "search",
+  "skills": [
+   "Machine Learning"
+  ],
+  "description": "Research vector retrieval and learning to rank.",
+  "city": "Dublin",
+  "work_mode": "remote",
+  "salary_max": 90000,
+  "concept": "search"
+ },
+ {
+  "id": 37,
+  "title": "Security Engineer",
+  "company": "Company 37",
+  "role_family": "security",
+  "skills": [
+   "AWS"
+  ],
+  "description": "Protect systems from attackers through hardening and detection.",
+  "city": "London",
+  "work_mode": "hybrid",
+  "salary_max": 91250,
+  "concept": "security"
+ },
+ {
+  "id": 38,
+  "title": "Application Security Analyst",
+  "company": "Company 38",
+  "role_family": "security",
+  "skills": [
+   "Python"
+  ],
+  "description": "Review code and threat model new features.",
+  "city": "Paris",
+  "work_mode": "onsite",
+  "salary_max": 92500,
+  "concept": "security"
+ },
+ {
+  "id": 39,
+  "title": "Cloud Security Engineer",
+  "company": "Company 39",
+  "role_family": "security",
+  "skills": [
+   "AWS",
+   "Terraform"
+  ],
+  "description": "Secure cloud accounts, identities and network boundaries.",
+  "city": "Amsterdam",
+  "work_mode": "remote",
+  "salary_max": 93750,
+  "concept": "security"
+ },
+ {
+  "id": 40,
+  "title": "Penetration Tester",
+  "company": "Company 40",
+  "role_family": "security",
+  "skills": [
+   "Python"
+  ],
+  "description": "Run pentests and red team exercises against our products.",
+  "city": "Berlin",
+  "work_mode": "hybrid",
+  "salary_max": 95000,
+  "concept": "security"
+ },
+ {
+  "id": 41,
+  "title": "SOC Analyst",
+  "company": "Company 41",
+  "role_family": "security",
+  "skills": [
+   "SQL"
+  ],
+  "description": "Monitor alerts, triage incidents and hunt for threats.",
+  "city": "Dublin",
+  "work_mode": "onsite",
+  "salary_max": 96250,
+  "concept": "security"
+ },
+ {
+  "id": 42,
+  "title": "IAM Engineer",
+  "company": "Company 42",
+  "role_family": "security",
+  "skills": [
+   "AWS"
+  ],
+  "description": "Manage identity, access policies and secrets.",
+  "city": "London",
+  "work_mode": "remote",
+  "salary_max": 97500,
+  "concept": "security"
+ },
+ {
+  "id": 43,
+  "title": "iOS Developer",
+  "company": "Company 43",
+  "role_family": "mobile",
+  "skills": [
+   "Swift"
+  ],
+  "description": "Build native iPhone apps used by millions.",
+  "city": "Paris",
+  "work_mode": "hybrid",
+  "salary_max": 98750,
+  "concept": "mobile"
+ },
+ {
+  "id": 44,
+  "title": "Android Engineer",
+  "company": "Company 44",
+  "role_family": "mobile",
+  "skills": [
+   "Java"
+  ],
+  "description": "Develop Kotlin apps for Android phones and tablets.",
+  "city": "Amsterdam",
+  "work_mode": "onsite",
+  "salary_max": 100000,
+  "concept": "mobile"
+ },
+ {
+  "id": 45,
+  "title": "Mobile Engineer",
+  "company": "Company 45",
+  "role_family": "mobile",
+  "skills": [
+   "React"
+  ],
+  "description": "Ship cross platform mobile apps with React Native.",
+  "city": "Berlin",
+  "work_mode": "remote",
+  "salary_max": 101250,
+  "concept": "mobile"
+ },
+ {
+  "id": 46,
+  "title": "Flutter Developer",
+  "company": "Company 46",
+  "role_family": "mobile",
+  "skills": [
+   "JavaScript"
+  ],
+  "description": "Create mobile experiences from one codebase.",
+  "city": "Dublin",
+  "work_mode": "hybrid",
+  "salary_max": 102500,
+  "concept": "mobile"
+ },
+ {
+  "id": 47,
+  "title": "Mobile Platform Engineer",
+  "company": "Company 47",
+  "role_family": "mobile",
+  "skills": [
+   "Swift"
+  ],
+  "description": "Own build tooling and release trains for the mobile apps.",
+  "city": "London",
+  "work_mode": "onsite",
+  "salary_max": 103750,
+  "concept": "mobile"
+ },
+ {
+  "id": 48,
+  "title": "Mobile App Tester",
+  "company": "Company 48",
+  "role_family": "mobile",
+  "skills": [
+   "JavaScript"
+  ],
+  "description": "Verify mobile releases on real devices.",
+  "city": "Paris",
+  "work_mode": "remote",
+  "salary_max": 105000,
+  "concept": "mobile"
+ },
+ {
+  "id": 49,
+  "title": "QA Engineer",
+  "company": "Company 49",
+  "role_family": "qa",
+  "skills": [
+   "Python"
+  ],
+  "description": "Plan and run automated testing for web releases.",
+  "city": "Amsterdam",
+  "work_mode": "hybrid",
+  "salary_max": 106250,
+  "concept": "qa"
+ },
+ {
+  "id": 50,
+  "title": "Test Automation Engineer",
+  "company": "Company 50",
+  "role_family": "qa",
+  "skills": [
+   "Python",
+   "CI/CD"
+  ],
+  "description": "Write end to end test suites and keep them stable.",
+  "city": "Berlin",
+  "work_mode": "onsite",
+  "salary_max": 107500,
+  "concept": "qa"
+ },
+ {
+  "id": 51,
+  "title": "SDET",
+  "company": "Company 51",
+  "role_family": "qa",
+  "skills": [
+   "Java"
+  ],
+  "description": "Build test frameworks and quality gates.",
+  "city": "Dublin",
+  "work_mode": "remote",
+  "salary_max": 108750,
+  "concept": "qa"
+ },
+ {
+  "id": 52,
+  "title": "Quality Analyst",
+  "company": "Company 52",
+  "role_family": "qa",
+  "skills": [
+   "SQL"
+  ],
+  "description": "Check requirements, write test cases and report defects.",
+  "city": "London",
+  "work_mode": "hybrid",
+  "salary_max": 110000,
+  "concept": "qa"
+ },
+ {
+  "id": 53,
+  "title": "Performance Test Engineer",
+  "company": "Company 53",
+  "role_family": "qa",
+  "skills": [
+   "Python"
+  ],
+  "description": "Load test services and find bottlenecks.",
+  "city": "Paris",
+  "work_mode": "onsite",
+  "salary_max": 111250,
+  "concept": "qa"
+ },
+ {
+  "id": 54,
+  "title": "Release QA Lead",
+  "company": "Company 54",
+  "role_family": "qa",
+  "skills": [
+   "CI/CD"
+  ],
+  "description": "Coordinate regression testing before each release.",
+  "city": "Amsterdam",
+  "work_mode": "remote",
+  "salary_max": 112500,
+  "concept": "qa"
+ },
+ {
+  "id": 55,
+  "title": "Data Analyst",
+  "company": "Company 55",
+  "role_family": "analyst",
+  "skills": [
+   "SQL"
+  ],
+  "description": "Build business dashboards and answer questions with data.",
+  "city": "Berlin",
+  "work_mode": "hybrid",
+  "salary_max": 113750,
+  "concept": "analyst"
+ },
+ {
+  "id": 56,
+  "title": "BI Developer",
+  "company": "Company 56",
+  "role_family": "analyst",
+  "skills": [
+   "SQL"
+  ],
+  "description": "Create reporting models and Power BI dashboards.",
+  "city": "Dublin",
+  "work_mode": "onsite",
+  "salary_max": 115000,
+  "concept": "analyst"
+ },
+ {
+  "id": 57,
+  "title": "Business Intelligence Analyst",
+  "company": "Company 57",
+  "role_family": "analyst",
+  "skills": [
+   "SQL"
+  ],
+  "description": "Turn operational data into weekly management reports.",
+  "city": "London",
+  "work_mode": "remote",
+  "salary_max": 116250,
+  "concept": "analyst"
+ },
+ {
+  "id": 58,
+  "title": "Insights Analyst",
+  "company": "Company 58",
+  "role_family": "analyst",
+  "skills": [
+   "SQL",
+   "Python"
+  ],
+  "description": "Study customer behaviour and present findings.",
+  "city": "Paris",
+  "work_mode": "hybrid",
+  "salary_max": 117500,
+  "concept": "analyst"
+ },
+ {
+  "id": 59,
+  "title": "Product Analyst",
+  "company": "Company 59",
+  "role_family": "analyst",
+  "skills": [
+   "SQL"
+  ],
+  "description": "Measure feature adoption and run experiment analysis.",
+  "city": "Amsterdam",
+  "work_mode": "onsite",
+  "salary_max": 118750,
+  "concept": "analyst"
+ },
+ {
+  "id": 60,
+  "title": "Reporting Analyst",
+  "company": "Company 60",
+  "role_family": "analyst",
+  "skills": [
+   "SQL"
+  ],
+  "description": "Own recurring finance and operations reports.",
+  "city": "Berlin",
+  "work_mode": "remote",
+  "salary_max": 45000,
+  "concept": "analyst"
+ }
+]

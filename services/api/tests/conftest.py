@@ -113,6 +113,8 @@ def raw_client(db_session, monkeypatch: pytest.MonkeyPatch, jwt_settings) -> Gen
     monkeypatch.setattr("app.api.routes.JobSearchIndexer", lambda: Mock(index_job=Mock(return_value=True)))
     monkeypatch.setattr("app.main.JobSearchIndexer", lambda: Mock(ensure_index=Mock(return_value=True)))
     monkeypatch.setattr("app.main.CandidateSearchService", lambda: Mock(ensure_index=Mock(return_value=True)))
+    # Search routes never reach a real Elasticsearch in tests: an unreachable index makes them use the Postgres fallback.
+    monkeypatch.setattr("app.api.job_search.JobSearchIndexer", lambda: Mock(read_index=Mock(side_effect=ConnectionError("es disabled in tests"))))
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()
@@ -138,6 +140,7 @@ def _overridden_client(db_session, monkeypatch: pytest.MonkeyPatch, make_user, r
     app.dependency_overrides[require_user] = override_user
     monkeypatch.setattr("app.api.routes.JobSearchIndexer", lambda: Mock(index_job=Mock(return_value=True)))
     monkeypatch.setattr("app.main.JobSearchIndexer", lambda: Mock(ensure_index=Mock(return_value=True)))
+    monkeypatch.setattr("app.api.job_search.JobSearchIndexer", lambda: Mock(read_index=Mock(side_effect=ConnectionError("es disabled in tests"))))
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()

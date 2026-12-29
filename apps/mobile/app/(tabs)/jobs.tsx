@@ -2,7 +2,7 @@ import type { JobRead } from "@skillradar/shared";
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { FlatList, Pressable, SafeAreaView, Text } from "react-native";
-import { Chip, ErrorText, Loading, styles } from "../../src/components/ui";
+import { Button, Chip, ErrorText, Field, Loading, styles } from "../../src/components/ui";
 import { api } from "../../src/lib/api";
 import { isMockOrigin } from "../../src/lib/insights";
 
@@ -12,10 +12,24 @@ export default function Jobs() {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
+  const [query, setQuery] = useState("");
+  const [mode, setMode] = useState<"hybrid" | "keyword" | null>(null);
+  const [semanticIds, setSemanticIds] = useState<Set<number>>(new Set());
+
+  const load = useCallback(async (text = "") => {
     setError(null);
     try {
-      setJobs(await api.listJobs());
+      if (text.trim()) {
+        // Natural-language search: hybrid when the server has the embedding model, keyword otherwise.
+        const result = await api.searchJobs({ q: text.trim(), limit: 50 });
+        setJobs(result.items.map((hit) => hit.job));
+        setMode(result.mode);
+        setSemanticIds(new Set(result.items.filter((hit) => hit.match_type !== "keyword").map((hit) => hit.job.id)));
+      } else {
+        setJobs(await api.listJobs());
+        setMode(null);
+        setSemanticIds(new Set());
+      }
     } catch {
       setError("Could not load jobs. Check that the API is reachable.");
       setJobs((current) => current ?? []);
@@ -28,7 +42,7 @@ export default function Jobs() {
 
   async function onRefresh() {
     setRefreshing(true);
-    await load();
+    await load(query);
     setRefreshing(false);
   }
 
@@ -42,7 +56,14 @@ export default function Jobs() {
         keyExtractor={(job) => String(job.id)}
         refreshing={refreshing}
         onRefresh={onRefresh}
-        ListHeaderComponent={error ? <ErrorText>{error}</ErrorText> : undefined}
+        ListHeaderComponent={
+          <>
+            <Field label="Describe the job you want" value={query} onChangeText={setQuery} />
+            <Button title="Search" onPress={() => void load(query)} />
+            {mode ? <Chip>{mode === "hybrid" ? "Hybrid search" : "Keyword only"}</Chip> : null}
+            {error ? <ErrorText>{error}</ErrorText> : null}
+          </>
+        }
         ListEmptyComponent={error ? undefined : <Text style={styles.muted}>No jobs yet.</Text>}
         renderItem={({ item }) => (
           <Pressable style={styles.card} onPress={() => router.push(`/jobs/${item.id}`)}>
@@ -53,6 +74,7 @@ export default function Jobs() {
             </Text>
             <Text style={styles.muted}>Score {item.skillradar_score}</Text>
             {isMockOrigin(item.data_origin) ? <Chip>Mock data</Chip> : null}
+            {semanticIds.has(item.id) ? <Chip>Semantic match</Chip> : null}
           </Pressable>
         )}
       />

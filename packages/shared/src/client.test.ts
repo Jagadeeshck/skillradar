@@ -307,4 +307,23 @@ describe("createApiClient", () => {
     expect(urls[0]).toBe("http://api/graph/skill-network");
     expect(urls[1]).toBe("http://api/graph/skill-network?country=GB&min_score=0.5&min_salary=0&role_family=Data+Engineering&limit=50");
   });
+  it("builds the hybrid job search query and skips empty options", async () => {
+    const fetchMock = vi.fn(async () => jsonResponse({ mode: "keyword", reason: null, semantic_text: "", parsed_filters: {}, items: [] }));
+    const client = createApiClient({ baseUrl: "http://api", fetch: fetchMock });
+    await client.searchJobs();
+    await client.searchJobs({ q: "remote Kubernetes roles in Berlin", country: "DE", min_salary: 70000, limit: 10, offset: 0, work_mode: undefined });
+    const urls = (fetchMock.mock.calls as unknown as [string, RequestInit][]).map(([url]) => url);
+    expect(urls[0]).toBe("http://api/jobs/search");
+    expect(urls[1]).toBe("http://api/jobs/search?q=remote+Kubernetes+roles+in+Berlin&country=DE&min_salary=70000&limit=10&offset=0");
+  });
+  it("loads job fit with the bearer token and an optional limit", async () => {
+    const fetchMock = vi.fn(async () => jsonResponse({ mode: "keyword", reason: null, needs_resume: false, items: [] }));
+    const client = createApiClient({ baseUrl: "http://api", getAccessToken: () => "secret-token", fetch: fetchMock });
+    await client.getJobFit();
+    await client.getJobFit(5);
+    const calls = fetchMock.mock.calls as unknown as [string, RequestInit][];
+    expect(calls[0][0]).toBe("http://api/jobs/fit");
+    expect(calls[1][0]).toBe("http://api/jobs/fit?limit=5");
+    expect(new Headers(calls[1][1].headers).get("Authorization")).toBe("Bearer secret-token");
+  });
 });

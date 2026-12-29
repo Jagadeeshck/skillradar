@@ -167,7 +167,7 @@ The API accepts a 1,024-dimension semantic vector, and unit tests validate the E
 
 - **API health fails:** the API container may still be starting, Postgres may be unhealthy, or port `8000` may be in use.
 - **Seed jobs fails:** check API logs with `make logs-api`; database migrations/table creation may have failed.
-- **`jobs-v1` index missing:** the API creates the index on startup and when indexing jobs. Restart the API or run `make seed`, then retry.
+- **`jobs-v2` index missing:** the API creates the index on startup and when indexing jobs. Restart the API or run `make seed`, then retry. Search reads the `jobs` alias (or `jobs-v1` before the first `make reindex-jobs`).
 - **`candidate-profiles-v1` or alias missing:** restart the API to rerun the startup bootstrap, then inspect API and Elasticsearch logs.
 - **People-search exact filters return no matches:** confirm denormalized root fields such as `skill_names`, `current_company_names`, `current_title_names`, `country`, and `city` are populated.
 - **People-search facets are empty:** confirm the root-level `.keyword` facet fields are present; nested histories alone do not drive common facets.
@@ -238,18 +238,20 @@ make logs-api
 
 Expected events use `event.dataset=skillradar.business` and include safe actions such as `job.created`, `job.classified`, `resume.uploaded`, `resume.analysed`, `recommendations.generated`, `elasticsearch.index.success`, and `frontend.event`. Raw resume text, file contents, tokens, passwords, and secrets should not appear.
 
-## Check the `jobs-v1` index
+## Hybrid search tests and evaluation
+The backend tests for hybrid search use a fake Elasticsearch client that records requests (`tests/search_helpers.py`) and a deterministic embedder, so they need neither Elasticsearch nor a model: `tests/test_hybrid_search.py`, `test_semantic_profile.py`, `test_job_search_api.py`, `test_reindex_jobs.py`, `test_search_eval.py`. Print the relevance table with `cd services/api && python -m app.scripts.eval_search` (concept embedder) or `... eval_search --model` (needs `requirements-ai.txt`). After a reindex, check `curl -s http://localhost:9201/_alias/jobs`. See [`semantic-search.md`](semantic-search.md).
+## Check the job search index
 
 After seeding jobs, verify Elasticsearch directly:
 
 ```bash
-curl -s http://localhost:9201/jobs-v1
-curl -s 'http://localhost:9201/jobs-v1/_search?pretty' \
+curl -s http://localhost:9201/jobs-v2   # or jobs-v1 before the first reindex
+curl -s 'http://localhost:9201/jobs-v2/_search?pretty' \
   -H 'Content-Type: application/json' \
   -d '{"query":{"match_all":{}},"size":3}'
 ```
 
-Expected result: `jobs-v1` exists and documents contain job fields such as `title`, `description`, `company`, `role_family`, `skills`, and `skillradar_score` without resume profile data.
+Expected result: the index exists and documents contain job fields such as `title`, `description`, `company`, `role_family`, `skills`, and `skillradar_score` without resume profile data.
 
 ## CI behavior
 

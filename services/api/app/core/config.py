@@ -33,6 +33,10 @@ class Settings(BaseSettings):
     ai_timeout_seconds: float = 60.0
     ai_embedding_model: str = "BAAI/bge-small-en-v1.5"
     match_use_embeddings: bool = False
+    search_hybrid_enabled: bool = True
+    search_embedding_dim: int = 384
+    search_rrf_k: int = 60
+    search_rrf_window: int = 100
     job_alerts_interval_minutes: int = 15
     agent_shortlist_interval_minutes: int = 60
     agent_max_manual_runs_per_day: int = 3

@@ -124,14 +124,24 @@ check_elasticsearch() {
 }
 
 check_jobs_index() {
+  # After `make reindex-jobs` the alias `jobs` points at jobs-v2; before the swap jobs-v1 is still accepted.
+  request GET "$HOST_ELASTICSEARCH_URL/jobs"
+  if [[ "$LAST_STATUS" == "200" ]]; then
+    pass "jobs alias exists"
+    return
+  fi
+  request GET "$HOST_ELASTICSEARCH_URL/jobs-v2"
+  if [[ "$LAST_STATUS" == "200" ]]; then
+    pass "jobs-v2 index exists (alias swap pending: make reindex-jobs)"
+    return
+  fi
   request GET "$HOST_ELASTICSEARCH_URL/jobs-v1"
   if [[ "$LAST_STATUS" == "200" ]]; then
     pass "jobs-v1 index exists"
   else
-    fail "jobs-v1 index exists" "status=$LAST_STATUS body=$LAST_BODY"
+    fail "jobs search index exists" "status=$LAST_STATUS body=$LAST_BODY"
   fi
 }
-
 check_safe_telemetry() {
   if [[ -z "$API_TOKEN" ]]; then
     printf 'SKIP Safe frontend telemetry (telemetry requires a signed-in user; set API_TOKEN)\n'

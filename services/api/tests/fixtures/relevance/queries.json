@@ -1,0 +1,350 @@
+[
+ {
+  "query": "site reliability engineer",
+  "expect_filters": {},
+  "relevance": {
+   "1": 2,
+   "2": 2,
+   "3": 2,
+   "4": 2,
+   "5": 2,
+   "6": 2,
+   "37": 1,
+   "38": 1,
+   "39": 1,
+   "40": 1,
+   "41": 1,
+   "42": 1
+  }
+ },
+ {
+  "query": "container orchestration",
+  "expect_filters": {},
+  "relevance": {
+   "1": 2,
+   "2": 2,
+   "3": 2,
+   "4": 2,
+   "5": 2,
+   "6": 2,
+   "37": 1,
+   "38": 1,
+   "39": 1,
+   "40": 1,
+   "41": 1,
+   "42": 1
+  }
+ },
+ {
+  "query": "build data pipelines",
+  "expect_filters": {},
+  "relevance": {
+   "13": 2,
+   "14": 2,
+   "15": 2,
+   "16": 2,
+   "17": 2,
+   "18": 2,
+   "19": 1,
+   "20": 1,
+   "21": 1,
+   "22": 1,
+   "23": 1,
+   "24": 1,
+   "55": 1,
+   "56": 1,
+   "57": 1,
+   "58": 1,
+   "59": 1,
+   "60": 1
+  }
+ },
+ {
+  "query": "language models engineer",
+  "expect_filters": {},
+  "relevance": {
+   "13": 1,
+   "14": 1,
+   "15": 1,
+   "16": 1,
+   "17": 1,
+   "18": 1,
+   "19": 2,
+   "20": 2,
+   "21": 2,
+   "22": 2,
+   "23": 2,
+   "24": 2
+  }
+ },
+ {
+  "query": "user interface developer",
+  "expect_filters": {},
+  "relevance": {
+   "25": 2,
+   "26": 2,
+   "27": 2,
+   "28": 2,
+   "29": 2,
+   "30": 2,
+   "43": 1,
+   "44": 1,
+   "45": 1,
+   "46": 1,
+   "47": 1,
+   "48": 1
+  }
+ },
+ {
+  "query": "ranking and relevance",
+  "expect_filters": {},
+  "relevance": {
+   "7": 1,
+   "8": 1,
+   "9": 1,
+   "10": 1,
+   "11": 1,
+   "12": 1,
+   "31": 2,
+   "32": 2,
+   "33": 2,
+   "34": 2,
+   "35": 2,
+   "36": 2
+  }
+ },
+ {
+  "query": "remote Kubernetes roles in Berlin paying over 70k",
+  "expect_filters": {
+   "work_mode": "remote",
+   "city": "Berlin",
+   "min_salary": 70000
+  },
+  "relevance": {
+   "1": 2,
+   "3": 2
+  }
+ },
+ {
+  "query": "machine learning",
+  "expect_filters": {},
+  "relevance": {
+   "13": 1,
+   "14": 1,
+   "15": 1,
+   "16": 1,
+   "17": 1,
+   "18": 1,
+   "19": 2,
+   "20": 2,
+   "21": 2,
+   "22": 2,
+   "23": 2,
+   "24": 2
+  }
+ },
+ {
+  "query": "ETL",
+  "expect_filters": {},
+  "relevance": {
+   "13": 2,
+   "14": 2,
+   "15": 2,
+   "16": 2,
+   "17": 2,
+   "18": 2,
+   "19": 1,
+   "20": 1,
+   "21": 1,
+   "22": 1,
+   "23": 1,
+   "24": 1,
+   "55": 1,
+   "56": 1,
+   "57": 1,
+   "58": 1,
+   "59": 1,
+   "60": 1
+  }
+ },
+ {
+  "query": "protect systems from attackers",
+  "expect_filters": {},
+  "relevance": {
+   "1": 1,
+   "2": 1,
+   "3": 1,
+   "4": 1,
+   "5": 1,
+   "6": 1,
+   "37": 2,
+   "38": 2,
+   "39": 2,
+   "40": 2,
+   "41": 2,
+   "42": 2
+  }
+ },
+ {
+  "query": "pentest",
+  "expect_filters": {},
+  "relevance": {
+   "1": 1,
+   "2": 1,
+   "3": 1,
+   "4": 1,
+   "5": 1,
+   "6": 1,
+   "37": 2,
+   "38": 2,
+   "39": 2,
+   "40": 2,
+   "41": 2,
+   "42": 2
+  }
+ },
+ {
+  "query": "mobile apps for iPhone",
+  "expect_filters": {},
+  "relevance": {
+   "25": 1,
+   "26": 1,
+   "27": 1,
+   "28": 1,
+   "29": 1,
+   "30": 1,
+   "43": 2,
+   "44": 2,
+   "45": 2,
+   "46": 2,
+   "47": 2,
+   "48": 2
+  }
+ },
+ {
+  "query": "automated testing",
+  "expect_filters": {},
+  "relevance": {
+   "49": 2,
+   "50": 2,
+   "51": 2,
+   "52": 2,
+   "53": 2,
+   "54": 2
+  }
+ },
+ {
+  "query": "business dashboards and reporting",
+  "expect_filters": {},
+  "relevance": {
+   "13": 1,
+   "14": 1,
+   "15": 1,
+   "16": 1,
+   "17": 1,
+   "18": 1,
+   "55": 2,
+   "56": 2,
+   "57": 2,
+   "58": 2,
+   "59": 2,
+   "60": 2
+  }
+ },
+ {
+  "query": "remote backend developer",
+  "expect_filters": {
+   "work_mode": "remote"
+  },
+  "relevance": {
+   "7": 2,
+   "8": 2,
+   "9": 2,
+   "12": 2
+  }
+ },
+ {
+  "query": "DevOps",
+  "expect_filters": {},
+  "relevance": {
+   "1": 2,
+   "2": 2,
+   "3": 2,
+   "4": 2,
+   "5": 2,
+   "6": 2,
+   "37": 1,
+   "38": 1,
+   "39": 1,
+   "40": 1,
+   "41": 1,
+   "42": 1
+  }
+ },
+ {
+  "query": "elasticsearch engineer hybrid London",
+  "expect_filters": {
+   "work_mode": "hybrid",
+   "city": "London"
+  },
+  "relevance": {
+   "31": 2,
+   "32": 2,
+   "33": 2
+  }
+ },
+ {
+  "query": "kafka streaming",
+  "expect_filters": {},
+  "relevance": {
+   "13": 2,
+   "14": 2,
+   "15": 2,
+   "16": 2,
+   "17": 2,
+   "18": 2,
+   "19": 1,
+   "20": 1,
+   "21": 1,
+   "22": 1,
+   "23": 1,
+   "24": 1,
+   "55": 1,
+   "56": 1,
+   "57": 1,
+   "58": 1,
+   "59": 1,
+   "60": 1
+  }
+ },
+ {
+  "query": "React",
+  "expect_filters": {},
+  "relevance": {
+   "25": 2,
+   "26": 2,
+   "27": 2,
+   "28": 2,
+   "29": 2,
+   "30": 2,
+   "43": 1,
+   "44": 1,
+   "45": 1,
+   "46": 1,
+   "47": 1,
+   "48": 1
+  }
+ },
+ {
+  "query": "software engineer for APIs",
+  "expect_filters": {},
+  "relevance": {
+   "7": 2,
+   "8": 2,
+   "9": 2,
+   "10": 2,
+   "11": 2,
+   "12": 2
+  }
+ }
+]
