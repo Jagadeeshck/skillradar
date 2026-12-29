@@ -1,7 +1,7 @@
 """Optional HR facts for companies: UK gender pay gap open data (CSV import) and Companies House (needs an API key).
 
 Neither source is read at request time. Results are stored in companies.facts and served from there.
-The pay gap CSV column names follow the published file layout and are not verified against a live download (see docs/company-profiles.md).
+The pay gap CSV column names were checked against the live download (2025 file, see docs/company-profiles.md).
 """
 from __future__ import annotations
 
@@ -39,7 +39,7 @@ def _number(value: str | None) -> float | None:
 
 def _year(value: str | None) -> int | None:
     text = (value or "").strip()
-    for fmt in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%d", "%d/%m/%Y %H:%M:%S", "%d/%m/%Y"):
+    for fmt in ("%Y/%m/%d %H:%M:%S", "%Y/%m/%d", "%Y-%m-%d %H:%M:%S", "%Y-%m-%d", "%d/%m/%Y %H:%M:%S", "%d/%m/%Y"):
         try:
             return datetime.strptime(text, fmt).year
         except ValueError:

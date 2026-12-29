@@ -82,3 +82,43 @@ def test_resume_extraction_agrees_with_job_extraction() -> None:
     assert "Go" not in {s.name for s in extract_resume_skills("I go to the gym and love to go on walks. Python.")}
     assert "Backend Engineering" not in detect_target_roles("I go home early. A good day.", [])
     assert "Backend Engineering" in detect_target_roles("Backend developer using Go.", ["Go"])
+
+
+def _resume(summary: str, bullets: str, skills: str) -> str:
+    return (
+        "ALEX EXAMPLE\nLondon, UK | alex@example.invalid\n\nSUMMARY\n" + summary + "\n\nEXPERIENCE\nSenior Engineer, Acme Synthetic Ltd (2019 - Present)\n"
+        + bullets + "\n\nSKILLS\n" + skills + "\n\nEDUCATION\nBSc Computer Science, Example University, 2015\n"
+    )
+
+
+@pytest.mark.parametrize(
+    ("summary", "bullets", "skills"),
+    [
+        ("Product-minded engineer who owns the go-to-market launch checklist.", "- Led the go to market plan for a new product.\n- Let's go live on Friday with the team.", "Python, SQL, Docker"),
+        ("Go to market support for engineering teams.", "- Ready to go when the release train leaves.\n- We go the extra mile for customers.", "Python, Kubernetes"),
+        ("SUMMARY OF EXPERIENCE: I like to go hiking.", "- Planned the go-to strategy for onboarding.", "Excel, Python"),
+    ],
+)
+def test_resume_go_false_positives_in_realistic_resumes(summary: str, bullets: str, skills: str) -> None:
+    text = _resume(summary, bullets, skills)
+    assert "Go" not in {s.name for s in extract_resume_skills(text)}
+    assert "Go" not in names("Engineer", text)
+
+
+@pytest.mark.parametrize(
+    ("summary", "bullets", "skills"),
+    [
+        ("Backend engineer.", "- Built payment services in Go and Python.", "Docker"),
+        ("Go developer with five years of experience.", "- Shipped APIs.", "Docker"),
+        ("Backend engineer.", "- Wrote services.", "Go, Python, Docker"),
+        ("Backend engineer.", "- Wrote services.", "Golang, Python"),
+        ("Backend engineer.", "- Wrote services.", "Go (Golang), Kubernetes"),
+        ("Backend engineer.", "- Wrote services.", "LANGUAGES: Go / Python / SQL"),
+        ("Backend engineer.", "- Go microservices on Kubernetes.", "Docker"),
+        ("Backend engineer.", "- Wrote services.", "PROGRAMMING LANGUAGES\nGo, Rust, Python"),
+    ],
+)
+def test_resume_go_true_positives_in_realistic_resumes(summary: str, bullets: str, skills: str) -> None:
+    text = _resume(summary, bullets, skills)
+    assert "Go" in {s.name for s in extract_resume_skills(text)}
+    assert "Go" in names("Engineer", text)

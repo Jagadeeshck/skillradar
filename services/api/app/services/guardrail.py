@@ -33,9 +33,12 @@ _MONTH_WORDS = frozenset({"january", "february", "march", "april", "may", "june"
 _SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+|\n+")
 _NAME_TOKEN = re.compile(r"[^\W_]+", re.UNICODE)
 MAX_NAME_TOKENS = 4
+# Words that put a following ordinary-word name in employer position ("worked at bright", "Joined Target").
+_EMPLOYER_CUES = frozenset({"at", "joined", "left"})
 # A single-token company name counts as an ordinary English word when its share of the pyspellchecker
 # corpus is at least this. "apple", "shell", "target" and "wise" are above it; "stripe", "oracle" and
-# "amazon" are below it. Ordinary words are only flagged when capitalised and not at the start of a sentence.
+# "amazon" are below it. Ordinary words are only flagged when capitalised and not at the start of a sentence, or when they follow
+# an employer cue word (_EMPLOYER_CUES) in any case.
 COMMON_WORD_FREQUENCY = 3e-6
 
 
@@ -263,7 +266,8 @@ def check_generated(
                     key = " ".join(w.lower() for w in window)
                     if key not in known_names or f" {key} " in cv_text:
                         continue
-                    if size == 1 and _is_common_word(key) and (start == 0 or not window[0][0].isupper()):
+                    cued = start > 0 and words[start - 1].lower() in _EMPLOYER_CUES
+                    if size == 1 and _is_common_word(key) and not cued and (start == 0 or not window[0][0].isupper()):
                         continue
                     flag("employer", " ".join(window))
     for match in _MONTH_YEAR.finditer(text):

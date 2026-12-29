@@ -20,7 +20,7 @@ def test_pay_gap_import_matches_by_normalized_name_and_keeps_latest_year(db_sess
     assert result == {"rows": 3, "employers": 2, "matched_companies": 1}
     db_session.refresh(company)
     fact = company.facts["gender_pay_gap"]
-    assert fact["reporting_year"] == 2024 and fact["mean_hourly_percent"] == 9.1 and fact["female_bonus_percent"] == 38.0
+    assert fact["reporting_year"] == 2025 and fact["mean_hourly_percent"] == 9.1 and fact["female_bonus_percent"] == 38.0
     assert "Open Government Licence" in fact["source"]
     assert other.facts == {}
 
@@ -60,3 +60,8 @@ def test_companies_house_ignores_non_matching_names():
 
     client = CompaniesHouseClient(api_key="k", client=httpx.Client(transport=httpx.MockTransport(handler)))
     assert client.lookup("Acme Widgets") is None
+
+
+def test_pay_gap_year_parses_the_live_slash_date_format():
+    from app.services.hr_sources import _year
+    assert _year("2026/04/05 00:00:00") == 2026 and _year("2025/03/27 13:34:41") == 2025

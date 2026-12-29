@@ -179,3 +179,28 @@ def test_mutation_lowercase_initech_is_blocked_with_known_names(monkeypatch: pyt
 def test_rules_suggestions_still_pass_with_known_names() -> None:
     suggestions, _ = rewrite.generate_suggestions(sample_content(), variant="en-GB", known_names=KNOWN)
     assert suggestions and all(s["status"] == "pending" and s["guardrail"]["ok"] for s in suggestions)
+ORDINARY = frozenset({"bright", "target", "square", "apple", "wise", "stripe"})
+@pytest.mark.parametrize(
+    ("text", "value"),
+    [
+        ("Joined Bright to lead the data team", "Bright"),
+        ("worked at bright on data", "bright"),
+        ("Left target for a smaller team", "target"),
+        ("Moved from Square to the platform group", "Square"),
+        ("Bright Ltd hired me to run the platform", "Bright Ltd"),
+        ("Led work at apple", "apple"),
+    ],
+)
+def test_invented_ordinary_word_employer_is_flagged_in_any_case_or_position(facts, text, value) -> None:  # type: ignore[no-untyped-def]
+    known = ORDINARY | {"bright ltd"}
+    result = check_generated(text, facts, known_names=known)
+    assert any(v.lower() == value.lower() for v in _values(result, "employer")), result.violations
+@pytest.mark.parametrize("text", ["Bright ideas shaped the plan", "Target audience research guided the work", "Look at the square footage", "Aim at a wise target"])
+def test_ordinary_words_without_employer_context_still_pass(facts, text) -> None:  # type: ignore[no-untyped-def]
+    assert "employer" not in {v["kind"] for v in check_generated(text, facts, known_names=ORDINARY).violations}
+def test_ordinary_word_employer_from_source_facts_passes() -> None:
+    content = sample_content()
+    content["experience"][0]["employer"] = "Bright"
+    source = build_source_facts(content)
+    for text in ("Joined Bright to lead the data team", "worked at bright on data", "Bright hired me to run the platform"):
+        assert "employer" not in {v["kind"] for v in check_generated(text, source, known_names=ORDINARY).violations}, text
