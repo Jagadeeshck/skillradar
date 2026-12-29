@@ -68,7 +68,7 @@ export default function Profile() {
               <View style={styles.card}>
                 <Text style={styles.heading}>Skills to build</Text>
                 {data.skills_to_build.map((item) => (
-                  <Text key={item.skill} style={styles.body}>{item.skill}{item.resources[0] ? `: ${item.resources[0].title} (${item.resources[0].provider})` : ""}</Text>
+                  <Text key={item.skill} style={styles.body}>{item.skill} ({item.jobs_asking} {item.basis === "target_roles" ? "open jobs in your target roles" : "of your matches"}){item.resources[0] ? `: ${item.resources[0].title} (${item.resources[0].provider})` : ""}</Text>
                 ))}
               </View>
             ) : null}

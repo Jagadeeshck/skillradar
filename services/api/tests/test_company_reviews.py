@@ -1,12 +1,13 @@
 from __future__ import annotations
 
 import logging
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from company_helpers import REVIEW, add_job
 
 from app.core.config import settings
-from app.models import Company, CompanyReview
+from app.models import Company, CompanyReview, CompanyReviewReport, User
 
 
 @pytest.fixture
@@ -24,6 +25,16 @@ def _fill(client, make_user, auth_headers, company, count, **overrides):
     for user in users:
         assert _post(client, company, user, auth_headers, **overrides).status_code == 201
     return users
+
+
+def _age(db, users, days=10):
+    for user in users:
+        db.query(User).filter(User.id == user.id).update({"created_at": datetime.now(UTC) - timedelta(days=days)})
+    db.commit()
+
+
+def _report(client, auth_headers, review, reporter, reason="spam"):
+    return client.post(f"/company-reviews/{review.id}/report", json={"reason": reason}, headers=auth_headers(reporter))
 
 
 def _walk(value):
@@ -114,6 +125,7 @@ def test_report_flow_auto_hides_at_three(raw_client, make_user, auth_headers, co
     review = db_session.query(CompanyReview).filter(CompanyReview.user_id == users[0].id).one()
     assert raw_client.get(f"/companies/{company_id}/reviews").json()["summary"]["count"] == 5
     reporters = [make_user("job_seeker") for _ in range(3)]
+    _age(db_session, reporters)
     url = f"/company-reviews/{review.id}/report"
     first = raw_client.post(url, json={"reason": "abusive"}, headers=auth_headers(reporters[0]))
     assert first.status_code == 201 and first.json() == {"reported": True}
@@ -171,7 +183,95 @@ def test_mine_and_delete(raw_client, make_user, auth_headers, company_id):
     assert len(mine) == 1 and mine[0]["pros"].startswith("Supportive")
     assert raw_client.delete(f"/companies/{company_id}/reviews/mine", headers=auth_headers(user)).status_code == 204
     assert raw_client.delete(f"/companies/{company_id}/reviews/mine", headers=auth_headers(user)).status_code == 404
-    assert _post(raw_client, company_id, user, auth_headers).status_code == 201
+    assert raw_client.get(f"/companies/{company_id}/reviews/mine", headers=auth_headers(user)).json() == []
+    again = _post(raw_client, company_id, user, auth_headers)
+    assert again.status_code == 409 and again.json()["detail"] == "already_reviewed_this_year"
+
+
+def test_delete_scrubs_text_keeps_the_row_and_leaves_aggregates(raw_client, make_user, auth_headers, company_id, db_session):
+    users = _fill(raw_client, make_user, auth_headers, company_id, 5)
+    assert raw_client.get(f"/companies/{company_id}/reviews").json()["summary"]["count"] == 5
+    assert raw_client.delete(f"/companies/{company_id}/reviews/mine", headers=auth_headers(users[0])).status_code == 204
+    row = db_session.query(CompanyReview).filter(CompanyReview.user_id == users[0].id).one()
+    assert row.status == "deleted" and row.pros is None and row.cons is None and row.interview_notes is None
+    public = raw_client.get(f"/companies/{company_id}/reviews").json()
+    assert public["summary"]["count"] == 4 and public["summary"]["thin"] is True and public["items"] == []
+    admin = auth_headers(make_user("admin"))
+    for status in ("pending", "hidden", "visible"):
+        assert row.id not in [item["id"] for item in raw_client.get(f"/admin/company-reviews?status={status}", headers=admin).json()]
+    assert raw_client.post(f"/admin/company-reviews/{row.id}/unhide", headers=admin).status_code == 404
+    assert _report(raw_client, auth_headers, row, make_user("job_seeker")).status_code == 404
+
+
+def test_deleted_reviews_still_count_toward_the_daily_cap(raw_client, make_user, auth_headers, db_session):
+    user = make_user("job_seeker")
+    for index in range(5):
+        add_job(db_session, f"Company {index}")
+    ids = [company.id for company in db_session.query(Company).order_by(Company.id)]
+    for cid in ids:
+        assert _post(raw_client, cid, user, auth_headers).status_code == 201
+        assert raw_client.delete(f"/companies/{cid}/reviews/mine", headers=auth_headers(user)).status_code == 204
+    add_job(db_session, "Company extra")
+    extra = db_session.query(Company).order_by(Company.id.desc()).first().id
+    assert _post(raw_client, extra, user, auth_headers).status_code == 429
+
+
+def test_user_b_cannot_delete_or_see_user_a_review(raw_client, make_user, auth_headers, company_id, db_session):
+    a, b = make_user("job_seeker"), make_user("job_seeker")
+    assert _post(raw_client, company_id, a, auth_headers).status_code == 201
+    assert raw_client.get(f"/companies/{company_id}/reviews/mine", headers=auth_headers(b)).json() == []
+    assert raw_client.delete(f"/companies/{company_id}/reviews/mine", headers=auth_headers(b)).status_code == 404
+    assert db_session.query(CompanyReview).one().status == "visible"
+
+
+def test_reports_from_new_accounts_do_not_auto_hide(raw_client, make_user, auth_headers, company_id, db_session):
+    users = _fill(raw_client, make_user, auth_headers, company_id, 5)
+    review = db_session.query(CompanyReview).filter(CompanyReview.user_id == users[0].id).one()
+    for reporter in [make_user("job_seeker") for _ in range(4)]:
+        assert _report(raw_client, auth_headers, review, reporter).status_code == 201
+    db_session.refresh(review)
+    assert review.status == "visible" and review.report_count == 4
+    assert db_session.query(CompanyReviewReport).filter(CompanyReviewReport.review_id == review.id).count() == 4
+
+
+def test_qualified_reporters_move_a_review_to_pending_never_hidden(raw_client, make_user, auth_headers, company_id, db_session):
+    users = _fill(raw_client, make_user, auth_headers, company_id, 5)
+    review = db_session.query(CompanyReview).filter(CompanyReview.user_id == users[0].id).one()
+    old = [make_user("job_seeker") for _ in range(3)]
+    _age(db_session, old)
+    young = make_user("job_seeker")
+    _report(raw_client, auth_headers, review, young)
+    _report(raw_client, auth_headers, review, old[0])
+    _report(raw_client, auth_headers, review, old[1])
+    db_session.refresh(review)
+    assert review.status == "visible" and review.report_count == 3  # three reports but only two qualified
+    _report(raw_client, auth_headers, review, old[2])
+    db_session.refresh(review)
+    assert review.status == "pending"
+    admin = auth_headers(make_user("admin"))
+    assert [item["id"] for item in raw_client.get("/admin/company-reviews?status=pending", headers=admin).json()] == [review.id]
+    assert raw_client.get("/admin/company-reviews?status=hidden", headers=admin).json() == []
+
+
+def test_admin_clear_prevents_a_second_auto_hide(raw_client, make_user, auth_headers, company_id, db_session):
+    users = _fill(raw_client, make_user, auth_headers, company_id, 5)
+    review = db_session.query(CompanyReview).filter(CompanyReview.user_id == users[0].id).one()
+    first = [make_user("job_seeker") for _ in range(3)]
+    _age(db_session, first)
+    for reporter in first:
+        _report(raw_client, auth_headers, review, reporter)
+    db_session.refresh(review)
+    assert review.status == "pending"
+    admin = auth_headers(make_user("admin"))
+    assert raw_client.post(f"/admin/company-reviews/{review.id}/unhide", headers=admin).json()["status"] == "visible"
+    db_session.refresh(review)
+    assert review.moderation_cleared_at is not None
+    more = [make_user("job_seeker") for _ in range(4)]
+    _age(db_session, more)
+    for reporter in more:
+        assert _report(raw_client, auth_headers, review, reporter).status_code == 201
+    db_session.refresh(review)
+    assert review.status == "visible" and review.report_count == 4
 
 
 def test_recruiter_cannot_write_reviews(raw_client, make_user, auth_headers, company_id):

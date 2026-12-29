@@ -96,8 +96,8 @@ $("confirm-yes").addEventListener("click", async () => {
 });
 
 $("disconnect").addEventListener("click", async () => {
-  await send({ type: "disconnect" });
-  say("Disconnected. Revoke the token in SkillRadar settings to end access on the server.");
+  const reply = await send({ type: "disconnect" });
+  say(reply.ok && reply.revoked ? "Disconnected and revoked on the server." : "Disconnected here. Revoke the token in SkillRadar settings to end access on the server.");
   show(false);
 });
 

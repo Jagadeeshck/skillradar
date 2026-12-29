@@ -1,7 +1,7 @@
 import type { ProfileOverview } from "@skillradar/shared";
 import { agentText, applicationsText, completenessText, fitPercent, pathText, salaryText } from "../profile";
 type Salary = NonNullable<ProfileOverview["salary"]>;
-const salary = (extra: Partial<Salary> = {}): Salary => ({ role_family: "Platform Engineering", currency: "GBP", market_median: 85000, sample_size: 6, ...extra }) as Salary;
+const salary = (extra: Partial<Salary> = {}): Salary => ({ status: "ok", role_family: "Platform Engineering", currency: "GBP", market_median: 85000, sample_size: 6, ...extra }) as Salary;
 describe("profile helpers", () => {
   it("clamps and rounds the fit percentage", () => {
     expect(fitPercent(0.834)).toBe("83% fit");
@@ -20,6 +20,8 @@ describe("profile helpers", () => {
     expect(salaryText(null)).toBeNull();
     expect(salaryText(salary())).toBe("Market median for Platform Engineering: GBP 85,000 (6 listings)");
     expect(salaryText(salary({ your_floor: 70000, your_currency: "GBP" }))).toContain("Your minimum: GBP 70,000");
+    expect(salaryText(salary({ scope: "all_countries" }))).toContain("6 listings, all countries");
+    expect(salaryText(salary({ status: "insufficient_data", reason: "Not enough live listings.", market_median: null }))).toBe("Not enough live listings.");
   });
   it("labels the agent and career paths", () => {
     expect(agentText({ configured: false, enabled: false, paused: false })).toBe("Not set up");

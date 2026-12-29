@@ -40,6 +40,7 @@ class SkillResource(BaseModel):
 class SkillToBuild(BaseModel):
     skill: str
     jobs_asking: int
+    basis: Literal["fit_pool", "target_roles"] = "fit_pool"
     resources: list[SkillResource]
 class StudyPlanLink(BaseModel):
     id: int
@@ -51,13 +52,17 @@ class CareerPath(BaseModel):
     share: float
     is_current: bool
 class SalaryView(BaseModel):
-    role_family: str
+    status: Literal["ok", "insufficient_data", "no_target_role"] = "ok"
+    reason: str | None = None
+    scope: Literal["country", "all_countries", "all"] | None = None
+    employment_type: str | None = None
+    role_family: str | None = None
     country: str | None = None
-    currency: str
-    market_median: float
+    currency: str | None = None
+    market_median: float | None = None
     market_p25: float | None = None
     market_p75: float | None = None
-    sample_size: int
+    sample_size: int = 0
     your_floor: int | None = None
     your_currency: str | None = None
 class ProfileChecklistItem(BaseModel):

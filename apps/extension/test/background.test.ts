@@ -115,10 +115,24 @@ describe("authentication state", () => {
     expect(t.sendMessage).not.toHaveBeenCalled();
   });
 
-  it("disconnect removes the token", async () => {
-    const t = setup({ token: true });
-    expect(await t.background.handle({ type: "disconnect" }, popup)).toEqual({ ok: true, connected: false });
+  it("disconnect revokes the token on the server, then removes it", async () => {
+    const t = setup({ token: true, respond: (url) => (url.endsWith("/extension/revoke") ? new Response(null, { status: 204 }) : json({}, 404)) });
+    expect(await t.background.handle({ type: "disconnect" }, popup)).toEqual({ ok: true, connected: false, revoked: true });
+    expect(t.calls).toEqual(["POST /extension/revoke"]);
+    expect(new Headers(t.requests[0].init.headers).get("Authorization")).toBe(`Bearer ${TOKEN}`);
     expect(t.store.has(STORAGE_KEY)).toBe(false);
+  });
+
+  it("disconnect still clears the token when the server cannot be reached", async () => {
+    const t = setup({ token: true, respond: () => json({ detail: "x" }, 500) });
+    expect(await t.background.handle({ type: "disconnect" }, popup)).toEqual({ ok: true, connected: false, revoked: false });
+    expect(t.store.has(STORAGE_KEY)).toBe(false);
+  });
+
+  it("disconnect without a stored token makes no request", async () => {
+    const t = setup();
+    expect(await t.background.handle({ type: "disconnect" }, popup)).toEqual({ ok: true, connected: false, revoked: false });
+    expect(t.fetchFake).not.toHaveBeenCalled();
   });
 });
 

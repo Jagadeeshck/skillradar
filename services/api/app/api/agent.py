@@ -33,7 +33,7 @@ from app.schemas import (
     AgentRunResponse,
     ItemStatus,
 )
-from app.services import agent_queue, agent_stats
+from app.services import agent_queue, agent_stats, profile_overview
 from app.services.agent_shortlist import add_activity, get_or_create_preferences, manual_runs_today, run_for_user
 from app.services.apm_observability import stable_hash
 
@@ -72,6 +72,7 @@ def put_preferences(payload: AgentPreferencesWrite, db: Session = Depends(get_db
         setattr(prefs, name, value)
     _record_pause_change(db, user, was_paused, prefs)
     db.commit()
+    profile_overview.invalidate(user.id)
     db.refresh(prefs)
     return _read_prefs(prefs)
 
@@ -86,6 +87,7 @@ def patch_preferences(payload: AgentPreferencesPatch, db: Session = Depends(get_
         setattr(prefs, name, value)
     _record_pause_change(db, user, was_paused, prefs)
     db.commit()
+    profile_overview.invalidate(user.id)
     db.refresh(prefs)
     return _read_prefs(prefs)
 

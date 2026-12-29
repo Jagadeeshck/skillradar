@@ -45,6 +45,9 @@ Safety rules:
 - An existing resume or agent preferences row is never overwritten, and an existing Supabase password is never reset.
 - `scripts/smoke_demo_users.py` signs in as each user and checks `/me` plus one allowed and one forbidden route per role. It never prints tokens or the password.
 
+## Extension tokens
+The browser extension uses a scoped `skx_` token, not a JWT. `POST /extension/revoke` (token auth) revokes the caller's own token; job seekers can also list and revoke tokens with `GET` and `DELETE /agent/extension/tokens`. A revoked token gets 401 on every `/extension` route. See [`browser-extension.md`](browser-extension.md).
+
 ## Self-signup gate
 `ALLOW_RECRUITER_SELF_SIGNUP` defaults to `false` in code and in `.env.example` (Phase 2 changed the example from `true`). When false, `POST /me` with `recruiter` returns 403 `recruiter_signup_disabled`, and the web and mobile signup forms hide the recruiter option (`NEXT_PUBLIC_ALLOW_RECRUITER_SIGNUP` and `EXPO_PUBLIC_ALLOW_RECRUITER_SIGNUP`, which must match). To try recruiter features locally, either set all three to `true` or sign up as a job seeker and run `make grant-role`. There is no recruiter vetting.
 ## Isolation rules

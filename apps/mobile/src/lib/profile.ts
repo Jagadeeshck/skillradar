@@ -14,8 +14,9 @@ export function applicationsText(applications: ProfileOverview["applications"]):
 }
 export function salaryText(salary: ProfileOverview["salary"]): string | null {
   if (!salary) return null;
+  if (salary.status !== "ok" || salary.market_median == null || !salary.currency) return salary.reason ?? "Not enough salary data yet.";
   const money = (value: number, currency: string) => `${currency} ${Math.round(value).toLocaleString("en-GB")}`;
-  const market = `Market median for ${salary.role_family}: ${money(salary.market_median, salary.currency)} (${salary.sample_size} listings)`;
+  const market = `Market median for ${salary.role_family}: ${money(salary.market_median, salary.currency)} (${salary.sample_size} listings${salary.scope === "all_countries" ? ", all countries" : ""})`;
   return salary.your_floor ? `${market}. Your minimum: ${money(salary.your_floor, salary.your_currency ?? salary.currency)}` : market;
 }
 export function agentText(agent: ProfileOverview["agent"]): string {

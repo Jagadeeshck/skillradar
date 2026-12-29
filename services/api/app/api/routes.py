@@ -32,6 +32,7 @@ from app.schemas import (
     JobRecommendationResponse,
     ResumeAnalyseResponse,
 )
+from app.services import profile_overview
 from app.services.cache import redis_get_demo_key, redis_ping, redis_set_demo_key
 from app.services.classifier import classify_job
 from app.services.companies import get_or_create_company
@@ -489,6 +490,7 @@ async def analyse_resume(file: UploadFile = File(...), db: Session = Depends(get
         db.add(profile)
         db.commit()
         db.refresh(profile)
+    profile_overview.invalidate(user.id)
     emit_resume_analysed(
         skills_count=len(profile.extracted_skills or []),
         resume_file_type=_file_type(file.filename, file.content_type),

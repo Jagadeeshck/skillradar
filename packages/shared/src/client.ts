@@ -630,6 +630,10 @@ export function createApiClient(options: ApiClientOptions) {
     downloadExtensionCv(id: number, format: ResumeDownloadFormat): Promise<Blob> {
       return requestBlob(`/extension/packs/${id}/cv${queryString({ format })}`);
     },
+    /** Extension side: revokes the presented token only (204). A revoked token gets 401 here and on every extension route. */
+    revokeOwnExtensionToken(): Promise<void> {
+      return request<void>("/extension/revoke", { method: "POST" });
+    },
     /** 409 unless the item is approved. */
     markExtensionPackApplied(id: number): Promise<ExtensionApplied> {
       return request<ExtensionApplied>(`/extension/packs/${id}/applied`, { method: "POST" });

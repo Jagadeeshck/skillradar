@@ -13,6 +13,7 @@ EXT_ROUTES = [
     ("GET", "/extension/packs/1"),
     ("GET", "/extension/packs/1/cv?format=pdf"),
     ("POST", "/extension/packs/1/applied"),
+    ("POST", "/extension/revoke"),
 ]
 def _code(client, headers) -> str:
     response = client.post("/agent/extension/pairing-codes", headers=headers)
@@ -113,6 +114,47 @@ def test_tokens_are_listed_without_the_secret_and_can_be_revoked(world):
     assert c.get("/extension/me", headers=world["ext"]).status_code == 401
     assert c.get("/agent/extension/tokens", headers=headers).json() == []
     assert c.delete(f"/agent/extension/tokens/{listing.json()[0]['id']}", headers=headers).status_code == 404
+
+
+def test_revoke_ends_the_token_on_every_extension_route(world):
+    c = world["client"]
+    assert c.get("/extension/me", headers=world["ext"]).status_code == 200
+    done = c.post("/extension/revoke", headers=world["ext"])
+    assert done.status_code == 204 and done.content == b""
+    row = world["db"].query(ExtensionToken).one()
+    assert row.revoked_at is not None
+    for method, path in [("GET", "/extension/me"), ("GET", "/extension/packs"), ("GET", f"/extension/packs/{world['item_id']}"), ("POST", "/extension/revoke")]:
+        assert c.request(method, path, headers=world["ext"]).status_code == 401
+    assert c.get("/agent/extension/tokens", headers=world["headers"]).json() == []
+
+
+def test_revoke_is_scoped_to_the_presented_token(world):
+    c, db = world["client"], world["db"]
+    second_code = _code(c, world["headers"])
+    second = _pair(c, second_code).json()["token"]
+    other = seeker(db, world["make_user"])
+    other_token = _pair(c, _code(c, world["auth"](other))).json()["token"]
+    assert c.post("/extension/revoke", headers=_bearer(second)).status_code == 204
+    assert c.get("/extension/me", headers=_bearer(second)).status_code == 401
+    assert c.get("/extension/me", headers=world["ext"]).status_code == 200  # same user, other token
+    assert c.get("/extension/me", headers=_bearer(other_token)).status_code == 200  # other user
+    assert db.query(ExtensionToken).filter(ExtensionToken.revoked_at.is_not(None)).count() == 1
+
+
+def test_a_jwt_cannot_call_revoke_and_the_jwt_delete_still_works(world):
+    c = world["client"]
+    assert c.post("/extension/revoke", headers=world["headers"]).status_code == 401
+    assert c.get("/extension/me", headers=world["ext"]).status_code == 200
+    token_id = c.get("/agent/extension/tokens", headers=world["headers"]).json()[0]["id"]
+    assert c.delete(f"/agent/extension/tokens/{token_id}", headers=world["headers"]).status_code == 204
+    assert c.get("/extension/me", headers=world["ext"]).status_code == 401
+
+
+def test_revoke_logs_no_token(world, caplog):
+    with caplog.at_level(logging.INFO):
+        world["client"].post("/extension/revoke", headers=world["ext"])
+    assert world["token"] not in caplog.text
+    assert any(getattr(r, "ecs", {}).get("event.action") == "extension.token_self_revoked" for r in caplog.records)
 
 
 def test_expired_token_is_rejected(world, monkeypatch):

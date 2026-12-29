@@ -151,11 +151,11 @@ function Build({ data }: { data: ProfileOverview }) {
   return (
     <Card>
       <CardTitle>Skills to build</CardTitle>
-      {data.skills_to_build.length === 0 ? <p className="mt-3 text-sm text-muted-foreground">No skill gaps found among your recommended jobs.</p> : null}
+      {data.skills_to_build.length === 0 ? <p className="mt-3 text-sm text-muted-foreground">No skill gaps found yet. Add a target role to see what live jobs in that area ask for.</p> : null}
       <ul className="mt-3 space-y-3 text-sm">
         {data.skills_to_build.map((item) => (
           <li key={item.skill}>
-            <p><Chip kind="missing">{item.skill}</Chip> <span className="text-xs text-muted-foreground">asked for in {item.jobs_asking} of your matches</span></p>
+            <p><Chip kind="missing">{item.skill}</Chip> <span className="text-xs text-muted-foreground">{item.basis === "target_roles" ? `asked for in ${item.jobs_asking} open jobs in your target roles` : `asked for in ${item.jobs_asking} of your matches`}</span></p>
             {item.resources.length > 0 ? (
               <ul className="mt-1 list-disc pl-5">
                 {item.resources.map((r) => <li key={r.url}><a href={r.url} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">{r.title}</a> <span className="text-xs text-muted-foreground">{r.provider}{r.is_free ? " · free" : ""}{r.est_hours ? ` · ${r.est_hours} h` : ""}</span></li>)}
@@ -190,13 +190,23 @@ function Paths({ data }: { data: ProfileOverview }) {
 function Salary({ data }: { data: ProfileOverview }) {
   if (!data.salary) return null;
   const s = data.salary;
+  if (s.status !== "ok" || s.market_median == null || !s.currency) {
+    return (
+      <Card>
+        <CardTitle>Salary vs market</CardTitle>
+        <p className="mt-3 text-sm text-muted-foreground">{s.reason ?? "Not enough salary data yet."}</p>
+      </Card>
+    );
+  }
+  const currency = s.currency;
+  const median = s.market_median;
   const money = (value: number, currency: string) => `${currency} ${Math.round(value).toLocaleString()}`;
   return (
     <Card>
       <CardTitle>Salary vs market</CardTitle>
-      <p className="mt-3 text-sm">Median for {s.role_family}{s.country ? ` in ${s.country}` : ""}: <span className="font-semibold">{money(s.market_median, s.currency)}</span> <span className="text-xs text-muted-foreground">from {s.sample_size} live listings</span></p>
-      {s.market_p25 != null && s.market_p75 != null ? <p className="text-xs text-muted-foreground">Middle half: {money(s.market_p25, s.currency)} to {money(s.market_p75, s.currency)}</p> : null}
-      <p className="mt-2 text-sm">{s.your_floor ? `Your minimum: ${money(s.your_floor, s.your_currency ?? s.currency)}` : "You have not set a minimum salary."}</p>
+      <p className="mt-3 text-sm">Median for {s.role_family}{s.country ? ` in ${s.country}` : ""}: <span className="font-semibold">{money(median, currency)}</span> <span className="text-xs text-muted-foreground">from {s.sample_size} live listings{s.scope === "all_countries" ? ", all countries (too few in yours)" : ""}</span></p>
+      {s.market_p25 != null && s.market_p75 != null ? <p className="text-xs text-muted-foreground">Middle half: {money(s.market_p25, currency)} to {money(s.market_p75, currency)}</p> : null}
+      <p className="mt-2 text-sm">{s.your_floor ? `Your minimum: ${money(s.your_floor, s.your_currency ?? currency)}` : "You have not set a minimum salary."}</p>
     </Card>
   );
 }

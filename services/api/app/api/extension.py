@@ -117,6 +117,16 @@ def pair(payload: ExtensionPairRequest, request: Request, db: Session = Depends(
 @extension_router.get("/me", response_model=ExtensionMe)
 def me(auth: ExtensionAuth = Depends(require_extension_auth)) -> ExtensionMe:
     return ExtensionMe(display_name=auth.user.display_name, token_expires_at=auth.token.expires_at)
+@extension_router.post("/revoke", status_code=status.HTTP_204_NO_CONTENT)
+def revoke_own_token(auth: ExtensionAuth = Depends(require_extension_auth), db: Session = Depends(get_db)) -> Response:
+    """The extension's Disconnect: revokes only the presented token. A repeat call is 401 through the auth dependency."""
+    set_transaction_name("skillradar.extension.revoke")
+    row = db.get(ExtensionToken, auth.token.id)
+    if row is not None and row.revoked_at is None:
+        row.revoked_at = extension_auth.utcnow()
+        db.commit()
+    _log("extension.token_self_revoked", auth.user)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 def _job_view(item: Any) -> dict[str, Any]:
     job = item.job
     return {"title": job.title, "company": job.company.name if job.company else None, "apply_url": job.apply_url, "ats": apply_route(job.apply_url)["ats"]}

@@ -22,6 +22,7 @@ AUTO_HIDE_REPORTS = 3
 RATING_FIELDS = ("rating_culture", "rating_work_life", "rating_pay_benefits", "rating_management", "rating_growth")
 TEXT_LIMIT = 50
 _COUNTED = (CompanyReview.status == "visible", CompanyReview.source == "first_party")
+TOMBSTONE = "deleted"
 
 
 class ReviewError(Exception):
@@ -135,15 +136,17 @@ def company_reviews(db: Session, company_id: int) -> dict[str, Any]:
 
 def my_reviews(db: Session, user: User, company_id: int) -> list[dict[str, Any]]:
     rows = db.scalars(
-        select(CompanyReview).where(CompanyReview.company_id == company_id, CompanyReview.user_id == user.id).order_by(CompanyReview.id.desc())
+        select(CompanyReview).where(CompanyReview.company_id == company_id, CompanyReview.user_id == user.id, CompanyReview.status != TOMBSTONE).order_by(CompanyReview.id.desc())
     ).all()
     return [{**_public_item(row), "id": row.id, "status": row.status, "created_at": row.created_at} for row in rows]
 
 
 def delete_my_reviews(db: Session, user: User, company_id: int) -> int:
-    rows = db.scalars(select(CompanyReview).where(CompanyReview.company_id == company_id, CompanyReview.user_id == user.id)).all()
+    rows = db.scalars(select(CompanyReview).where(CompanyReview.company_id == company_id, CompanyReview.user_id == user.id, CompanyReview.status != TOMBSTONE)).all()
     for row in rows:
-        db.delete(row)
+        # Soft delete: the row stays so the one-per-year rule, the daily cap and report history survive; only the text is removed.
+        row.pros = row.cons = row.interview_notes = None
+        row.status = TOMBSTONE
     db.commit()
     for row in rows:
         _log("company_review.deleted", row.id)
@@ -152,7 +155,7 @@ def delete_my_reviews(db: Session, user: User, company_id: int) -> int:
 
 def report_review(db: Session, reporter: User, review_id: int, reason: str) -> None:
     review = db.get(CompanyReview, review_id)
-    if review is None or review.status == "hidden":
+    if review is None or review.status in ("hidden", TOMBSTONE):
         raise ReviewError(404, "review_not_found")
     if review.user_id == reporter.id:
         raise ReviewError(400, "cannot_report_own_review")
@@ -167,8 +170,9 @@ def report_review(db: Session, reporter: User, review_id: int, reason: str) -> N
         raise ReviewError(429, "report_limit_reached")
     db.add(CompanyReviewReport(review_id=review_id, reporter_user_id=reporter.id, reason=reason))
     review.report_count = (review.report_count or 0) + 1
-    if review.report_count >= AUTO_HIDE_REPORTS and review.status == "visible":
-        review.status = "pending"
+    db.flush()
+    if review.status == "visible" and review.moderation_cleared_at is None and _qualified_reporters(db, review_id) >= AUTO_HIDE_REPORTS:
+        review.status = "pending"  # only an admin decides hidden or visible
     try:
         db.commit()
     except IntegrityError:
@@ -177,13 +181,27 @@ def report_review(db: Session, reporter: User, review_id: int, reason: str) -> N
     _log("company_review.reported", review_id)
 
 
+def _qualified_reporters(db: Session, review_id: int) -> int:
+    """Distinct reporter accounts at least review_reporter_min_age_days old."""
+    cutoff = _now() - timedelta(days=settings.review_reporter_min_age_days)
+    return int(
+        db.scalar(
+            select(func.count(func.distinct(CompanyReviewReport.reporter_user_id)))
+            .join(User, User.id == CompanyReviewReport.reporter_user_id)
+            .where(CompanyReviewReport.review_id == review_id, User.created_at <= cutoff)
+        )
+        or 0
+    )
+
+
 def moderate(db: Session, review_id: int, hide: bool) -> CompanyReview:
     review = db.get(CompanyReview, review_id)
-    if review is None:
+    if review is None or review.status == TOMBSTONE:
         raise ReviewError(404, "review_not_found")
     review.status = "hidden" if hide else "visible"
     if not hide:
         review.report_count = 0
+        review.moderation_cleared_at = _now()
     db.commit()
     db.refresh(review)
     _log("company_review.hidden" if hide else "company_review.unhidden", review_id)

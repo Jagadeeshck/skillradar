@@ -22,6 +22,7 @@ export interface BackgroundDeps {
   apiBase: string;
 }
 
+const REVOKE_TIMEOUT_MS = 4000;
 function toBase64(bytes: Uint8Array): string {
   let binary = "";
   for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
@@ -56,6 +57,21 @@ export function createBackground(deps: BackgroundDeps) {
     }
   }
 
+  /** Best effort: asks the server to revoke the stored token before it is forgotten. True only on a 2xx answer. */
+  async function revokeOnServer(): Promise<boolean> {
+    const auth = await loadAuth(storage);
+    if (!auth) return false;
+    const api = createApiClient({ baseUrl: deps.apiBase, getAccessToken: () => auth.token, fetch: deps.fetch });
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      await Promise.race([api.revokeOwnExtensionToken(), new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error("timeout")), REVOKE_TIMEOUT_MS); })]);
+      return true;
+    } catch {
+      return false;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
   function isReply(value: unknown): value is Reply {
     return !!value && typeof value === "object" && "ok" in value && typeof (value as { ok: unknown }).ok === "boolean" && ("error" in value || "connected" in value);
   }
@@ -116,9 +132,11 @@ export function createBackground(deps: BackgroundDeps) {
         const result = await withApi((api) => api.markExtensionPackApplied(message.itemId));
         return isReply(result) ? result : { ok: true, connected: true };
       }
-      case "disconnect":
+      case "disconnect": {
+        const revoked = await revokeOnServer();
         await clearAuth(storage);
-        return { ok: true, connected: false };
+        return { ok: true, connected: false, revoked };
+      }
       default:
         return { ok: false, error: "bad_request" };
     }

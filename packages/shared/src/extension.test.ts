@@ -7,7 +7,7 @@ type Call = [string, RequestInit];
 describe("browser extension client methods", () => {
   it("calls every endpoint with the right method and URL", async () => {
     const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
-      if (init?.method === "DELETE") return new Response(null, { status: 204 });
+      if (init?.method === "DELETE" || url.endsWith("/extension/revoke")) return new Response(null, { status: 204 });
       if (url.includes("/cv")) return new Response(new Uint8Array([37, 80, 68, 70]), { status: 200 });
       return jsonResponse({});
     });
@@ -21,6 +21,7 @@ describe("browser extension client methods", () => {
     await client.getExtensionPack(7);
     const blob = await client.downloadExtensionCv(7, "pdf");
     await client.markExtensionPackApplied(7);
+    await expect(client.revokeOwnExtensionToken()).resolves.toBeUndefined();
     expect(blob.size).toBe(4);
     const calls = fetchMock.mock.calls as unknown as Call[];
     expect(calls.map(([url, init]) => `${init.method ?? "GET"} ${url.replace("http://api", "")}`)).toEqual([
@@ -33,6 +34,7 @@ describe("browser extension client methods", () => {
       "GET /extension/packs/7",
       "GET /extension/packs/7/cv?format=pdf",
       "POST /extension/packs/7/applied",
+      "POST /extension/revoke",
     ]);
     expect(calls[3][1].body).toBe(JSON.stringify({ code: "ABCDEFGHJK", name: "Laptop" }));
     for (const [url, init] of calls) {

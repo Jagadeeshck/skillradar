@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import logging
 import re
-from collections import Counter
+from collections import Counter, OrderedDict
 from datetime import datetime, timedelta, timezone
 from functools import lru_cache
 from pathlib import Path
@@ -13,7 +13,7 @@ from typing import Any
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 from app.core.config import settings
-from app.models import AgentPreferences, InterviewPrep, Job, JobApplication, LearningResource, ResumeProfile, Skill, StudyPlan, User
+from app.models import AgentPreferences, InterviewPrep, Job, JobApplication, JobSkill, LearningResource, ResumeProfile, Skill, StudyPlan, User
 from app.schemas.entities import JobRead
 from app.services.apm_observability import capture_observed_span, stable_hash
 from app.services.ats import run_ats_check
@@ -33,14 +33,30 @@ MAX_RESOURCES = 3
 STRONG_MENTIONS = 2
 CACHE_SECONDS = 60
 PIPELINE = ("saved", "applied", "interviewing", "offer", "rejected")
-_cache: dict[tuple[str, int | None], tuple[float, dict[str, Any]]] = {}
+PROFILE_CACHE_MAX = 256
+MIN_GAPS = 3
+MIN_GAP_JOBS = 2
+_cache: OrderedDict[tuple[str, int | None], tuple[float, dict[str, Any]]] = OrderedDict()
 def clear_cache() -> None:
     _cache.clear()
+def invalidate(user_id: str) -> None:
+    """Drop every cached profile of one user (resume or preference write)."""
+    for key in [k for k in _cache if k[0] == user_id]:
+        del _cache[key]
 def cached(user_id: str, resume_id: int | None, now: float) -> dict[str, Any] | None:
-    hit = _cache.get((user_id, resume_id))
-    return hit[1] if hit and now - hit[0] < CACHE_SECONDS else None
+    key = (user_id, resume_id)
+    hit = _cache.get(key)
+    if hit and now - hit[0] < CACHE_SECONDS:
+        _cache.move_to_end(key)
+        return hit[1]
+    return None
 def store(user_id: str, resume_id: int | None, now: float, value: dict[str, Any]) -> None:
+    for key in [k for k, (stamp, _) in _cache.items() if now - stamp >= CACHE_SECONDS]:
+        del _cache[key]
     _cache[(user_id, resume_id)] = (now, value)
+    _cache.move_to_end((user_id, resume_id))
+    while len(_cache) > PROFILE_CACHE_MAX:
+        _cache.popitem(last=False)
 @lru_cache(maxsize=1)
 def known_certifications() -> list[str]:
     return json.loads(CERT_FILE.read_text(encoding="utf-8"))["certifications"]
@@ -120,22 +136,72 @@ def _career_paths(db: Session, profile: dict[str, Any], resume: ResumeProfile, p
         })
     paths.sort(key=lambda p: (p["is_current"], -p["open_jobs"]))
     return [p for p in paths if p["open_jobs"] > 0 or p["is_current"]][:5]
-def _salary(db: Session, resume: ResumeProfile, prefs: AgentPreferences | None) -> dict[str, Any] | None:
-    family = next((f for f in [*(resume.target_roles or []), *(prefs.role_families if prefs else [])] if f), None)
-    if not family:
-        return None
+def target_families(profile: dict[str, Any], resume: ResumeProfile, prefs: AgentPreferences | None, fit_items: list[Any]) -> list[str]:
+    """Role families the seeker is aiming at: stated families, then families of the groups their titles map to, then the most common family in the fit pool."""
+    families: list[str] = []
+    def add(value: str | None) -> None:
+        if value and value not in families:
+            families.append(value)
+    for family in [*(resume.target_roles or []), *(prefs.role_families if prefs else [])]:
+        add(family)
+    groups = {name for title in profile["titles"] for name in _groups_for(title, None)}
+    for group in role_groups():
+        if group["name"] in groups:
+            for family in group["families"]:
+                add(family)
+    if not families:
+        common = Counter(item.job.role_family for item in fit_items if item.job.role_family)
+        if common:
+            add(common.most_common(1)[0][0])
+    return families
+def _build_gaps(db: Session, fit_items: list[Any], resume_skills: list[str], families: list[str]) -> list[dict[str, Any]]:
+    """(skill, jobs_asking, basis). Gaps from the fit pool first, then from live open jobs of the target families when fewer than MIN_GAPS."""
+    pool = Counter(skill for item in fit_items for skill in item.missing)
+    gaps: list[tuple[str, int, str]] = [(skill, n, "fit_pool") for skill, n in pool.most_common(MAX_BUILD)]
+    if len(gaps) < MIN_GAPS and families:
+        have = {s.lower() for s in resume_skills} | {g[0].lower() for g in gaps}
+        rows = (
+            db.query(Skill.name, func.count(func.distinct(Job.id)))
+            .join(JobSkill, JobSkill.skill_id == Skill.id)
+            .join(Job, Job.id == JobSkill.job_id)
+            .filter(Job.status == "open", Job.source.in_(sorted(LIVE_SOURCES)), Job.role_family.in_(families))
+            .group_by(Skill.name)
+            .order_by(func.count(func.distinct(Job.id)).desc(), Skill.name)
+            .all()
+        )
+        for name, n in rows:
+            if len(gaps) >= MAX_BUILD:
+                break
+            if int(n) >= MIN_GAP_JOBS and name.lower() not in have:
+                gaps.append((name, int(n), "target_roles"))
+    return [{"skill": skill, "jobs_asking": n, "basis": basis} for skill, n, basis in gaps]
+def _salary_state(status: str, reason: str, family: str | None, country: str | None, sample: int = 0) -> dict[str, Any]:
+    return {"status": status, "reason": reason, "role_family": family, "country": country, "sample_size": sample}
+def _salary(db: Session, families: list[str], prefs: AgentPreferences | None) -> dict[str, Any]:
+    if not families:
+        return _salary_state("no_target_role", "Add a target role to your resume or agent preferences to see market pay.", None, None)
+    family = families[0]
     country = prefs.countries[0].upper() if prefs and prefs.countries else None
-    stats = salary_stats(db, group_by="role", country=country, role=family, limit=5, min_sample=settings.min_salary_sample)
-    rows = [i for i in stats["items"] if i["status"] == "ok" and i["median"] is not None]
-    if not rows:
-        return None
-    best = max(rows, key=lambda i: i["sample_size"])
-    floor = prefs.salary_floor if prefs else None
-    return {
-        "role_family": family, "country": country, "currency": best["currency"], "market_median": best["median"],
-        "market_p25": best["p25"], "market_p75": best["p75"], "sample_size": best["sample_size"],
-        "your_floor": floor, "your_currency": prefs.currency if prefs and floor else None,
-    }
+    attempts = [(country, kind) for kind in ("permanent", "any")] if country else []
+    attempts += [(None, kind) for kind in ("permanent", "any")]
+    best_small = 0
+    for scope_country, kind in attempts:
+        stats = salary_stats(db, group_by="role", country=scope_country, role=family, employment_type=kind, limit=5, min_sample=settings.min_salary_sample)
+        rows = [i for i in stats["items"] if i["status"] == "ok" and i["median"] is not None]
+        best_small = max([best_small, *(i["sample_size"] for i in stats["items"])])
+        if rows:
+            best = max(rows, key=lambda i: i["sample_size"])
+            floor = prefs.salary_floor if prefs else None
+            scope = "country" if scope_country else ("all_countries" if country else "all")
+            return {
+                "status": "ok", "reason": None, "scope": scope, "employment_type": kind,
+                "role_family": family, "country": scope_country, "currency": best["currency"], "market_median": best["median"],
+                "market_p25": best["p25"], "market_p75": best["p75"], "sample_size": best["sample_size"],
+                "your_floor": floor, "your_currency": prefs.currency if prefs and floor else None,
+            }
+    where = f" in {country}" if country else ""
+    reason = f"Not enough live listings with a stated salary for {family}{where} yet (best sample {best_small}, need {settings.min_salary_sample})."
+    return _salary_state("insufficient_data", reason, family, country, best_small)
 def _applications(db: Session, user: User, now: datetime) -> dict[str, Any]:
     cutoff = now - timedelta(days=30)
     rows = (
@@ -193,15 +259,16 @@ def build_profile_overview(db: Session, user: User, es: Any = None, embedder: Em
         certs = find_certifications(list(resume.education or []), text)
         ats = _ats_score(db, resume)
         fit = fit_jobs(db, user, FIT_POOL, es, embedder)
-        gap_counts = Counter(skill for item in fit.items for skill in item.missing)
-        gaps = [skill for skill, _ in gap_counts.most_common(MAX_BUILD)]
+        families = target_families(profile, resume, prefs, fit.items)
+        built = _build_gaps(db, fit.items, skills, families)
+        gaps = [g["skill"] for g in built]
         resources = _resources(db, gaps)
         build = [
-            {"skill": skill, "jobs_asking": gap_counts[skill], "resources": [
+            {**g, "resources": [
                 {"title": r.title, "url": r.url, "provider": r.provider, "type": r.type, "is_free": r.is_free, "est_hours": r.est_hours}
-                for r in resources.get(skill.lower(), [])[:MAX_RESOURCES]
+                for r in resources.get(g["skill"].lower(), [])[:MAX_RESOURCES]
             ]}
-            for skill in gaps
+            for g in built
         ]
         checklist, actions = _checklist(True, ats, prefs, applications["total"], plan, prepared)
         domains = [d for d in profile["domains"] if d]
@@ -219,7 +286,7 @@ def build_profile_overview(db: Session, user: User, es: Any = None, embedder: Em
             "skills_to_build": build,
             "study_plan": {"id": plan.id, "title": plan.title} if plan else None,
             "career_paths": _career_paths(db, profile, resume, prefs),
-            "salary": _salary(db, resume, prefs),
+            "salary": _salary(db, families, prefs),
             "completeness": round(sum(c["done"] for c in checklist) / len(checklist) * 100),
             "checklist": checklist,
             "next_actions": actions,

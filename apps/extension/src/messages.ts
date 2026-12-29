@@ -11,5 +11,5 @@ export type PopupMessage =
   | { type: "disconnect" };
 
 export type Reply =
-  | { ok: true; connected: boolean; packs?: ExtensionPackSummary[]; report?: FillReport }
+  | { ok: true; connected: boolean; revoked?: boolean; packs?: ExtensionPackSummary[]; report?: FillReport }
   | { ok: false; error: "not_connected" | "unauthorized" | "forbidden" | "bad_request" | "confirmation_required" | "invalid_code" | "rate_limited" | "not_found" | "conflict" | "api_error" | "fill_failed" };

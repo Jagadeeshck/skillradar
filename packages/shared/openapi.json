@@ -10591,12 +10591,37 @@
             "title": "Country"
           },
           "currency": {
-            "title": "Currency",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "employment_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Employment Type"
           },
           "market_median": {
-            "title": "Market Median",
-            "type": "number"
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Market Median"
           },
           "market_p25": {
             "anyOf": [
@@ -10620,13 +10645,58 @@
             ],
             "title": "Market P75"
           },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
           "role_family": {
-            "title": "Role Family",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role Family"
           },
           "sample_size": {
+            "default": 0,
             "title": "Sample Size",
             "type": "integer"
+          },
+          "scope": {
+            "anyOf": [
+              {
+                "enum": [
+                  "country",
+                  "all_countries",
+                  "all"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scope"
+          },
+          "status": {
+            "default": "ok",
+            "enum": [
+              "ok",
+              "insufficient_data",
+              "no_target_role"
+            ],
+            "title": "Status",
+            "type": "string"
           },
           "your_currency": {
             "anyOf": [
@@ -10651,12 +10721,6 @@
             "title": "Your Floor"
           }
         },
-        "required": [
-          "role_family",
-          "currency",
-          "market_median",
-          "sample_size"
-        ],
         "title": "SalaryView",
         "type": "object"
       },
@@ -11042,6 +11106,15 @@
       },
       "SkillToBuild": {
         "properties": {
+          "basis": {
+            "default": "fit_pool",
+            "enum": [
+              "fit_pool",
+              "target_roles"
+            ],
+            "title": "Basis",
+            "type": "string"
+          },
           "jobs_asking": {
             "title": "Jobs Asking",
             "type": "integer"
@@ -14772,6 +14845,26 @@
           }
         },
         "summary": "Pair",
+        "tags": [
+          "extension"
+        ]
+      }
+    },
+    "/extension/revoke": {
+      "post": {
+        "description": "The extension's Disconnect: revokes only the presented token. A repeat call is 401 through the auth dependency.",
+        "operationId": "revoke_own_token_extension_revoke_post",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Revoke Own Token",
         "tags": [
           "extension"
         ]

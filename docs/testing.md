@@ -270,6 +270,8 @@ GitHub Actions run backend tests (Postgres 19, with a beat schedule import check
 
 Phase 6 skill graph: `packages/shared/src/graph-view.test.ts` (focus view size and choice, expand, show more, label policy under 20 labels, sector layout determinism and sectors, WCAG contrast of the palette) and the updated `apps/mobile/src/lib/__tests__/graph.test.ts` (30 node cap, labels). Rendering was checked with Playwright against a fixture API (120 jobs, 40 skills); there is no committed browser test.
 
+## Phase 6.1 hardening tests
+`tests/test_company_reviews.py` (soft delete: repost the same year is 409, text scrubbed, aggregates, `/mine` and moderation exclude tombstones, the daily cap counts deleted rows, user B cannot delete or see user A's review; reports from accounts younger than the minimum age never auto-hide; three distinct qualified reporters give `pending` and never `hidden`; an admin unhide stops later auto-hide), `tests/test_extension_api.py` (revoke ends the token on every extension route, is scoped to the presented token, a JWT gets 401, the JWT `DELETE /agent/extension/tokens/{id}` still works, no token in logs), `tests/test_profile_overview.py` (target-role fallback for `skills_to_build` with free resources and live-source only, `basis`, salary `ok` / `insufficient_data` / `no_target_role` and the country fallback, cache bound and expiry pruning, invalidation by a preferences PATCH and a resume upload through the API without touching another user's entry), `apps/extension/test/background.test.ts` (Disconnect with a server revoke, with a server failure, and without a stored token) and `packages/shared/src/extension.test.ts`. `tests/test_db_migrate.py` keeps the model-versus-migration drift check clean for `0015_review_tombstone`.
 ## Not verified in Phase 6
 These were not checked and need a person or a real environment:
 - Real map tiles are not used (the company map is bundled SVG), so tile behaviour does not apply.
@@ -279,3 +281,12 @@ These were not checked and need a person or a real environment:
 - GitHub Actions runs. The suite was run locally only.
 - Performance and relevance on the real job data. The user's stack was stopped during this work.
 - The profile page was rendered from fixtures only, not against the live API.
+
+## Not verified in Phase 6.1
+- A full from-scratch run of `make up` with the real Supabase CLI stack (the Supabase part used a test double with signed JWTs), and `make reset-demo` execution.
+- Real Supabase CLI signup for the demo accounts, and the startup migration path inside the Docker API container against the user's real database.
+- Expo device or simulator runs. The mobile Profile screen is type-checked and its helpers have jest tests only.
+- Re-running search, fit, profile and salary against the real 3,921-job database after merge. Tests use synthetic rows.
+- The gov.uk gender pay gap CSV header (importer column names are unverified) and the Companies House terms and rate limits (documented as unverified in `company-profiles.md`).
+- The extension popup was not run in a real browser; the background logic is covered by vitest with a fake `chrome` and fake `fetch`.
+- GitHub Actions runs. Everything ran locally.

@@ -555,7 +555,7 @@ class CompanyReview(TimestampMixin, Base):
         UniqueConstraint("company_id", "user_id", "period_year", name="uq_company_reviews_company_user_year"),
         CheckConstraint("source <> 'first_party' OR user_id IS NOT NULL", name="ck_company_reviews_first_party_user"),
         CheckConstraint("relationship IN ('employed', 'former', 'interviewed')", name="ck_company_reviews_relationship"),
-        CheckConstraint("status IN ('visible', 'hidden', 'pending')", name="ck_company_reviews_status"),
+        CheckConstraint("status IN ('visible', 'hidden', 'pending', 'deleted')", name="ck_company_reviews_status"),
         *(
             CheckConstraint(f"{column} BETWEEN 1 AND 5", name=f"ck_company_reviews_{column}")
             for column in ("rating_culture", "rating_work_life", "rating_pay_benefits", "rating_management", "rating_growth")
@@ -580,6 +580,7 @@ class CompanyReview(TimestampMixin, Base):
     interview_notes: Mapped[str | None] = mapped_column(Text)
     status: Mapped[str] = mapped_column(String(20), nullable=False, default="visible", server_default="visible")
     report_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
+    moderation_cleared_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class CompanyReviewReport(Base):

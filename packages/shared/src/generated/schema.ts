@@ -798,6 +798,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/extension/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Revoke Own Token
+         * @description The extension's Disconnect: revokes only the presented token. A repeat call is 401 through the auth dependency.
+         */
+        post: operations["revoke_own_token_extension_revoke_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/graph/skill-network": {
         parameters: {
             query?: never;
@@ -5360,17 +5380,32 @@ export interface components {
             /** Country */
             country?: string | null;
             /** Currency */
-            currency: string;
+            currency?: string | null;
+            /** Employment Type */
+            employment_type?: string | null;
             /** Market Median */
-            market_median: number;
+            market_median?: number | null;
             /** Market P25 */
             market_p25?: number | null;
             /** Market P75 */
             market_p75?: number | null;
+            /** Reason */
+            reason?: string | null;
             /** Role Family */
-            role_family: string;
-            /** Sample Size */
+            role_family?: string | null;
+            /**
+             * Sample Size
+             * @default 0
+             */
             sample_size: number;
+            /** Scope */
+            scope?: ("country" | "all_countries" | "all") | null;
+            /**
+             * Status
+             * @default ok
+             * @enum {string}
+             */
+            status: "ok" | "insufficient_data" | "no_target_role";
             /** Your Currency */
             your_currency?: string | null;
             /** Your Floor */
@@ -5526,6 +5561,12 @@ export interface components {
         };
         /** SkillToBuild */
         SkillToBuild: {
+            /**
+             * Basis
+             * @default fit_pool
+             * @enum {string}
+             */
+            basis: "fit_pool" | "target_roles";
             /** Jobs Asking */
             jobs_asking: number;
             /** Resources */
@@ -7570,6 +7611,24 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+        };
+    };
+    revoke_own_token_extension_revoke_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

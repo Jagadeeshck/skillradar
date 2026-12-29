@@ -72,6 +72,7 @@ class Settings(BaseSettings):
     review_min_count: int = 5
     review_max_per_day: int = 5
     review_max_reports_per_day: int = 20
+    review_reporter_min_age_days: int = 7
     companies_house_api_key: str = ""
     public_rate_limit_per_minute: int = 120
     trust_proxy_headers: bool = False

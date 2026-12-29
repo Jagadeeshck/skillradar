@@ -130,3 +130,102 @@ def test_split_skills_and_certifications_helpers():
     assert profile_overview.split_skills(["Go", "C++", "Python"], "Go go C++ C++ Python") == (["Go", "C++"], ["Python"])
     assert profile_overview.find_certifications(["CISSP"], "PMP holder") == ["CISSP", "PMP"]
     assert profile_overview.find_certifications([], "pmpower") == []
+
+
+def _no_fit(monkeypatch):
+    from app.services.semantic_profile import FitResult
+    monkeypatch.setattr(profile_overview, "fit_jobs", lambda *a, **k: FitResult(mode="keyword", reason=None, needs_resume=False, items=[]))
+
+
+def test_skills_to_build_falls_back_to_live_jobs_of_the_target_roles(raw_client, make_user, auth_headers, db_session, es, monkeypatch):
+    _no_fit(monkeypatch)
+    user = full_user(db_session, make_user)
+    for i in range(3):
+        live_job(db_session, title=f"Platform Engineer {i}", skills=(("Python", True, True), ("Terraform", True, True)))
+    live_job(db_session, title="Platform Engineer 9", skills=(("Helm", True, True),))  # one job only: below the minimum
+    make_job(db_session, title="Platform Engineer 8", skills=[("Go", True, True)], source="mock", role_family="Platform Engineering")  # not a live source
+    make_job(db_session, title="Platform Engineer 7", skills=[("Go", True, True)], source="mock", role_family="Platform Engineering")
+    db_session.add(LearningResource(skill_name="Terraform", title="Terraform Tutorials", url="https://developer.hashicorp.com/terraform/tutorials", provider="HashiCorp", type="docs", level="beginner", is_free=True))
+    db_session.commit()
+    body = raw_client.get("/profile/overview", headers=auth_headers(user)).json()
+    assert body["recommended_jobs"] == []
+    build = body["skills_to_build"]
+    assert [item["skill"] for item in build] == ["Terraform"]
+    assert build[0]["jobs_asking"] == 3 and build[0]["basis"] == "target_roles"
+    assert build[0]["resources"][0]["is_free"] is True
+    assert body["resume"]["gaps"] == ["Terraform"]
+
+
+def test_fit_pool_gaps_keep_their_basis_and_fallback_fills_the_rest(db_session, make_user):
+    user = make_user("job_seeker")
+    resume = add_resume(db_session, user, ["Python"], "x")
+    for i in range(2):
+        live_job(db_session, title=f"Platform Engineer {i}", skills=(("Terraform", True, True), ("Helm", True, True)))
+    from types import SimpleNamespace
+    pool = [SimpleNamespace(missing=["Kubernetes"])]
+    gaps = profile_overview._build_gaps(db_session, pool, list(resume.extracted_skills), ["Platform Engineering"])
+    assert [(g["skill"], g["basis"]) for g in gaps] == [("Kubernetes", "fit_pool"), ("Helm", "target_roles"), ("Terraform", "target_roles")]
+
+
+def test_salary_ok_insufficient_and_no_target_role(raw_client, make_user, auth_headers, db_session, es, monkeypatch):
+    _no_fit(monkeypatch)
+    user = make_user("job_seeker")
+    add_resume(db_session, user, ["Python"], "Python developer", titles=(), roles=())
+    headers = auth_headers(user)
+    # No stated or inferable role: explicit state, never null.
+    no_role = raw_client.get("/profile/overview", headers=headers).json()["salary"]
+    assert no_role["status"] == "no_target_role" and no_role["reason"]
+    db_session.add(AgentPreferences(user_id=user.id, countries=["GB"], role_families=["Platform Engineering"], salary_floor=60000, currency="GBP"))
+    db_session.commit()
+    profile_overview.clear_cache()
+    for i in range(2):
+        live_job(db_session, salary_source="structured", currency="GBP", salary_min_annual=80000, salary_max_annual=90000, employment_type="permanent")
+    few = raw_client.get("/profile/overview", headers=headers).json()["salary"]
+    assert few["status"] == "insufficient_data" and few["sample_size"] == 2 and "Platform Engineering" in few["reason"] and few["market_median"] is None
+    for i in range(4):
+        live_job(db_session, salary_source="structured", currency="GBP", salary_min_annual=80000, salary_max_annual=90000, employment_type="permanent")
+    profile_overview.clear_cache()
+    ok = raw_client.get("/profile/overview", headers=headers).json()["salary"]
+    assert ok["status"] == "ok" and ok["sample_size"] == 6 and ok["scope"] == "country" and ok["market_median"] == 85000 and ok["your_floor"] == 60000
+
+
+def test_salary_retries_without_country_and_says_so(raw_client, make_user, auth_headers, db_session, es, monkeypatch):
+    _no_fit(monkeypatch)
+    user = full_user(db_session, make_user)
+    db_session.add(AgentPreferences(user_id=user.id, countries=["DE"], role_families=["Platform Engineering"]))
+    db_session.commit()
+    for i in range(5):
+        live_job(db_session, salary_source="structured", currency="GBP", salary_min_annual=70000, salary_max_annual=90000, employment_type="contract")
+    salary = raw_client.get("/profile/overview", headers=auth_headers(user)).json()["salary"]
+    assert salary["status"] == "ok" and salary["scope"] == "all_countries" and salary["employment_type"] == "any" and salary["country"] is None
+
+
+def test_cache_is_bounded_and_prunes_expired_entries(monkeypatch):
+    monkeypatch.setattr(profile_overview, "PROFILE_CACHE_MAX", 3)
+    for i in range(10):
+        profile_overview.store(f"u{i}", 1, 1000.0 + i, {"n": i})
+    assert len(profile_overview._cache) == 3
+    assert profile_overview.cached("u9", 1, 1010.0) == {"n": 9} and profile_overview.cached("u0", 1, 1010.0) is None
+    profile_overview.store("fresh", 1, 5000.0, {})  # everything older than the TTL is dropped on store
+    assert list(profile_overview._cache) == [("fresh", 1)]
+    profile_overview.invalidate("nobody")
+    assert len(profile_overview._cache) == 1
+
+
+def test_cache_is_invalidated_by_preference_and_resume_writes(raw_client, make_user, auth_headers, db_session, es):
+    user, other = full_user(db_session, make_user), make_user("job_seeker")
+    add_resume(db_session, other, ["Rust"], "Rust Rust")
+    headers = auth_headers(user)
+    raw_client.get("/profile/overview", headers=headers)
+    raw_client.get("/profile/overview", headers=auth_headers(other))
+    keys = lambda uid: [k for k in profile_overview._cache if k[0] == uid]  # noqa: E731
+    assert keys(user.id) and keys(other.id)
+    assert raw_client.patch("/agent/preferences", json={"salary_floor": 55000, "currency": "GBP"}, headers=headers).status_code == 200
+    assert not keys(user.id) and keys(other.id)  # the other user's entry is untouched
+    first = raw_client.get("/profile/overview", headers=headers).json()
+    assert first["agent"]["salary_floor"] == 55000
+    assert keys(user.id)
+    upload = raw_client.post("/resume/analyse", files={"file": ("cv.txt", b"Senior Platform Engineer with 8+ years using Kubernetes and Python.", "text/plain")}, headers=headers)
+    assert upload.status_code == 200
+    assert not keys(user.id) and keys(other.id)
+    assert raw_client.put("/agent/preferences", json=raw_client.get("/agent/preferences", headers=headers).json(), headers=headers).status_code in (200, 422)
