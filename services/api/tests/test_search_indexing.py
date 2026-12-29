@@ -47,7 +47,8 @@ def test_index_job_success_uses_jobs_index_and_document(monkeypatch) -> None:  #
     success_event = Mock()
     monkeypatch.setattr(search, "emit_elasticsearch_index_success", success_event)
 
-    result = JobSearchIndexer(client=client).index_job(job)
+    # embedder=None: no vector, so the test does not depend on whether sentence-transformers is installed.
+    result = JobSearchIndexer(client=client, embedder=None).index_job(job)
 
     assert result is True
     client.index.assert_called_once_with(index=JOB_INDEX_NAME, id="42", document=job_to_document(job))

@@ -112,6 +112,10 @@ class JobSearchIndexer:
             with capture_observed_span("elasticsearch.index.create", "db.elasticsearch", labels):
                 if not self.client.indices.exists(index=JOB_INDEX_NAME):
                     self.client.indices.create(index=JOB_INDEX_NAME, **JOB_INDEX_MAPPING)
+                # Fresh install: no legacy jobs-v1 to migrate, so point the read alias at jobs-v2 now.
+                # Installs that still have jobs-v1 keep reading it until reindex_jobs verifies counts and swaps.
+                if not self.client.indices.exists_alias(name=JOB_ALIAS) and not self.client.indices.exists(index=JOB_INDEX_V1):
+                    self.client.indices.update_aliases(actions=[{"add": {"index": JOB_INDEX_NAME, "alias": JOB_ALIAS}}])
             return True
         except (ElasticsearchConnectionError, TransportError, RuntimeError) as exc:
             record_exception(exc, {"elasticsearch.index": JOB_INDEX_NAME})

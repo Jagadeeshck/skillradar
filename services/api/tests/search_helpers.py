@@ -29,6 +29,13 @@ class FakeIndices:
 
     def update_aliases(self, actions: list[dict[str, Any]]) -> None:
         self.calls.append(("update_aliases", actions))
+        for action in actions:
+            for kind, spec in action.items():
+                indices = self.aliases.setdefault(spec["alias"], [])
+                if kind == "add" and spec["index"] not in indices:
+                    indices.append(spec["index"])
+                elif kind == "remove" and spec["index"] in indices:
+                    indices.remove(spec["index"])
 
     def delete(self, index: str) -> None:  # must never be called
         self.calls.append(("delete", index))

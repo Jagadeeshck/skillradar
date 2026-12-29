@@ -36,7 +36,7 @@ def test_count_mismatch_refuses_to_swap(db_session):
 
 def test_no_swap_flag_and_dry_run(db_session):
     _seed(db_session, 2)
-    es = FakeES(count=2)
+    es = FakeES(count=2, existing={JOB_INDEX_V1})
     assert reindex(db_session, make_indexer(es), swap=False)["swapped"] is False
     assert "update_aliases" not in [c[0] for c in es.indices.calls]
     fresh = FakeES(count=0)
@@ -75,6 +75,7 @@ def test_index_job_writes_to_v2_with_a_vector(db_session):
         def __init__(self): self.indexed = []
         class indices:  # noqa: N801
             exists = staticmethod(lambda index: True)
+            exists_alias = staticmethod(lambda name: True)
         def index(self, index, id, document): self.indexed.append((index, id, document))
     client = Client()
     assert JobSearchIndexer(client=client, embedder=HashingFakeEmbeddings(4)).index_job(job) is True  # type: ignore[arg-type]
@@ -86,3 +87,22 @@ def test_index_job_writes_to_v2_with_a_vector(db_session):
 def test_read_index_prefers_alias_and_falls_back_to_v1():
     assert make_indexer(FakeES(aliases={JOB_ALIAS: [JOB_INDEX_V2]})).read_index() == JOB_ALIAS
     assert make_indexer(FakeES()).read_index() == JOB_INDEX_V1
+
+
+def test_fresh_install_points_alias_at_v2_on_first_ensure_index():
+    es = FakeES()
+    indexer = make_indexer(es)
+    assert indexer.ensure_index() is True
+    assert es.indices.aliases == {JOB_ALIAS: [JOB_INDEX_V2]}
+    assert indexer.read_index() == JOB_ALIAS
+    calls_before = len(es.indices.calls)
+    assert indexer.ensure_index() is True  # idempotent: no second alias change
+    assert "update_aliases" not in [c[0] for c in es.indices.calls[calls_before:]]
+
+
+def test_existing_v1_install_keeps_reading_v1_until_reindex_swaps():
+    es = FakeES(existing={JOB_INDEX_V1})
+    indexer = make_indexer(es)
+    assert indexer.ensure_index() is True
+    assert "update_aliases" not in [c[0] for c in es.indices.calls]
+    assert indexer.read_index() == JOB_INDEX_V1
