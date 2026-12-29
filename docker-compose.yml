@@ -21,6 +21,7 @@ services:
       - elasticsearch
     volumes:
       - ./services/api:/app
+      - hf_models:/models
     networks:
       - default
       - dataobs-poc
@@ -43,6 +44,7 @@ services:
       - redis
     volumes:
       - ./services/api:/app
+      - hf_models:/models
     networks:
       - default
   web:
@@ -101,6 +103,7 @@ services:
       - elasticsearch_data:/usr/share/elasticsearch/data
 
 volumes:
+  hf_models:
   postgres_data:
   elasticsearch_data:
 
