@@ -6,7 +6,7 @@ from app.models import Company, Job, JobSkill, ResumeProfile, Skill
 def make_job(db, title="Backend Engineer", skills=(), company="Acme", **fields):  # type: ignore[no-untyped-def]
     """skills: iterable of (name, is_core, is_required)."""
     company_row = db.query(Company).filter(Company.name == company).first() or Company(name=company)
-    defaults = {"description": "Build services.", "status": "open", "remote_policy": "remote", "seniority": "Senior", "role_family": "Backend Engineering"}
+    defaults = {"description": "Build services.", "status": "open", "source": "greenhouse", "remote_policy": "remote", "seniority": "Senior", "role_family": "Backend Engineering"}
     job = Job(company=company_row, title=title, **{**defaults, **fields})
     db.add(job)
     db.flush()

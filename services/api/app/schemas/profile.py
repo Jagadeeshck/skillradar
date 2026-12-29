@@ -3,6 +3,7 @@ from datetime import datetime
 from typing import Literal
 from pydantic import BaseModel, Field
 from app.schemas.entities import JobRead
+from app.schemas.job_search import JobLocation
 class ProfileAccount(BaseModel):
     display_name: str | None = None
     email: str | None = None
@@ -28,6 +29,7 @@ class ProfileJob(BaseModel):
     fit: float = Field(ge=0, le=1)
     why: list[str]
     missing: list[str]
+    locations: list[JobLocation] = Field(default_factory=list)
 class SkillResource(BaseModel):
     title: str
     url: str

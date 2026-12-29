@@ -122,7 +122,8 @@
   },
   "relevance": {
    "1": 2,
-   "3": 2
+   "3": 2,
+   "64": 2
   }
  },
  {
@@ -345,6 +346,30 @@
    "10": 2,
    "11": 2,
    "12": 2
+  }
+ },
+ {
+  "query": "hunt for threats and review code",
+  "expect_filters": {},
+  "relevance": {
+   "41": 2,
+   "38": 2,
+   "40": 1,
+   "37": 1,
+   "39": 1,
+   "42": 1
+  }
+ },
+ {
+  "query": "keep critical services reliable with on-call",
+  "expect_filters": {},
+  "relevance": {
+   "1": 2,
+   "5": 2,
+   "3": 1,
+   "2": 1,
+   "4": 1,
+   "6": 1
   }
  }
 ]

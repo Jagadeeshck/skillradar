@@ -127,8 +127,9 @@ export async function getJobs(filters?: Record<string, string | string[] | undef
 }
 
 // Hybrid natural-language search (public). An unreachable API returns null so the page can fall back to the filter form.
-export async function getJobSearch(q: string, limit = 50): Promise<JobSearchResponse | null> {
+export async function getJobSearch(q: string, limit = 50, includeDemo = false): Promise<JobSearchResponse | null> {
   const params = new URLSearchParams({ q, limit: String(limit) });
+  if (includeDemo) params.set("include_demo", "true");
   try {
     return await fetchJson<JobSearchResponse>(`/jobs/search?${params.toString()}`);
   } catch {

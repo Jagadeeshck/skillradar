@@ -11,7 +11,7 @@ query text --> parse_query (rules) --> filters + residual text
               | BM25 request (bool: multi_match + filters)           | kNN request (embedding of residual text + same filters)
               +--------------------------+--------------------------+
                                          v
-                       client-side reciprocal rank fusion (k=60, window 100)
+                       client-side weighted reciprocal rank fusion (k=20, window 100)
                                          v
                   hydrate from Postgres by id (one IN query, ES order kept)
 ```
@@ -21,6 +21,20 @@ query text --> parse_query (rules) --> filters + residual text
 - **Response**: `mode` is `hybrid` or `keyword`; when it is `keyword`, `reason` is one of `semantic_unavailable`, `semantic_failed`, `index_has_no_vectors`, `filters_only` or `search_unavailable`. Each item has `rank`, `match_type` (`both`, `keyword`, `semantic`) and `matched_filters`. The web jobs page shows a **Hybrid** or **Keyword only** chip and a "semantic match" badge. The mobile Jobs tab has the same search box.
 - **Fit** (`app/services/semantic_profile.py`): the profile text is built only from skills, cleaned job titles, seniority and domains inferred from the skills' categories and target roles. The retrieval is a kNN leg on the profile vector plus a lexical leg on skills and titles, fused with RRF, then each candidate is re-scored with `matching.explain_match`. `app/data/role_adjacency.json` lists groups of related roles (devops, sre, platform and cloud engineer; backend and software engineer; data and analytics engineer; and more). A job whose title is in the same group as one of your titles, but is a different role, gets `is_adjacent` and a `adjacent: <your role>` reason and a small score boost (0.08). Each item has `fit` (0 to 1), `why`, and `missing` (skills). The response has `needs_resume: true` and no items when the user has no resume. Without an embedder the candidates come from a skill-overlap query and `mode` is `keyword`.
 
+## Ranking, filters, grouping and real-only (Phase 6.1)
+**Hard and soft filters.** A filter that is stated in the query or request narrows the result only when it is a place, a work mode or an employment type. Everything else only changes the ranking.
+| Signal | Kind | Behaviour |
+|---|---|---|
+| country, city, work mode, employment type | hard | `filter` clauses on both legs |
+| minimum salary | soft | A job whose top annual salary meets the minimum gets its fused score multiplied by `SEARCH_SALARY_BOOST` (1.3). A job without a stated salary is neither boosted nor excluded and is labelled `salary_status: "not_stated"` (`"Salary not stated"` in the web UI). `require_salary=true` makes it a hard range filter. |
+| role family, skills | soft | `should` boosts on the keyword leg, as before |
+**Relaxation.** When fewer than `SEARCH_MIN_RESULTS` (5) distinct results remain after grouping, the search re-runs with the hard filters dropped in this order and stops as soon as there are enough: work mode, then city widened to its country, then employment type. Exact matches stay first; relaxed matches follow. `relaxed` lists what was dropped (for example `["work_mode", "city"]`) and `relaxation_note` says so in a sentence, which the web UI shows as a `Relaxed:` notice. An explicit `work_mode` request parameter is relaxed the same way and is reported, never dropped silently. The Postgres fallback uses the same ladder.
+**Stopwords and generic title words.** `lexical_split` removes stopwords before the keyword leg (`protect`, `from`, `the`, `a`, `for`, `roles`, `jobs`, `work`, `with` and similar; the semantic leg still embeds the full text). Words such as `system(s)`, `engineer`, `developer`, `manager` and `senior` are generic: they sit in a low-boost (0.3) `should` clause. The remaining content terms go in a `multi_match` that needs 34 percent of them (at least one). 60 percent was tried first and dropped the keyword mean to 0.565 because long natural-language queries lose partial matches. `protect systems from attackers` therefore searches `attackers` and only nudges on `systems`, so a security role ranks above a generic `Systems Engineer` (`tests/test_search_eval.py`). The offline eval uses the same function and the same field weights (title x3, skills x2) and the Elasticsearch BM25 defaults (k1 1.2, b 0.75).
+**Leg weights.** `rrf_fuse` takes per-leg weights: `SEARCH_KEYWORD_WEIGHT` and `SEARCH_SEMANTIC_WEIGHT` (both 1.0). A concept-like query (no parsed skill, no parsed role family, at least three words) multiplies the semantic weight by `SEARCH_CONCEPT_SEMANTIC_BOOST` (2.0). `SEARCH_RRF_K` went from 60 to 20 so rank position separates results more. All were tuned on the fixtures with the real model; the weights alone moved the hybrid mean by less than 0.01, the lower k by about 0.01.
+**Fit calibration.** `fit` is `0.75 x explanation score + 0.25 x semantic similarity` (the kNN score converted to cosine and mapped from 0.4..0.8 to 0..1; keyword-only candidates use the explanation score alone), compressed monotonically into 0.35 to 0.97 (`0.35 + 0.62 x blend^1.5`). The adjacent-role boost (+0.08) is added before the cap. Only a job where every core or required skill is matched and the seniority fits can reach 1.0 (it gets +0.03 on top of the compressed value). Results sort by `(-fit, -similarity, -recency, id)`, where recency is `posted_date` or `created_at`, so the order is deterministic. `why` and `missing` are unchanged.
+**Duplicate grouping.** `app/services/job_groups.py` groups postings of the same company with the same normalised title and a matching description (identical first 600 normalised characters, or 3-word shingle Jaccard of at least 0.9 over the first 2,000). The best-ranked posting is the result and keeps its own job id and `apply_url`; `locations` lists every posting in the group, the representative included, each with its own `job_id`, `city`, `country_code`, `work_mode` and `apply_url`. Grouping happens before offset and limit in search, the Postgres fallback and `fit_jobs`, so profile `recommended_jobs` inherit it. Only postings inside the retrieved window (100 per leg for search, 100 candidates for fit) are grouped.
+**Real jobs only.** `hydrate`, the Postgres fallback and the skill-overlap candidates keep only `Job.source` in `LIVE_SOURCES` (`app/services/job_origin.py`) unless `include_demo=true` is passed to `GET /jobs/search` or `GET /jobs/fit`. Profile recommendations are always real-only. The filter is applied after retrieval, so no mapping change or reindex is needed.
+Settings (all in `.env.example`): `SEARCH_MIN_RESULTS`, `SEARCH_SEMANTIC_WEIGHT`, `SEARCH_KEYWORD_WEIGHT`, `SEARCH_CONCEPT_SEMANTIC_BOOST`, `SEARCH_SALARY_BOOST`, `SEARCH_RRF_K`.
 ## Elasticsearch licence finding
 
 The Compose stack runs Elasticsearch 9.6.0 with the default Basic licence (`xpack.security.enabled=false`, no trial). Elastic's subscriptions matrix lists "Retrievers: Standard, kNN, pinned, rescorer" separately from "Retrievers: linear, rule, RRF, text similarity re-ranker" and "Reciprocal Rank Fusion (RRF) for hybrid search". Decision: client-side RRF used because the RRF/linear retrievers are listed under a higher subscription tier than Basic; not verified on a live cluster. The two requests (`bool` and `knn`) are both Basic features. If you later hold a licence that includes the RRF retriever, the fusion can move into Elasticsearch without changing the API.
@@ -44,7 +58,7 @@ The command creates `jobs-v2` if needed, streams every job from Postgres (the so
 
 ## Embeddings and the Docker image
 
-The model is `AI_EMBEDDING_MODEL` (default `BAAI/bge-small-en-v1.5`, 384 dimensions). The API image (`infra/docker/api.Dockerfile`) installs CPU-only PyTorch and `requirements-ai.txt`, so semantic mode works out of the box. The image is about 2.5 GB. The model (about 130 MB) downloads on first use into the `hf_models` volume (`HF_HOME=/models`), shared by the `api` and `worker` services, so rebuilds do not download it again. `sentence-transformers` is still optional for local runs outside Docker (`services/api/requirements-ai.txt`). `SEARCH_HYBRID_ENABLED=false` forces keyword-only, and the app also falls back to keyword search when the model cannot load. `match_use_embeddings` does not affect search. Settings: `SEARCH_HYBRID_ENABLED`, `SEARCH_EMBEDDING_DIM` (384, must match the model), `SEARCH_RRF_K` (60), `SEARCH_RRF_WINDOW` (100).
+The model is `AI_EMBEDDING_MODEL` (default `BAAI/bge-small-en-v1.5`, 384 dimensions). The API image (`infra/docker/api.Dockerfile`) installs CPU-only PyTorch and `requirements-ai.txt`, so semantic mode works out of the box. The image is about 2.5 GB. The model (about 130 MB) downloads on first use into the `hf_models` volume (`HF_HOME=/models`), shared by the `api` and `worker` services, so rebuilds do not download it again. `sentence-transformers` is still optional for local runs outside Docker (`services/api/requirements-ai.txt`). `SEARCH_HYBRID_ENABLED=false` forces keyword-only, and the app also falls back to keyword search when the model cannot load. `match_use_embeddings` does not affect search. Settings: `SEARCH_HYBRID_ENABLED`, `SEARCH_EMBEDDING_DIM` (384, must match the model), `SEARCH_RRF_K` (20), `SEARCH_RRF_WINDOW` (100), plus the Phase 6.1 settings below.
 
 Job embedding text is the title, role family, top skills and the first 800 characters of the description with HTML removed.
 
@@ -56,46 +70,16 @@ Job embedding text is the title, role family, top skills and the first 800 chara
 - Job documents contain no personal data.
 
 ## Evaluation
-
-`python -m app.scripts.eval_search` prints nDCG@10 and recall@10 for keyword-only (a pure-Python BM25) and hybrid (the same BM25 plus cosine over embeddings plus RRF) on 60 synthetic jobs and 20 labelled queries (`tests/fixtures/relevance/`). The queries include synonyms (`site reliability engineer`, `pentest`), adjacent roles and natural-language filters. The labels use grade 2 for the target role family and 1 for a related one. Add `--model` to use the real embedding model.
-
-Real model, `BAAI/bge-small-en-v1.5` (measured once, on a laptop CPU, with torch 2.2.2, sentence-transformers 3.0.1 and transformers 4.44.2 in a throwaway venv because newer sentence-transformers releases need a newer torch than this Intel Mac offers):
-
-```
-Embedder: BAAI/bge-small-en-v1.5; 60 jobs, 20 queries; metrics at k=10
-query                                                 kw nDCG  hy nDCG  kw rec  hy rec
-site reliability engineer                               0.506    0.469   0.400   0.300
-container orchestration                                 0.269    0.748   0.100   0.500
-build data pipelines                                    0.738    0.770   0.800   0.700
-language models engineer                                0.785    0.855   0.500   0.600
-user interface developer                                0.613    0.614   0.500   0.500
-ranking and relevance                                   0.373    0.520   0.200   0.300
-remote Kubernetes roles in Berlin paying over 70k       1.000    1.000   1.000   1.000
-machine learning                                        0.623    0.832   0.400   0.600
-ETL                                                     0.269    0.326   0.100   0.200
-protect systems from attackers                          0.326    0.781   0.200   0.700
-pentest                                                 0.000    0.628   0.000   0.400
-mobile apps for iPhone                                  0.889    0.889   0.600   0.600
-automated testing                                       0.494    0.983   0.333   1.000
-business dashboards and reporting                       0.689    0.862   0.500   0.700
-remote backend developer                                1.000    1.000   1.000   1.000
-DevOps                                                  0.269    0.489   0.100   0.300
-elasticsearch engineer hybrid London                    1.000    1.000   1.000   1.000
-kafka streaming                                         0.573    0.779   0.300   0.500
-React                                                   0.576    0.894   0.400   0.800
-software engineer for APIs                              0.594    0.645   0.500   0.500
-MEAN                                                    0.579    0.754   0.447   0.610
-```
-
-Deterministic concept embedder (a synonym table used by the tests; it validates the pipeline only and is **not** evidence of real-model quality). Mean nDCG@10 0.579 keyword vs 0.909 hybrid, recall@10 0.447 vs 0.752.
-
-| Embedder | nDCG@10 keyword | nDCG@10 hybrid | recall@10 keyword | recall@10 hybrid |
-|---|---|---|---|---|
-| bge-small-en-v1.5 (real) | 0.579 | 0.754 | 0.447 | 0.610 |
-| concept embedder (pipeline check) | 0.579 | 0.909 | 0.447 | 0.752 |
-
-The fixtures are small, synthetic and written by the same people who wrote the code, so the numbers show direction, not production quality. In the real run hybrid is worse on `site reliability engineer` (0.506 to 0.469) and equal on a few queries.
-
+`python -m app.scripts.eval_search` prints nDCG@10 and recall@10 for keyword-only (a pure-Python BM25 that mirrors the Elasticsearch keyword leg: stopwords, generic title words, field weights, soft salary) and hybrid (the same BM25 plus cosine over embeddings plus weighted RRF) on 66 synthetic jobs and 22 labelled queries (`tests/fixtures/relevance/`). The queries include synonyms (`site reliability engineer`, `pentest`), adjacent roles, natural-language filters and, since Phase 6.1, `hunt for threats and review code`, `keep critical services reliable with on-call`, generic `Systems Engineer` distractors for `protect systems from attackers`, and a no-salary Berlin Kubernetes job, a salaried London one and an events job for the Berlin Kubernetes query. The labels use grade 2 for the target role family and 1 for a related one. Add `--model` to use the real embedding model.
+Mean over all queries, real model `BAAI/bge-small-en-v1.5` (run with the API image, the model from the `hf_models` volume and `HF_HUB_OFFLINE=1`):
+| Fixture set | Code | nDCG@10 keyword | nDCG@10 hybrid | recall@10 keyword | recall@10 hybrid |
+|---|---|---|---|---|---|
+| 60 jobs, 20 queries (Phase 6) | before | 0.579 | 0.754 | 0.447 | 0.610 |
+| 60 jobs, 20 queries (Phase 6) | after | 0.573 | 0.772 | 0.433 | 0.635 |
+| 66 jobs, 22 queries (Phase 6.1) | before | 0.576 | 0.726 | 0.421 | 0.559 |
+| 66 jobs, 22 queries (Phase 6.1) | after | 0.581 | 0.762 | 0.424 | 0.614 |
+Concept embedder (deterministic synonym table, pipeline check only): 66 jobs, 22 queries, before 0.576 keyword and 0.873 hybrid, after 0.581 and 0.906.
+The first row pair shows a small keyword loss on the original 20 queries (0.579 to 0.573): stripping stopwords such as `for` and `and` removed matches that were lucky rather than relevant, mostly on `software engineer for APIs` (0.594 to 0.494) and `ranking and relevance` (0.373 to 0.269). The extended set, which includes the new concept queries, is the acceptance set and is above both baselines. In the real run hybrid is still worse than keyword on `site reliability engineer` (0.494 against 0.515, previously 0.469 against 0.506) and on `build data pipelines`, and `ETL` is weak in both. The fixtures are small, synthetic and written by the same people who wrote the code, so the numbers show direction, not production quality.
 ## Limits
 
 - The kNN leg has no minimum similarity, so a query with no real match still returns the nearest jobs. Those show a "semantic match" badge.

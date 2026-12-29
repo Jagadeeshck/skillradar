@@ -78,3 +78,33 @@ def test_fit_happy_path_and_limit(raw_client, make_user, auth_headers, db_sessio
     assert body["needs_resume"] is False and body["mode"] == "keyword"
     assert body["items"][0]["job"]["title"] == "Backend Engineer" and body["items"][0]["missing"] == ["Go"]
     assert raw_client.get("/jobs/fit", params={"limit": 31}, headers=headers).status_code == 422
+def test_search_reports_salary_status_relaxation_and_include_demo(raw_client, db_session, es):
+    paid = make_job(db_session, title="Platform Engineer", company="A", salary_max_annual=90000, work_mode="onsite", city="Berlin")
+    plain = make_job(db_session, title="Platform Engineer", company="B", description="Other text.", work_mode="onsite", city="Berlin")
+    demo = make_job(db_session, title="Platform Engineer", company="SignalWorks", description="Demo text.", source="manual", work_mode="onsite", city="Berlin")
+    es.bm25_ids = [plain.id, paid.id, demo.id]
+    body = raw_client.get("/jobs/search", params={"q": "platform paying over 70k", "work_mode": "remote"}).json()
+    assert [i["job"]["id"] for i in body["items"]] == [paid.id, plain.id]
+    assert [i["salary_status"] for i in body["items"]] == ["stated", "not_stated"]
+    assert body["relaxed"] == ["work_mode"] and "work mode (remote)" in body["relaxation_note"]
+    assert body["include_demo"] is False and body["parsed_filters"]["min_salary"] == 70000
+    with_demo = raw_client.get("/jobs/search", params={"q": "platform", "include_demo": "true"}).json()
+    assert with_demo["include_demo"] is True and demo.id in [i["job"]["id"] for i in with_demo["items"]]
+    assert all(i["locations"][0]["job_id"] == i["job"]["id"] for i in with_demo["items"])
+def test_require_salary_excludes_unsalaried_jobs_in_the_postgres_fallback(raw_client, db_session, es):
+    paid = make_job(db_session, title="Platform Engineer", company="A", salary_max_annual=90000)
+    make_job(db_session, title="Platform Engineer", company="B", description="Other text.")
+    es.bm25_error = ConnectionError("down")
+    body = raw_client.get("/jobs/search", params={"q": "platform", "min_salary": 70000, "require_salary": "true"}).json()
+    assert [i["job"]["id"] for i in body["items"]] == [paid.id] and body["parsed_filters"]["require_salary"] is True
+def test_fit_is_real_only_by_default_and_accepts_include_demo(raw_client, make_user, auth_headers, db_session, es):
+    user = make_user("job_seeker")
+    make_resume(db_session, user, skills=("Python",))
+    live = make_job(db_session, title="Backend Engineer", skills=[("Python", True, True)])
+    demo = make_job(db_session, title="SignalWorks Engineer", company="SignalWorks", source="manual", skills=[("Python", True, True)])
+    headers = auth_headers(user)
+    body = raw_client.get("/jobs/fit", headers=headers).json()
+    assert [i["job"]["id"] for i in body["items"]] == [live.id] and body["include_demo"] is False
+    assert body["items"][0]["salary_status"] == "not_stated" and body["items"][0]["locations"][0]["job_id"] == live.id
+    both = raw_client.get("/jobs/fit", params={"include_demo": "true"}, headers=headers).json()
+    assert {i["job"]["id"] for i in both["items"]} == {live.id, demo.id}

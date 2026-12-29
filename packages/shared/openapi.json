@@ -6296,6 +6296,13 @@
           "job": {
             "$ref": "#/components/schemas/JobRead"
           },
+          "locations": {
+            "items": {
+              "$ref": "#/components/schemas/JobLocation"
+            },
+            "title": "Locations",
+            "type": "array"
+          },
           "match_type": {
             "enum": [
               "both",
@@ -6312,6 +6319,14 @@
             "title": "Missing",
             "type": "array"
           },
+          "salary_status": {
+            "enum": [
+              "stated",
+              "not_stated"
+            ],
+            "title": "Salary Status",
+            "type": "string"
+          },
           "why": {
             "items": {
               "type": "string"
@@ -6326,13 +6341,19 @@
           "why",
           "missing",
           "is_adjacent",
-          "match_type"
+          "match_type",
+          "salary_status"
         ],
         "title": "JobFitItem",
         "type": "object"
       },
       "JobFitResponse": {
         "properties": {
+          "include_demo": {
+            "default": false,
+            "title": "Include Demo",
+            "type": "boolean"
+          },
           "items": {
             "items": {
               "$ref": "#/components/schemas/JobFitItem"
@@ -6370,6 +6391,64 @@
           "items"
         ],
         "title": "JobFitResponse",
+        "type": "object"
+      },
+      "JobLocation": {
+        "description": "One posting of a grouped job. job_id is that posting's own id, so apply, save and detail calls work per location.",
+        "properties": {
+          "apply_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Apply Url"
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "country_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country Code"
+          },
+          "job_id": {
+            "title": "Job Id",
+            "type": "integer"
+          },
+          "work_mode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Work Mode"
+          }
+        },
+        "required": [
+          "job_id"
+        ],
+        "title": "JobLocation",
         "type": "object"
       },
       "JobMatchResponse": {
@@ -6927,6 +7006,13 @@
           "job": {
             "$ref": "#/components/schemas/JobRead"
           },
+          "locations": {
+            "items": {
+              "$ref": "#/components/schemas/JobLocation"
+            },
+            "title": "Locations",
+            "type": "array"
+          },
           "match_type": {
             "enum": [
               "both",
@@ -6946,18 +7032,32 @@
           "rank": {
             "title": "Rank",
             "type": "integer"
+          },
+          "salary_status": {
+            "enum": [
+              "stated",
+              "not_stated"
+            ],
+            "title": "Salary Status",
+            "type": "string"
           }
         },
         "required": [
           "job",
           "rank",
-          "match_type"
+          "match_type",
+          "salary_status"
         ],
         "title": "JobSearchHit",
         "type": "object"
       },
       "JobSearchResponse": {
         "properties": {
+          "include_demo": {
+            "default": false,
+            "title": "Include Demo",
+            "type": "boolean"
+          },
           "items": {
             "items": {
               "$ref": "#/components/schemas/JobSearchHit"
@@ -6986,6 +7086,25 @@
               }
             ],
             "title": "Reason"
+          },
+          "relaxation_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Relaxation Note"
+          },
+          "relaxed": {
+            "description": "Hard filters dropped because too few jobs matched: work_mode, city, employment_type",
+            "items": {
+              "type": "string"
+            },
+            "title": "Relaxed",
+            "type": "array"
           },
           "semantic_text": {
             "title": "Semantic Text",
@@ -8333,6 +8452,11 @@
             ],
             "title": "Min Salary"
           },
+          "require_salary": {
+            "default": false,
+            "title": "Require Salary",
+            "type": "boolean"
+          },
           "role_family": {
             "anyOf": [
               {
@@ -8663,6 +8787,13 @@
           },
           "job": {
             "$ref": "#/components/schemas/JobRead"
+          },
+          "locations": {
+            "items": {
+              "$ref": "#/components/schemas/JobLocation"
+            },
+            "title": "Locations",
+            "type": "array"
           },
           "missing": {
             "items": {
@@ -16504,6 +16635,18 @@
               "title": "Limit",
               "type": "integer"
             }
+          },
+          {
+            "description": "Also rank demo, mock and imported jobs",
+            "in": "query",
+            "name": "include_demo",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "Also rank demo, mock and imported jobs",
+              "title": "Include Demo",
+              "type": "boolean"
+            }
           }
         ],
         "responses": {
@@ -16613,6 +16756,30 @@
                 }
               ],
               "title": "Min Salary"
+            }
+          },
+          {
+            "description": "Make min_salary a hard filter: jobs without a stated salary are excluded",
+            "in": "query",
+            "name": "require_salary",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "Make min_salary a hard filter: jobs without a stated salary are excluded",
+              "title": "Require Salary",
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Also return demo, mock and imported jobs; by default only live-source jobs are returned",
+            "in": "query",
+            "name": "include_demo",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "Also return demo, mock and imported jobs; by default only live-source jobs are returned",
+              "title": "Include Demo",
+              "type": "boolean"
             }
           },
           {

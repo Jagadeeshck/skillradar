@@ -42,6 +42,9 @@ class FakeES:
         self.knn_ids = knn or []
         self.bm25_error: Exception | None = None
         self.knn_error: Exception | None = None
+        self.bm25_fn: Any = None  # optional callable(body) -> ids, to answer differently per filter set
+        self.knn_fn: Any = None
+        self.knn_scores: dict[int, float] = {}
         self.doc_count = count
         self.searches: list[dict[str, Any]] = []
         self.bulks: list[list[dict[str, Any]]] = []
@@ -52,12 +55,12 @@ class FakeES:
         if "knn" in body:
             if self.knn_error:
                 raise self.knn_error
-            ids = self.knn_ids
+            ids = self.knn_fn(body) if self.knn_fn else self.knn_ids
         else:
             if self.bm25_error:
                 raise self.bm25_error
-            ids = self.bm25_ids
-        return {"hits": {"hits": [{"_id": str(i)} for i in ids]}}
+            ids = self.bm25_fn(body) if self.bm25_fn else self.bm25_ids
+        return {"hits": {"hits": [{"_id": str(i), **({"_score": self.knn_scores[i]} if i in self.knn_scores else {})} for i in ids]}}
 
     def bulk(self, operations: list[dict[str, Any]]) -> dict[str, Any]:
         self.bulks.append(operations)

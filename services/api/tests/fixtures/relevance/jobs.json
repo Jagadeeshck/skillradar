@@ -858,5 +858,92 @@
   "work_mode": "remote",
   "salary_max": 45000,
   "concept": "analyst"
+ },
+ {
+  "id": 61,
+  "title": "Systems Engineer",
+  "company": "Company 61",
+  "role_family": "infra",
+  "skills": [
+   "Linux"
+  ],
+  "description": "Maintain internal servers, printers and office systems for the IT team.",
+  "city": "London",
+  "work_mode": "onsite",
+  "salary_max": 60000,
+  "concept": "infra"
+ },
+ {
+  "id": 62,
+  "title": "Senior Systems Engineer",
+  "company": "Company 62",
+  "role_family": "infra",
+  "skills": [
+   "Linux",
+   "Windows"
+  ],
+  "description": "Own the internal systems estate, patching and user accounts for the business.",
+  "city": "Dublin",
+  "work_mode": "hybrid",
+  "salary_max": 70000,
+  "concept": "infra"
+ },
+ {
+  "id": 63,
+  "title": "Business Systems Engineer",
+  "company": "Company 63",
+  "role_family": "backend",
+  "skills": [
+   "SQL"
+  ],
+  "description": "Configure business systems such as finance and CRM tools for internal teams.",
+  "city": "Paris",
+  "work_mode": "hybrid",
+  "salary_max": 65000,
+  "concept": "backend"
+ },
+ {
+  "id": 64,
+  "title": "Kubernetes Platform Engineer",
+  "company": "Company 64",
+  "role_family": "infra",
+  "skills": [
+   "Kubernetes",
+   "Helm"
+  ],
+  "description": "Run Kubernetes clusters and helm releases for product teams.",
+  "city": "Berlin",
+  "work_mode": "remote",
+  "salary_max": null,
+  "concept": "infra"
+ },
+ {
+  "id": 65,
+  "title": "Kubernetes Engineer",
+  "company": "Company 65",
+  "role_family": "infra",
+  "skills": [
+   "Kubernetes",
+   "Docker"
+  ],
+  "description": "Operate container orchestration on Kubernetes for a large platform.",
+  "city": "London",
+  "work_mode": "remote",
+  "salary_max": 120000,
+  "concept": "infra"
+ },
+ {
+  "id": 66,
+  "title": "Senior Specialist, Events",
+  "company": "Company 66",
+  "role_family": "analyst",
+  "skills": [
+   "Events"
+  ],
+  "description": "Plan conferences and customer events, manage venues and vendors.",
+  "city": "Berlin",
+  "work_mode": "remote",
+  "salary_max": 90000,
+  "concept": "analyst"
  }
 ]

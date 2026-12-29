@@ -97,3 +97,54 @@ def test_job_document_has_vector_but_no_embedding_text(db_session):
     doc = job_to_document(job, [0.1, 0.2])
     assert doc["embedding"] == [0.1, 0.2]
     assert "embedding_text" not in doc and "embedding" not in job_to_document(job)
+# ---------------------------------------------------------------- FEAT-003: calibration, ordering, real-only
+from datetime import date
+from app.services.semantic_profile import FIT_CAP, FIT_FLOOR, calibrate_fit
+def _explanation(score, statuses, seniority=1.0):
+    return {"score": score, "skills": [{"status": s, "is_core": True, "is_required": True} for s in statuses], "seniority_score": seniority}
+def test_calibration_is_monotone_spread_and_capped_below_one_without_full_coverage():
+    partial = [calibrate_fit(_explanation(x / 20, ["matched", "missing"]), None, False) for x in range(21)]
+    assert partial == sorted(partial) and len(set(partial)) == len(partial)
+    assert partial[0] == FIT_FLOOR and max(partial) <= FIT_CAP < 1.0
+    assert calibrate_fit(_explanation(1.0, ["matched", "matched"]), 1.0, True) == 1.0
+    assert calibrate_fit(_explanation(1.0, ["matched", "matched"], seniority=0.45), 1.0, True) <= FIT_CAP  # seniority does not fit
+    assert calibrate_fit(_explanation(1.0, ["matched", "related"]), 1.0, True) <= FIT_CAP
+def test_adjacency_boost_stays_within_the_cap_and_similarity_moves_the_score():
+    base = _explanation(0.8, ["matched", "missing"])
+    assert calibrate_fit(base, None, True) > calibrate_fit(base, None, False)
+    assert calibrate_fit(_explanation(0.99, ["matched", "missing"]), None, True) == FIT_CAP
+    assert calibrate_fit(base, 0.8, False) > calibrate_fit(base, 0.4, False)
+def test_fit_scores_spread_and_only_full_coverage_reaches_one(db_session, make_user):
+    user = make_user("job_seeker")
+    make_resume(db_session, user, skills=("Python", "Kubernetes", "Terraform"), target_roles=("Backend Engineering",))
+    full = make_job(db_session, title="Backend Engineer", company="A", skills=[("Python", True, True), ("Kubernetes", True, True)])
+    half = make_job(db_session, title="Backend Engineer II", company="B", skills=[("Python", True, True), ("Go", True, True)])
+    weak = make_job(db_session, title="Backend Engineer III", company="C", skills=[("Rust", True, True), ("Go", True, True), ("Python", False, False)])
+    items = fit_jobs(db_session, user, 10).items
+    by_id = {item.job.id: item.fit for item in items}
+    assert [item.job.id for item in items][:2] == [full.id, half.id]
+    assert by_id[full.id] == 1.0 and by_id[half.id] < FIT_CAP and by_id[weak.id] < by_id[half.id]
+    assert len(set(by_id.values())) == 3
+def test_ties_break_by_similarity_then_recency_then_id(db_session, make_user):
+    user = make_user("job_seeker")
+    make_resume(db_session, user, skills=("Python",))
+    same = dict(skills=[("Python", True, True), ("Go", True, True)])
+    old = make_job(db_session, title="Backend A", company="A", posted_date=date(2026, 1, 1), **same)
+    new = make_job(db_session, title="Backend B", company="B", posted_date=date(2026, 6, 1), **same)
+    close = make_job(db_session, title="Backend C", company="C", posted_date=date(2026, 1, 2), **same)
+    twin = make_job(db_session, title="Backend D", company="D", posted_date=date(2026, 6, 1), **same)
+    embedder = HashingFakeEmbeddings()
+    es = FakeES(bm25=[], knn=[old.id, new.id, close.id, twin.id])
+    es.knn_scores = {close.id: 0.9, old.id: 0.7, new.id: 0.7, twin.id: 0.7}
+    result = fit_jobs(db_session, user, 10, make_indexer(es, embedder), embedder)
+    # close has the best similarity; old, new and twin tie on similarity: the newer posts first, equal dates fall back to id
+    assert [item.job.id for item in result.items][0] == close.id
+    assert [item.job.id for item in result.items] == [close.id, new.id, twin.id, old.id]
+    assert fit_jobs(db_session, user, 10, make_indexer(es, embedder), embedder).items[1].job.id == new.id  # deterministic
+def test_fit_excludes_demo_origin_jobs_unless_include_demo(db_session, make_user):
+    user = make_user("job_seeker")
+    make_resume(db_session, user, skills=("Python",))
+    live = make_job(db_session, title="Live Backend", company="L", skills=[("Python", True, True)])
+    demo = make_job(db_session, title="SignalWorks Backend", company="SignalWorks", source="manual", skills=[("Python", True, True)])
+    assert [i.job.id for i in fit_jobs(db_session, user, 10).items] == [live.id]
+    assert {i.job.id for i in fit_jobs(db_session, user, 10, include_demo=True).items} == {live.id, demo.id}

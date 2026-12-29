@@ -3966,6 +3966,8 @@ export interface components {
             /** Is Adjacent */
             is_adjacent: boolean;
             job: components["schemas"]["JobRead"];
+            /** Locations */
+            locations?: components["schemas"]["JobLocation"][];
             /**
              * Match Type
              * @enum {string}
@@ -3973,11 +3975,21 @@ export interface components {
             match_type: "both" | "keyword" | "semantic";
             /** Missing */
             missing: string[];
+            /**
+             * Salary Status
+             * @enum {string}
+             */
+            salary_status: "stated" | "not_stated";
             /** Why */
             why: string[];
         };
         /** JobFitResponse */
         JobFitResponse: {
+            /**
+             * Include Demo
+             * @default false
+             */
+            include_demo: boolean;
             /** Items */
             items: components["schemas"]["JobFitItem"][];
             /**
@@ -3989,6 +4001,22 @@ export interface components {
             needs_resume: boolean;
             /** Reason */
             reason?: string | null;
+        };
+        /**
+         * JobLocation
+         * @description One posting of a grouped job. job_id is that posting's own id, so apply, save and detail calls work per location.
+         */
+        JobLocation: {
+            /** Apply Url */
+            apply_url?: string | null;
+            /** City */
+            city?: string | null;
+            /** Country Code */
+            country_code?: string | null;
+            /** Job Id */
+            job_id: number;
+            /** Work Mode */
+            work_mode?: string | null;
         };
         /** JobMatchResponse */
         JobMatchResponse: {
@@ -4159,6 +4187,8 @@ export interface components {
         /** JobSearchHit */
         JobSearchHit: {
             job: components["schemas"]["JobRead"];
+            /** Locations */
+            locations?: components["schemas"]["JobLocation"][];
             /**
              * Match Type
              * @enum {string}
@@ -4168,9 +4198,19 @@ export interface components {
             matched_filters?: string[];
             /** Rank */
             rank: number;
+            /**
+             * Salary Status
+             * @enum {string}
+             */
+            salary_status: "stated" | "not_stated";
         };
         /** JobSearchResponse */
         JobSearchResponse: {
+            /**
+             * Include Demo
+             * @default false
+             */
+            include_demo: boolean;
             /** Items */
             items: components["schemas"]["JobSearchHit"][];
             /**
@@ -4181,6 +4221,13 @@ export interface components {
             parsed_filters: components["schemas"]["ParsedFilters"];
             /** Reason */
             reason?: string | null;
+            /** Relaxation Note */
+            relaxation_note?: string | null;
+            /**
+             * Relaxed
+             * @description Hard filters dropped because too few jobs matched: work_mode, city, employment_type
+             */
+            relaxed?: string[];
             /** Semantic Text */
             semantic_text: string;
         };
@@ -4622,6 +4669,11 @@ export interface components {
             employment_type?: string | null;
             /** Min Salary */
             min_salary?: number | null;
+            /**
+             * Require Salary
+             * @default false
+             */
+            require_salary: boolean;
             /** Role Family */
             role_family?: string | null;
             /** Skills */
@@ -4728,6 +4780,8 @@ export interface components {
             /** Fit */
             fit: number;
             job: components["schemas"]["JobRead"];
+            /** Locations */
+            locations?: components["schemas"]["JobLocation"][];
             /** Missing */
             missing: string[];
             /** Why */
@@ -8457,6 +8511,8 @@ export interface operations {
         parameters: {
             query?: {
                 limit?: number;
+                /** @description Also rank demo, mock and imported jobs */
+                include_demo?: boolean;
             };
             header?: never;
             path?: never;
@@ -8493,6 +8549,10 @@ export interface operations {
                 country?: string | null;
                 work_mode?: ("remote" | "hybrid" | "onsite" | "unknown") | null;
                 min_salary?: number | null;
+                /** @description Make min_salary a hard filter: jobs without a stated salary are excluded */
+                require_salary?: boolean;
+                /** @description Also return demo, mock and imported jobs; by default only live-source jobs are returned */
+                include_demo?: boolean;
                 limit?: number;
                 offset?: number;
             };

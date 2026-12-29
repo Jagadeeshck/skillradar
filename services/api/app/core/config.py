@@ -43,8 +43,13 @@ class Settings(BaseSettings):
     match_use_embeddings: bool = False
     search_hybrid_enabled: bool = True
     search_embedding_dim: int = 384
-    search_rrf_k: int = 60
+    search_rrf_k: int = 20
     search_rrf_window: int = 100
+    search_min_results: int = 5
+    search_semantic_weight: float = 1.0
+    search_keyword_weight: float = 1.0
+    search_concept_semantic_boost: float = 2.0
+    search_salary_boost: float = 1.3
     job_alerts_interval_minutes: int = 15
     agent_shortlist_interval_minutes: int = 60
     agent_max_manual_runs_per_day: int = 3

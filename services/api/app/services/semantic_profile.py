@@ -8,6 +8,7 @@ import json
 import logging
 import re
 from dataclasses import dataclass, field
+from datetime import UTC, datetime, time
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -19,14 +20,23 @@ from app.ai.embeddings import build_profile_text
 from app.models import AgentPreferences, Job, JobSkill, ResumeProfile, Skill, User
 from app.services.apm_observability import capture_observed_span
 from app.services.classifier import SKILL_CATALOG
-from app.services.hybrid_search import Embedder, hit_ids, hydrate, rrf_fuse
+from app.services.hybrid_search import Embedder, hit_ids, hit_scores, hydrate, real_only, rrf_fuse
+from app.services.job_groups import group_duplicates
 from app.services.matching import explain_match
 
 logger = logging.getLogger(__name__)
 
 ADJACENCY_FILE = Path(__file__).resolve().parent.parent / "data" / "role_adjacency.json"
 ADJACENT_BOOST = 0.08
-CANDIDATE_POOL = 60
+CANDIDATE_POOL = 100
+# Fit calibration: blend rule-based explanation score with semantic similarity, then compress into [FIT_FLOOR, FIT_CAP].
+# 1.0 is reserved for full coverage (every core/required skill matched and seniority fits).
+EXPLANATION_WEIGHT = 0.75
+FIT_FLOOR = 0.35
+FIT_CAP = 0.97
+FIT_CURVE = 1.5
+FULL_COVERAGE_BONUS = 0.03
+SIMILARITY_LOW, SIMILARITY_HIGH = 0.4, 0.8  # cosine range mapped to 0..1
 _DOMAIN_BY_CATEGORY = {
     "Platform": "platform and devops",
     "Cloud": "cloud infrastructure",
@@ -54,6 +64,8 @@ class FitItem:
     is_adjacent: bool
     adjacent_to: str | None
     match_type: str
+    similarity: float | None = None
+    locations: list[dict[str, Any]] = field(default_factory=list)
 
 
 @dataclass
@@ -138,15 +150,18 @@ def _why(profile: dict[str, Any], job: Job, explanation: dict[str, Any], adjacen
     return why or ["Related to your profile."]
 
 
-def _skill_overlaphit_ids(db: Session, skills: list[str], limit: int) -> list[int]:
+def _skill_overlaphit_ids(db: Session, skills: list[str], limit: int, include_demo: bool = False) -> list[int]:
     if not skills:
         return []
     lowered = [skill.lower() for skill in skills]
-    rows = (
+    stmt = (
         db.query(JobSkill.job_id, func.count(JobSkill.id).label("hits"))
         .join(Skill, Skill.id == JobSkill.skill_id)
         .join(Job, Job.id == JobSkill.job_id)
         .filter(func.lower(Skill.name).in_(lowered), func.lower(Job.status) == "open")
+    )
+    rows = (
+        real_only(stmt, include_demo)
         .group_by(JobSkill.job_id)
         .order_by(func.count(JobSkill.id).desc(), JobSkill.job_id.desc())
         .limit(limit)
@@ -161,8 +176,29 @@ def _lexical_request(profile: dict[str, Any], window: int) -> dict[str, Any]:
     return {"query": {"bool": {"should": should, "minimum_should_match": 1}}, "size": window, "_source": False}
 
 
-def fit_jobs(db: Session, user: User, limit: int = 20, es: Any = None, embedder: Embedder | None = None) -> FitResult:
-    """Jobs that fit the caller's own latest resume. Reads only that user's rows."""
+def calibrate_fit(explanation: dict[str, Any], similarity: float | None, adjacent: bool) -> float:
+    """Fit in [FIT_FLOOR, 1.0]. Monotone in the blended score; 1.0 only for full skill coverage with a fitting seniority."""
+    base = explanation["score"]
+    if similarity is not None:
+        sem = min(max((similarity - SIMILARITY_LOW) / (SIMILARITY_HIGH - SIMILARITY_LOW), 0.0), 1.0)
+        base = EXPLANATION_WEIGHT * base + (1 - EXPLANATION_WEIGHT) * sem
+    fit = FIT_FLOOR + (FIT_CAP - FIT_FLOOR) * min(max(base, 0.0), 1.0) ** FIT_CURVE
+    if adjacent:
+        fit += ADJACENT_BOOST
+    statuses = explanation["skills"]
+    needed = [s for s in statuses if s["is_core"] or s["is_required"]] or statuses
+    if needed and all(s["status"] == "matched" for s in needed) and explanation["seniority_score"] >= 0.75:
+        return round(min(1.0, fit + FULL_COVERAGE_BONUS), 4)
+    return round(min(fit, FIT_CAP), 4)
+def _recency(job: Job) -> float:
+    if job.posted_date:
+        return datetime.combine(job.posted_date, time.min, tzinfo=UTC).timestamp()
+    created = job.created_at
+    if created is None:
+        return 0.0
+    return (created if created.tzinfo else created.replace(tzinfo=UTC)).timestamp()
+def fit_jobs(db: Session, user: User, limit: int = 20, es: Any = None, embedder: Embedder | None = None, include_demo: bool = False) -> FitResult:
+    """Jobs that fit the caller's own latest resume. Reads only that user's rows. Real jobs only unless include_demo."""
     resume = (
         db.query(ResumeProfile)
         .filter(ResumeProfile.owner_user_id == user.id)
@@ -174,14 +210,17 @@ def fit_jobs(db: Session, user: User, limit: int = 20, es: Any = None, embedder:
     prefs = db.query(AgentPreferences).filter(AgentPreferences.user_id == user.id).first()
     profile = build_semantic_profile(resume, prefs)
     rankings: dict[str, list[int]] = {}
+    similarity: dict[int, float] = {}
     mode, reason = "keyword", None
     with capture_observed_span("search.fit_jobs", "skillradar.search", {"skillradar.profile_text_length": len(profile["text"])}):
         if es is not None and embedder is not None and profile["text"]:
             try:
                 index = es.read_index()
                 vector = embedder.embed([profile["text"]])[0]
-                knn = {"field": "embedding", "query_vector": list(vector), "k": CANDIDATE_POOL, "num_candidates": CANDIDATE_POOL * 4}
-                semantic = hit_ids(es.client.search(index=index, knn=knn, size=CANDIDATE_POOL, _source=False))
+                knn = {"field": "embedding", "query_vector": list(vector), "k": CANDIDATE_POOL, "num_candidates": CANDIDATE_POOL * 3}
+                knn_response = es.client.search(index=index, knn=knn, size=CANDIDATE_POOL, _source=False)
+                semantic = hit_ids(knn_response)
+                similarity = {job_id: 2 * score - 1 for job_id, score in hit_scores(knn_response).items()}  # ES kNN score is (1 + cosine) / 2
                 lexical = hit_ids(es.client.search(index=index, **_lexical_request(profile, CANDIDATE_POOL)))
                 if semantic:
                     rankings = {"semantic": semantic, "keyword": lexical}
@@ -194,9 +233,9 @@ def fit_jobs(db: Session, user: User, limit: int = 20, es: Any = None, embedder:
         elif embedder is None:
             reason = "semantic_unavailable"
         if mode == "keyword":
-            rankings = {"keyword": _skill_overlaphit_ids(db, profile["skills"], CANDIDATE_POOL)}
+            rankings = {"keyword": _skill_overlaphit_ids(db, profile["skills"], CANDIDATE_POOL, include_demo)}
         fused = rrf_fuse(rankings)
-        jobs = hydrate(db, [item for item, _, _ in fused])
+        jobs = hydrate(db, [item for item, _, _ in fused], include_demo)
         items: list[FitItem] = []
         for job_id, _, legs in fused:
             job = jobs.get(job_id)
@@ -204,9 +243,13 @@ def fit_jobs(db: Session, user: User, limit: int = 20, es: Any = None, embedder:
                 continue
             explanation = explain_match(job, profile["skills"], list(resume.target_roles or []), resume.seniority)
             adjacent, adjacent_to = adjacency(profile, job)
-            fit = min(1.0, explanation["score"] + (ADJACENT_BOOST if adjacent else 0.0))
+            fit = calibrate_fit(explanation, similarity.get(job_id), adjacent)
             kind = "both" if legs == {"semantic", "keyword"} else "semantic" if legs == {"semantic"} else "keyword"
-            items.append(FitItem(job, round(fit, 4), _why(profile, job, explanation, adjacent_to, legs), explanation["missing_skills"], adjacent, adjacent_to, kind))
-        items.sort(key=lambda item: -item.fit)  # stable: ties keep the fused retrieval order
+            items.append(FitItem(job, fit, _why(profile, job, explanation, adjacent_to, legs), explanation["missing_skills"], adjacent, adjacent_to, kind, similarity.get(job_id)))
+        items.sort(key=lambda item: (-item.fit, -(item.similarity if item.similarity is not None else -1.0), -_recency(item.job), item.job.id))
+        grouped = group_duplicates(items)
+        for item, locations in grouped:
+            item.locations = locations
+        items = [item for item, _ in grouped]
     logger.info("job fit", extra={"ecs": {"event": {"action": "job_fit"}, "skillradar": {"search_mode": mode, "search_results": len(items)}}})
     return FitResult(mode, reason, False, items[:limit])

@@ -215,7 +215,7 @@ def build_profile_overview(db: Session, user: User, es: Any = None, embedder: Em
             },
             "snapshot": snapshot(resume, profile, strong, certs, ats),
             "fit_mode": fit.mode,
-            "recommended_jobs": [{"job": JobRead.model_validate(item.job).model_dump(), "fit": item.fit, "why": item.why, "missing": item.missing} for item in fit.items[:RECOMMENDED]],
+            "recommended_jobs": [{"job": JobRead.model_validate(item.job).model_dump(), "fit": item.fit, "why": item.why, "missing": item.missing, "locations": item.locations} for item in fit.items[:RECOMMENDED]],
             "skills_to_build": build,
             "study_plan": {"id": plan.id, "title": plan.title} if plan else None,
             "career_paths": _career_paths(db, profile, resume, prefs),

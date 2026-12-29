@@ -28,6 +28,7 @@ const REASONS: Record<string, string> = {
   filters_only: "Only filters were found in your query.",
 };
 export function JobsTable({ jobs, searchParams, search = null }: { jobs: Job[]; searchParams: Record<string, string | string[] | undefined>; search?: JobSearchResponse | null }) {
+  const hits = new Map((search?.items ?? []).map((hit) => [hit.job.id, hit]));
   const matchTypes = new Map((search?.items ?? []).map((hit) => [hit.job.id, hit.match_type]));
   const parsed = search ? Object.entries(search.parsed_filters).filter(([key, value]) => value && !(Array.isArray(value) && value.length === 0) && key !== "skills" && key !== "role_family") : [];
   return (
@@ -44,6 +45,10 @@ export function JobsTable({ jobs, searchParams, search = null }: { jobs: Job[]; 
             placeholder="Describe the job you want, e.g. remote Kubernetes roles in Berlin paying over 70k"
             defaultValue={fieldValue(searchParams.q)}
           />
+          <label className="flex items-center gap-2 text-sm md:col-span-4">
+            <input type="checkbox" name="include_demo" value="true" defaultChecked={fieldValue(searchParams.include_demo) === "true"} />
+            Include demo jobs (sample and imported postings; real postings only by default)
+          </label>
           {filters.map((filter) => (
             <input
               key={filter.name}
@@ -61,6 +66,11 @@ export function JobsTable({ jobs, searchParams, search = null }: { jobs: Job[]; 
           </Link>
         </form>
       </Card>
+      {search?.relaxation_note ? (
+        <div className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900" data-testid="search-relaxed" role="status">
+          Relaxed: {(search.relaxed ?? []).map((name) => name.replace("_", " ")).join(", ")}. {search.relaxation_note}
+        </div>
+      ) : null}
       {search ? (
         <div className="flex flex-wrap items-center gap-2 text-sm" data-testid="search-mode">
           <span className={`rounded-full px-3 py-1 text-xs font-semibold ${search.mode === "hybrid" ? "bg-primary text-primary-foreground" : "bg-muted"}`}>
@@ -113,7 +123,10 @@ export function JobsTable({ jobs, searchParams, search = null }: { jobs: Job[]; 
                   ) : null}
                   {salaryRangeText({ salary_min_annual: job.salary_min_annual ?? null, salary_max_annual: job.salary_max_annual ?? null, currency: job.currency ?? null }) ? (
                     <div className="text-xs font-normal text-muted-foreground">{salaryRangeText({ salary_min_annual: job.salary_min_annual ?? null, salary_max_annual: job.salary_max_annual ?? null, currency: job.currency ?? null })}</div>
+                  ) : hits.get(job.id)?.salary_status === "not_stated" ? (
+                    <div className="text-xs font-normal text-muted-foreground">Salary not stated</div>
                   ) : null}
+                  <JobLocations locations={hits.get(job.id)?.locations ?? []} currentId={job.id} />
                 </td>
                 <td>{job.company?.name ?? "Unknown"}</td>
                 <td>{[job.city, job.country].filter(Boolean).join(", ") || "Not listed"}</td>
@@ -144,6 +157,24 @@ export function JobsTable({ jobs, searchParams, search = null }: { jobs: Job[]; 
   );
 }
 
+function JobLocations({ locations, currentId }: { locations: { job_id: number; city?: string | null; country_code?: string | null }[]; currentId: number }) {
+  const others = locations.filter((location) => location.job_id !== currentId);
+  if (others.length === 0) return null;
+  return (
+    <details className="mt-1 text-xs font-normal">
+      <summary className="cursor-pointer text-muted-foreground">+{others.length} {others.length === 1 ? "location" : "locations"}</summary>
+      <ul className="mt-1 space-y-0.5">
+        {others.map((location) => (
+          <li key={location.job_id}>
+            <Link className="text-primary hover:underline" href={`/jobs/${location.job_id}`}>
+              {[location.city, location.country_code].filter(Boolean).join(", ") || `Job ${location.job_id}`}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
 function fieldValue(value: string | string[] | undefined): string {
   return Array.isArray(value) ? value[0] ?? "" : value ?? "";
 }

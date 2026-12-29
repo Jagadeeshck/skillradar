@@ -116,7 +116,7 @@ function Recommended({ data }: { data: ProfileOverview }) {
       <CardTitle>Recommended jobs{data.fit_mode === "keyword" ? " (keyword matching)" : ""}</CardTitle>
       {data.recommended_jobs.length === 0 ? <p className="mt-3 text-sm text-muted-foreground">No open jobs match your resume yet. Check back after the next job refresh.</p> : null}
       <ul className="mt-3 space-y-3">
-        {data.recommended_jobs.map(({ job, fit, why, missing }) => (
+        {data.recommended_jobs.map(({ job, fit, why, missing, locations }) => (
           <li key={job.id} className="rounded-lg border p-3">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
@@ -128,6 +128,16 @@ function Recommended({ data }: { data: ProfileOverview }) {
             <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-valuenow={Math.round(fit * 100)} aria-valuemin={0} aria-valuemax={100} aria-label={`Fit ${Math.round(fit * 100)} percent`}>
               <div className="h-full rounded-full bg-indigo-600" style={{ width: `${Math.round(fit * 100)}%` }} />
             </div>
+            {(locations ?? []).filter((l) => l.job_id !== job.id).length > 0 ? (
+              <details className="mt-2 text-xs">
+                <summary className="cursor-pointer text-muted-foreground">+{(locations ?? []).filter((l) => l.job_id !== job.id).length} locations</summary>
+                <ul className="mt-1 space-y-0.5">
+                  {(locations ?? []).filter((l) => l.job_id !== job.id).map((l) => (
+                    <li key={l.job_id}><Link href={`/jobs/${l.job_id}`} className="text-primary hover:underline">{[l.city, l.country_code].filter(Boolean).join(", ") || `Job ${l.job_id}`}</Link></li>
+                  ))}
+                </ul>
+              </details>
+            ) : null}
             <ul className="mt-2 list-disc space-y-0.5 pl-4 text-xs text-muted-foreground">{why.map((line) => <li key={line}>{line}</li>)}</ul>
             {missing.length > 0 ? <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs"><span className="text-muted-foreground">Missing:</span>{missing.slice(0, 5).map((s) => <Chip key={s} kind="missing">{s}</Chip>)}</div> : null}
           </li>
