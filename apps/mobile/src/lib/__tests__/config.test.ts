@@ -17,6 +17,23 @@ describe("config", () => {
     ).toEqual({ url: "http://10.0.0.5:54321", anonKey: "demo" });
   });
 
+  it("defaults read each EXPO_PUBLIC_* variable by name (Expo inlines only literal reads)", () => {
+    const saved = { api: process.env.EXPO_PUBLIC_API_URL, key: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY };
+    process.env.EXPO_PUBLIC_API_URL = "http://192.168.1.30:8000";
+    process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY = "demo-key";
+    try {
+      jest.isolateModules(() => {
+        const config = require("../config") as typeof import("../config");
+        expect(config.resolveApiBaseUrl()).toBe("http://192.168.1.30:8000");
+        expect(config.resolveSupabaseConfig().anonKey).toBe("demo-key");
+      });
+    } finally {
+      process.env.EXPO_PUBLIC_API_URL = saved.api;
+      process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY = saved.key;
+      if (saved.api === undefined) delete process.env.EXPO_PUBLIC_API_URL;
+      if (saved.key === undefined) delete process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
+    }
+  });
   it("hides recruiter signup unless explicitly enabled", () => {
     expect(allowRecruiterSignup({})).toBe(false);
     expect(allowRecruiterSignup({ EXPO_PUBLIC_ALLOW_RECRUITER_SIGNUP: "false" })).toBe(false);

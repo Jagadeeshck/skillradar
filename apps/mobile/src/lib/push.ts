@@ -39,7 +39,7 @@ const ANDROID_IMPORTANCE_DEFAULT = 3;
 type Extra = { eas?: { projectId?: unknown } } | undefined;
 
 /** Constants.expoConfig.extra.eas.projectId first, then EXPO_PUBLIC_EAS_PROJECT_ID. Blank means not configured. */
-export function resolveProjectId(extra: Extra, env: Record<string, string | undefined> = process.env): string | null {
+export function resolveProjectId(extra: Extra, env: Record<string, string | undefined> = { EXPO_PUBLIC_EAS_PROJECT_ID: process.env.EXPO_PUBLIC_EAS_PROJECT_ID }): string | null {
   const fromConfig = extra?.eas?.projectId;
   if (typeof fromConfig === "string" && fromConfig.trim()) return fromConfig.trim();
   const fromEnv = env.EXPO_PUBLIC_EAS_PROJECT_ID?.trim();
