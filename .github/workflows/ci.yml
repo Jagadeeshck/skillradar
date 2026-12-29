@@ -104,3 +104,7 @@ jobs:
           test -x scripts/smoke-test.sh
       - name: Check Docker networking configuration
         run: ./scripts/check-docker-networking-config.sh
+      - name: Syntax-check the demo spin-up scripts
+        run: |
+          bash -n scripts/up.sh scripts/reset-demo.sh scripts/load-people-search-poc.sh scripts/start-people-search-poc.sh
+          python3 -m py_compile scripts/smoke_demo_users.py

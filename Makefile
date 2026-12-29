@@ -1,7 +1,10 @@
-.PHONY: help dev dev-observability demo people-search-poc demo-traffic down api web seed seed-api seed-boards seed-resources reclassify-jobs backfill-companies reindex-jobs grant-role db-migrate test lint format logs-api logs-web logs-elasticsearch logs-agent ps smoke-test check-apm-data web-typecheck web-build gen-api supabase-up supabase-down supabase-status ollama-pull mobile extension-build extension-test licenses licenses-check
+.PHONY: help up reset-demo bootstrap-demo dev dev-observability demo people-search-poc demo-traffic down api web seed seed-api seed-boards seed-resources reclassify-jobs backfill-companies reindex-jobs grant-role db-migrate test lint format logs-api logs-web logs-elasticsearch logs-agent ps smoke-test check-apm-data web-typecheck web-build gen-api supabase-up supabase-down supabase-status ollama-pull mobile extension-build extension-test licenses licenses-check
 
 help:
 	@echo "SkillRadar local commands"
+	@echo "  make up      Full local spin-up: stack, schema, Supabase, demo admin/seeker/recruiter logins, seed data, first ingestion run"
+	@echo "  make reset-demo Delete this project's containers AND volumes (type the project name to confirm; RESET_SUPABASE=yes also removes Supabase data)"
+	@echo "  make bootstrap-demo Create or repair the local demo admin, job seeker and recruiter logins (local only)"
 	@echo "  make dev     Start local Docker Compose stack"
 	@echo "  make demo    Start Docker services, seed job data, and verify the local job demo"
 	@echo "  make people-search-poc Start services, seed synthetic candidates, and verify recruiter search"
@@ -39,6 +42,12 @@ help:
 	@echo "  make extension-build Build the browser extension into apps/extension/dist (set SKILLRADAR_API_URL for a non-local API)"
 	@echo "  make extension-test Run the browser extension tests"
 
+up:
+	bash ./scripts/up.sh
+reset-demo:
+	bash ./scripts/reset-demo.sh
+bootstrap-demo:
+	docker compose exec -T api python -m app.scripts.bootstrap_demo
 dev:
 	docker compose up --build
 

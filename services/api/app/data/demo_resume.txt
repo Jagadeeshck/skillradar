@@ -1,0 +1,22 @@
+Alex Example (synthetic demo profile)
+alex.example@example.com | 000 0000 0000 | London, United Kingdom
+This is a synthetic resume generated for SkillRadar local demos. It describes no real person or employer.
+
+Summary
+Senior Platform Engineer with 8 years of experience building search and data platforms. Focus on Python, Elasticsearch, Kubernetes and reliable delivery pipelines.
+
+Experience
+Senior Platform Engineer, Example Search Ltd (Jan 2021 - Present)
+- Run a multi-tenant Elasticsearch platform on Kubernetes and Docker, serving relevance-tuned search APIs built with Python and FastAPI.
+- Provision AWS infrastructure with Terraform and ship services through CI/CD pipelines.
+- Stream indexing events through Kafka and keep PostgreSQL as the system of record.
+
+Backend Engineer, Sample Data Works (Jun 2017 - Dec 2020)
+- Built Python services and PostgreSQL schemas for reporting products.
+- Containerised legacy services with Docker and moved them to Kubernetes.
+
+Skills
+Python, Elasticsearch, Kubernetes, Docker, PostgreSQL, AWS, Terraform, Kafka, FastAPI, CI/CD
+
+Education
+BSc Computer Science, Example University

@@ -105,3 +105,5 @@ The fixtures are small, synthetic and written by the same people who wrote the c
 - Not verified on a live cluster: the mapping, the `knn` request, the `_aliases` swap and the licence behaviour. Tests use a fake client that records the requests.
 
 See also: [`company-profiles.md`](company-profiles.md) for company data and reviews, and [`job-seeker-flow.md`](job-seeker-flow.md) for the generated profile that uses `fit_jobs`.
+
+After `make up`, the demo job seeker (`demo.seeker@example.com`) has a synthetic resume and agent preferences, so `GET /jobs/fit`, `GET /profile/overview` and the skill graph return data without uploading a resume. The synthetic resume is created only when the account has none.

@@ -38,9 +38,8 @@ This command runs `scripts/start-people-search-poc.sh`, which:
 3. waits for FastAPI and Elasticsearch;
 4. verifies `GET /people-search/capabilities`;
 5. verifies the `candidate-profiles-v1` index and `candidate-profiles` alias;
-6. loads a small set of synthetic candidate documents;
-7. runs a recruiter-style search through `POST /people-search/query`;
-8. validates that hits and facet buckets are returned.
+6. loads the synthetic candidate documents from `scripts/people-search-poc-candidates.ndjson` with `scripts/load-people-search-poc.sh` (the same loader `make up` uses);
+7. runs a recruiter-style search through `POST /people-search/query` and validates hits and facet buckets, but only when `API_TOKEN` holds a recruiter token (the people-search routes require the `recruiter` role). Without it that step is skipped; `python3 scripts/smoke_demo_users.py` signs in as the demo recruiter from `make up` and runs the query for you.
 
 When it completes successfully, open:
 

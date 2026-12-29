@@ -1,3 +1,4 @@
+from pydantic import AliasChoices, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -19,11 +20,17 @@ class Settings(BaseSettings):
     elastic_apm_capture_body: str = "off"
     elastic_apm_capture_headers: bool = True
 
+    supabase_url: str = "http://localhost:54321"
+    supabase_publishable_key: str = Field(default="", validation_alias=AliasChoices("SUPABASE_PUBLISHABLE_KEY", "NEXT_PUBLIC_SUPABASE_ANON_KEY"))
     supabase_jwt_secret: str = ""
     supabase_jwks_url: str = ""
     supabase_jwt_audience: str = "authenticated"
     supabase_jwt_issuer: str = ""
     allow_recruiter_self_signup: bool = False
+    demo_user_password: str = "DemoPass123!"
+    demo_admin_email: str = "demo.admin@example.com"
+    demo_seeker_email: str = "demo.seeker@example.com"
+    demo_recruiter_email: str = "demo.recruiter@example.com"
     ai_llm_provider: str = "none"
     ollama_base_url: str = "http://localhost:11434"
     ollama_model: str = "qwen2.5:7b-instruct"
@@ -64,7 +71,7 @@ class Settings(BaseSettings):
     public_rate_limit_per_minute: int = 120
     trust_proxy_headers: bool = False
     resume_max_bytes: int = 5 * 1024 * 1024
-    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore", populate_by_name=True)
 
 
 settings = Settings()

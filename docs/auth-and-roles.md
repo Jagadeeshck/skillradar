@@ -24,7 +24,27 @@ FastAPI: POST /me once (register role) -> users row; later calls load the role f
 ```bash
 make grant-role USER_ID=<supabase-user-uuid> ROLE=admin     # or recruiter / job_seeker
 ```
-The target must already have registered (`POST /me`, which happens at first sign-in). The command runs `python -m app.scripts.grant_role` inside the `api` container. An existing admin can instead call `POST /admin/users/{id}/role` with `{"role": "..."}`. The bootstrap admin must be created with `make grant-role`.
+The target must already have registered (`POST /me`, which happens at first sign-in). The command runs `python -m app.scripts.grant_role` inside the `api` container. An existing admin can instead call `POST /admin/users/{id}/role` with `{"role": "..."}`. The first admin is created by `make up` (demo admin) or with `make grant-role`.
+## Demo accounts
+`make up` (or `make bootstrap-demo`) creates three local demo logins so every role can be tried without signing up:
+
+| Role | Email (setting) | Notes |
+|---|---|---|
+| `admin` | `demo.admin@example.com` (`DEMO_ADMIN_EMAIL`) | Reaches `/admin/*` |
+| `job_seeker` | `demo.seeker@example.com` (`DEMO_SEEKER_EMAIL`) | Gets a synthetic resume (`Alex Example (synthetic demo profile)`, parser `demo-bootstrap`) and agent preferences, only when the account has none |
+| `recruiter` | `demo.recruiter@example.com` (`DEMO_RECRUITER_EMAIL`) | Reaches `/people-search/*` |
+
+The shared password is `DEMO_USER_PASSWORD` (default `DemoPass123!`). It is a **local-only demo credential**: never reuse it, and never set it on a hosted deployment.
+
+How it works: the bootstrap calls the public Supabase endpoints (`POST /auth/v1/signup`, then `POST /auth/v1/token?grant_type=password` for an existing user) with the publishable key, so no service-role secret is needed. It then writes the `users` row and role directly in Postgres. Statuses are `created`, `existing`, `repaired` (missing row or wrong role fixed) and `password_differs` (left unchanged). Output holds emails, roles and statuses only.
+
+Safety rules:
+- It runs only as a CLI inside the API container (`python -m app.scripts.bootstrap_demo`). There is no HTTP route, so it cannot be enabled on a deployed API.
+- It refuses to start (exit code 2, nothing written) unless `APP_ENV=local`, `SUPABASE_URL` points at `localhost`, `127.0.0.1`, `::1` or `host.docker.internal`, and the password has at least 8 characters.
+- `ALLOW_RECRUITER_SELF_SIGNUP` is never read or changed; self-signup stays off. The demo recruiter role is written by the script, as `make grant-role` would.
+- An existing resume or agent preferences row is never overwritten, and an existing Supabase password is never reset.
+- `scripts/smoke_demo_users.py` signs in as each user and checks `/me` plus one allowed and one forbidden route per role. It never prints tokens or the password.
+
 ## Self-signup gate
 `ALLOW_RECRUITER_SELF_SIGNUP` defaults to `false` in code and in `.env.example` (Phase 2 changed the example from `true`). When false, `POST /me` with `recruiter` returns 403 `recruiter_signup_disabled`, and the web and mobile signup forms hide the recruiter option (`NEXT_PUBLIC_ALLOW_RECRUITER_SIGNUP` and `EXPO_PUBLIC_ALLOW_RECRUITER_SIGNUP`, which must match). To try recruiter features locally, either set all three to `true` or sign up as a job seeker and run `make grant-role`. There is no recruiter vetting.
 ## Isolation rules

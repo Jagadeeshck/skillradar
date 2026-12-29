@@ -255,6 +255,15 @@ curl -s 'http://localhost:9201/jobs-v2/_search?pretty' \
 
 Expected result: the index exists and documents contain job fields such as `title`, `description`, `company`, `role_family`, `skills`, and `skillradar_score` without resume profile data.
 
+## Demo users and spin-up
+Backend tests for the bootstrap live in `services/api/tests/test_demo_bootstrap.py`. They use an in-process stdlib GoTrue double (`tests/demo_double.py`) and cover: the safety refusals (production, hosted Supabase URL, empty or short password), created and existing users, a changed password (reported, not reset), email confirmation required, signups disabled, an idempotent second run, repair of a missing row or wrong role, a resume and preferences that are created once and never overwritten, no password or token in stdout, stderr or logs (sentinel password), `/me` roles for the three users, no escalation from a job seeker to admin or people-search routes, and the logic of `scripts/smoke_demo_users.py`.
+
+Scratch-stack procedure used to check `make up` without touching a running stack: a different `COMPOSE_PROJECT_NAME` (for example `skr61`), a compose override file that remaps every host port, sets `networks: !override [default]`, disables `web` and `worker` with `profiles`, and points `SUPABASE_URL` at the host-side double (`host.docker.internal:<port>`, with `SUPABASE_JWT_SECRET` set to the test secret and `SUPABASE_JWKS_URL` empty); then `COMPOSE_FILE=docker-compose.yml:<override> COMPOSE_PROJECT_NAME=skr61 API_URL=... HOST_ELASTICSEARCH_URL=... SUPABASE_URL=... SKIP_SUPABASE_START=1 ./scripts/up.sh`. Remove it with `docker compose -p skr61 down -v`. Never run `make up` or `make reset-demo` against a project that holds data you want to keep.
+
+Syntax checks that CI runs for the scripts: `bash -n scripts/up.sh scripts/reset-demo.sh scripts/load-people-search-poc.sh scripts/start-people-search-poc.sh` and `python3 -m py_compile scripts/smoke_demo_users.py`.
+
+Not verified: a from-scratch run of `make up` with the real Supabase CLI stack (the Supabase part was exercised with the test double and real signed JWTs only), and `make reset-demo` execution.
+
 ## CI behavior
 
 GitHub Actions run backend tests (Postgres 19, with a beat schedule import check, an offline seed file check including the interview bank and tech terms, and migrations up/down/up), then in one job the pnpm install, OpenAPI drift check, typecheck, shared, mobile and extension tests, web lint and web build, and the extension build. `link-check.yml` runs weekly and on demand only (never on pull requests) because it uses the network. The Docker smoke and POC launchers are documented but are not run in CI until a job provisions the full Docker Compose stack with API, PostgreSQL, Redis, and Elasticsearch services.

@@ -70,6 +70,21 @@ People search is a separate bounded search domain. The local API exposes `POST /
    - API health: <http://localhost:8000/health>
    - API docs: <http://localhost:8000/docs>
 
+## One-command spin-up with demo logins
+```bash
+make up
+```
+`make up` builds and starts the stack, migrates the database, starts local Supabase when it is not already running, creates three **local-only demo logins**, seeds reference data and sample jobs, loads four synthetic recruiter-search candidates, starts one real job-feed ingestion run in the background and runs smoke checks. It is safe to run again, and it works after every volume and image has been removed.
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | `demo.admin@example.com` | `DemoPass123!` (`DEMO_USER_PASSWORD` in `.env`) |
+| Job seeker | `demo.seeker@example.com` | same |
+| Recruiter | `demo.recruiter@example.com` | same |
+
+These credentials are for local demos only. The bootstrap refuses to run unless `APP_ENV=local` and the Supabase URL is a local host, and it never changes an existing account's password. The demo seeker gets a synthetic resume and agent preferences so the profile, fit and graph pages have data. The first real ingestion run takes several minutes; jobs appear while it runs (`docker compose exec api tail -f /tmp/ingestion-first-run.log`).
+
+`make reset-demo` deletes the project's containers and volumes after you type the project name (`RESET_SUPABASE=yes` also removes Supabase data). `make bootstrap-demo` re-runs only the demo user step. Details: [`docs/local-demo.md`](docs/local-demo.md) and [`docs/auth-and-roles.md`](docs/auth-and-roles.md#demo-accounts).
 ## Choose a local demo workflow
 
 ### Job intelligence demo
@@ -103,6 +118,9 @@ make mobile            # Start the Expo dev server
 make supabase-up       # Start local Supabase (auth)
 make ollama-pull       # Pull the local LLM
 make gen-api           # Regenerate the shared API client
+make up                # Full spin-up with demo admin, job seeker and recruiter logins
+make reset-demo        # Delete containers and volumes (asks you to type the project name)
+make bootstrap-demo    # Create or repair the local demo logins
 make demo              # Start and verify the job-intelligence demo
 make people-search-poc # Start and verify the recruiter people-search POC
 make down              # Stop Docker Compose

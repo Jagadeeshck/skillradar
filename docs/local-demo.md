@@ -21,8 +21,36 @@ make people-search-poc
 
 For the complete people-search walkthrough, request examples, limitations, and acceptance checklist, see [`people-search-poc-start.md`](people-search-poc-start.md).
 
+## One-command spin-up (`make up`)
+```bash
+make up
+```
+`make up` runs `scripts/up.sh`. It is idempotent and honours `COMPOSE_PROJECT_NAME`, `COMPOSE_FILE`, `API_URL`, `HOST_ELASTICSEARCH_URL` and `SUPABASE_URL`. Order of steps:
+1. Checks that `docker` (with a running daemon), `npx` and `python3` exist. Creates `.env` from `.env.example` only when missing, and creates the `dataobs-poc` Docker network when missing.
+2. `docker compose up -d --build`, then waits for `GET /health` and Elasticsearch.
+3. `python -m app.scripts.db_migrate` (also runs at API startup, so it normally reports `already_current`).
+4. Starts local Supabase with `npx supabase@3.8.0 start` only when `$SUPABASE_URL/auth/v1/health` is unreachable. A running Supabase is never restarted. `SKIP_SUPABASE_START=1` skips this.
+5. `python -m app.scripts.bootstrap_demo` creates the demo admin, job seeker and recruiter (see [`auth-and-roles.md`](auth-and-roles.md#demo-accounts)).
+6. Seeds learning resources, company boards and the 10 sample jobs, ensures the candidate index exists, and loads the four synthetic people-search candidates with `scripts/load-people-search-poc.sh`.
+7. Starts one real ingestion run in the background (`run_scheduled_ingestion`, log in the API container at `/tmp/ingestion-first-run.log`). `SKIP_INGESTION=1` skips it.
+8. Runs `scripts/smoke_demo_users.py` (each demo user signs in and role-guarded routes are checked) and `scripts/smoke-test.sh`, then prints the URLs and logins.
+
+Ingestion timing measured on a scratch stack: the first run is long. On a scratch stack with an empty database it was still running after 20 minutes, with the job count growing from 10 (sample jobs) to about 3,760 in that time, and the finish time was not captured. Jobs appear during the run, so the web app shows data within the first minutes. Follow it with `docker compose exec api tail -f /tmp/ingestion-first-run.log` (the log is noisy; watch the job count in the dashboard instead).
+
+Demo logins (local only; the password is `DEMO_USER_PASSWORD`, default `DemoPass123!`): `demo.admin@example.com`, `demo.seeker@example.com`, `demo.recruiter@example.com`. To re-create only these logins run `make bootstrap-demo`.
+
+### Reset
+`make reset-demo` prints the Compose project name and its volumes, then requires you to type the project name (or `CONFIRM=<project>` for non-interactive use) before it runs `docker compose down -v --remove-orphans`. Supabase data is removed only with `RESET_SUPABASE=yes` (`npx supabase@3.8.0 stop --no-backup`). After a reset, `make up` rebuilds everything.
+
+### Troubleshooting `make up`
+- `refused: ...` from the bootstrap (exit code 2): `APP_ENV` is not `local`, `SUPABASE_URL` is not a local host, `DEMO_USER_PASSWORD` is shorter than 8 characters or the publishable key is missing.
+- `email confirmation is required`: set `enable_confirmations = false` for email in `supabase/config.jsonc` and restart Supabase.
+- `password differs, left unchanged`: the account already exists with another password. The bootstrap never resets it, and it does not create the API row for that account. Sign in with the existing password, or remove the user in Supabase Studio (<http://127.0.0.1:54323>) and run `make bootstrap-demo`.
+- If you removed Supabase data but kept the database volume, `users` can hold stale demo rows for the old Supabase ids. They are harmless; the new accounts get new rows.
+- `make demo` stays the lighter flow below. It does not start Supabase or create logins.
+
 ## Sign in first
-Resume analysis and recommendations need a signed-in job seeker, and people search needs a recruiter. Run `make supabase-up`, open <http://localhost:3000/signup>, and create a user (no email confirmation locally). See [`auth-and-roles.md`](auth-and-roles.md). Use synthetic resumes only. `make ollama-pull` is optional.
+`make up` already created demo logins (see above). Otherwise, resume analysis and recommendations need a signed-in job seeker, and people search needs a recruiter. Run `make supabase-up`, open <http://localhost:3000/signup>, and create a user (no email confirmation locally). See [`auth-and-roles.md`](auth-and-roles.md). Use synthetic resumes only. `make ollama-pull` is optional.
 ## Start the full job intelligence demo
 
 ```bash
