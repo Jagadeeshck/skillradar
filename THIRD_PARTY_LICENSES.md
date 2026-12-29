@@ -2,7 +2,7 @@
 SkillRadar is proprietary software of KJC InfoTech Limited (see `LICENSE`). It depends on
 third-party components, each under its own license. Their licenses are not changed by the
 SkillRadar license.
-Generated 2026-12-27 from the API `requirements.txt` closure (installed in a clean virtual environment) and the production dependencies of `apps/web`, `apps/mobile`, `apps/extension` and `packages/shared`. Regenerate on dependency changes with `make licenses` (or `python3 scripts/generate-third-party-licenses.py` after `pnpm install`). `make licenses-check` fails when the file is out of date.
+Generated 2026-12-29 from the API `requirements.txt` closure (installed in a clean virtual environment) and the production dependencies of `apps/web`, `apps/mobile`, `apps/extension` and `packages/shared`. Regenerate on dependency changes with `make licenses` (or `python3 scripts/generate-third-party-licenses.py` after `pnpm install`). `make licenses-check` fails when the file is out of date.
 ## Notes
 - **psycopg / psycopg-binary (LGPL-3.0)**: installed as separate libraries and not modified or statically linked, so users can replace them.
 - **fpdf2 (LGPL-3.0-only)**: used as a separate, unmodified library for PDF generation, so users can replace it.
@@ -18,7 +18,7 @@ Generated 2026-12-27 from the API `requirements.txt` closure (installed in a cle
 | alembic | 1.20.1 | MIT |
 | amqp | 5.4.2 | BSD |
 | annotated-doc | 0.0.7 | MIT |
-| annotated-types | 0.8.0 | MIT |
+| annotated-types | 0.9.0 | MIT |
 | anyio | 4.16.0 | MIT |
 | billiard | 4.3.2 | BSD |
 | celery | 5.7.0 | BSD-3-Clause |
@@ -83,7 +83,7 @@ Generated 2026-12-27 from the API `requirements.txt` closure (installed in a cle
 | wcwidth | 0.9.6 | MIT License |
 | websockets | 17.4 | BSD-3-Clause |
 | wrapt | 2.5.2 | BSD-2-Clause |
-## Web production dependencies (124)
+## Web production dependencies (127)
 | Package | Version | License |
 |---|---|---|
 | @babel/code-frame | 7.29.20 | MIT |
@@ -145,6 +145,7 @@ Generated 2026-12-27 from the API `requirements.txt` closure (installed in a cle
 | class-variance-authority | 0.7.1 | Apache-2.0 |
 | client-only | 0.0.1 | MIT |
 | clsx | 2.1.1 | MIT |
+| commander | 2.20.3 | MIT |
 | convert-source-map | 2.0.0 | MIT |
 | cookie | 1.1.1 | MIT |
 | cytoscape | 3.35.1 | MIT |
@@ -152,6 +153,7 @@ Generated 2026-12-27 from the API `requirements.txt` closure (installed in a cle
 | d3-color | 3.1.1 | ISC |
 | d3-ease | 3.0.2 | BSD-3-Clause |
 | d3-format | 3.1.3 | ISC |
+| d3-geo | 3.1.2 | ISC |
 | d3-interpolate | 3.0.2 | ISC |
 | d3-path | 3.1.1 | ISC |
 | d3-scale | 4.0.3 | ISC |
@@ -203,6 +205,7 @@ Generated 2026-12-27 from the API `requirements.txt` closure (installed in a cle
 | supports-color | 10.2.2 | MIT |
 | tailwind-merge | 3.7.3 | MIT |
 | tiny-invariant | 1.3.3 | MIT |
+| topojson-client | 3.1.0 | ISC |
 | tslib | 2.8.1 | 0BSD |
 | tw-animate-css | 1.5.0 | MIT |
 | undici-types | 8.9.0 | MIT |

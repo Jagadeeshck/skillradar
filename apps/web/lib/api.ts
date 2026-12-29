@@ -25,6 +25,14 @@ import {
   type ApplicationDocumentUpdated,
   type AtsCheckResponse,
   type CompletenessResponse,
+  type CompanyGraph,
+  type CompanyListItem,
+  type CompanyProfile,
+  type CompanyReviewCreate,
+  type CompanyReviews,
+  type MyCompanyReview,
+  type RecommendedCompanies,
+  type ReviewReportReason,
   type ResumeDocumentPatch,
   type ResumeDocumentRead,
   type ResumeDocumentUpdated,
@@ -127,6 +135,61 @@ export async function getJobSearch(q: string, limit = 50): Promise<JobSearchResp
   }
 }
 
+// Companies (public). The directory and graph are derived from live jobs; an unreachable API returns null so the page shows an unavailable state.
+export type CompanyQuery = Record<string, string | undefined>;
+function companyQueryString(query: CompanyQuery): string {
+  const params = new URLSearchParams();
+  Object.entries(query).forEach(([key, value]) => {
+    if (value) params.set(key, value);
+  });
+  return params.toString() ? `?${params.toString()}` : "";
+}
+export async function getCompanies(query: CompanyQuery): Promise<{ items: CompanyListItem[]; total: number } | null> {
+  try {
+    const response = await fetch(`${SERVER_API_URL}/companies${companyQueryString(query)}`, { next: { revalidate: 0 } });
+    if (!response.ok) return null;
+    const items = (await response.json()) as CompanyListItem[];
+    return { items, total: Number(response.headers.get("X-Total-Count") ?? items.length) };
+  } catch {
+    return null;
+  }
+}
+export async function getCompanyGraph(query: CompanyQuery): Promise<CompanyGraph | null> {
+  try {
+    return await fetchJson<CompanyGraph>(`/companies/graph${companyQueryString(query)}`);
+  } catch {
+    return null;
+  }
+}
+export async function getCompanyProfile(id: string): Promise<CompanyProfile | null> {
+  const response = await fetch(`${SERVER_API_URL}/companies/${encodeURIComponent(id)}/profile`, { next: { revalidate: 0 } });
+  if (response.status === 404 || response.status === 422) return null;
+  if (!response.ok) throw new Error(`API request failed: ${response.status}`);
+  return response.json();
+}
+export async function getCompanyReviews(id: string): Promise<CompanyReviews | null> {
+  try {
+    return await fetchJson<CompanyReviews>(`/companies/${encodeURIComponent(id)}/reviews`);
+  } catch {
+    return null;
+  }
+}
+export async function getRecommendedCompanies(): Promise<RecommendedCompanies> {
+  return browserClient.getRecommendedCompanies(6);
+}
+export function createCompanyReview(companyId: number, payload: CompanyReviewCreate): Promise<MyCompanyReview> {
+  return browserClient.createCompanyReview(companyId, payload);
+}
+export function getMyCompanyReviews(companyId: number): Promise<MyCompanyReview[]> {
+  return browserClient.getMyCompanyReviews(companyId);
+}
+export function deleteMyCompanyReviews(companyId: number): Promise<void> {
+  return browserClient.deleteMyCompanyReviews(companyId);
+}
+export function reportCompanyReview(reviewId: number, reason: ReviewReportReason): Promise<{ reported: boolean }> {
+  return browserClient.reportCompanyReview(reviewId, reason);
+}
+export type { CompanyGraph, CompanyListItem, CompanyProfile, CompanyReviewCreate, CompanyReviews, MyCompanyReview, RecommendedCompanies, ReviewReportReason };
 export async function getJob(id: string): Promise<Job | null> {
   const response = await fetch(`${SERVER_API_URL}/jobs/${id}`, { next: { revalidate: 0 } });
   if (response.status === 404) return null;

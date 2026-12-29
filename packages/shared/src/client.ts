@@ -83,6 +83,14 @@ import type {
   UnreadCountResponse,
   UserCreate,
   UserRead,
+  CompanyGraph,
+  CompanyListItem,
+  CompanyProfile,
+  CompanyReviewCreate,
+  CompanyReviews,
+  MyCompanyReview,
+  RecommendedCompanies,
+  ReviewReportReason,
 } from "./types";
 
 export type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
@@ -113,6 +121,18 @@ export type JobSearchOptions = {
   country?: string;
   work_mode?: "remote" | "hybrid" | "onsite" | "unknown";
   min_salary?: number;
+  limit?: number;
+  offset?: number;
+};
+/** Company directory filters. country is an ISO-2 code; origin=all is admin only. */
+export type CompanyFilters = {
+  q?: string;
+  country?: string;
+  work_mode?: "remote" | "hybrid" | "onsite" | "unknown";
+  role_family?: string;
+  skill?: string;
+  min_salary?: number;
+  sort?: "open_jobs" | "name" | "remote_share";
   limit?: number;
   offset?: number;
 };
@@ -340,6 +360,42 @@ export function createApiClient(options: ApiClientOptions) {
     },
     deleteSavedSearch(id: number): Promise<void> {
       return request<void>(`/people-search/saved/${id}`, { method: "DELETE" });
+    },
+    /** Public. Companies derived from live jobs, newest hiring first. */
+    listCompanies(filters: CompanyFilters = {}): Promise<CompanyListItem[]> {
+      return request<CompanyListItem[]>(`/companies${queryString({ ...filters })}`);
+    },
+    /** Public. Capped at 300 companies with their top skills and city coordinates. */
+    getCompanyGraph(filters: Omit<CompanyFilters, "sort" | "limit" | "offset"> = {}): Promise<CompanyGraph> {
+      return request<CompanyGraph>(`/companies/graph${queryString({ ...filters })}`);
+    },
+    /** Public. */
+    getCompanyProfile(id: number): Promise<CompanyProfile> {
+      return request<CompanyProfile>(`/companies/${id}/profile`);
+    },
+    /** Job seeker only. needs_resume is true until the user has analysed a resume. */
+    getRecommendedCompanies(limit = 10): Promise<RecommendedCompanies> {
+      return request<RecommendedCompanies>(`/companies/recommended${queryString({ limit })}`);
+    },
+    /** Public. Review text is only returned once the company reaches the review threshold. */
+    getCompanyReviews(id: number): Promise<CompanyReviews> {
+      return request<CompanyReviews>(`/companies/${id}/reviews`);
+    },
+    /** Job seeker only. */
+    createCompanyReview(id: number, payload: CompanyReviewCreate): Promise<MyCompanyReview> {
+      return request<MyCompanyReview>(`/companies/${id}/reviews`, jsonBody(payload));
+    },
+    /** Job seeker only. */
+    getMyCompanyReviews(id: number): Promise<MyCompanyReview[]> {
+      return request<MyCompanyReview[]>(`/companies/${id}/reviews/mine`);
+    },
+    /** Job seeker only. Removes all of the caller's reviews for that company. */
+    deleteMyCompanyReviews(id: number): Promise<void> {
+      return request<void>(`/companies/${id}/reviews/mine`, { method: "DELETE" });
+    },
+    /** Signed-in user. */
+    reportCompanyReview(reviewId: number, reason: ReviewReportReason): Promise<{ reported: boolean }> {
+      return request<{ reported: boolean }>(`/company-reviews/${reviewId}/report`, jsonBody({ reason }));
     },
     /** Public (no sign-in). */
     getInsightsOverview(filters: InsightFilters = {}): Promise<InsightsOverview> {

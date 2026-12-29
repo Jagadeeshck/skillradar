@@ -326,4 +326,32 @@ describe("createApiClient", () => {
     expect(calls[1][0]).toBe("http://api/jobs/fit?limit=5");
     expect(new Headers(calls[1][1].headers).get("Authorization")).toBe("Bearer secret-token");
   });
+  it("calls the company endpoints with filters, the review body and the bearer token", async () => {
+    const fetchMock = vi.fn(async () => jsonResponse([]));
+    const client = createApiClient({ baseUrl: "http://api", getAccessToken: () => "tok", fetch: fetchMock });
+    await client.listCompanies();
+    await client.listCompanies({ country: "GB", skill: "Python", min_salary: 60000, sort: "remote_share", limit: 20, work_mode: undefined });
+    await client.getCompanyGraph({ q: "ela", role_family: "Data Engineering" });
+    await client.getCompanyProfile(7);
+    await client.getRecommendedCompanies();
+    await client.createCompanyReview(7, { relationship: "former", rating_culture: 4, rating_work_life: 3, rating_pay_benefits: 4, rating_management: 3, rating_growth: 5 });
+    await client.reportCompanyReview(9, "spam");
+    await client.deleteMyCompanyReviews(7);
+    const calls = fetchMock.mock.calls as unknown as [string, RequestInit][];
+    expect(calls.map(([url]) => url)).toEqual([
+      "http://api/companies",
+      "http://api/companies?country=GB&skill=Python&min_salary=60000&sort=remote_share&limit=20",
+      "http://api/companies/graph?q=ela&role_family=Data+Engineering",
+      "http://api/companies/7/profile",
+      "http://api/companies/recommended?limit=10",
+      "http://api/companies/7/reviews",
+      "http://api/company-reviews/9/report",
+      "http://api/companies/7/reviews/mine",
+    ]);
+    expect(calls[5][1].method).toBe("POST");
+    expect(JSON.parse(calls[5][1].body as string).relationship).toBe("former");
+    expect(JSON.parse(calls[6][1].body as string)).toEqual({ reason: "spam" });
+    expect(calls[7][1].method).toBe("DELETE");
+    expect(new Headers(calls[4][1].headers).get("Authorization")).toBe("Bearer tok");
+  });
 });

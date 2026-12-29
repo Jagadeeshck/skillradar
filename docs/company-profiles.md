@@ -40,3 +40,15 @@ Routes: `POST /companies/{id}/reviews` (job seeker or admin), `GET /companies/{i
 
 ## Recommended for you
 `GET /companies/recommended?limit=` ranks companies with live open jobs for the caller. Up to 300 recent live jobs are scored against the latest resume with `matching.explain_match`. Per company: 70% of the mean top-3 fit, up to 10 points for benefits seen in those jobs, up to 10 for the employee rating (only when the review threshold is met, otherwise 0 and `review_data` is `thin`), and 10 when the company has jobs in a preferred country or work mode from the agent preferences. A user without a resume gets an empty list and `needs_resume: true`.
+
+## Web and mobile UI
+
+`/companies` is a server page that reads its filters from the URL (`q`, `country`, `work_mode`, `role_family`, `skill`, `min_salary`, `view`, `page`) and calls `GET /companies` and `GET /companies/graph`. A filter change is a navigation, so every state is linkable. Three views share the same data:
+
+- **Map**: an SVG bubble map of cities (d3-geo Mercator over `apps/web/public/maps/europe.topo.json`, Natural Earth public-domain data, no tiles or API keys, works offline). Circle area follows open jobs. Click or press Enter on a city to list its companies (50 at a time). Wheel, drag and the +/-/reset buttons zoom and pan.
+- **Network**: Cytoscape (cose layout, deterministic start positions) linking up to 300 companies to their top 6 skills. Labels show for the top 15 companies, all skills, and the hovered neighbourhood. Clicking a company opens its profile.
+- **Table**: the accessible alternative, always rendered under the map and the network, 50 rows per page.
+
+Signed-in job seekers also see "Recommended for you" (`GET /companies/recommended`) with reasons, a "review data is thin" label, and a link to `/resume` when no resume exists. `/companies/[id]` shows facts, role mix, skills, locations, contract mix, a 12-week hiring chart, benefits with evidence, HR facts (only when stored, with source and licence), open roles, and reviews. Below 5 reviews it shows "Not enough reviews yet (n of 5)" and no text. Job seekers can write or delete reviews and any signed-in user can report one. Public review items now include the review `id` (not the author) so they can be reported.
+
+Mobile has a searchable list with a country chip (`apps/mobile/app/companies.tsx`, opened from the Market tab) and a read-only profile. The map and network are web only.

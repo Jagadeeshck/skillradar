@@ -7642,6 +7642,7 @@
           }
         },
         "required": [
+          "id",
           "relationship",
           "year",
           "rating_culture",
@@ -7649,7 +7650,6 @@
           "rating_pay_benefits",
           "rating_management",
           "rating_growth",
-          "id",
           "company_id",
           "status",
           "report_count"
@@ -7751,6 +7751,7 @@
           }
         },
         "required": [
+          "id",
           "relationship",
           "year",
           "rating_culture",
@@ -7758,7 +7759,6 @@
           "rating_pay_benefits",
           "rating_management",
           "rating_growth",
-          "id",
           "status",
           "created_at"
         ],
@@ -9327,7 +9327,7 @@
         "type": "object"
       },
       "ReviewItem": {
-        "description": "A public review. It carries no user id, email or timestamp finer than the year.",
+        "description": "A public review. It carries no user id, email or timestamp finer than the year. The id lets readers report it.",
         "properties": {
           "cons": {
             "anyOf": [
@@ -9339,6 +9339,10 @@
               }
             ],
             "title": "Cons"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
           },
           "interview_notes": {
             "anyOf": [
@@ -9408,6 +9412,7 @@
           }
         },
         "required": [
+          "id",
           "relationship",
           "year",
           "rating_culture",

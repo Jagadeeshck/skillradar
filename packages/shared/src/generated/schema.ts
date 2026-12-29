@@ -4923,11 +4923,13 @@ export interface components {
         };
         /**
          * ReviewItem
-         * @description A public review. It carries no user id, email or timestamp finer than the year.
+         * @description A public review. It carries no user id, email or timestamp finer than the year. The id lets readers report it.
          */
         ReviewItem: {
             /** Cons */
             cons?: string | null;
+            /** Id */
+            id: number;
             /** Interview Notes */
             interview_notes?: string | null;
             /** Interview Rating */

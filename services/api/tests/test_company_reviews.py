@@ -55,7 +55,8 @@ def test_create_returns_own_review_and_public_view_is_anonymous(raw_client, make
     assert len(body["items"]) == 5
     flat = [str(item) for item in _walk(body)]
     assert not any(user.id in text or "example.test" in text for text in flat)
-    assert not ({"user_id", "email", "id", "created_at", "reporter_user_id"} & set(_walk(body)))
+    assert not ({"user_id", "email", "created_at", "reporter_user_id"} & set(_walk(body)))
+    assert all(isinstance(item["id"], int) for item in body["items"])  # the review id (not the author's) lets readers report it
 
 
 def test_thin_data_hides_aggregates_and_text(raw_client, make_user, auth_headers, company_id):

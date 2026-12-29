@@ -174,8 +174,9 @@ class ReviewCreate(BaseModel):
 
 
 class ReviewItem(BaseModel):
-    """A public review. It carries no user id, email or timestamp finer than the year."""
+    """A public review. It carries no user id, email or timestamp finer than the year. The id lets readers report it."""
 
+    id: int
     relationship: Relationship
     year: int
     rating_culture: int
@@ -195,7 +196,6 @@ class CompanyReviews(BaseModel):
 
 
 class MyReview(ReviewItem):
-    id: int
     status: str
     created_at: datetime
 
@@ -209,7 +209,6 @@ class ReviewReportResult(BaseModel):
 
 
 class ModerationReview(ReviewItem):
-    id: int
     company_id: int
     status: str
     report_count: int

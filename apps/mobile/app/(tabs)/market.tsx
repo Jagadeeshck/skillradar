@@ -99,6 +99,7 @@ export default function Market() {
             </View>
             <View style={styles.card}>
               <Text style={styles.heading}>Top hiring companies</Text>
+              <Button title="Browse all companies" variant="secondary" onPress={() => router.push("/companies")} />
               <View style={styles.row}>
                 {data.companies.items.map((item) => (
                   <Chip key={item.company}>{`${item.company} · ${item.open_jobs}`}</Chip>

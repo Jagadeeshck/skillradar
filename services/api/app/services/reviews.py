@@ -66,6 +66,7 @@ def _public_item(review: CompanyReview) -> dict[str, Any]:
     item = {field: getattr(review, field) for field in RATING_FIELDS}
     return {
         **item,
+        "id": review.id,
         "relationship": review.relationship,
         "year": review.period_year,
         "interview_rating": review.interview_rating,
