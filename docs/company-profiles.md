@@ -1,0 +1,42 @@
+# Company profiles and reviews
+
+## Where the company list comes from
+`GET /companies` is derived from jobs. A company appears when it has at least one open job from a live source (`app/services/job_origin.py`: greenhouse, lever, ashby, smartrecruiters, workable, adzuna, remoteok). Demo and mock companies are hidden by default; an admin can pass `origin=all`. The earlier Companies page showed a hard-coded array of six names and never called the API.
+
+The response keeps the old `CompanyRead` fields and adds `open_jobs`, `remote_share`, `role_mix` (top 3), `top_skills` (top 5), `cities` (top 3), `countries`, `salary` and `reviews`. `X-Total-Count` carries the total for paging. Filters: `q`, `country`, `work_mode`, `role_family`, `skill`, `min_salary`; `sort` is `open_jobs`, `name` or `remote_share`; `limit` is at most 100. Counts reflect the jobs that match the filters. Salary appears only when at least `MIN_SALARY_SAMPLE` jobs of one currency disclose pay.
+
+Related routes: `GET /companies/graph` (up to 300 companies, top 6 skills each, city groups with coordinates from `app/data/cities.json`; jobs in cities missing from that table are counted in `unmapped_jobs`), `GET /companies/{id}/profile`, and `GET /companies/recommended` (job seekers only).
+
+## Company identity
+Both company get-or-create helpers used `ilike` on the raw name, so `Elastic` and `Elastic N.V.` became two rows and `%` or `_` acted as wildcards. They now share `app/services/companies.py`: names are normalized (case, punctuation, trailing ltd, limited, gmbh, n.v., b.v., plc, inc, sa, ag, llc) and compared with `=`. `companies.origin` upgrades from demo to live when a live-source job is attached. `normalized_name` is indexed but not unique, so duplicates can be reported before they are merged.
+
+Backfill after migration 0013 (dry-run by default, writes nothing):
+```bash
+make backfill-companies                    # report
+make backfill-companies ARGS=--apply       # fill normalized_name and origin, set hq_country, merge duplicates
+```
+Merging moves jobs and reviews to the lowest company id and deletes the emptied duplicate.
+
+## Sourcing decision
+- Glassdoor, Indeed and LinkedIn are not scraped. Their terms forbid it, and the project rule is no scraping of those sites.
+- Reviews are first-party: written by SkillRadar users.
+- Benefits come from the company's own job descriptions (`app/services/benefits.py`): a closed taxonomy of pension, leave, remote policy, equity, learning budget, parental leave, health, flexible hours and bonus. A benefit is shown only when at least 2 of the company's open jobs, or at least 20% of them, mention it, with one short evidence snippet (contact details redacted).
+- UK gender pay gap data: offline CSV import (`python -m app.scripts.import_pay_gap CSV [--apply]`, dry-run by default) into `companies.facts['gender_pay_gap']`, matched by normalized name, latest reporting year kept. The data is published under the Open Government Licence v3.0. The column names in the importer (`EmployerName`, `DiffMeanHourlyPercent`, `DiffMedianHourlyPercent`, `DiffMeanBonusPercent`, `DiffMedianBonusPercent`, `MaleBonusPercent`, `FemaleBonusPercent`, `DueDate`, `DateSubmitted`) follow the published layout from memory. They were not checked against a live download because gov.uk could not be fetched from the build environment. Check the header row of your download before the first `--apply`.
+- Companies House (optional): `COMPANIES_HOUSE_API_KEY` is empty by default and the client returns nothing without it. With a key it reads company status, incorporation date and SIC codes into `facts['companies_house']`. The free API terms and rate limits were not checked for the same reason; read them at developer.company-information.service.gov.uk before enabling it.
+
+## Reviews and privacy
+Routes: `POST /companies/{id}/reviews` (job seeker or admin), `GET /companies/{id}/reviews`, `GET` and `DELETE /companies/{id}/reviews/mine`, `POST /company-reviews/{id}/report` (any signed-in user), and admin `GET /admin/company-reviews?status=pending|hidden|visible`, `POST /admin/company-reviews/{id}/hide` and `/unhide`.
+
+- `user_id` is stored for the daily limits and the one-review rule only. No response contains it, and public items show relationship, year, ratings and text, nothing finer than the year.
+- Logs carry the review id hashed with `stable_hash`, never text, user ids or emails.
+- Free text (pros, cons, interview notes, at most 1000 characters each) is rejected with 422 when it contains an email, phone number, URL or `@handle`.
+- One review per user per company per calendar year (409). The year is set by the server. At most `REVIEW_MAX_PER_DAY` (5) reviews and `REVIEW_MAX_REPORTS_PER_DAY` (20) reports per user per 24 hours (429), counted in the database because Redis is optional.
+- Thresholds: with fewer than `REVIEW_MIN_COUNT` (5) visible reviews only `{count, thin: true}` is returned and no text. Interview ratings need 5 interview ratings of their own.
+- Moderation: each user can report a review once. At 3 reports a visible review becomes `pending` and drops out of aggregates until an admin hides or unhides it. Hidden reviews cannot be reported.
+- Deleting your reviews removes the rows, so it also lowers your 24-hour count.
+
+## Import-ready model, no importer
+`company_reviews.source` (default `first_party`) and `external_ref` exist so licensed or user-provided data could be added later. `user_id` is nullable, but a CHECK requires it when `source='first_party'`, and aggregates count only `first_party` rows. No importer, endpoint or UI exists. Importing third-party review data stays out of scope until a licence for it exists.
+
+## Recommended for you
+`GET /companies/recommended?limit=` ranks companies with live open jobs for the caller. Up to 300 recent live jobs are scored against the latest resume with `matching.explain_match`. Per company: 70% of the mean top-3 fit, up to 10 points for benefits seen in those jobs, up to 10 for the employee rating (only when the review threshold is met, otherwise 0 and `review_data` is `thin`), and 10 when the company has jobs in a preferred country or work mode from the agent preferences. A user without a resume gets an empty list and `needs_resume: true`.

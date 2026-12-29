@@ -11,6 +11,7 @@ from app.models import Company, IngestionRun, Job, JobSource
 from app.services.apm_observability import capture_observed_span, record_exception, set_custom_context, set_safe_labels, set_transaction_name
 from app.services import insights_cache
 from app.services.classifier import classify_job
+from app.services.companies import get_or_create_company
 from app.services.ingestion.base import JobFeedClient
 from app.services.ingestion.greenhouse import GreenhouseClient
 from app.services.ingestion.lever import LeverClient
@@ -272,7 +273,7 @@ def _upsert_job(db: Session, normalized_job: NormalizedJob, meta: dict[str, Any]
             _merge_duplicate(canonical, normalized_job, meta, now)
             return canonical, False
     with capture_observed_span("db.company.get_or_create", "db.sqlalchemy", {"skillradar.source": normalized_job.source}):
-        company = _get_or_create_company(db, normalized_job.company_name)
+        company = _get_or_create_company(db, normalized_job.company_name, normalized_job.source)
     fields = {
         "company_id": company.id,
         "source": normalized_job.source,
@@ -359,14 +360,8 @@ def _close_stale_jobs(db: Session, source: str, company_ids: set[int]) -> int:
         job.status = "closed"
         job.closed_date = now.date()
     return len(stale)
-def _get_or_create_company(db: Session, name: str) -> Company:
-    company = db.query(Company).filter(Company.name.ilike(name.strip())).first()
-    if company:
-        return company
-    company = Company(name=name.strip())
-    db.add(company)
-    db.flush()
-    return company
+def _get_or_create_company(db: Session, name: str, source: str | None = None) -> Company:
+    return get_or_create_company(db, name, data_origin(source))
 
 
 def _safe_index_job(indexer: JobSearchIndexer, job: Job) -> None:

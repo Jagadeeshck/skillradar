@@ -6,7 +6,9 @@ from app.api.agent import router as agent_router
 from app.api.extension import extension_router, extension_tokens_router
 from app.api.push import router as push_router
 from app.api.application_documents import router as application_documents_router
+from app.api.companies import router as companies_router
 from app.api.company_boards import router as company_boards_router
+from app.api.company_reviews import router as company_reviews_router
 from app.api.graph import router as graph_router
 from app.api.insights import router as insights_router
 from app.api.interview import router as interview_router
@@ -41,6 +43,9 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# companies_router first: /companies/graph and /companies/recommended must win over /companies/{company_id}.
+app.include_router(companies_router)
+app.include_router(company_reviews_router)
 app.include_router(router)
 app.include_router(people_search_router)
 app.include_router(users_router)

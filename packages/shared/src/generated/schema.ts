@@ -57,6 +57,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/company-reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Moderation Queue */
+        get: operations["moderation_queue_admin_company_reviews_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/company-reviews/{review_id}/hide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Hide Review */
+        post: operations["hide_review_admin_company_reviews__review_id__hide_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/company-reviews/{review_id}/unhide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Unhide Review */
+        post: operations["unhide_review_admin_company_reviews__review_id__unhide_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/learning-resources": {
         parameters: {
             query?: never;
@@ -507,6 +558,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/companies/graph": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Companies Graph */
+        get: operations["companies_graph_companies_graph_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/companies/recommended": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Recommended Companies */
+        get: operations["recommended_companies_companies_recommended_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/companies/{company_id}": {
         parameters: {
             query?: never;
@@ -518,6 +603,76 @@ export interface paths {
         get: operations["get_company_companies__company_id__get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/companies/{company_id}/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Company Profile */
+        get: operations["company_profile_companies__company_id__profile_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/companies/{company_id}/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Reviews */
+        get: operations["get_reviews_companies__company_id__reviews_get"];
+        put?: never;
+        /** Create Review */
+        post: operations["create_review_companies__company_id__reviews_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/companies/{company_id}/reviews/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Reviews */
+        get: operations["my_reviews_companies__company_id__reviews_mine_get"];
+        put?: never;
+        post?: never;
+        /** Delete My Reviews */
+        delete: operations["delete_my_reviews_companies__company_id__reviews_mine_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/company-reviews/{review_id}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Report Review */
+        post: operations["report_review_company_reviews__review_id__report_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2518,6 +2673,19 @@ export interface components {
             /** Url */
             url: string;
         };
+        /** BenefitItem */
+        BenefitItem: {
+            /** Evidence */
+            evidence: string;
+            /** Jobs */
+            jobs: number;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Share */
+            share: number;
+        };
         /** Body_analyse_resume_resume_analyse_post */
         Body_analyse_resume_resume_analyse_post: {
             /**
@@ -2691,6 +2859,15 @@ export interface components {
             /** Key */
             key: string;
         };
+        /** CityItem */
+        CityItem: {
+            /** City */
+            city: string;
+            /** Count */
+            count: number;
+            /** Country Code */
+            country_code?: string | null;
+        };
         /** CompanyBoardCreate */
         CompanyBoardCreate: {
             /** Board Id */
@@ -2757,12 +2934,130 @@ export interface components {
             /** Region Hint */
             region_hint?: ("uk" | "eu" | "global") | null;
         };
+        /** CompanyGraph */
+        CompanyGraph: {
+            /** Capped */
+            capped: boolean;
+            /** Cities */
+            cities: components["schemas"]["GraphCity"][];
+            /** Companies */
+            companies: components["schemas"]["GraphCompany"][];
+            /** Edges */
+            edges: components["schemas"]["GraphEdgeItem"][];
+            /** Skills */
+            skills: components["schemas"]["GraphSkill"][];
+            /** Unmapped Jobs */
+            unmapped_jobs: number;
+        };
+        /** CompanyListItem */
+        CompanyListItem: {
+            /** Career Url */
+            career_url?: string | null;
+            /** Cities */
+            cities: components["schemas"]["CityItem"][];
+            /** Company Size */
+            company_size?: string | null;
+            /** Countries */
+            countries: string[];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Hq Country */
+            hq_country?: string | null;
+            /** Id */
+            id: number;
+            /** Industry */
+            industry?: string | null;
+            /** Name */
+            name: string;
+            /** Open Jobs */
+            open_jobs: number;
+            /** Origin */
+            origin: string;
+            /** Remote Share */
+            remote_share: number;
+            /** Revenue Rank */
+            revenue_rank?: number | null;
+            reviews?: components["schemas"]["ReviewSummary"] | null;
+            /** Role Mix */
+            role_mix: components["schemas"]["CountItem"][];
+            salary?: components["schemas"]["SalarySummary"] | null;
+            /** Top Skills */
+            top_skills: components["schemas"]["CountItem"][];
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Website */
+            website?: string | null;
+        };
         /** CompanyLocation */
         CompanyLocation: {
             /** Count */
             count: number;
             /** Location */
             location: string;
+        };
+        /** CompanyProfile */
+        CompanyProfile: {
+            /** Benefits */
+            benefits: components["schemas"]["BenefitItem"][];
+            /** Career Url */
+            career_url?: string | null;
+            /** Company Size */
+            company_size?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Employment Mix */
+            employment_mix: {
+                [key: string]: number;
+            };
+            /** Facts */
+            facts: {
+                [key: string]: unknown;
+            };
+            /** Hiring Trend */
+            hiring_trend: components["schemas"]["TrendPoint"][];
+            /** Hq Country */
+            hq_country?: string | null;
+            /** Id */
+            id: number;
+            /** Industry */
+            industry?: string | null;
+            /** Locations */
+            locations: components["schemas"]["CityItem"][];
+            /** Name */
+            name: string;
+            /** Open Jobs */
+            open_jobs: number;
+            /** Origin */
+            origin: string;
+            /** Revenue Rank */
+            revenue_rank?: number | null;
+            reviews: components["schemas"]["ReviewSummary"];
+            /** Roles */
+            roles: components["schemas"]["CountItem"][];
+            /** Salary */
+            salary: components["schemas"]["SalarySummary"][];
+            /** Top Skills */
+            top_skills: components["schemas"]["CountItem"][];
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Website */
+            website?: string | null;
+            /** Work Mode Share */
+            work_mode_share: {
+                [key: string]: number;
+            };
         };
         /** CompanyRead */
         CompanyRead: {
@@ -2792,6 +3087,12 @@ export interface components {
             updated_at: string;
             /** Website */
             website?: string | null;
+        };
+        /** CompanyReviews */
+        CompanyReviews: {
+            /** Items */
+            items: components["schemas"]["ReviewItem"][];
+            summary: components["schemas"]["ReviewSummary"];
         };
         /** CompanySalary */
         CompanySalary: {
@@ -2856,6 +3157,13 @@ export interface components {
             percent: number;
             /** Resume Profile Id */
             resume_profile_id: number;
+        };
+        /** CountItem */
+        CountItem: {
+            /** Count */
+            count: number;
+            /** Name */
+            name: string;
         };
         /** CountShare */
         CountShare: {
@@ -3060,6 +3368,43 @@ export interface components {
              */
             radius_miles: number;
         };
+        /** GraphCity */
+        GraphCity: {
+            /** City */
+            city: string;
+            /** Companies */
+            companies: components["schemas"]["GraphCityCompany"][];
+            /** Country Code */
+            country_code: string;
+            /** Lat */
+            lat: number;
+            /** Lon */
+            lon: number;
+            /** Open Jobs */
+            open_jobs: number;
+        };
+        /** GraphCityCompany */
+        GraphCityCompany: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Open Jobs */
+            open_jobs: number;
+        };
+        /** GraphCompany */
+        GraphCompany: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Open Jobs */
+            open_jobs: number;
+            /** Remote Share */
+            remote_share: number;
+            /** Top Skills */
+            top_skills: string[];
+        };
         /** GraphEdge */
         GraphEdge: {
             /** Source */
@@ -3068,6 +3413,15 @@ export interface components {
             target: string;
             /** Weight */
             weight: number;
+        };
+        /** GraphEdgeItem */
+        GraphEdgeItem: {
+            /** Company Id */
+            company_id: number;
+            /** Jobs */
+            jobs: number;
+            /** Skill */
+            skill: string;
         };
         /**
          * GraphNode
@@ -3138,6 +3492,13 @@ export interface components {
             type: string;
             /** Url */
             url: string;
+        };
+        /** GraphSkill */
+        GraphSkill: {
+            /** Companies */
+            companies: number;
+            /** Name */
+            name: string;
         };
         /** GuardrailInfo */
         GuardrailInfo: {
@@ -3887,6 +4248,79 @@ export interface components {
             /** Weight */
             weight: number;
         };
+        /** ModerationReview */
+        ModerationReview: {
+            /** Company Id */
+            company_id: number;
+            /** Cons */
+            cons?: string | null;
+            /** Id */
+            id: number;
+            /** Interview Notes */
+            interview_notes?: string | null;
+            /** Interview Rating */
+            interview_rating?: number | null;
+            /** Pros */
+            pros?: string | null;
+            /** Rating Culture */
+            rating_culture: number;
+            /** Rating Growth */
+            rating_growth: number;
+            /** Rating Management */
+            rating_management: number;
+            /** Rating Pay Benefits */
+            rating_pay_benefits: number;
+            /** Rating Work Life */
+            rating_work_life: number;
+            /**
+             * Relationship
+             * @enum {string}
+             */
+            relationship: "employed" | "former" | "interviewed";
+            /** Report Count */
+            report_count: number;
+            /** Status */
+            status: string;
+            /** Year */
+            year: number;
+        };
+        /** MyReview */
+        MyReview: {
+            /** Cons */
+            cons?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Id */
+            id: number;
+            /** Interview Notes */
+            interview_notes?: string | null;
+            /** Interview Rating */
+            interview_rating?: number | null;
+            /** Pros */
+            pros?: string | null;
+            /** Rating Culture */
+            rating_culture: number;
+            /** Rating Growth */
+            rating_growth: number;
+            /** Rating Management */
+            rating_management: number;
+            /** Rating Pay Benefits */
+            rating_pay_benefits: number;
+            /** Rating Work Life */
+            rating_work_life: number;
+            /**
+             * Relationship
+             * @enum {string}
+             */
+            relationship: "employed" | "former" | "interviewed";
+            /** Status */
+            status: string;
+            /** Year */
+            year: number;
+        };
         /** NotificationRead */
         NotificationRead: {
             /** Alert Id */
@@ -4097,6 +4531,37 @@ export interface components {
             platform: string;
             /** Token Suffix */
             token_suffix: string;
+        };
+        /** RecommendedCompanies */
+        RecommendedCompanies: {
+            /** Items */
+            items: components["schemas"]["RecommendedCompany"][];
+            /** Needs Resume */
+            needs_resume: boolean;
+        };
+        /** RecommendedCompany */
+        RecommendedCompany: {
+            /** Benefits Count */
+            benefits_count: number;
+            /** Fit Score */
+            fit_score: number;
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Open Jobs */
+            open_jobs: number;
+            /** Reasons */
+            reasons: string[];
+            /**
+             * Review Data
+             * @enum {string}
+             */
+            review_data: "ok" | "thin" | "none";
+            /** Review Rating */
+            review_rating?: number | null;
+            /** Score */
+            score: number;
         };
         /** ResumeAnalyseResponse */
         ResumeAnalyseResponse: {
@@ -4318,6 +4783,103 @@ export interface components {
             /** Years Experience */
             years_experience?: number | null;
         };
+        /** ReviewCreate */
+        ReviewCreate: {
+            /** Cons */
+            cons?: string | null;
+            /** Interview Notes */
+            interview_notes?: string | null;
+            /** Interview Rating */
+            interview_rating?: number | null;
+            /** Pros */
+            pros?: string | null;
+            /** Rating Culture */
+            rating_culture: number;
+            /** Rating Growth */
+            rating_growth: number;
+            /** Rating Management */
+            rating_management: number;
+            /** Rating Pay Benefits */
+            rating_pay_benefits: number;
+            /** Rating Work Life */
+            rating_work_life: number;
+            /**
+             * Relationship
+             * @enum {string}
+             */
+            relationship: "employed" | "former" | "interviewed";
+        };
+        /**
+         * ReviewItem
+         * @description A public review. It carries no user id, email or timestamp finer than the year.
+         */
+        ReviewItem: {
+            /** Cons */
+            cons?: string | null;
+            /** Interview Notes */
+            interview_notes?: string | null;
+            /** Interview Rating */
+            interview_rating?: number | null;
+            /** Pros */
+            pros?: string | null;
+            /** Rating Culture */
+            rating_culture: number;
+            /** Rating Growth */
+            rating_growth: number;
+            /** Rating Management */
+            rating_management: number;
+            /** Rating Pay Benefits */
+            rating_pay_benefits: number;
+            /** Rating Work Life */
+            rating_work_life: number;
+            /**
+             * Relationship
+             * @enum {string}
+             */
+            relationship: "employed" | "former" | "interviewed";
+            /** Year */
+            year: number;
+        };
+        /** ReviewReportCreate */
+        ReviewReportCreate: {
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "personal_info" | "abusive" | "spam" | "false" | "other";
+        };
+        /** ReviewReportResult */
+        ReviewReportResult: {
+            /**
+             * Reported
+             * @default true
+             */
+            reported: boolean;
+        };
+        /**
+         * ReviewSummary
+         * @description Aggregate only when the visible count reaches review_min_count; otherwise only count and thin=true.
+         */
+        ReviewSummary: {
+            /** Count */
+            count: number;
+            /** Interview Count */
+            interview_count?: number | null;
+            /** Interview Rating */
+            interview_rating?: number | null;
+            /** Overall */
+            overall?: number | null;
+            /** Ratings */
+            ratings?: {
+                [key: string]: number;
+            } | null;
+            /** Relationships */
+            relationships?: {
+                [key: string]: number;
+            } | null;
+            /** Thin */
+            thin: boolean;
+        };
         /** RewriteAcceptResponse */
         RewriteAcceptResponse: {
             document: components["schemas"]["ResumeDocumentRead"];
@@ -4425,6 +4987,19 @@ export interface components {
             min_sample: number;
             /** Region */
             region: string;
+        };
+        /** SalarySummary */
+        SalarySummary: {
+            /** Currency */
+            currency: string;
+            /** Max */
+            max?: number | null;
+            /** Median */
+            median?: number | null;
+            /** Min */
+            min?: number | null;
+            /** Sample Size */
+            sample_size: number;
         };
         /** SavedSearchCreate */
         SavedSearchCreate: {
@@ -4768,6 +5343,13 @@ export interface components {
             /** Relative Growth */
             relative_growth?: number | null;
         };
+        /** TrendPoint */
+        TrendPoint: {
+            /** New Jobs */
+            new_jobs: number;
+            /** Week Start */
+            week_start: string;
+        };
         /** TrendResponse */
         TrendResponse: {
             /** Country */
@@ -4979,6 +5561,99 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CompanyBoardRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    moderation_queue_admin_company_reviews_get: {
+        parameters: {
+            query?: {
+                status?: "pending" | "hidden" | "visible";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModerationReview"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    hide_review_admin_company_reviews__review_id__hide_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                review_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModerationReview"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unhide_review_admin_company_reviews__review_id__unhide_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                review_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModerationReview"];
                 };
             };
             /** @description Validation Error */
@@ -5975,7 +6650,18 @@ export interface operations {
     };
     list_companies_companies_get: {
         parameters: {
-            query?: never;
+            query?: {
+                sort?: "open_jobs" | "name" | "remote_share";
+                limit?: number;
+                offset?: number;
+                q?: string | null;
+                country?: string | null;
+                work_mode?: ("remote" | "hybrid" | "onsite" | "unknown") | null;
+                role_family?: string | null;
+                skill?: string | null;
+                min_salary?: number | null;
+                origin?: "live" | "all";
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -5988,7 +6674,84 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CompanyRead"][];
+                    "application/json": components["schemas"]["CompanyListItem"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    companies_graph_companies_graph_get: {
+        parameters: {
+            query?: {
+                q?: string | null;
+                country?: string | null;
+                work_mode?: ("remote" | "hybrid" | "onsite" | "unknown") | null;
+                role_family?: string | null;
+                skill?: string | null;
+                min_salary?: number | null;
+                origin?: "live" | "all";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyGraph"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    recommended_companies_companies_recommended_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecommendedCompanies"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -6011,6 +6774,198 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CompanyRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    company_profile_companies__company_id__profile_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                company_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyProfile"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_reviews_companies__company_id__reviews_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                company_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyReviews"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_review_companies__company_id__reviews_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                company_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyReview"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_reviews_companies__company_id__reviews_mine_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                company_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyReview"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_my_reviews_companies__company_id__reviews_mine_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                company_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    report_review_company_reviews__review_id__report_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                review_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewReportCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewReportResult"];
                 };
             };
             /** @description Validation Error */

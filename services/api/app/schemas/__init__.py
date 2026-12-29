@@ -12,3 +12,4 @@ from app.schemas.graph import *  # noqa: F403
 from app.schemas.agent import *  # noqa: F403
 from app.schemas.push import *  # noqa: F403
 from app.schemas.extension import *  # noqa: F403
+from app.schemas.companies import *  # noqa: F403

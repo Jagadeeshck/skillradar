@@ -34,6 +34,8 @@ from app.schemas import (
 )
 from app.services.cache import redis_get_demo_key, redis_ping, redis_set_demo_key
 from app.services.classifier import classify_job
+from app.services.companies import get_or_create_company
+from app.services.job_origin import data_origin
 from app.services.matching import get_embedder, score_recommendation
 from app.services.job_classification import apply_classification
 from app.services.resume_parser import ResumeTooLargeError, extract_resume_text, get_resume_parser
@@ -257,7 +259,7 @@ def create_job(payload: JobCreate, db: Session = Depends(get_db)) -> Job:
     set_transaction_name("skillradar.jobs.create")
     job_data = payload.model_dump(exclude={"company_name"})
     if payload.company_name and job_data.get("company_id") is None:
-        company = _get_or_create_company(db, payload.company_name)
+        company = get_or_create_company(db, payload.company_name, data_origin(payload.source))
         job_data["company_id"] = company.id
     with capture_span("job creation", "skillradar.job"):
         job = Job(**job_data)
@@ -303,12 +305,8 @@ def seed_jobs(db: Session = Depends(get_db)) -> list[Job]:
         payload = dict(seed_payload)
         company_name = str(payload.pop("company_name")).strip()
         title = str(payload["title"]).strip()
-        existing = (
-            db.query(Job)
-            .join(Company)
-            .filter(Job.title.ilike(title), Company.name.ilike(company_name))
-            .first()
-        )
+        company = get_or_create_company(db, company_name, "demo")
+        existing = db.query(Job).filter(Job.company_id == company.id, func.lower(Job.title) == title.casefold()).first()
         if existing:
             existing.status = "open"
             for field, value in payload.items():
@@ -317,7 +315,6 @@ def seed_jobs(db: Session = Depends(get_db)) -> list[Job]:
                 apply_classification(db, existing, classify_job(existing.title, existing.description))
             seeded_jobs.append(existing)
             continue
-        company = _get_or_create_company(db, company_name)
         payload["status"] = "open"
         job = Job(**payload, company_id=company.id)
         db.add(job)
@@ -445,11 +442,6 @@ def dashboard_stats(db: Session = Depends(get_db)) -> DashboardStats:
         top_hiring_companies=[{"company": name, "job_count": count} for name, count in top_companies],
         jobs_by_role_family=[{"role_family": role_family or "Unclassified", "job_count": count} for role_family, count in role_families],
     )
-
-
-@router.get("/companies", response_model=list[CompanyRead])
-def list_companies(db: Session = Depends(get_db)) -> list[Company]:
-    return db.query(Company).order_by(Company.name.asc()).limit(100).all()
 
 
 @router.get("/companies/{company_id}", response_model=CompanyRead)
@@ -613,13 +605,3 @@ def _get_job_or_404(db: Session, job_id: int) -> Job:
     if job is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Job not found")
     return job
-
-
-def _get_or_create_company(db: Session, name: str) -> Company:
-    company = db.query(Company).filter(Company.name.ilike(name.strip())).first()
-    if company:
-        return company
-    company = Company(name=name.strip())
-    db.add(company)
-    db.flush()
-    return company

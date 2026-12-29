@@ -21,8 +21,11 @@ ADMIN_ROUTES = [
     ("GET", "/ingestion/runs"),
     ("GET", "/ingestion/runs/1"),
     ("POST", "/admin/users/00000000-0000-4000-8000-0000000000aa/role"),
+    ("GET", "/admin/company-reviews"),
+    ("POST", "/admin/company-reviews/1/hide"),
+    ("POST", "/admin/company-reviews/1/unhide"),
 ]
-PUBLIC_ROUTES = ["/health", "/jobs", "/jobs/count", "/companies", "/dashboard/stats"]
+PUBLIC_ROUTES = ["/health", "/jobs", "/jobs/count", "/companies", "/companies/graph", "/dashboard/stats"]
 
 
 @pytest.mark.parametrize(("method", "path"), ADMIN_ROUTES)
@@ -109,9 +112,29 @@ SEEKER_ROUTES = [
     ("POST", "/agent/extension/pairing-codes"),
     ("GET", "/agent/extension/tokens"),
     ("DELETE", "/agent/extension/tokens/1"),
+    ("GET", "/companies/recommended"),
 ]
 @pytest.mark.parametrize(("method", "path"), SEEKER_ROUTES)
 def test_seeker_routes_require_authentication_and_the_job_seeker_role(raw_client, make_user, auth_headers, method, path):
     assert raw_client.request(method, path).status_code == 401
     assert raw_client.request(method, path, headers=auth_headers(make_user("recruiter"))).status_code == 403
     assert raw_client.request(method, path, headers=auth_headers(make_user("admin"))).status_code == 403
+
+REVIEW_WRITE_ROUTES = [
+    ("POST", "/companies/1/reviews"),
+    ("GET", "/companies/1/reviews/mine"),
+    ("DELETE", "/companies/1/reviews/mine"),
+]
+def test_public_company_review_reads_stay_anonymous(raw_client):
+    assert raw_client.get("/companies/999999/profile").status_code == 404
+    assert raw_client.get("/companies/999999/reviews").status_code == 404
+@pytest.mark.parametrize(("method", "path"), REVIEW_WRITE_ROUTES)
+def test_review_write_routes_need_a_seeker_or_admin(raw_client, make_user, auth_headers, method, path):
+    assert raw_client.request(method, path).status_code == 401
+    assert raw_client.request(method, path, headers=auth_headers(make_user("recruiter"))).status_code == 403
+    for role in ("job_seeker", "admin"):
+        assert raw_client.request(method, path, headers=auth_headers(make_user(role))).status_code not in (401, 403)
+def test_reporting_a_review_needs_sign_in_but_any_role(raw_client, make_user, auth_headers):
+    body = {"reason": "spam"}
+    assert raw_client.post("/company-reviews/1/report", json=body).status_code == 401
+    assert raw_client.post("/company-reviews/1/report", json=body, headers=auth_headers(make_user("recruiter"))).status_code == 404

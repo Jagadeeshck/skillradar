@@ -2327,6 +2327,39 @@
         "title": "Attribution",
         "type": "object"
       },
+      "BenefitItem": {
+        "properties": {
+          "evidence": {
+            "title": "Evidence",
+            "type": "string"
+          },
+          "jobs": {
+            "title": "Jobs",
+            "type": "integer"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "share": {
+            "title": "Share",
+            "type": "number"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "jobs",
+          "share",
+          "evidence"
+        ],
+        "title": "BenefitItem",
+        "type": "object"
+      },
       "Body_analyse_resume_resume_analyse_post": {
         "properties": {
           "file": {
@@ -2869,6 +2902,35 @@
         "title": "ChecklistUpdateItem",
         "type": "object"
       },
+      "CityItem": {
+        "properties": {
+          "city": {
+            "title": "City",
+            "type": "string"
+          },
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "country_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country Code"
+          }
+        },
+        "required": [
+          "city",
+          "count"
+        ],
+        "title": "CityItem",
+        "type": "object"
+      },
       "CompanyBoardCreate": {
         "properties": {
           "board_id": {
@@ -3123,6 +3185,219 @@
         "title": "CompanyBoardUpdate",
         "type": "object"
       },
+      "CompanyGraph": {
+        "properties": {
+          "capped": {
+            "title": "Capped",
+            "type": "boolean"
+          },
+          "cities": {
+            "items": {
+              "$ref": "#/components/schemas/GraphCity"
+            },
+            "title": "Cities",
+            "type": "array"
+          },
+          "companies": {
+            "items": {
+              "$ref": "#/components/schemas/GraphCompany"
+            },
+            "title": "Companies",
+            "type": "array"
+          },
+          "edges": {
+            "items": {
+              "$ref": "#/components/schemas/GraphEdgeItem"
+            },
+            "title": "Edges",
+            "type": "array"
+          },
+          "skills": {
+            "items": {
+              "$ref": "#/components/schemas/GraphSkill"
+            },
+            "title": "Skills",
+            "type": "array"
+          },
+          "unmapped_jobs": {
+            "title": "Unmapped Jobs",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "companies",
+          "skills",
+          "edges",
+          "cities",
+          "unmapped_jobs",
+          "capped"
+        ],
+        "title": "CompanyGraph",
+        "type": "object"
+      },
+      "CompanyListItem": {
+        "properties": {
+          "career_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Career Url"
+          },
+          "cities": {
+            "items": {
+              "$ref": "#/components/schemas/CityItem"
+            },
+            "title": "Cities",
+            "type": "array"
+          },
+          "company_size": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Company Size"
+          },
+          "countries": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Countries",
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "hq_country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hq Country"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "industry": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Industry"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "open_jobs": {
+            "title": "Open Jobs",
+            "type": "integer"
+          },
+          "origin": {
+            "title": "Origin",
+            "type": "string"
+          },
+          "remote_share": {
+            "title": "Remote Share",
+            "type": "number"
+          },
+          "revenue_rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revenue Rank"
+          },
+          "reviews": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReviewSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "role_mix": {
+            "items": {
+              "$ref": "#/components/schemas/CountItem"
+            },
+            "title": "Role Mix",
+            "type": "array"
+          },
+          "salary": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SalarySummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "top_skills": {
+            "items": {
+              "$ref": "#/components/schemas/CountItem"
+            },
+            "title": "Top Skills",
+            "type": "array"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "website": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Website"
+          }
+        },
+        "required": [
+          "name",
+          "id",
+          "created_at",
+          "updated_at",
+          "origin",
+          "open_jobs",
+          "remote_share",
+          "role_mix",
+          "top_skills",
+          "cities",
+          "countries"
+        ],
+        "title": "CompanyListItem",
+        "type": "object"
+      },
       "CompanyLocation": {
         "properties": {
           "count": {
@@ -3139,6 +3414,186 @@
           "count"
         ],
         "title": "CompanyLocation",
+        "type": "object"
+      },
+      "CompanyProfile": {
+        "properties": {
+          "benefits": {
+            "items": {
+              "$ref": "#/components/schemas/BenefitItem"
+            },
+            "title": "Benefits",
+            "type": "array"
+          },
+          "career_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Career Url"
+          },
+          "company_size": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Company Size"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "employment_mix": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Employment Mix",
+            "type": "object"
+          },
+          "facts": {
+            "additionalProperties": true,
+            "title": "Facts",
+            "type": "object"
+          },
+          "hiring_trend": {
+            "items": {
+              "$ref": "#/components/schemas/TrendPoint"
+            },
+            "title": "Hiring Trend",
+            "type": "array"
+          },
+          "hq_country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hq Country"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "industry": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Industry"
+          },
+          "locations": {
+            "items": {
+              "$ref": "#/components/schemas/CityItem"
+            },
+            "title": "Locations",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "open_jobs": {
+            "title": "Open Jobs",
+            "type": "integer"
+          },
+          "origin": {
+            "title": "Origin",
+            "type": "string"
+          },
+          "revenue_rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revenue Rank"
+          },
+          "reviews": {
+            "$ref": "#/components/schemas/ReviewSummary"
+          },
+          "roles": {
+            "items": {
+              "$ref": "#/components/schemas/CountItem"
+            },
+            "title": "Roles",
+            "type": "array"
+          },
+          "salary": {
+            "items": {
+              "$ref": "#/components/schemas/SalarySummary"
+            },
+            "title": "Salary",
+            "type": "array"
+          },
+          "top_skills": {
+            "items": {
+              "$ref": "#/components/schemas/CountItem"
+            },
+            "title": "Top Skills",
+            "type": "array"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "website": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Website"
+          },
+          "work_mode_share": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Work Mode Share",
+            "type": "object"
+          }
+        },
+        "required": [
+          "name",
+          "id",
+          "created_at",
+          "updated_at",
+          "origin",
+          "open_jobs",
+          "roles",
+          "top_skills",
+          "locations",
+          "work_mode_share",
+          "employment_mix",
+          "salary",
+          "hiring_trend",
+          "benefits",
+          "facts",
+          "reviews"
+        ],
+        "title": "CompanyProfile",
         "type": "object"
       },
       "CompanyRead": {
@@ -3235,6 +3690,26 @@
           "updated_at"
         ],
         "title": "CompanyRead",
+        "type": "object"
+      },
+      "CompanyReviews": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/ReviewSummary"
+          }
+        },
+        "required": [
+          "summary",
+          "items"
+        ],
+        "title": "CompanyReviews",
         "type": "object"
       },
       "CompanySalary": {
@@ -3459,6 +3934,24 @@
           "missing"
         ],
         "title": "CompletenessResponse",
+        "type": "object"
+      },
+      "CountItem": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "count"
+        ],
+        "title": "CountItem",
         "type": "object"
       },
       "CountShare": {
@@ -4046,6 +4539,106 @@
         "title": "GeoRadiusFilter",
         "type": "object"
       },
+      "GraphCity": {
+        "properties": {
+          "city": {
+            "title": "City",
+            "type": "string"
+          },
+          "companies": {
+            "items": {
+              "$ref": "#/components/schemas/GraphCityCompany"
+            },
+            "title": "Companies",
+            "type": "array"
+          },
+          "country_code": {
+            "title": "Country Code",
+            "type": "string"
+          },
+          "lat": {
+            "title": "Lat",
+            "type": "number"
+          },
+          "lon": {
+            "title": "Lon",
+            "type": "number"
+          },
+          "open_jobs": {
+            "title": "Open Jobs",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "city",
+          "country_code",
+          "lat",
+          "lon",
+          "open_jobs",
+          "companies"
+        ],
+        "title": "GraphCity",
+        "type": "object"
+      },
+      "GraphCityCompany": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "open_jobs": {
+            "title": "Open Jobs",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "open_jobs"
+        ],
+        "title": "GraphCityCompany",
+        "type": "object"
+      },
+      "GraphCompany": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "open_jobs": {
+            "title": "Open Jobs",
+            "type": "integer"
+          },
+          "remote_share": {
+            "title": "Remote Share",
+            "type": "number"
+          },
+          "top_skills": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Top Skills",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "open_jobs",
+          "remote_share",
+          "top_skills"
+        ],
+        "title": "GraphCompany",
+        "type": "object"
+      },
       "GraphEdge": {
         "properties": {
           "source": {
@@ -4067,6 +4660,29 @@
           "weight"
         ],
         "title": "GraphEdge",
+        "type": "object"
+      },
+      "GraphEdgeItem": {
+        "properties": {
+          "company_id": {
+            "title": "Company Id",
+            "type": "integer"
+          },
+          "jobs": {
+            "title": "Jobs",
+            "type": "integer"
+          },
+          "skill": {
+            "title": "Skill",
+            "type": "string"
+          }
+        },
+        "required": [
+          "company_id",
+          "skill",
+          "jobs"
+        ],
+        "title": "GraphEdgeItem",
         "type": "object"
       },
       "GraphNode": {
@@ -4357,6 +4973,24 @@
           "is_free"
         ],
         "title": "GraphResource",
+        "type": "object"
+      },
+      "GraphSkill": {
+        "properties": {
+          "companies": {
+            "title": "Companies",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "companies"
+        ],
+        "title": "GraphSkill",
         "type": "object"
       },
       "GuardrailInfo": {
@@ -6730,6 +7364,226 @@
         "title": "MatchSkill",
         "type": "object"
       },
+      "ModerationReview": {
+        "properties": {
+          "company_id": {
+            "title": "Company Id",
+            "type": "integer"
+          },
+          "cons": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cons"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "interview_notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interview Notes"
+          },
+          "interview_rating": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interview Rating"
+          },
+          "pros": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pros"
+          },
+          "rating_culture": {
+            "title": "Rating Culture",
+            "type": "integer"
+          },
+          "rating_growth": {
+            "title": "Rating Growth",
+            "type": "integer"
+          },
+          "rating_management": {
+            "title": "Rating Management",
+            "type": "integer"
+          },
+          "rating_pay_benefits": {
+            "title": "Rating Pay Benefits",
+            "type": "integer"
+          },
+          "rating_work_life": {
+            "title": "Rating Work Life",
+            "type": "integer"
+          },
+          "relationship": {
+            "enum": [
+              "employed",
+              "former",
+              "interviewed"
+            ],
+            "title": "Relationship",
+            "type": "string"
+          },
+          "report_count": {
+            "title": "Report Count",
+            "type": "integer"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "relationship",
+          "year",
+          "rating_culture",
+          "rating_work_life",
+          "rating_pay_benefits",
+          "rating_management",
+          "rating_growth",
+          "id",
+          "company_id",
+          "status",
+          "report_count"
+        ],
+        "title": "ModerationReview",
+        "type": "object"
+      },
+      "MyReview": {
+        "properties": {
+          "cons": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cons"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "interview_notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interview Notes"
+          },
+          "interview_rating": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interview Rating"
+          },
+          "pros": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pros"
+          },
+          "rating_culture": {
+            "title": "Rating Culture",
+            "type": "integer"
+          },
+          "rating_growth": {
+            "title": "Rating Growth",
+            "type": "integer"
+          },
+          "rating_management": {
+            "title": "Rating Management",
+            "type": "integer"
+          },
+          "rating_pay_benefits": {
+            "title": "Rating Pay Benefits",
+            "type": "integer"
+          },
+          "rating_work_life": {
+            "title": "Rating Work Life",
+            "type": "integer"
+          },
+          "relationship": {
+            "enum": [
+              "employed",
+              "former",
+              "interviewed"
+            ],
+            "title": "Relationship",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "relationship",
+          "year",
+          "rating_culture",
+          "rating_work_life",
+          "rating_pay_benefits",
+          "rating_management",
+          "rating_growth",
+          "id",
+          "status",
+          "created_at"
+        ],
+        "title": "MyReview",
+        "type": "object"
+      },
       "NotificationRead": {
         "properties": {
           "alert_id": {
@@ -7339,6 +8193,94 @@
           "last_seen_at"
         ],
         "title": "PushDeviceRead",
+        "type": "object"
+      },
+      "RecommendedCompanies": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RecommendedCompany"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "needs_resume": {
+            "title": "Needs Resume",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items",
+          "needs_resume"
+        ],
+        "title": "RecommendedCompanies",
+        "type": "object"
+      },
+      "RecommendedCompany": {
+        "properties": {
+          "benefits_count": {
+            "title": "Benefits Count",
+            "type": "integer"
+          },
+          "fit_score": {
+            "title": "Fit Score",
+            "type": "number"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "open_jobs": {
+            "title": "Open Jobs",
+            "type": "integer"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "review_data": {
+            "enum": [
+              "ok",
+              "thin",
+              "none"
+            ],
+            "title": "Review Data",
+            "type": "string"
+          },
+          "review_rating": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Rating"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "open_jobs",
+          "fit_score",
+          "score",
+          "benefits_count",
+          "review_data",
+          "reasons"
+        ],
+        "title": "RecommendedCompany",
         "type": "object"
       },
       "ResumeAnalyseResponse": {
@@ -8022,6 +8964,312 @@
         "title": "ResumeProfileRead",
         "type": "object"
       },
+      "ReviewCreate": {
+        "properties": {
+          "cons": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cons"
+          },
+          "interview_notes": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interview Notes"
+          },
+          "interview_rating": {
+            "anyOf": [
+              {
+                "maximum": 5.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interview Rating"
+          },
+          "pros": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pros"
+          },
+          "rating_culture": {
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Rating Culture",
+            "type": "integer"
+          },
+          "rating_growth": {
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Rating Growth",
+            "type": "integer"
+          },
+          "rating_management": {
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Rating Management",
+            "type": "integer"
+          },
+          "rating_pay_benefits": {
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Rating Pay Benefits",
+            "type": "integer"
+          },
+          "rating_work_life": {
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Rating Work Life",
+            "type": "integer"
+          },
+          "relationship": {
+            "enum": [
+              "employed",
+              "former",
+              "interviewed"
+            ],
+            "title": "Relationship",
+            "type": "string"
+          }
+        },
+        "required": [
+          "relationship",
+          "rating_culture",
+          "rating_work_life",
+          "rating_pay_benefits",
+          "rating_management",
+          "rating_growth"
+        ],
+        "title": "ReviewCreate",
+        "type": "object"
+      },
+      "ReviewItem": {
+        "description": "A public review. It carries no user id, email or timestamp finer than the year.",
+        "properties": {
+          "cons": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cons"
+          },
+          "interview_notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interview Notes"
+          },
+          "interview_rating": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interview Rating"
+          },
+          "pros": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pros"
+          },
+          "rating_culture": {
+            "title": "Rating Culture",
+            "type": "integer"
+          },
+          "rating_growth": {
+            "title": "Rating Growth",
+            "type": "integer"
+          },
+          "rating_management": {
+            "title": "Rating Management",
+            "type": "integer"
+          },
+          "rating_pay_benefits": {
+            "title": "Rating Pay Benefits",
+            "type": "integer"
+          },
+          "rating_work_life": {
+            "title": "Rating Work Life",
+            "type": "integer"
+          },
+          "relationship": {
+            "enum": [
+              "employed",
+              "former",
+              "interviewed"
+            ],
+            "title": "Relationship",
+            "type": "string"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "relationship",
+          "year",
+          "rating_culture",
+          "rating_work_life",
+          "rating_pay_benefits",
+          "rating_management",
+          "rating_growth"
+        ],
+        "title": "ReviewItem",
+        "type": "object"
+      },
+      "ReviewReportCreate": {
+        "properties": {
+          "reason": {
+            "enum": [
+              "personal_info",
+              "abusive",
+              "spam",
+              "false",
+              "other"
+            ],
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "ReviewReportCreate",
+        "type": "object"
+      },
+      "ReviewReportResult": {
+        "properties": {
+          "reported": {
+            "default": true,
+            "title": "Reported",
+            "type": "boolean"
+          }
+        },
+        "title": "ReviewReportResult",
+        "type": "object"
+      },
+      "ReviewSummary": {
+        "description": "Aggregate only when the visible count reaches review_min_count; otherwise only count and thin=true.",
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "interview_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interview Count"
+          },
+          "interview_rating": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interview Rating"
+          },
+          "overall": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Overall"
+          },
+          "ratings": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "number"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ratings"
+          },
+          "relationships": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Relationships"
+          },
+          "thin": {
+            "title": "Thin",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "count",
+          "thin"
+        ],
+        "title": "ReviewSummary",
+        "type": "object"
+      },
       "RewriteAcceptResponse": {
         "properties": {
           "document": {
@@ -8320,6 +9568,57 @@
           "items"
         ],
         "title": "SalaryResponse",
+        "type": "object"
+      },
+      "SalarySummary": {
+        "properties": {
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "max": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max"
+          },
+          "median": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median"
+          },
+          "min": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min"
+          },
+          "sample_size": {
+            "title": "Sample Size",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "currency",
+          "sample_size"
+        ],
+        "title": "SalarySummary",
         "type": "object"
       },
       "SavedSearchCreate": {
@@ -9224,6 +10523,24 @@
         "title": "TrendItem",
         "type": "object"
       },
+      "TrendPoint": {
+        "properties": {
+          "new_jobs": {
+            "title": "New Jobs",
+            "type": "integer"
+          },
+          "week_start": {
+            "title": "Week Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "week_start",
+          "new_jobs"
+        ],
+        "title": "TrendPoint",
+        "type": "object"
+      },
       "TrendResponse": {
         "properties": {
           "country": {
@@ -9645,6 +10962,157 @@
         "summary": "Verify Company Board",
         "tags": [
           "admin"
+        ]
+      }
+    },
+    "/admin/company-reviews": {
+      "get": {
+        "operationId": "moderation_queue_admin_company_reviews_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "default": "pending",
+              "enum": [
+                "pending",
+                "hidden",
+                "visible"
+              ],
+              "title": "Status",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ModerationReview"
+                  },
+                  "title": "Response Moderation Queue Admin Company Reviews Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Moderation Queue",
+        "tags": [
+          "company-reviews"
+        ]
+      }
+    },
+    "/admin/company-reviews/{review_id}/hide": {
+      "post": {
+        "operationId": "hide_review_admin_company_reviews__review_id__hide_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "review_id",
+            "required": true,
+            "schema": {
+              "title": "Review Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModerationReview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Hide Review",
+        "tags": [
+          "company-reviews"
+        ]
+      }
+    },
+    "/admin/company-reviews/{review_id}/unhide": {
+      "post": {
+        "operationId": "unhide_review_admin_company_reviews__review_id__unhide_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "review_id",
+            "required": true,
+            "schema": {
+              "title": "Review Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModerationReview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Unhide Review",
+        "tags": [
+          "company-reviews"
         ]
       }
     },
@@ -11181,13 +12649,175 @@
     "/companies": {
       "get": {
         "operationId": "list_companies_companies_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "default": "open_jobs",
+              "enum": [
+                "open_jobs",
+                "name",
+                "remote_share"
+              ],
+              "title": "Sort",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "country",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 2,
+                  "minLength": 2,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Country"
+            }
+          },
+          {
+            "in": "query",
+            "name": "work_mode",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "remote",
+                    "hybrid",
+                    "onsite",
+                    "unknown"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Work Mode"
+            }
+          },
+          {
+            "in": "query",
+            "name": "role_family",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 150,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Role Family"
+            }
+          },
+          {
+            "in": "query",
+            "name": "skill",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Skill"
+            }
+          },
+          {
+            "in": "query",
+            "name": "min_salary",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Min Salary"
+            }
+          },
+          {
+            "in": "query",
+            "name": "origin",
+            "required": false,
+            "schema": {
+              "default": "live",
+              "enum": [
+                "live",
+                "all"
+              ],
+              "title": "Origin",
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/CompanyRead"
+                    "$ref": "#/components/schemas/CompanyListItem"
                   },
                   "title": "Response List Companies Companies Get",
                   "type": "array"
@@ -11195,9 +12825,237 @@
               }
             },
             "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
           }
         },
-        "summary": "List Companies"
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Companies",
+        "tags": [
+          "companies"
+        ]
+      }
+    },
+    "/companies/graph": {
+      "get": {
+        "operationId": "companies_graph_companies_graph_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "country",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 2,
+                  "minLength": 2,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Country"
+            }
+          },
+          {
+            "in": "query",
+            "name": "work_mode",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "remote",
+                    "hybrid",
+                    "onsite",
+                    "unknown"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Work Mode"
+            }
+          },
+          {
+            "in": "query",
+            "name": "role_family",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 150,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Role Family"
+            }
+          },
+          {
+            "in": "query",
+            "name": "skill",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Skill"
+            }
+          },
+          {
+            "in": "query",
+            "name": "min_salary",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Min Salary"
+            }
+          },
+          {
+            "in": "query",
+            "name": "origin",
+            "required": false,
+            "schema": {
+              "default": "live",
+              "enum": [
+                "live",
+                "all"
+              ],
+              "title": "Origin",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyGraph"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Companies Graph",
+        "tags": [
+          "companies"
+        ]
+      }
+    },
+    "/companies/recommended": {
+      "get": {
+        "operationId": "recommended_companies_companies_recommended_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "maximum": 20,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecommendedCompanies"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Recommended Companies",
+        "tags": [
+          "companies"
+        ]
       }
     },
     "/companies/{company_id}": {
@@ -11237,6 +13095,291 @@
           }
         },
         "summary": "Get Company"
+      }
+    },
+    "/companies/{company_id}/profile": {
+      "get": {
+        "operationId": "company_profile_companies__company_id__profile_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "company_id",
+            "required": true,
+            "schema": {
+              "title": "Company Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyProfile"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Company Profile",
+        "tags": [
+          "companies"
+        ]
+      }
+    },
+    "/companies/{company_id}/reviews": {
+      "get": {
+        "operationId": "get_reviews_companies__company_id__reviews_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "company_id",
+            "required": true,
+            "schema": {
+              "title": "Company Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyReviews"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Reviews",
+        "tags": [
+          "company-reviews"
+        ]
+      },
+      "post": {
+        "operationId": "create_review_companies__company_id__reviews_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "company_id",
+            "required": true,
+            "schema": {
+              "title": "Company Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyReview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Review",
+        "tags": [
+          "company-reviews"
+        ]
+      }
+    },
+    "/companies/{company_id}/reviews/mine": {
+      "delete": {
+        "operationId": "delete_my_reviews_companies__company_id__reviews_mine_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "company_id",
+            "required": true,
+            "schema": {
+              "title": "Company Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete My Reviews",
+        "tags": [
+          "company-reviews"
+        ]
+      },
+      "get": {
+        "operationId": "my_reviews_companies__company_id__reviews_mine_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "company_id",
+            "required": true,
+            "schema": {
+              "title": "Company Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MyReview"
+                  },
+                  "title": "Response My Reviews Companies  Company Id  Reviews Mine Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Reviews",
+        "tags": [
+          "company-reviews"
+        ]
+      }
+    },
+    "/company-reviews/{review_id}/report": {
+      "post": {
+        "operationId": "report_review_company_reviews__review_id__report_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "review_id",
+            "required": true,
+            "schema": {
+              "title": "Review Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewReportCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewReportResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Report Review",
+        "tags": [
+          "company-reviews"
+        ]
       }
     },
     "/dashboard/stats": {

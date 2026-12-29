@@ -1,4 +1,4 @@
-.PHONY: help dev dev-observability demo people-search-poc demo-traffic down api web seed seed-api seed-boards seed-resources reclassify-jobs grant-role test lint format logs-api logs-web logs-elasticsearch logs-agent ps smoke-test check-apm-data web-typecheck web-build gen-api supabase-up supabase-down supabase-status ollama-pull mobile extension-build extension-test licenses licenses-check
+.PHONY: help dev dev-observability demo people-search-poc demo-traffic down api web seed seed-api seed-boards seed-resources reclassify-jobs backfill-companies grant-role test lint format logs-api logs-web logs-elasticsearch logs-agent ps smoke-test check-apm-data web-typecheck web-build gen-api supabase-up supabase-down supabase-status ollama-pull mobile extension-build extension-test licenses licenses-check
 
 help:
 	@echo "SkillRadar local commands"
@@ -18,6 +18,7 @@ help:
 	@echo "  make seed-boards Load the company career board registry when it is empty (idempotent)"
 	@echo "  make seed-resources Load the learning resource catalog (idempotent)"
 	@echo "  make reclassify-jobs Re-run skill extraction on stored jobs (add ARGS=--dry-run to preview)"
+	@echo "  make backfill-companies Normalize company rows and report duplicates (ARGS=--apply writes and merges)"
 	@echo "  make grant-role USER_ID=<uuid> ROLE=<job_seeker|recruiter|admin> Set a user's role"
 	@echo "  make test    Run backend tests"
 	@echo "  make licenses Regenerate THIRD_PARTY_LICENSES.md (run pnpm install first)"
@@ -71,6 +72,8 @@ seed-resources:
 reclassify-jobs:
 	docker compose exec api python -m app.scripts.reclassify_jobs $(ARGS)
 
+backfill-companies:
+	docker compose exec api python -m app.scripts.backfill_companies $(ARGS)
 grant-role:
 	docker compose exec api python -m app.scripts.grant_role $(USER_ID) $(ROLE)
 

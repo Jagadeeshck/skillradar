@@ -2,7 +2,7 @@ from datetime import date, datetime, time
 from enum import StrEnum
 from typing import Any
 
-from sqlalchemy import Boolean, Date, DateTime, Float, ForeignKey, Index, Integer, Numeric, String, Text, Time, UniqueConstraint, func, text
+from sqlalchemy import Boolean, CheckConstraint, Date, DateTime, Float, ForeignKey, Index, Integer, Numeric, SmallInteger, String, Text, Time, UniqueConstraint, func, text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -65,6 +65,9 @@ class Company(TimestampMixin, Base):
     hq_country: Mapped[str | None] = mapped_column(String(100))
     company_size: Mapped[str | None] = mapped_column(String(100))
     revenue_rank: Mapped[int | None] = mapped_column(Integer)
+    normalized_name: Mapped[str | None] = mapped_column(String(255), index=True)
+    origin: Mapped[str] = mapped_column(String(20), nullable=False, default="demo", server_default="demo")
+    facts: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, default=dict, server_default=text("'{}'::jsonb"))
 
     jobs: Mapped[list["Job"]] = relationship(back_populates="company")
 
@@ -543,3 +546,47 @@ class ExtensionToken(Base):
     last_used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class CompanyReview(TimestampMixin, Base):
+    """An anonymous first-party company review. user_id is kept for rate limits and one-per-year, and is never serialised."""
+    __tablename__ = "company_reviews"
+    __table_args__ = (
+        UniqueConstraint("company_id", "user_id", "period_year", name="uq_company_reviews_company_user_year"),
+        CheckConstraint("source <> 'first_party' OR user_id IS NOT NULL", name="ck_company_reviews_first_party_user"),
+        CheckConstraint("relationship IN ('employed', 'former', 'interviewed')", name="ck_company_reviews_relationship"),
+        CheckConstraint("status IN ('visible', 'hidden', 'pending')", name="ck_company_reviews_status"),
+        *(
+            CheckConstraint(f"{column} BETWEEN 1 AND 5", name=f"ck_company_reviews_{column}")
+            for column in ("rating_culture", "rating_work_life", "rating_pay_benefits", "rating_management", "rating_growth")
+        ),
+        CheckConstraint("interview_rating IS NULL OR interview_rating BETWEEN 1 AND 5", name="ck_company_reviews_interview_rating"),
+    )
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    company_id: Mapped[int] = mapped_column(ForeignKey("companies.id"), nullable=False, index=True)
+    user_id: Mapped[str | None] = mapped_column(ForeignKey("users.id"))
+    source: Mapped[str] = mapped_column(String(30), nullable=False, default="first_party", server_default="first_party")
+    external_ref: Mapped[str | None] = mapped_column(String(120))
+    relationship: Mapped[str] = mapped_column(String(20), nullable=False)
+    period_year: Mapped[int] = mapped_column(Integer, nullable=False)
+    rating_culture: Mapped[int] = mapped_column(SmallInteger, nullable=False)
+    rating_work_life: Mapped[int] = mapped_column(SmallInteger, nullable=False)
+    rating_pay_benefits: Mapped[int] = mapped_column(SmallInteger, nullable=False)
+    rating_management: Mapped[int] = mapped_column(SmallInteger, nullable=False)
+    rating_growth: Mapped[int] = mapped_column(SmallInteger, nullable=False)
+    interview_rating: Mapped[int | None] = mapped_column(SmallInteger)
+    pros: Mapped[str | None] = mapped_column(Text)
+    cons: Mapped[str | None] = mapped_column(Text)
+    interview_notes: Mapped[str | None] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="visible", server_default="visible")
+    report_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
+
+
+class CompanyReviewReport(Base):
+    __tablename__ = "company_review_reports"
+    __table_args__ = (UniqueConstraint("review_id", "reporter_user_id", name="uq_company_review_reports_review_reporter"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    review_id: Mapped[int] = mapped_column(ForeignKey("company_reviews.id", ondelete="CASCADE"), nullable=False, index=True)
+    reporter_user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), nullable=False, index=True)
+    reason: Mapped[str] = mapped_column(String(50), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

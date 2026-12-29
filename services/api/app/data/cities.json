@@ -1,0 +1,487 @@
+{
+ "london": {
+  "lat": 51.5074,
+  "lon": -0.1278,
+  "country_code": "GB"
+ },
+ "manchester": {
+  "lat": 53.4808,
+  "lon": -2.2426,
+  "country_code": "GB"
+ },
+ "birmingham": {
+  "lat": 52.4862,
+  "lon": -1.8904,
+  "country_code": "GB"
+ },
+ "leeds": {
+  "lat": 53.8008,
+  "lon": -1.5491,
+  "country_code": "GB"
+ },
+ "bristol": {
+  "lat": 51.4545,
+  "lon": -2.5879,
+  "country_code": "GB"
+ },
+ "edinburgh": {
+  "lat": 55.9533,
+  "lon": -3.1883,
+  "country_code": "GB"
+ },
+ "glasgow": {
+  "lat": 55.8642,
+  "lon": -4.2518,
+  "country_code": "GB"
+ },
+ "cambridge": {
+  "lat": 52.2053,
+  "lon": 0.1218,
+  "country_code": "GB"
+ },
+ "oxford": {
+  "lat": 51.752,
+  "lon": -1.2577,
+  "country_code": "GB"
+ },
+ "belfast": {
+  "lat": 54.5973,
+  "lon": -5.9301,
+  "country_code": "GB"
+ },
+ "cardiff": {
+  "lat": 51.4816,
+  "lon": -3.1791,
+  "country_code": "GB"
+ },
+ "reading": {
+  "lat": 51.4543,
+  "lon": -0.9781,
+  "country_code": "GB"
+ },
+ "newcastle upon tyne": {
+  "lat": 54.9783,
+  "lon": -1.6178,
+  "country_code": "GB"
+ },
+ "sheffield": {
+  "lat": 53.3811,
+  "lon": -1.4701,
+  "country_code": "GB"
+ },
+ "nottingham": {
+  "lat": 52.9548,
+  "lon": -1.1581,
+  "country_code": "GB"
+ },
+ "liverpool": {
+  "lat": 53.4084,
+  "lon": -2.9916,
+  "country_code": "GB"
+ },
+ "brighton": {
+  "lat": 50.8225,
+  "lon": -0.1372,
+  "country_code": "GB"
+ },
+ "southampton": {
+  "lat": 50.9097,
+  "lon": -1.4044,
+  "country_code": "GB"
+ },
+ "milton keynes": {
+  "lat": 52.0406,
+  "lon": -0.7594,
+  "country_code": "GB"
+ },
+ "dublin": {
+  "lat": 53.3498,
+  "lon": -6.2603,
+  "country_code": "IE"
+ },
+ "cork": {
+  "lat": 51.8985,
+  "lon": -8.4756,
+  "country_code": "IE"
+ },
+ "galway": {
+  "lat": 53.2707,
+  "lon": -9.0568,
+  "country_code": "IE"
+ },
+ "berlin": {
+  "lat": 52.52,
+  "lon": 13.405,
+  "country_code": "DE"
+ },
+ "munich": {
+  "lat": 48.1351,
+  "lon": 11.582,
+  "country_code": "DE"
+ },
+ "hamburg": {
+  "lat": 53.5511,
+  "lon": 9.9937,
+  "country_code": "DE"
+ },
+ "frankfurt": {
+  "lat": 50.1109,
+  "lon": 8.6821,
+  "country_code": "DE"
+ },
+ "cologne": {
+  "lat": 50.9375,
+  "lon": 6.9603,
+  "country_code": "DE"
+ },
+ "stuttgart": {
+  "lat": 48.7758,
+  "lon": 9.1829,
+  "country_code": "DE"
+ },
+ "dusseldorf": {
+  "lat": 51.2277,
+  "lon": 6.7735,
+  "country_code": "DE"
+ },
+ "leipzig": {
+  "lat": 51.3397,
+  "lon": 12.3731,
+  "country_code": "DE"
+ },
+ "amsterdam": {
+  "lat": 52.3676,
+  "lon": 4.9041,
+  "country_code": "NL"
+ },
+ "rotterdam": {
+  "lat": 51.9244,
+  "lon": 4.4777,
+  "country_code": "NL"
+ },
+ "utrecht": {
+  "lat": 52.0907,
+  "lon": 5.1214,
+  "country_code": "NL"
+ },
+ "eindhoven": {
+  "lat": 51.4416,
+  "lon": 5.4697,
+  "country_code": "NL"
+ },
+ "the hague": {
+  "lat": 52.0705,
+  "lon": 4.3007,
+  "country_code": "NL"
+ },
+ "paris": {
+  "lat": 48.8566,
+  "lon": 2.3522,
+  "country_code": "FR"
+ },
+ "lyon": {
+  "lat": 45.764,
+  "lon": 4.8357,
+  "country_code": "FR"
+ },
+ "toulouse": {
+  "lat": 43.6047,
+  "lon": 1.4442,
+  "country_code": "FR"
+ },
+ "marseille": {
+  "lat": 43.2965,
+  "lon": 5.3698,
+  "country_code": "FR"
+ },
+ "lille": {
+  "lat": 50.6292,
+  "lon": 3.0573,
+  "country_code": "FR"
+ },
+ "madrid": {
+  "lat": 40.4168,
+  "lon": -3.7038,
+  "country_code": "ES"
+ },
+ "barcelona": {
+  "lat": 41.3851,
+  "lon": 2.1734,
+  "country_code": "ES"
+ },
+ "valencia": {
+  "lat": 39.4699,
+  "lon": -0.3763,
+  "country_code": "ES"
+ },
+ "seville": {
+  "lat": 37.3891,
+  "lon": -5.9845,
+  "country_code": "ES"
+ },
+ "malaga": {
+  "lat": 36.7213,
+  "lon": -4.4214,
+  "country_code": "ES"
+ },
+ "warsaw": {
+  "lat": 52.2297,
+  "lon": 21.0122,
+  "country_code": "PL"
+ },
+ "krakow": {
+  "lat": 50.0647,
+  "lon": 19.945,
+  "country_code": "PL"
+ },
+ "wroclaw": {
+  "lat": 51.1079,
+  "lon": 17.0385,
+  "country_code": "PL"
+ },
+ "gdansk": {
+  "lat": 54.352,
+  "lon": 18.6466,
+  "country_code": "PL"
+ },
+ "poznan": {
+  "lat": 52.4064,
+  "lon": 16.9252,
+  "country_code": "PL"
+ },
+ "brussels": {
+  "lat": 50.8503,
+  "lon": 4.3517,
+  "country_code": "BE"
+ },
+ "antwerp": {
+  "lat": 51.2194,
+  "lon": 4.4025,
+  "country_code": "BE"
+ },
+ "ghent": {
+  "lat": 51.0543,
+  "lon": 3.7174,
+  "country_code": "BE"
+ },
+ "vienna": {
+  "lat": 48.2082,
+  "lon": 16.3738,
+  "country_code": "AT"
+ },
+ "graz": {
+  "lat": 47.0707,
+  "lon": 15.4395,
+  "country_code": "AT"
+ },
+ "zurich": {
+  "lat": 47.3769,
+  "lon": 8.5417,
+  "country_code": "CH"
+ },
+ "geneva": {
+  "lat": 46.2044,
+  "lon": 6.1432,
+  "country_code": "CH"
+ },
+ "basel": {
+  "lat": 47.5596,
+  "lon": 7.5886,
+  "country_code": "CH"
+ },
+ "lausanne": {
+  "lat": 46.5197,
+  "lon": 6.6323,
+  "country_code": "CH"
+ },
+ "milan": {
+  "lat": 45.4642,
+  "lon": 9.19,
+  "country_code": "IT"
+ },
+ "rome": {
+  "lat": 41.9028,
+  "lon": 12.4964,
+  "country_code": "IT"
+ },
+ "turin": {
+  "lat": 45.0703,
+  "lon": 7.6869,
+  "country_code": "IT"
+ },
+ "bologna": {
+  "lat": 44.4949,
+  "lon": 11.3426,
+  "country_code": "IT"
+ },
+ "lisbon": {
+  "lat": 38.7223,
+  "lon": -9.1393,
+  "country_code": "PT"
+ },
+ "porto": {
+  "lat": 41.1579,
+  "lon": -8.6291,
+  "country_code": "PT"
+ },
+ "stockholm": {
+  "lat": 59.3293,
+  "lon": 18.0686,
+  "country_code": "SE"
+ },
+ "gothenburg": {
+  "lat": 57.7089,
+  "lon": 11.9746,
+  "country_code": "SE"
+ },
+ "malmo": {
+  "lat": 55.605,
+  "lon": 13.0038,
+  "country_code": "SE"
+ },
+ "copenhagen": {
+  "lat": 55.6761,
+  "lon": 12.5683,
+  "country_code": "DK"
+ },
+ "aarhus": {
+  "lat": 56.1629,
+  "lon": 10.2039,
+  "country_code": "DK"
+ },
+ "oslo": {
+  "lat": 59.9139,
+  "lon": 10.7522,
+  "country_code": "NO"
+ },
+ "bergen": {
+  "lat": 60.3913,
+  "lon": 5.3221,
+  "country_code": "NO"
+ },
+ "helsinki": {
+  "lat": 60.1699,
+  "lon": 24.9384,
+  "country_code": "FI"
+ },
+ "espoo": {
+  "lat": 60.2055,
+  "lon": 24.6559,
+  "country_code": "FI"
+ },
+ "tampere": {
+  "lat": 61.4978,
+  "lon": 23.761,
+  "country_code": "FI"
+ },
+ "prague": {
+  "lat": 50.0755,
+  "lon": 14.4378,
+  "country_code": "CZ"
+ },
+ "brno": {
+  "lat": 49.1951,
+  "lon": 16.6068,
+  "country_code": "CZ"
+ },
+ "luxembourg": {
+  "lat": 49.6116,
+  "lon": 6.1319,
+  "country_code": "LU"
+ },
+ "tallinn": {
+  "lat": 59.437,
+  "lon": 24.7536,
+  "country_code": "EE"
+ },
+ "riga": {
+  "lat": 56.9496,
+  "lon": 24.1052,
+  "country_code": "LV"
+ },
+ "vilnius": {
+  "lat": 54.6872,
+  "lon": 25.2797,
+  "country_code": "LT"
+ },
+ "bucharest": {
+  "lat": 44.4268,
+  "lon": 26.1025,
+  "country_code": "RO"
+ },
+ "cluj-napoca": {
+  "lat": 46.7712,
+  "lon": 23.6236,
+  "country_code": "RO"
+ },
+ "athens": {
+  "lat": 37.9838,
+  "lon": 23.7275,
+  "country_code": "GR"
+ },
+ "budapest": {
+  "lat": 47.4979,
+  "lon": 19.0402,
+  "country_code": "HU"
+ },
+ "sofia": {
+  "lat": 42.6977,
+  "lon": 23.3219,
+  "country_code": "BG"
+ },
+ "zagreb": {
+  "lat": 45.815,
+  "lon": 15.9819,
+  "country_code": "HR"
+ },
+ "bratislava": {
+  "lat": 48.1486,
+  "lon": 17.1077,
+  "country_code": "SK"
+ },
+ "ljubljana": {
+  "lat": 46.0569,
+  "lon": 14.5058,
+  "country_code": "SI"
+ },
+ "reykjavik": {
+  "lat": 64.1466,
+  "lon": -21.9426,
+  "country_code": "IS"
+ },
+ "valletta": {
+  "lat": 35.8989,
+  "lon": 14.5146,
+  "country_code": "MT"
+ },
+ "nicosia": {
+  "lat": 35.1856,
+  "lon": 33.3823,
+  "country_code": "CY"
+ },
+ "new york": {
+  "lat": 40.7128,
+  "lon": -74.006,
+  "country_code": "US"
+ },
+ "san francisco": {
+  "lat": 37.7749,
+  "lon": -122.4194,
+  "country_code": "US"
+ },
+ "austin": {
+  "lat": 30.2672,
+  "lon": -97.7431,
+  "country_code": "US"
+ },
+ "seattle": {
+  "lat": 47.6062,
+  "lon": -122.3321,
+  "country_code": "US"
+ },
+ "boston": {
+  "lat": 42.3601,
+  "lon": -71.0589,
+  "country_code": "US"
+ }
+}

@@ -52,6 +52,10 @@ class Settings(BaseSettings):
     adzuna_category: str = "it-jobs"
     job_stale_after_days: int = 14
     min_salary_sample: int = 5
+    review_min_count: int = 5
+    review_max_per_day: int = 5
+    review_max_reports_per_day: int = 20
+    companies_house_api_key: str = ""
     public_rate_limit_per_minute: int = 120
     trust_proxy_headers: bool = False
     resume_max_bytes: int = 5 * 1024 * 1024

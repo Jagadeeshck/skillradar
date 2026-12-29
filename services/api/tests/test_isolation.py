@@ -97,3 +97,22 @@ def test_user_cannot_see_or_revoke_another_users_extension_token(raw_client, mak
     assert raw_client.get("/agent/extension/tokens", headers=other).json() == []
     assert raw_client.delete(f"/agent/extension/tokens/{token_id}", headers=other).status_code == 404
     assert raw_client.get("/extension/me", headers={"Authorization": f"Bearer {token}"}).status_code == 200
+
+def test_user_cannot_see_or_delete_another_users_company_review(raw_client, make_user, auth_headers, db_session):
+    from company_helpers import REVIEW, add_job
+    from app.models import Company
+    add_job(db_session, "Elastic")
+    company_id = db_session.query(Company).one().id
+    owner, other = auth_headers(make_user("job_seeker")), auth_headers(make_user("job_seeker"))
+    assert raw_client.post(f"/companies/{company_id}/reviews", json=REVIEW, headers=owner).status_code == 201
+    assert raw_client.get(f"/companies/{company_id}/reviews/mine", headers=other).json() == []
+    assert raw_client.delete(f"/companies/{company_id}/reviews/mine", headers=other).status_code == 404
+    assert len(raw_client.get(f"/companies/{company_id}/reviews/mine", headers=owner).json()) == 1
+def test_recommended_companies_use_only_the_callers_resume(raw_client, make_user, auth_headers, db_session):
+    from company_helpers import add_job
+    from seeker_helpers import make_resume
+    owner, other = make_user("job_seeker"), make_user("job_seeker")
+    make_resume(db_session, owner, skills=("Python",))
+    add_job(db_session, "Elastic", skills=["Python"])
+    assert raw_client.get("/companies/recommended", headers=auth_headers(owner)).json()["needs_resume"] is False
+    assert raw_client.get("/companies/recommended", headers=auth_headers(other)).json() == {"items": [], "needs_resume": True}
