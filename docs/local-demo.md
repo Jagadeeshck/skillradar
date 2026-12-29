@@ -219,3 +219,6 @@ FLEET_INSECURE=true
 - Compose runs Elasticsearch 9.6.0 and Elastic Agent 9.6.0 (same tag). Kibana and APM Server are not part of this repo's compose; they run in the external `dataobs-poc` stack and must also be 9.6.x.
 - The API image uses Python 3.15 and the `elasticsearch` Python client 9.6.x (client major must match the server major, 9).
 - Postgres moved from 16 to 19. The image data layout changed in 18+, so the volume now mounts at `/var/lib/postgresql` (not `/var/lib/postgresql/data`). A `postgres_data` volume created by Postgres 16 will not start. Either recreate it with `docker compose down -v` (this deletes the local dev database) or dump the data first with `pg_dump` and restore it into the new container.
+
+## Recommendations on a fresh stack
+Search, `GET /jobs/fit` and the profile `recommended_jobs` list real (live-source) jobs only. The seeded sample jobs are hidden, so the demo seeker has no fit results or recommendations until the first ingestion run finishes. The smoke scripts check sign-in and role guards, not fit data.

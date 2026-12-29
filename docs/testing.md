@@ -290,3 +290,11 @@ These were not checked and need a person or a real environment:
 - The gov.uk gender pay gap CSV header (importer column names are unverified) and the Companies House terms and rate limits (documented as unverified in `company-profiles.md`).
 - The extension popup was not run in a real browser; the background logic is covered by vitest with a fake `chrome` and fake `fetch`.
 - GitHub Actions runs. Everything ran locally.
+
+## Phase 6.1 behaviour notes
+- Migration 0015 downgrade deletes review tombstones, so a user who deleted a review can post again for the same year after a downgrade.
+- Review delete is a soft delete: pros, cons and interview notes are cleared, but ratings, `user_id` and `period_year` remain to enforce the yearly and daily-cap rules. Whether to null the ratings is an open privacy decision.
+- An admin unhide sets `moderation_cleared_at`, which permanently exempts that review from auto-hide.
+- The profile overview cache is a per-process LRU. With more than one API worker, other workers can serve a stale profile until the TTL expires.
+- Extension disconnect calls `POST /extension/revoke` with a 4 s timeout; if it fails the token stays valid until revoked from the web token list.
+- The up.sh banner and `docs/local-demo.md` state that recommendations stay empty until ingestion completes.

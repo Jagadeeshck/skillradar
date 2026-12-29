@@ -102,6 +102,7 @@ RECRUITER_EMAIL="$(env_value DEMO_RECRUITER_EMAIL demo.recruiter@example.com)"
 cat <<EOT
 
 SkillRadar is up.
+  Note: search, fit and profile recommendations use live-source jobs only, so they stay empty until the first ingestion run finishes (20+ minutes).
   Web:            $WEB_URL
   API docs:       $API_URL/docs
   Elasticsearch:  $HOST_ELASTICSEARCH_URL
