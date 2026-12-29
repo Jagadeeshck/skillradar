@@ -24,6 +24,7 @@ Job search is noisy. Search portals often optimize for keywords rather than actu
 - Resume tools (Phase 4): ATS readiness check with our own heuristic score, UK and US spelling and grammar checks, guarded rewrite suggestions, tailored CV versions with DOCX and PDF download, and cover letters and recruiter emails per application that never invent facts. See [`docs/resume-tools.md`](docs/resume-tools.md).
 - Interview preparation (Phase 4): questions per job or role, STAR prompts mapped to your CV, a company summary from our own data and a practice rubric. See [`docs/interview-prep.md`](docs/interview-prep.md).
 - Hybrid job search (Phase 6): natural-language search that parses filters and fuses BM25 with vector search, plus a resume-aware `/jobs/fit`. Keyword-only when the optional embedding model is not installed. After upgrading run `make reindex-jobs`. See [`docs/semantic-search.md`](docs/semantic-search.md).
+- Generated profile (Phase 6): the Profile page and mobile tab are built from your resume analysis, recommended jobs, skill gaps with free resources, career paths, salary against market and a next-steps checklist (`GET /profile/overview`). See [`docs/job-seeker-flow.md`](docs/job-seeker-flow.md).
 - Skill network graph (Phase 4): you, your skills and the best-matching jobs as a graph on web and mobile, with missing skills ranked by the jobs they unlock. See [`docs/skill-graph.md`](docs/skill-graph.md).
 - Recruiter people-search API foundation with a dedicated candidate index, include/exclude Boolean filters, facets, geo/range filtering, hybrid vector input, and `search_after` pagination.
 - A repeatable local people-search POC using synthetic candidate records and recruiter-style verification queries.
@@ -124,6 +125,7 @@ Phase 6 reworks the Companies tab so it is built from the jobs in the database i
 
 ## Documentation map
 - [`docs/semantic-search.md`](docs/semantic-search.md): hybrid search design, ES licence finding, reindex runbook, privacy, evaluation.
+- [`docs/job-seeker-flow.md`](docs/job-seeker-flow.md): match, applications, alerts, search and fit, and the generated profile.
 - [`docs/company-profiles.md`](docs/company-profiles.md): company list and profile derivation, benefits, HR open data, anonymous reviews, moderation, backfill.
 - [`docs/resume-tools.md`](docs/resume-tools.md): ATS check weights, spelling engine, rewrite flow, guardrail, downloads, privacy.
 - [`docs/interview-prep.md`](docs/interview-prep.md): question sources, STAR mapping, practice rubric, AI fallback.

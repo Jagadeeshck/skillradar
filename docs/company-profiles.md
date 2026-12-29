@@ -52,3 +52,5 @@ Routes: `POST /companies/{id}/reviews` (job seeker or admin), `GET /companies/{i
 Signed-in job seekers also see "Recommended for you" (`GET /companies/recommended`) with reasons, a "review data is thin" label, and a link to `/resume` when no resume exists. `/companies/[id]` shows facts, role mix, skills, locations, contract mix, a 12-week hiring chart, benefits with evidence, HR facts (only when stored, with source and licence), open roles, and reviews. Below 5 reviews it shows "Not enough reviews yet (n of 5)" and no text. Job seekers can write or delete reviews and any signed-in user can report one. Public review items now include the review `id` (not the author) so they can be reported.
 
 Mobile has a searchable list with a country chip (`apps/mobile/app/companies.tsx`, opened from the Market tab) and a read-only profile. The map and network are web only.
+
+See also: [`semantic-search.md`](semantic-search.md) for hybrid job search and the resume fit used by recommended companies, and [`job-seeker-flow.md`](job-seeker-flow.md) for the generated profile.

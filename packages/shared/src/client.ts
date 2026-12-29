@@ -1,4 +1,5 @@
 import type {
+  ProfileOverview,
   JobFitResponse,
   JobSearchResponse,
   AgentActivityRead,
@@ -234,6 +235,10 @@ export function createApiClient(options: ApiClientOptions) {
     /** Job seeker only. needs_resume is true (and items empty) until the user has analysed a resume. */
     getJobFit(limit?: number): Promise<JobFitResponse> {
       return request<JobFitResponse>(`/jobs/fit${queryString({ limit })}`);
+    },
+    /** Job seeker only. Without a resume the response has onboarding true and resume null. refresh skips the 60-second server cache. */
+    getProfileOverview(refresh = false): Promise<ProfileOverview> {
+      return request<ProfileOverview>(`/profile/overview${refresh ? "?refresh=true" : ""}`);
     },
     getJob(id: number | string): Promise<JobRead> {
       return request<JobRead>(`/jobs/${encodeURIComponent(String(id))}`);

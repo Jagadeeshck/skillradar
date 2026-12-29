@@ -1305,6 +1305,83 @@
         "title": "AgentRunResponse",
         "type": "object"
       },
+      "AgentSummary": {
+        "properties": {
+          "configured": {
+            "title": "Configured",
+            "type": "boolean"
+          },
+          "countries": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Countries",
+            "type": "array"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "enabled": {
+            "default": false,
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "paused": {
+            "default": false,
+            "title": "Paused",
+            "type": "boolean"
+          },
+          "salary_floor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Salary Floor"
+          },
+          "shortlist_size": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shortlist Size"
+          },
+          "titles": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Titles",
+            "type": "array"
+          },
+          "work_modes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Work Modes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "configured"
+        ],
+        "title": "AgentSummary",
+        "type": "object"
+      },
       "AlertCriteria": {
         "properties": {
           "city": {
@@ -1505,6 +1582,37 @@
           "jobs_count"
         ],
         "title": "ApmTestTransactionResponse",
+        "type": "object"
+      },
+      "ApplicationActivity": {
+        "properties": {
+          "applied_last_30_days": {
+            "title": "Applied Last 30 Days",
+            "type": "integer"
+          },
+          "by_status": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "By Status",
+            "type": "object"
+          },
+          "last_30_days": {
+            "title": "Last 30 Days",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "by_status",
+          "last_30_days",
+          "applied_last_30_days"
+        ],
+        "title": "ApplicationActivity",
         "type": "object"
       },
       "ApplicationCreate": {
@@ -2840,6 +2948,63 @@
           "total_relation"
         ],
         "title": "CandidateSearchResponse",
+        "type": "object"
+      },
+      "CareerPath": {
+        "properties": {
+          "example_roles": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Example Roles",
+            "type": "array"
+          },
+          "is_current": {
+            "title": "Is Current",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "open_jobs": {
+            "title": "Open Jobs",
+            "type": "integer"
+          },
+          "share": {
+            "title": "Share",
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "example_roles",
+          "open_jobs",
+          "share",
+          "is_current"
+        ],
+        "title": "CareerPath",
+        "type": "object"
+      },
+      "CareerSnapshot": {
+        "properties": {
+          "strengths": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Strengths",
+            "type": "array"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "summary",
+          "strengths"
+        ],
+        "title": "CareerSnapshot",
         "type": "object"
       },
       "ChecklistItem": {
@@ -7765,6 +7930,29 @@
         "title": "MyReview",
         "type": "object"
       },
+      "NextAction": {
+        "properties": {
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "href"
+        ],
+        "title": "NextAction",
+        "type": "object"
+      },
       "NotificationRead": {
         "properties": {
           "alert_id": {
@@ -8326,6 +8514,47 @@
         "title": "PrepTopic",
         "type": "object"
       },
+      "ProfileAccount": {
+        "properties": {
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "joined": {
+            "format": "date-time",
+            "title": "Joined",
+            "type": "string"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "role",
+          "joined"
+        ],
+        "title": "ProfileAccount",
+        "type": "object"
+      },
       "ProfileAnswers": {
         "additionalProperties": false,
         "description": "Facts the user typed for screening questions. Nothing here is guessed or inferred.",
@@ -8394,6 +8623,337 @@
           }
         },
         "title": "ProfileAnswers",
+        "type": "object"
+      },
+      "ProfileChecklistItem": {
+        "properties": {
+          "done": {
+            "title": "Done",
+            "type": "boolean"
+          },
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "done",
+          "href"
+        ],
+        "title": "ProfileChecklistItem",
+        "type": "object"
+      },
+      "ProfileJob": {
+        "properties": {
+          "fit": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Fit",
+            "type": "number"
+          },
+          "job": {
+            "$ref": "#/components/schemas/JobRead"
+          },
+          "missing": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
+          "why": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Why",
+            "type": "array"
+          }
+        },
+        "required": [
+          "job",
+          "fit",
+          "why",
+          "missing"
+        ],
+        "title": "ProfileJob",
+        "type": "object"
+      },
+      "ProfileLink": {
+        "properties": {
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "href"
+        ],
+        "title": "ProfileLink",
+        "type": "object"
+      },
+      "ProfileOverview": {
+        "properties": {
+          "account": {
+            "$ref": "#/components/schemas/ProfileAccount"
+          },
+          "agent": {
+            "$ref": "#/components/schemas/AgentSummary"
+          },
+          "applications": {
+            "$ref": "#/components/schemas/ApplicationActivity"
+          },
+          "career_paths": {
+            "items": {
+              "$ref": "#/components/schemas/CareerPath"
+            },
+            "title": "Career Paths",
+            "type": "array"
+          },
+          "checklist": {
+            "items": {
+              "$ref": "#/components/schemas/ProfileChecklistItem"
+            },
+            "title": "Checklist",
+            "type": "array"
+          },
+          "completeness": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Completeness",
+            "type": "integer"
+          },
+          "fit_mode": {
+            "anyOf": [
+              {
+                "enum": [
+                  "hybrid",
+                  "keyword"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fit Mode"
+          },
+          "generated_at": {
+            "format": "date-time",
+            "title": "Generated At",
+            "type": "string"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/ProfileLink"
+            },
+            "title": "Links",
+            "type": "array"
+          },
+          "next_actions": {
+            "items": {
+              "$ref": "#/components/schemas/NextAction"
+            },
+            "title": "Next Actions",
+            "type": "array"
+          },
+          "onboarding": {
+            "title": "Onboarding",
+            "type": "boolean"
+          },
+          "recommended_jobs": {
+            "items": {
+              "$ref": "#/components/schemas/ProfileJob"
+            },
+            "title": "Recommended Jobs",
+            "type": "array"
+          },
+          "resume": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProfileResume"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "salary": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SalaryView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "skills_to_build": {
+            "items": {
+              "$ref": "#/components/schemas/SkillToBuild"
+            },
+            "title": "Skills To Build",
+            "type": "array"
+          },
+          "snapshot": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CareerSnapshot"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "study_plan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StudyPlanLink"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "account",
+          "onboarding",
+          "recommended_jobs",
+          "skills_to_build",
+          "career_paths",
+          "completeness",
+          "checklist",
+          "next_actions",
+          "agent",
+          "applications",
+          "links",
+          "generated_at"
+        ],
+        "title": "ProfileOverview",
+        "type": "object"
+      },
+      "ProfileResume": {
+        "properties": {
+          "ats_score": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ats Score"
+          },
+          "certifications": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Certifications",
+            "type": "array"
+          },
+          "domains": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Domains",
+            "type": "array"
+          },
+          "education": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Education",
+            "type": "array"
+          },
+          "gaps": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Gaps",
+            "type": "array"
+          },
+          "last_analysed": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Analysed"
+          },
+          "partial_skills": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Partial Skills",
+            "type": "array"
+          },
+          "seniority": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seniority"
+          },
+          "strong_skills": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Strong Skills",
+            "type": "array"
+          },
+          "titles": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Titles",
+            "type": "array"
+          },
+          "years_experience": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Years Experience"
+          }
+        },
+        "required": [
+          "titles",
+          "education",
+          "strong_skills",
+          "partial_skills",
+          "domains",
+          "certifications",
+          "gaps"
+        ],
+        "title": "ProfileResume",
         "type": "object"
       },
       "PushDeviceCreate": {
@@ -9886,6 +10446,89 @@
         "title": "SalarySummary",
         "type": "object"
       },
+      "SalaryView": {
+        "properties": {
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "market_median": {
+            "title": "Market Median",
+            "type": "number"
+          },
+          "market_p25": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Market P25"
+          },
+          "market_p75": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Market P75"
+          },
+          "role_family": {
+            "title": "Role Family",
+            "type": "string"
+          },
+          "sample_size": {
+            "title": "Sample Size",
+            "type": "integer"
+          },
+          "your_currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Your Currency"
+          },
+          "your_floor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Your Floor"
+          }
+        },
+        "required": [
+          "role_family",
+          "currency",
+          "market_median",
+          "sample_size"
+        ],
+        "title": "SalaryView",
+        "type": "object"
+      },
       "SavedSearchCreate": {
         "properties": {
           "name": {
@@ -10222,6 +10865,76 @@
         "title": "SkillRead",
         "type": "object"
       },
+      "SkillResource": {
+        "properties": {
+          "est_hours": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Est Hours"
+          },
+          "is_free": {
+            "title": "Is Free",
+            "type": "boolean"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "url",
+          "provider",
+          "type",
+          "is_free"
+        ],
+        "title": "SkillResource",
+        "type": "object"
+      },
+      "SkillToBuild": {
+        "properties": {
+          "jobs_asking": {
+            "title": "Jobs Asking",
+            "type": "integer"
+          },
+          "resources": {
+            "items": {
+              "$ref": "#/components/schemas/SkillResource"
+            },
+            "title": "Resources",
+            "type": "array"
+          },
+          "skill": {
+            "title": "Skill",
+            "type": "string"
+          }
+        },
+        "required": [
+          "skill",
+          "jobs_asking",
+          "resources"
+        ],
+        "title": "SkillToBuild",
+        "type": "object"
+      },
       "SpellIssueRead": {
         "properties": {
           "kind": {
@@ -10515,6 +11228,24 @@
           "title"
         ],
         "title": "StudyPlanItem",
+        "type": "object"
+      },
+      "StudyPlanLink": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title"
+        ],
+        "title": "StudyPlanLink",
         "type": "object"
       },
       "StudyPlanRead": {
@@ -16842,6 +17573,56 @@
         "summary": "Update Saved Search",
         "tags": [
           "people-search"
+        ]
+      }
+    },
+    "/profile/overview": {
+      "get": {
+        "operationId": "profile_overview_profile_overview_get",
+        "parameters": [
+          {
+            "description": "Skip the 60-second cache",
+            "in": "query",
+            "name": "refresh",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "Skip the 60-second cache",
+              "title": "Refresh",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileOverview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Profile Overview",
+        "tags": [
+          "profile"
         ]
       }
     },

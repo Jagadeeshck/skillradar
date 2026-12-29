@@ -1540,6 +1540,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/profile/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Profile Overview */
+        get: operations["profile_overview_profile_overview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/push/devices": {
         parameters: {
             query?: never;
@@ -2340,6 +2357,33 @@ export interface components {
             /** Skipped Reason */
             skipped_reason?: string | null;
         };
+        /** AgentSummary */
+        AgentSummary: {
+            /** Configured */
+            configured: boolean;
+            /** Countries */
+            countries?: string[];
+            /** Currency */
+            currency?: string | null;
+            /**
+             * Enabled
+             * @default false
+             */
+            enabled: boolean;
+            /**
+             * Paused
+             * @default false
+             */
+            paused: boolean;
+            /** Salary Floor */
+            salary_floor?: number | null;
+            /** Shortlist Size */
+            shortlist_size?: number | null;
+            /** Titles */
+            titles?: string[];
+            /** Work Modes */
+            work_modes?: string[];
+        };
         /** AlertCriteria */
         AlertCriteria: {
             /** City */
@@ -2393,6 +2437,19 @@ export interface components {
             redis: string;
             /** Status */
             status: string;
+        };
+        /** ApplicationActivity */
+        ApplicationActivity: {
+            /** Applied Last 30 Days */
+            applied_last_30_days: number;
+            /** By Status */
+            by_status: {
+                [key: string]: number;
+            };
+            /** Last 30 Days */
+            last_30_days: number;
+            /** Total */
+            total: number;
         };
         /** ApplicationCreate */
         ApplicationCreate: {
@@ -2868,6 +2925,26 @@ export interface components {
             total: number;
             /** Total Relation */
             total_relation: string;
+        };
+        /** CareerPath */
+        CareerPath: {
+            /** Example Roles */
+            example_roles: string[];
+            /** Is Current */
+            is_current: boolean;
+            /** Name */
+            name: string;
+            /** Open Jobs */
+            open_jobs: number;
+            /** Share */
+            share: number;
+        };
+        /** CareerSnapshot */
+        CareerSnapshot: {
+            /** Strengths */
+            strengths: string[];
+            /** Summary */
+            summary: string;
         };
         /** ChecklistItem */
         ChecklistItem: {
@@ -4416,6 +4493,15 @@ export interface components {
             /** Year */
             year: number;
         };
+        /** NextAction */
+        NextAction: {
+            /** Href */
+            href: string;
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+        };
         /** NotificationRead */
         NotificationRead: {
             /** Alert Id */
@@ -4592,6 +4678,20 @@ export interface components {
             /** Weight */
             weight: number;
         };
+        /** ProfileAccount */
+        ProfileAccount: {
+            /** Display Name */
+            display_name?: string | null;
+            /** Email */
+            email?: string | null;
+            /**
+             * Joined
+             * Format: date-time
+             */
+            joined: string;
+            /** Role */
+            role: string;
+        };
         /**
          * ProfileAnswers
          * @description Facts the user typed for screening questions. Nothing here is guessed or inferred.
@@ -4611,6 +4711,92 @@ export interface components {
             salary_expectation_note?: string | null;
             /** Willing To Relocate */
             willing_to_relocate?: boolean | null;
+        };
+        /** ProfileChecklistItem */
+        ProfileChecklistItem: {
+            /** Done */
+            done: boolean;
+            /** Href */
+            href: string;
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+        };
+        /** ProfileJob */
+        ProfileJob: {
+            /** Fit */
+            fit: number;
+            job: components["schemas"]["JobRead"];
+            /** Missing */
+            missing: string[];
+            /** Why */
+            why: string[];
+        };
+        /** ProfileLink */
+        ProfileLink: {
+            /** Href */
+            href: string;
+            /** Label */
+            label: string;
+        };
+        /** ProfileOverview */
+        ProfileOverview: {
+            account: components["schemas"]["ProfileAccount"];
+            agent: components["schemas"]["AgentSummary"];
+            applications: components["schemas"]["ApplicationActivity"];
+            /** Career Paths */
+            career_paths: components["schemas"]["CareerPath"][];
+            /** Checklist */
+            checklist: components["schemas"]["ProfileChecklistItem"][];
+            /** Completeness */
+            completeness: number;
+            /** Fit Mode */
+            fit_mode?: ("hybrid" | "keyword") | null;
+            /**
+             * Generated At
+             * Format: date-time
+             */
+            generated_at: string;
+            /** Links */
+            links: components["schemas"]["ProfileLink"][];
+            /** Next Actions */
+            next_actions: components["schemas"]["NextAction"][];
+            /** Onboarding */
+            onboarding: boolean;
+            /** Recommended Jobs */
+            recommended_jobs: components["schemas"]["ProfileJob"][];
+            resume?: components["schemas"]["ProfileResume"] | null;
+            salary?: components["schemas"]["SalaryView"] | null;
+            /** Skills To Build */
+            skills_to_build: components["schemas"]["SkillToBuild"][];
+            snapshot?: components["schemas"]["CareerSnapshot"] | null;
+            study_plan?: components["schemas"]["StudyPlanLink"] | null;
+        };
+        /** ProfileResume */
+        ProfileResume: {
+            /** Ats Score */
+            ats_score?: number | null;
+            /** Certifications */
+            certifications: string[];
+            /** Domains */
+            domains: string[];
+            /** Education */
+            education: string[];
+            /** Gaps */
+            gaps: string[];
+            /** Last Analysed */
+            last_analysed?: string | null;
+            /** Partial Skills */
+            partial_skills: string[];
+            /** Seniority */
+            seniority?: string | null;
+            /** Strong Skills */
+            strong_skills: string[];
+            /** Titles */
+            titles: string[];
+            /** Years Experience */
+            years_experience?: number | null;
         };
         /** PushDeviceCreate */
         PushDeviceCreate: {
@@ -5115,6 +5301,27 @@ export interface components {
             /** Sample Size */
             sample_size: number;
         };
+        /** SalaryView */
+        SalaryView: {
+            /** Country */
+            country?: string | null;
+            /** Currency */
+            currency: string;
+            /** Market Median */
+            market_median: number;
+            /** Market P25 */
+            market_p25?: number | null;
+            /** Market P75 */
+            market_p75?: number | null;
+            /** Role Family */
+            role_family: string;
+            /** Sample Size */
+            sample_size: number;
+            /** Your Currency */
+            your_currency?: string | null;
+            /** Your Floor */
+            your_floor?: number | null;
+        };
         /** SavedSearchCreate */
         SavedSearchCreate: {
             /** Name */
@@ -5248,6 +5455,30 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** SkillResource */
+        SkillResource: {
+            /** Est Hours */
+            est_hours?: number | null;
+            /** Is Free */
+            is_free: boolean;
+            /** Provider */
+            provider: string;
+            /** Title */
+            title: string;
+            /** Type */
+            type: string;
+            /** Url */
+            url: string;
+        };
+        /** SkillToBuild */
+        SkillToBuild: {
+            /** Jobs Asking */
+            jobs_asking: number;
+            /** Resources */
+            resources: components["schemas"]["SkillResource"][];
+            /** Skill */
+            skill: string;
+        };
         /** SpellIssueRead */
         SpellIssueRead: {
             /**
@@ -5357,6 +5588,13 @@ export interface components {
             type?: string | null;
             /** Url */
             url?: string | null;
+        };
+        /** StudyPlanLink */
+        StudyPlanLink: {
+            /** Id */
+            id: number;
+            /** Title */
+            title: string;
         };
         /** StudyPlanRead */
         StudyPlanRead: {
@@ -8854,6 +9092,38 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    profile_overview_profile_overview_get: {
+        parameters: {
+            query?: {
+                /** @description Skip the 60-second cache */
+                refresh?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileOverview"];
+                };
             };
             /** @description Validation Error */
             422: {

@@ -34,12 +34,15 @@ Rows in `notifications` (`kind=job_alert_match`, title, body, `job_id`, `alert_i
 The SkillRadar Agent adds a daily shortlist, approval queue and apply packs on top of this flow. Approving an item saves the job here as `saved`; only you move it to `applied`. Notifications can carry a `link` (for example `/agent` or `/interview?job_id=<id>`), which the web list shows as **Open**. See [`skillradar-agent.md`](skillradar-agent.md).
 ## Search and fit
 `GET /jobs/search?q=` understands natural language ("remote Kubernetes roles in Berlin paying over 70k") and ranks with BM25 plus vectors; `GET /jobs/fit` returns jobs that fit your latest resume with a score, reasons, missing skills and adjacent-role labels. Both fall back to keyword search when the embedding model is not installed. See [`semantic-search.md`](semantic-search.md).
+## Generated profile
+`GET /profile/overview` (job seekers only) composes the Profile page from your own rows on every request, with a 60-second per-user cache (`?refresh=true` skips it). The LLM provider is not used. Sections: account, resume facts (seniority, years, titles, education, strong skills named at least twice in the resume and partial skills named once, domains, certifications from a small closed list in `app/data/certifications.json`, gaps and the SkillRadar ATS score), a deterministic career snapshot with three strengths, up to 8 recommended jobs from `fit_jobs` with fit, why and missing skills, skills to build with up to 3 free resources each and a link to your latest study plan, career paths (adjacent role groups from `role_adjacency.json` with their share of live open jobs), salary against the market median (only when the sample reaches `MIN_SALARY_SAMPLE`), a seven-item checklist with next best actions, an agent summary, application counts by status for the last 30 days, and links. Without a resume the response is `onboarding: true`, `resume: null`, the checklist and next actions; it is never a 404. The response never contains resume text, the file name or another user's data (`tests/test_profile_overview.py`, `tests/test_isolation.py`). Recruiter and admin accounts keep the plain account card. See [`semantic-search.md`](semantic-search.md) for the fit logic.
 ## Endpoints
 | Endpoint | Purpose |
 |---|---|
 | `GET /jobs/{id}/match` | Score, skill statuses, action plan |
 | `GET /jobs/search?q=&country=&work_mode=&min_salary=&limit=&offset=` | Public hybrid search (mode, parsed filters, match type) |
 | `GET /jobs/fit?limit=` | Job seeker only: jobs that fit your resume (fit, why, missing, adjacent) |
+| `GET /profile/overview?refresh=` | Job seeker only: generated profile (resume facts, snapshot, recommended jobs, skills to build, career paths, salary, checklist) |
 | `POST /applications`, `GET /applications?status=` | Track a job, list |
 | `GET`, `PATCH`, `DELETE /applications/{id}` | Detail with events, change status or notes, remove |
 | `POST /job-alerts`, `GET /job-alerts` | Create, list |

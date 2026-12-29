@@ -109,6 +109,13 @@ Environment variables are in `.env.example` (Phase 3 section in the README). Ste
 2. The Compose `worker` service runs Celery with beat. With `INGESTION_SCHEDULE_ENABLED=true` it ingests all enabled boards every `INGESTION_INTERVAL_MINUTES` (default 360). Check it with `make logs-api` and `docker compose logs worker`. To ingest one board by hand, use `/admin/company-boards` or `POST /ingestion/runs` as an admin.
 3. Optional Adzuna: set `ADZUNA_APP_ID` and `ADZUNA_APP_KEY` and read the terms note in `docs/job-source-strategy.md` first.
 4. Open <http://localhost:3000/> for the public market page. Until real jobs are loaded it shows an empty state. The seeded sample jobs are mock or demo data and are not counted.
+## Phase 6 upgrade runbook
+Run these once after merging Phase 6 (nothing here was run against your database during development):
+1. `docker compose exec api python -m alembic upgrade head` (applies `0013_companies_reviews`).
+2. `docker compose exec api python -m app.scripts.backfill_companies --apply` (run without `--apply` first for a dry-run report).
+3. Optional semantic search: install `services/api/requirements-ai.txt` in the api image or on the host, then `docker compose exec api python -m app.scripts.reindex_jobs`. Without it search stays keyword-only. See [`semantic-search.md`](semantic-search.md).
+4. `make smoke-test`.
+Company data and reviews are described in [`company-profiles.md`](company-profiles.md). The Profile page needs no setup; it is generated from your resume.
 ## Verify jobs
 
 ```bash

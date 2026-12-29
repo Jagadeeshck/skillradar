@@ -1,0 +1,244 @@
+import Link from "next/link";
+import { Card, CardTitle } from "@/components/ui/card";
+import type { ProfileOverview } from "@/lib/api";
+// Chip colours follow the skill graph palette: emerald strong, amber partial, rose missing.
+const CHIP = {
+  strong: "bg-emerald-50 text-emerald-900 ring-emerald-200",
+  partial: "bg-amber-50 text-amber-900 ring-amber-200",
+  missing: "bg-rose-50 text-rose-900 ring-rose-200",
+} as const;
+export function initials(name: string | null | undefined, email: string | null | undefined): string {
+  const source = (name ?? "").trim() || (email ?? "").split("@")[0] || "?";
+  const parts = source.split(/[\s._-]+/).filter(Boolean);
+  return (parts.length > 1 ? parts[0][0] + parts[parts.length - 1][0] : source.slice(0, 2)).toUpperCase();
+}
+function Chip({ kind, children }: { kind: keyof typeof CHIP; children: React.ReactNode }) {
+  return <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ${CHIP[kind]}`}>{children}</span>;
+}
+function Ring({ percent }: { percent: number }) {
+  const radius = 26;
+  const circumference = 2 * Math.PI * radius;
+  return (
+    <div className="relative h-16 w-16 shrink-0" role="img" aria-label={`Profile ${percent}% complete`}>
+      <svg viewBox="0 0 64 64" className="h-16 w-16 -rotate-90">
+        <circle cx="32" cy="32" r={radius} fill="none" stroke="#e2e8f0" strokeWidth="6" />
+        <circle cx="32" cy="32" r={radius} fill="none" stroke="#4f46e5" strokeWidth="6" strokeLinecap="round" strokeDasharray={circumference} strokeDashoffset={circumference * (1 - percent / 100)} />
+      </svg>
+      <span className="absolute inset-0 flex items-center justify-center text-sm font-semibold">{percent}%</span>
+    </div>
+  );
+}
+function Header({ data }: { data: ProfileOverview }) {
+  const { account } = data;
+  return (
+    <Card className="flex items-center gap-4">
+      <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-lg font-semibold text-white" aria-hidden="true">{initials(account.display_name, account.email)}</div>
+      <div className="min-w-0 flex-1">
+        <h2 className="truncate text-xl font-semibold">{account.display_name ?? "Your profile"}</h2>
+        <p className="truncate text-sm text-muted-foreground">{account.email ?? "No email"} · Job seeker · Member since {new Date(account.joined).toLocaleDateString()}</p>
+        {data.resume?.last_analysed ? <p className="text-xs text-muted-foreground">Resume analysed {new Date(data.resume.last_analysed).toLocaleDateString()}</p> : null}
+      </div>
+      <Ring percent={data.completeness} />
+    </Card>
+  );
+}
+function Onboarding({ data }: { data: ProfileOverview }) {
+  return (
+    <Card className="border-indigo-200 bg-indigo-50">
+      <h2 className="text-lg font-semibold">Build your profile from your resume</h2>
+      <p className="mt-1 text-sm">Upload your resume and SkillRadar will generate your skills, recommended jobs, learning plan and career paths. Nothing is shown until you do.</p>
+      <Link href="/resume" className="mt-4 inline-block rounded-md bg-primary px-4 py-2 text-sm font-semibold text-white hover:opacity-90">Upload your resume</Link>
+      <Checklist data={data} bare />
+    </Card>
+  );
+}
+function Checklist({ data, bare = false }: { data: ProfileOverview; bare?: boolean }) {
+  const body = (
+    <>
+      <ul className="mt-3 space-y-1.5 text-sm">
+        {data.checklist.map((item) => (
+          <li key={item.id} className="flex items-center gap-2">
+            <span aria-hidden="true" className={item.done ? "text-emerald-600" : "text-slate-400"}>{item.done ? "✓" : "○"}</span>
+            <span className={item.done ? "text-muted-foreground line-through" : ""}>{item.label}</span>
+            <span className="sr-only">{item.done ? "done" : "to do"}</span>
+          </li>
+        ))}
+      </ul>
+      {data.next_actions.length > 0 ? (
+        <div className="mt-4 flex flex-wrap gap-2">
+          {data.next_actions.map((action) => <Link key={action.id} href={action.href} className="rounded-md border border-indigo-300 bg-white px-3 py-1.5 text-sm font-semibold text-indigo-800 hover:bg-indigo-50">{action.label}</Link>)}
+        </div>
+      ) : null}
+    </>
+  );
+  if (bare) return <div className="mt-5 border-t border-indigo-200 pt-4"><p className="text-sm font-medium">Next steps</p>{body}</div>;
+  return <Card><CardTitle>Checklist and next best actions</CardTitle>{body}</Card>;
+}
+function Snapshot({ data }: { data: ProfileOverview }) {
+  if (!data.snapshot || !data.resume) return null;
+  const { resume, snapshot } = data;
+  return (
+    <Card>
+      <CardTitle>Career snapshot</CardTitle>
+      <p className="mt-3 text-base">{snapshot.summary}</p>
+      {snapshot.strengths.length > 0 ? <ul className="mt-3 list-disc space-y-1 pl-5 text-sm">{snapshot.strengths.map((s) => <li key={s}>{s}</li>)}</ul> : null}
+      <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-3">
+        <div><dt className="font-medium">Titles</dt><dd className="text-muted-foreground">{resume.titles.join(", ") || "None detected"}</dd></div>
+        <div><dt className="font-medium">Education</dt><dd className="text-muted-foreground">{resume.education.join(", ") || "None detected"}</dd></div>
+        <div><dt className="font-medium">Certifications</dt><dd className="text-muted-foreground">{resume.certifications.join(", ") || "None detected"}</dd></div>
+      </dl>
+      {resume.ats_score != null ? <p className="mt-3 text-xs text-muted-foreground">ATS score {resume.ats_score} of 100. This is SkillRadar&apos;s own heuristic, not a real applicant tracking system.</p> : null}
+    </Card>
+  );
+}
+function Skills({ data }: { data: ProfileOverview }) {
+  const resume = data.resume;
+  if (!resume) return null;
+  const empty = resume.strong_skills.length + resume.partial_skills.length + resume.gaps.length === 0;
+  return (
+    <Card>
+      <CardTitle>Skills</CardTitle>
+      {empty ? <p className="mt-3 text-sm text-muted-foreground">No skills were detected in your resume.</p> : null}
+      <div className="mt-3 space-y-3">
+        {resume.strong_skills.length > 0 ? <div><p className="mb-1 text-xs font-medium text-muted-foreground">Strong</p><div className="flex flex-wrap gap-1.5">{resume.strong_skills.map((s) => <Chip key={s} kind="strong">{s}</Chip>)}</div></div> : null}
+        {resume.partial_skills.length > 0 ? <div><p className="mb-1 text-xs font-medium text-muted-foreground">Partial</p><div className="flex flex-wrap gap-1.5">{resume.partial_skills.map((s) => <Chip key={s} kind="partial">{s}</Chip>)}</div></div> : null}
+        {resume.gaps.length > 0 ? <div><p className="mb-1 text-xs font-medium text-muted-foreground">Missing for jobs that fit you</p><div className="flex flex-wrap gap-1.5">{resume.gaps.map((s) => <Chip key={s} kind="missing">{s}</Chip>)}</div></div> : null}
+      </div>
+      {resume.domains.length > 0 ? <p className="mt-4 text-xs text-muted-foreground">Domains: {resume.domains.join(", ")}</p> : null}
+      <Link href="/skill-graph" className="mt-3 inline-block text-sm font-semibold text-primary hover:underline">Open skill graph</Link>
+    </Card>
+  );
+}
+function Recommended({ data }: { data: ProfileOverview }) {
+  if (data.onboarding) return null;
+  return (
+    <Card>
+      <CardTitle>Recommended jobs{data.fit_mode === "keyword" ? " (keyword matching)" : ""}</CardTitle>
+      {data.recommended_jobs.length === 0 ? <p className="mt-3 text-sm text-muted-foreground">No open jobs match your resume yet. Check back after the next job refresh.</p> : null}
+      <ul className="mt-3 space-y-3">
+        {data.recommended_jobs.map(({ job, fit, why, missing }) => (
+          <li key={job.id} className="rounded-lg border p-3">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <Link href={`/jobs/${job.id}`} className="font-semibold text-primary hover:underline">{job.title}</Link>
+                <p className="text-xs text-muted-foreground">{[job.company?.name, job.city, job.country].filter(Boolean).join(" · ")}</p>
+              </div>
+              <span className="shrink-0 text-sm font-semibold">{Math.round(fit * 100)}%</span>
+            </div>
+            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-valuenow={Math.round(fit * 100)} aria-valuemin={0} aria-valuemax={100} aria-label={`Fit ${Math.round(fit * 100)} percent`}>
+              <div className="h-full rounded-full bg-indigo-600" style={{ width: `${Math.round(fit * 100)}%` }} />
+            </div>
+            <ul className="mt-2 list-disc space-y-0.5 pl-4 text-xs text-muted-foreground">{why.map((line) => <li key={line}>{line}</li>)}</ul>
+            {missing.length > 0 ? <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs"><span className="text-muted-foreground">Missing:</span>{missing.slice(0, 5).map((s) => <Chip key={s} kind="missing">{s}</Chip>)}</div> : null}
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}
+function Build({ data }: { data: ProfileOverview }) {
+  if (data.onboarding) return null;
+  return (
+    <Card>
+      <CardTitle>Skills to build</CardTitle>
+      {data.skills_to_build.length === 0 ? <p className="mt-3 text-sm text-muted-foreground">No skill gaps found among your recommended jobs.</p> : null}
+      <ul className="mt-3 space-y-3 text-sm">
+        {data.skills_to_build.map((item) => (
+          <li key={item.skill}>
+            <p><Chip kind="missing">{item.skill}</Chip> <span className="text-xs text-muted-foreground">asked for in {item.jobs_asking} of your matches</span></p>
+            {item.resources.length > 0 ? (
+              <ul className="mt-1 list-disc pl-5">
+                {item.resources.map((r) => <li key={r.url}><a href={r.url} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">{r.title}</a> <span className="text-xs text-muted-foreground">{r.provider}{r.is_free ? " · free" : ""}{r.est_hours ? ` · ${r.est_hours} h` : ""}</span></li>)}
+              </ul>
+            ) : <p className="mt-1 pl-5 text-xs text-muted-foreground">No catalogue resource yet.</p>}
+          </li>
+        ))}
+      </ul>
+      <Link href="/study-plans" className="mt-4 inline-block text-sm font-semibold text-primary hover:underline">{data.study_plan ? `Open study plan: ${data.study_plan.title}` : "Create a study plan"}</Link>
+    </Card>
+  );
+}
+function Paths({ data }: { data: ProfileOverview }) {
+  if (data.career_paths.length === 0) return null;
+  return (
+    <Card>
+      <CardTitle>Career paths</CardTitle>
+      <ul className="mt-3 space-y-2 text-sm">
+        {data.career_paths.map((path) => (
+          <li key={path.name} className="flex items-start justify-between gap-3">
+            <div>
+              <p className="font-medium capitalize">{path.name}{path.is_current ? <span className="ml-2 rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-900 normal-case">your area</span> : null}</p>
+              <p className="text-xs text-muted-foreground">{path.example_roles.join(", ")}</p>
+            </div>
+            <span className="shrink-0 text-xs text-muted-foreground">{path.open_jobs} open · {Math.round(path.share * 100)}% of live jobs</span>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}
+function Salary({ data }: { data: ProfileOverview }) {
+  if (!data.salary) return null;
+  const s = data.salary;
+  const money = (value: number, currency: string) => `${currency} ${Math.round(value).toLocaleString()}`;
+  return (
+    <Card>
+      <CardTitle>Salary vs market</CardTitle>
+      <p className="mt-3 text-sm">Median for {s.role_family}{s.country ? ` in ${s.country}` : ""}: <span className="font-semibold">{money(s.market_median, s.currency)}</span> <span className="text-xs text-muted-foreground">from {s.sample_size} live listings</span></p>
+      {s.market_p25 != null && s.market_p75 != null ? <p className="text-xs text-muted-foreground">Middle half: {money(s.market_p25, s.currency)} to {money(s.market_p75, s.currency)}</p> : null}
+      <p className="mt-2 text-sm">{s.your_floor ? `Your minimum: ${money(s.your_floor, s.your_currency ?? s.currency)}` : "You have not set a minimum salary."}</p>
+    </Card>
+  );
+}
+function Activity({ data }: { data: ProfileOverview }) {
+  const apps = data.applications;
+  const agent = data.agent;
+  return (
+    <div className="grid gap-4 md:grid-cols-2">
+      <Card>
+        <CardTitle>Applications</CardTitle>
+        {apps.total === 0 ? <p className="mt-3 text-sm text-muted-foreground">No applications tracked yet.</p> : (
+          <>
+            <ul className="mt-3 flex flex-wrap gap-2 text-sm">{Object.entries(apps.by_status).map(([status, count]) => <li key={status} className="rounded-md bg-slate-100 px-2 py-1 capitalize">{status} {count}</li>)}</ul>
+            <p className="mt-2 text-xs text-muted-foreground">{apps.last_30_days} added and {apps.applied_last_30_days} applied in the last 30 days.</p>
+          </>
+        )}
+        <Link href="/applications" className="mt-3 inline-block text-sm font-semibold text-primary hover:underline">Open applications</Link>
+      </Card>
+      <Card>
+        <CardTitle>Agent</CardTitle>
+        {!agent.configured ? <p className="mt-3 text-sm text-muted-foreground">The agent is not set up yet.</p> : (
+          <p className="mt-3 text-sm">{agent.enabled ? (agent.paused ? "On, paused" : "On") : "Off"}
+            {agent.titles && agent.titles.length > 0 ? ` · ${agent.titles.join(", ")}` : ""}
+            {agent.countries && agent.countries.length > 0 ? ` · ${agent.countries.join(", ")}` : ""}
+            {agent.salary_floor ? ` · from ${agent.currency ?? ""} ${agent.salary_floor.toLocaleString()}` : ""}</p>
+        )}
+        <Link href="/agent" className="mt-3 inline-block text-sm font-semibold text-primary hover:underline">Agent settings</Link>
+      </Card>
+    </div>
+  );
+}
+export function OverviewSections({ data }: { data: ProfileOverview }) {
+  return (
+    <div className="space-y-4">
+      <Header data={data} />
+      {data.onboarding ? <Onboarding data={data} /> : (
+        <>
+          <Snapshot data={data} />
+          <Skills data={data} />
+          <Recommended data={data} />
+          <div className="grid gap-4 lg:grid-cols-2"><Build data={data} /><Paths data={data} /></div>
+          <Salary data={data} />
+          <Checklist data={data} />
+        </>
+      )}
+      <Activity data={data} />
+      <Card>
+        <CardTitle>Quick links</CardTitle>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {data.links.map((link) => <Link key={link.href + link.label} href={link.href} className="rounded-md border px-3 py-1.5 text-sm font-medium hover:bg-slate-50">{link.label}</Link>)}
+        </div>
+      </Card>
+    </div>
+  );
+}

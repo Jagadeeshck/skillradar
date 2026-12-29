@@ -25,6 +25,7 @@ import {
   type ApplicationDocumentUpdated,
   type AtsCheckResponse,
   type CompletenessResponse,
+  type ProfileOverview,
   type CompanyGraph,
   type CompanyListItem,
   type CompanyProfile,
@@ -177,6 +178,10 @@ export async function getCompanyReviews(id: string): Promise<CompanyReviews | nu
 export async function getRecommendedCompanies(): Promise<RecommendedCompanies> {
   return browserClient.getRecommendedCompanies(6);
 }
+export function getProfileOverview(refresh = false): Promise<ProfileOverview> {
+  return browserClient.getProfileOverview(refresh);
+}
+export type { ProfileOverview };
 export function createCompanyReview(companyId: number, payload: CompanyReviewCreate): Promise<MyCompanyReview> {
   return browserClient.createCompanyReview(companyId, payload);
 }

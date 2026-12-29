@@ -103,3 +103,5 @@ The fixtures are small, synthetic and written by the same people who wrote the c
 - Role family and skills from the text are soft hints only.
 - `jobs-v1` stays on disk after the swap. Delete it yourself when you no longer need it.
 - Not verified on a live cluster: the mapping, the `knn` request, the `_aliases` swap and the licence behaviour. Tests use a fake client that records the requests.
+
+See also: [`company-profiles.md`](company-profiles.md) for company data and reviews, and [`job-seeker-flow.md`](job-seeker-flow.md) for the generated profile that uses `fit_jobs`.

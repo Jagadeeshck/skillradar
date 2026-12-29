@@ -326,6 +326,16 @@ describe("createApiClient", () => {
     expect(calls[1][0]).toBe("http://api/jobs/fit?limit=5");
     expect(new Headers(calls[1][1].headers).get("Authorization")).toBe("Bearer secret-token");
   });
+  it("loads the profile overview with the bearer token and an optional refresh", async () => {
+    const fetchMock = vi.fn(async () => jsonResponse({ onboarding: true, resume: null }));
+    const client = createApiClient({ baseUrl: "http://api", getAccessToken: () => "secret-token", fetch: fetchMock });
+    await client.getProfileOverview();
+    await client.getProfileOverview(true);
+    const calls = fetchMock.mock.calls as unknown as [string, RequestInit][];
+    expect(calls[0][0]).toBe("http://api/profile/overview");
+    expect(calls[1][0]).toBe("http://api/profile/overview?refresh=true");
+    expect(new Headers(calls[1][1].headers).get("Authorization")).toBe("Bearer secret-token");
+  });
   it("calls the company endpoints with filters, the review body and the bearer token", async () => {
     const fetchMock = vi.fn(async () => jsonResponse([]));
     const client = createApiClient({ baseUrl: "http://api", getAccessToken: () => "tok", fetch: fetchMock });

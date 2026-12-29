@@ -18,6 +18,7 @@ from app.api.learning import admin_router as learning_admin_router
 from app.api.learning import router as learning_router
 from app.api.learning import skills_router
 from app.api.people_search import router as people_search_router
+from app.api.profile import router as profile_router
 from app.api.resume_documents import router as resume_documents_router
 from app.api.resume_tools import router as resume_tools_router
 from app.api.routes import router
@@ -49,6 +50,7 @@ app.include_router(companies_router)
 app.include_router(company_reviews_router)
 # job_search_router before routes.router: /jobs/search and /jobs/fit must win over /jobs/{job_id}.
 app.include_router(job_search_router)
+app.include_router(profile_router)
 app.include_router(router)
 app.include_router(people_search_router)
 app.include_router(users_router)
