@@ -106,5 +106,5 @@ jobs:
         run: ./scripts/check-docker-networking-config.sh
       - name: Syntax-check the demo spin-up scripts
         run: |
-          bash -n scripts/up.sh scripts/reset-demo.sh scripts/load-people-search-poc.sh scripts/start-people-search-poc.sh
+          bash -n scripts/up.sh scripts/reset-demo.sh scripts/load-people-search-poc.sh scripts/start-people-search-poc.sh scripts/verify-phase-7-1-fresh-run.sh
           python3 -m py_compile scripts/smoke_demo_users.py
