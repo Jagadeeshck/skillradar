@@ -4,6 +4,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     app_env: str = "local"
     database_url: str = "postgresql+psycopg://skillradar:skillradar@localhost:5432/skillradar"
+    db_auto_migrate: bool = True
     redis_url: str = "redis://localhost:6379/0"
     elasticsearch_url: str = "http://localhost:9201"
 

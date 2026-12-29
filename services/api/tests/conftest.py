@@ -8,6 +8,7 @@ import pytest
 from auth_helpers import DEFAULT_USER_ID, TEST_JWT_SECRET, mint_token
 
 os.environ.setdefault("ELASTIC_APM_ENABLED", "false")
+os.environ.setdefault("DB_AUTO_MIGRATE", "false")
 os.environ.setdefault(
     "DATABASE_URL",
     os.environ.get("TEST_DATABASE_URL", "postgresql+psycopg://skillradar:skillradar@localhost:5432/skillradar_test"),

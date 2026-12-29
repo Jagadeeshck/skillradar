@@ -26,7 +26,8 @@ from app.api.study_plans import router as study_plans_router
 from app.api.users import router as users_router
 from app.core.apm import configure_elastic_apm
 from app.core.logging import ECSAccessLogMiddleware, configure_logging
-from app.db.base import Base
+from app.core.config import settings
+from app.db.migrate import upgrade_or_adopt
 from app.db.session import engine
 from app.services.people_search import CandidateSearchService
 from app.services.search import JobSearchIndexer
@@ -78,6 +79,7 @@ app.include_router(extension_router)
 
 @app.on_event("startup")
 def bootstrap_local_services() -> None:
-    Base.metadata.create_all(bind=engine)
+    if settings.db_auto_migrate:
+        upgrade_or_adopt(engine)
     JobSearchIndexer().ensure_index()
     CandidateSearchService().ensure_index()
