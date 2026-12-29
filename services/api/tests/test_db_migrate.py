@@ -144,3 +144,27 @@ def test_migrations_up_down_up(scratch_engine: Callable[[], Engine]) -> None:
         with engine.begin() as conn:
             step(_alembic_config(conn), target)
     assert _version(engine) == HEAD
+def test_0014_backfills_nulls_before_not_null(scratch_engine: Callable[[], Engine]) -> None:
+    from app.db.migrate import _alembic_config
+    engine = scratch_engine()
+    with engine.begin() as conn:
+        command.upgrade(_alembic_config(conn), "0013_companies_reviews")
+        conn.execute(text("insert into ingestion_runs (source, status) values ('x', 'done')"))
+        conn.execute(text("insert into companies (name) values ('Acme')"))
+        conn.execute(text("update companies set created_at = null, updated_at = null"))
+    with engine.begin() as conn:
+        command.upgrade(_alembic_config(conn), "head")
+    with engine.connect() as conn:
+        assert conn.execute(text("select jobs_found, jobs_created, jobs_updated from ingestion_runs")).one() == (0, 0, 0)
+        assert conn.execute(text("select count(*) from companies where created_at is null or updated_at is null")).scalar() == 0
+def test_create_all_database_stamped_at_0013_upgrades(scratch_engine: Callable[[], Engine]) -> None:
+    """The user's real database: built by create_all, stamped 0013. 0014 must not fail on objects that already exist."""
+    from app.db.migrate import _alembic_config
+    engine = scratch_engine()
+    Base.metadata.create_all(bind=engine)
+    with engine.begin() as conn:
+        command.stamp(_alembic_config(conn), "0013_companies_reviews")
+    assert upgrade_or_adopt(engine) == MIGRATED
+    assert _version(engine) == HEAD
+    with engine.connect() as conn:
+        assert _compare(conn) == []

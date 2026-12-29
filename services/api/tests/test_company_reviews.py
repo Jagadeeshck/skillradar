@@ -8,6 +8,7 @@ from company_helpers import REVIEW, add_job
 
 from app.core.config import settings
 from app.models import Company, CompanyReview, CompanyReviewReport, User
+from app.services.reviews import RATING_FIELDS
 
 
 @pytest.fixture
@@ -194,6 +195,8 @@ def test_delete_scrubs_text_keeps_the_row_and_leaves_aggregates(raw_client, make
     assert raw_client.delete(f"/companies/{company_id}/reviews/mine", headers=auth_headers(users[0])).status_code == 204
     row = db_session.query(CompanyReview).filter(CompanyReview.user_id == users[0].id).one()
     assert row.status == "deleted" and row.pros is None and row.cons is None and row.interview_notes is None
+    assert row.relationship is None and row.interview_rating is None and all(getattr(row, f) is None for f in RATING_FIELDS)
+    assert row.user_id == users[0].id and row.company_id == company_id and row.period_year
     public = raw_client.get(f"/companies/{company_id}/reviews").json()
     assert public["summary"]["count"] == 4 and public["summary"]["thin"] is True and public["items"] == []
     admin = auth_headers(make_user("admin"))
@@ -290,3 +293,9 @@ def test_non_first_party_rows_need_no_user_but_first_party_does(db_session, comp
     db_session.rollback()
     db_session.add(CompanyReview(source="licensed_import", external_ref="x-1", **fields))
     db_session.commit()
+def test_warn_if_app_env_unset(monkeypatch, caplog):
+    from app.main import warn_if_app_env_unset
+    monkeypatch.setattr(settings, "__pydantic_fields_set__", set())
+    with caplog.at_level(logging.WARNING):
+        warn_if_app_env_unset()
+    assert "APP_ENV is not set" in caplog.text

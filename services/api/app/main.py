@@ -1,3 +1,5 @@
+import logging
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -77,8 +79,13 @@ app.include_router(extension_tokens_router)
 app.include_router(extension_router)
 
 
+def warn_if_app_env_unset() -> None:
+    """APP_ENV defaults to 'local'. Production deployments must set it explicitly; the demo bootstrap relies on it as one of its two guards."""
+    if "app_env" not in settings.model_fields_set:
+        logging.getLogger(__name__).warning("APP_ENV is not set, so the default 'local' applies. Set APP_ENV explicitly in production.")
 @app.on_event("startup")
 def bootstrap_local_services() -> None:
+    warn_if_app_env_unset()
     if settings.db_auto_migrate:
         upgrade_or_adopt(engine)
     JobSearchIndexer().ensure_index()

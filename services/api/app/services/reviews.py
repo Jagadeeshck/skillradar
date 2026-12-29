@@ -144,8 +144,10 @@ def my_reviews(db: Session, user: User, company_id: int) -> list[dict[str, Any]]
 def delete_my_reviews(db: Session, user: User, company_id: int) -> int:
     rows = db.scalars(select(CompanyReview).where(CompanyReview.company_id == company_id, CompanyReview.user_id == user.id, CompanyReview.status != TOMBSTONE)).all()
     for row in rows:
-        # Soft delete: the row stays so the one-per-year rule, the daily cap and report history survive; only the text is removed.
-        row.pros = row.cons = row.interview_notes = None
+        # Soft delete: only a marker (user_id, company_id, period_year, created_at) stays for the one-per-year rule and the daily cap.
+        # Ratings, relationship and text are cleared. The marker is never returned: every public and admin query excludes status 'deleted'.
+        for field in (*RATING_FIELDS, "interview_rating", "relationship", "pros", "cons", "interview_notes"):
+            setattr(row, field, None)
         row.status = TOMBSTONE
     db.commit()
     for row in rows:

@@ -293,8 +293,9 @@ These were not checked and need a person or a real environment:
 
 ## Phase 6.1 behaviour notes
 - Migration 0015 downgrade deletes review tombstones, so a user who deleted a review can post again for the same year after a downgrade.
-- Review delete is a soft delete: pros, cons and interview notes are cleared, but ratings, `user_id` and `period_year` remain to enforce the yearly and daily-cap rules. Whether to null the ratings is an open privacy decision.
+- Review delete is a soft delete: ratings, relationship and text are nulled; only `user_id`, `company_id`, `period_year` and `created_at` remain as a marker for the yearly and daily-cap rules (migration 0016).
 - An admin unhide sets `moderation_cleared_at`, which permanently exempts that review from auto-hide.
 - The profile overview cache is a per-process LRU. With more than one API worker, other workers can serve a stale profile until the TTL expires.
 - Extension disconnect calls `POST /extension/revoke` with a 4 s timeout; if it fails the token stays valid until revoked from the web token list.
 - The up.sh banner and `docs/local-demo.md` state that recommendations stay empty until ingestion completes.
+- Migrations 0014 to 0016 were run on a restored COPY of the pre-reset backup (3,921 jobs, stamped 0013, `create_all` schema) in a scratch Postgres: `db_migrate --check` reported `would_migrate`, the run reached `0016_review_tombstone_marker`, a second `--check` reported `already_current`, and down to `0003_users_and_roles` then up to head worked with 3,921 jobs intact. This found that 0014 failed on that schema (it dropped a constraint that does not exist), so 0014 and 0015 now use IF EXISTS / IF NOT EXISTS. Tests: `test_0014_backfills_nulls_before_not_null` and `test_create_all_database_stamped_at_0013_upgrades`.

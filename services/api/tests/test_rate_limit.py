@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+from types import SimpleNamespace
 
 import pytest
 
@@ -9,6 +10,10 @@ from app.core.config import settings
 from insights_helpers import FakeRedis
 
 URL = "/insights/overview"
+@pytest.fixture(autouse=True)
+def _frozen_window(monkeypatch):  # type: ignore[no-untyped-def]
+    """Pin the clock mid-window so a run that straddles a minute boundary cannot reset the counter."""
+    monkeypatch.setattr(rate_limit, "time", SimpleNamespace(time=lambda: 1_700_000_030.0))
 
 
 def _hammer(client, count, headers=None):  # type: ignore[no-untyped-def]
