@@ -256,3 +256,5 @@ Expected result: the index exists and documents contain job fields such as `titl
 ## CI behavior
 
 GitHub Actions run backend tests (Postgres 19, with a beat schedule import check, an offline seed file check including the interview bank and tech terms, and migrations up/down/up), then in one job the pnpm install, OpenAPI drift check, typecheck, shared, mobile and extension tests, web lint and web build, and the extension build. `link-check.yml` runs weekly and on demand only (never on pull requests) because it uses the network. The Docker smoke and POC launchers are documented but are not run in CI until a job provisions the full Docker Compose stack with API, PostgreSQL, Redis, and Elasticsearch services.
+
+Phase 6 skill graph: `packages/shared/src/graph-view.test.ts` (focus view size and choice, expand, show more, label policy under 20 labels, sector layout determinism and sectors, WCAG contrast of the palette) and the updated `apps/mobile/src/lib/__tests__/graph.test.ts` (30 node cap, labels). Rendering was checked with Playwright against a fixture API (120 jobs, 40 skills); there is no committed browser test.

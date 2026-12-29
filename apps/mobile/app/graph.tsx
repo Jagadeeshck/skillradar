@@ -2,10 +2,10 @@ import { ApiError, type GraphNode, type SkillNetworkResponse } from "@skillradar
 import { useRouter } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { Pressable, SafeAreaView, ScrollView, Text, useWindowDimensions, View } from "react-native";
-import Svg, { Circle, Line } from "react-native-svg";
+import Svg, { Circle, Defs, G, LinearGradient, Line, Rect, Stop, Text as SvgText } from "react-native-svg";
 import { Button, ErrorText, Loading, styles } from "../src/components/ui";
 import { api } from "../src/lib/api";
-import { edgeColour, edgeWidth, listNodes, MOBILE_JOB_LIMIT, nodeColour, nodeDetailLines, prepareMobileGraph } from "../src/lib/graph";
+import { GRAPH_PANEL, labelledIds, listNodes, MOBILE_NODE_LIMIT, nodeDetailLines, panelNodeColour, prepareMobileGraph } from "../src/lib/graph";
 
 function nodeRadius(node: GraphNode): number {
   return node.type === "user" ? 14 : node.type === "cluster" ? 12 : node.type === "job" ? 6 + 6 * (node.score ?? 0) : 8;
@@ -28,25 +28,47 @@ export default function SkillGraph() {
   const graph = useMemo(() => (network ? prepareMobileGraph(network, size) : null), [network, size]);
   if (error) return <ErrorText>{error}</ErrorText>;
   if (!graph) return <Loading />;
-  const { jobs, skills } = listNodes(graph.network);
-  const byId = new Map(graph.network.nodes.map((n) => [n.id, n]));
+  const { jobs, skills } = listNodes(network ?? graph.network);
+  const labels = labelledIds(graph.network.nodes, selected?.id ?? null);
+  const byId = new Map((network ?? graph.network).nodes.map((n) => [n.id, n]));
 
   return (
     <SafeAreaView style={styles.screen}>
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.title}>Skill network</Text>
-        <Text style={styles.muted}>{`Your best ${MOBILE_JOB_LIMIT} matches. Green skills you have, amber are related, red are missing.`}</Text>
+        <Text style={styles.muted}>{`Showing ${graph.network.nodes.length} of ${graph.total} nodes (at most ${MOBILE_NODE_LIMIT}). Emerald skills you have, amber are related, rose are missing. Jobs go from indigo to cyan as the match improves. Tap a node for details, the full lists are below.`}</Text>
         <Svg width={size} height={size} accessibilityLabel="Skill network graph">
+          <Defs>
+            <LinearGradient id="panel" x1="0" y1="0" x2="1" y2="1">
+              <Stop offset="0" stopColor={GRAPH_PANEL.from} />
+              <Stop offset="1" stopColor={GRAPH_PANEL.to} />
+            </LinearGradient>
+          </Defs>
+          <Rect x={0} y={0} width={size} height={size} rx={16} fill="url(#panel)" />
           {graph.network.edges.map((edge) => {
             const a = graph.layout[edge.source];
             const b = graph.layout[edge.target];
             if (!a || !b) return null;
-            return <Line key={`${edge.source}-${edge.target}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={edgeColour(edge.weight)} strokeWidth={Math.min(edgeWidth(edge.weight), 3)} />;
+            const active = selected !== null && (edge.source === selected.id || edge.target === selected.id);
+            return <Line key={`${edge.source}-${edge.target}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={active ? GRAPH_PANEL.edgeActive : GRAPH_PANEL.edge} strokeOpacity={active ? 0.85 : 0.18} strokeWidth={active ? 2 : 1} />;
           })}
           {graph.network.nodes.map((node) => {
             const at = graph.layout[node.id];
             if (!at) return null;
-            return <Circle key={node.id} cx={at.x} cy={at.y} r={nodeRadius(node)} fill={nodeColour(node)} stroke={selected?.id === node.id ? "#0f172a" : "#fff"} strokeWidth={2} onPress={() => setSelected(node)} />;
+            return <Circle key={node.id} cx={at.x} cy={at.y} r={nodeRadius(node)} fill={panelNodeColour(node)} stroke={selected?.id === node.id ? GRAPH_PANEL.selected : GRAPH_PANEL.outline} strokeWidth={selected?.id === node.id ? 3 : 1} onPress={() => setSelected(node)} />;
+          })}
+          {graph.network.nodes.filter((n) => labels.has(n.id)).map((node) => {
+            const at = graph.layout[node.id];
+            if (!at) return null;
+            const text = node.type === "job" ? (node.title ?? node.label) : node.label;
+            const shown = text.length > 22 ? `${text.slice(0, 21)}…` : text;
+            const y = at.y + nodeRadius(node) + 12;
+            return (
+              <G key={`label-${node.id}`}>
+                <SvgText x={at.x} y={y} fontSize={11} fontWeight="600" textAnchor="middle" fill={GRAPH_PANEL.outline} stroke={GRAPH_PANEL.outline} strokeOpacity={GRAPH_PANEL.outlineOpacity} strokeWidth={3}>{shown}</SvgText>
+                <SvgText x={at.x} y={y} fontSize={11} fontWeight="600" textAnchor="middle" fill={GRAPH_PANEL.label}>{shown}</SvgText>
+              </G>
+            );
           })}
         </Svg>
         {selected ? (

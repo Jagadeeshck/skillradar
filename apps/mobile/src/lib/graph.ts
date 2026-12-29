@@ -1,23 +1,31 @@
 import {
+  GRAPH_PANEL,
   applyClientFilters,
-  capAndCluster,
   edgeColour,
   edgeWidth,
+  labelPolicy,
   nodeColour,
-  radialLayout,
+  panelNodeColour,
+  sectorLayout,
+  selectFocusView,
+  topImportanceIds,
   type GraphLayout,
   type GraphNode,
   type SkillNetworkResponse,
 } from "@skillradar/shared";
-
-/** The mobile canvas shows at most this many job nodes; the rest are folded into clusters. */
-export const MOBILE_JOB_LIMIT = 25;
-
-export type MobileGraph = { network: SkillNetworkResponse; layout: GraphLayout };
-
+/** The mobile canvas shows at most this many nodes, chosen by selectFocusView. The full list sits below the canvas. */
+export const MOBILE_NODE_LIMIT = 30;
+/** Labels on the canvas: you, the selected node and the best few. */
+export const MOBILE_LABELS = 5;
+export type MobileGraph = { network: SkillNetworkResponse; layout: GraphLayout; total: number };
 export function prepareMobileGraph(network: SkillNetworkResponse, size: number): MobileGraph {
-  const capped = capAndCluster(network, MOBILE_JOB_LIMIT);
-  return { network: capped, layout: radialLayout(capped, { width: size, height: size }) };
+  const view = selectFocusView(network, { maxNodes: MOBILE_NODE_LIMIT, maxJobs: 6, maxSkills: 8, maxMissing: 6 });
+  return { network: view.network, layout: sectorLayout(view.network, { width: size, height: size }), total: view.total };
+}
+/** Ids that get a text label on the canvas. */
+export function labelledIds(nodes: GraphNode[], selectedId: string | null): Set<string> {
+  const topIds = topImportanceIds(nodes, MOBILE_LABELS);
+  return new Set(nodes.filter((n) => labelPolicy(n, { selectedId, topIds })).map((n) => n.id));
 }
 
 export function visibleNodes(network: SkillNetworkResponse, minScore?: number): GraphNode[] {
@@ -57,4 +65,4 @@ export function nodeDetailLines(node: GraphNode): string[] {
   return ["You"];
 }
 
-export { edgeColour, edgeWidth, nodeColour };
+export { GRAPH_PANEL, edgeColour, edgeWidth, nodeColour, panelNodeColour };
