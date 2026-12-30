@@ -350,3 +350,16 @@ def test_companies_without_a_logo_report_null(raw_client, db_session):
 
     add_job(db_session, "Plain Synthetic", "Backend Engineer")
     assert raw_client.get("/companies").json()[0]["logo_url"] is None
+
+
+def test_skipped_company_is_retried_once_the_registry_supplies_a_website(db_session):
+    from app.services.company_boards import apply_registry_websites
+
+    db_session.add(Company(name="Deliveroo"))
+    db_session.commit()
+    assert backfill_logos(db_session, fetcher=make_fetcher({}))["skipped"] == 1
+    assert db_session.query(Company).one().logo_status == "skipped"
+    assert apply_registry_websites(db_session) == 1
+    counts = backfill_logos(db_session, fetcher=make_fetcher(good_routes("deliveroo.co.uk")))
+    assert counts == {"checked": 1, "ok": 1, "failed": 0, "skipped": 0}
+    assert db_session.query(Company).one().logo_status == "ok"

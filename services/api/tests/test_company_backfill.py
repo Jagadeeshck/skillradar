@@ -55,3 +55,13 @@ def test_mock_origin_is_computed(db_session):
     db_session.commit()
     backfill(db_session, apply=True)
     assert db_session.query(Company).one().origin == "mock"
+
+
+def test_backfill_fills_missing_website_from_registry_without_overwriting(db_session):
+    db_session.add_all([Company(name="Monzo"), Company(name="Wise", website="https://custom.example"), Company(name="Unlisted Synthetic")])
+    db_session.commit()
+    assert backfill(db_session, apply=False)["would_change"]["website"] == 1
+    db_session.rollback()
+    assert backfill(db_session, apply=True)["changed"]["website"] == 1
+    db_session.commit()
+    assert {c.name: c.website for c in db_session.query(Company)} == {"Monzo": "https://monzo.com", "Wise": "https://custom.example", "Unlisted Synthetic": None}

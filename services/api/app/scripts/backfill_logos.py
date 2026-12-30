@@ -1,7 +1,7 @@
 """Fetch company logos from each company's own website and cache them in the database.
 Usage: python -m app.scripts.backfill_logos [--limit 25] [--force] [--queue]
 Without --queue it runs in this process. With --queue it sends the Celery task skillradar.backfill_company_logos.
-Companies whose last attempt failed are skipped until their backoff (1, 2, 4... days, max 30) has passed.
+Empty websites are first filled from the board registry. Companies whose last attempt failed are skipped until their backoff (1, 2, 4... days, max 30) has passed.
 """
 from __future__ import annotations
 
@@ -9,6 +9,7 @@ import argparse
 import json
 
 from app.db.session import SessionLocal
+from app.services.company_boards import apply_registry_websites
 from app.services.logo_fetch import backfill_logos
 
 
@@ -26,6 +27,7 @@ def main() -> None:
         return
     db = SessionLocal()
     try:
+        apply_registry_websites(db)
         print(json.dumps(backfill_logos(db, limit=args.limit, force=args.force)))
     finally:
         db.close()

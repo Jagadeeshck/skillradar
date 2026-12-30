@@ -1,4 +1,4 @@
-"""Backfill company identity: normalized_name, origin, hq_country, and duplicate groups.
+"""Backfill company identity: normalized_name, origin, hq_country, website (from the board registry, only when empty), and duplicate groups.
 
 Usage: python -m app.scripts.backfill_companies [--apply]
 Dry-run by default: prints what would change and writes nothing. With --apply it also merges duplicate
@@ -16,6 +16,7 @@ from sqlalchemy.orm import Session
 from app.db.session import SessionLocal
 from app.models import Company, CompanyReview, Job
 from app.services.companies import normalize_company_name
+from app.services.company_boards import registry_websites
 from app.services.job_origin import data_origin
 
 
@@ -37,7 +38,8 @@ def backfill(db: Session, apply: bool = False) -> dict[str, Any]:
         if country:
             countries[company_id][country] += 1
     groups: dict[str, list[Company]] = defaultdict(list)
-    changes = {"normalized_name": 0, "origin": 0, "hq_country": 0}
+    changes = {"normalized_name": 0, "origin": 0, "hq_country": 0, "website": 0}
+    websites = registry_websites()
     for company in companies:
         key = normalize_company_name(company.name) or company.name.casefold()
         groups[key].append(company)
@@ -48,7 +50,12 @@ def backfill(db: Session, apply: bool = False) -> dict[str, Any]:
             changes["origin"] += 1
         if company.hq_country is None and countries[company.id]:
             changes["hq_country"] += 1
+        registry_site = None if (company.website or "").strip() else websites.get(key)
+        if registry_site:
+            changes["website"] += 1
         if apply:
+            if registry_site:
+                company.website = registry_site
             company.normalized_name = key
             company.origin = origin
             if company.hq_country is None and countries[company.id]:

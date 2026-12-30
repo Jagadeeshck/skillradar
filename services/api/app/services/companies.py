@@ -23,6 +23,17 @@ def normalize_company_name(name: str | None) -> str:
     return " ".join(tokens)
 
 
+def _fill_registry_website(company: Company, key: str) -> None:
+    """Take the homepage from the board registry when the company has none. An existing value is never replaced."""
+    if (company.website or "").strip():
+        return
+    from app.services.company_boards import registry_websites
+
+    site = registry_websites().get(key)
+    if site:
+        company.website = site
+
+
 def get_or_create_company(db: Session, name: str, origin: str = "demo") -> Company:
     """Return the company matching the normalized name, creating it when missing. A live job upgrades origin to live."""
     display = name.strip()
@@ -35,6 +46,7 @@ def get_or_create_company(db: Session, name: str, origin: str = "demo") -> Compa
     ).first()
     if company is None:
         company = Company(name=display, normalized_name=key, origin=origin if origin in ORIGINS else "demo")
+        _fill_registry_website(company, key)
         db.add(company)
         db.flush()
         return company
@@ -42,4 +54,5 @@ def get_or_create_company(db: Session, name: str, origin: str = "demo") -> Compa
         company.normalized_name = key
     if origin == "live" and company.origin != "live":
         company.origin = "live"
+    _fill_registry_website(company, key)
     return company

@@ -5,6 +5,7 @@ from app.services.ingestion.scheduler import run_scheduled_ingestion as _run_sch
 from app.services.agent_shortlist import run_scheduled as _run_agent_shortlist
 from app.services.agent_nudges import run_scheduled as _run_agent_nudges
 from app.services.job_alerts import evaluate_alerts
+from app.services.company_boards import apply_registry_websites
 from app.services.logo_fetch import backfill_logos as _backfill_logos
 from app.services.push import check_receipts as _check_push_receipts
 from app.services.push import deliver_pushes as _deliver_pushes
@@ -96,6 +97,7 @@ def backfill_company_logos(limit: int = 25, force: bool = False) -> dict:
     """Fetch logos from company websites for companies that are due. Failures back off, so reruns are cheap."""
     db = SessionLocal()
     try:
+        apply_registry_websites(db)
         return _backfill_logos(db, limit=limit, force=force)
     except Exception as exc:
         db.rollback()

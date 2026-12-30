@@ -4,6 +4,7 @@
   "board_id": "monzo",
   "company_name": "Monzo",
   "region_hint": "uk",
+  "website": "https://monzo.com",
   "enabled": true,
   "verified": true,
   "notes": "Verified public (HTTP 200 with jobs) by app.scripts.verify_company_boards. The region filter keeps UK and EU roles only."
@@ -13,6 +14,7 @@
   "board_id": "wise",
   "company_name": "Wise",
   "region_hint": "uk",
+  "website": "https://wise.com",
   "enabled": true,
   "verified": true,
   "notes": "Verified public (HTTP 200 with jobs) by app.scripts.verify_company_boards. The region filter keeps UK and EU roles only."
@@ -22,6 +24,7 @@
   "board_id": "deliveroo",
   "company_name": "Deliveroo",
   "region_hint": "uk",
+  "website": "https://deliveroo.co.uk",
   "enabled": true,
   "verified": true,
   "notes": "Verified public (HTTP 200 with jobs) by app.scripts.verify_company_boards. The region filter keeps UK and EU roles only."
@@ -31,6 +34,7 @@
   "board_id": "gocardless",
   "company_name": "GoCardless",
   "region_hint": "uk",
+  "website": "https://gocardless.com",
   "enabled": true,
   "verified": true,
   "notes": "Verified public (HTTP 200 with jobs) by app.scripts.verify_company_boards. The region filter keeps UK and EU roles only."
@@ -40,6 +44,7 @@
   "board_id": "trustpilot",
   "company_name": "Trustpilot",
   "region_hint": "eu",
+  "website": null,
   "enabled": true,
   "verified": true,
   "notes": "Verified public (HTTP 200 with jobs) by app.scripts.verify_company_boards. The region filter keeps UK and EU roles only."
@@ -49,6 +54,7 @@
   "board_id": "adyen",
   "company_name": "Adyen",
   "region_hint": "eu",
+  "website": "https://www.adyen.com",
   "enabled": true,
   "verified": true,
   "notes": "Verified public (HTTP 200 with jobs) by app.scripts.verify_company_boards. The region filter keeps UK and EU roles only."
@@ -58,6 +64,7 @@
   "board_id": "n26",
   "company_name": "N26",
   "region_hint": "eu",
+  "website": "https://n26.com",
   "enabled": true,
   "verified": true,
   "notes": "Verified public (HTTP 200 with jobs) by app.scripts.verify_company_boards. The region filter keeps UK and EU roles only."
@@ -67,6 +74,7 @@
   "board_id": "celonis",
   "company_name": "Celonis",
   "region_hint": "eu",
+  "website": "https://www.celonis.com",
   "enabled": true,
   "verified": true,
   "notes": "Verified public (HTTP 200 with jobs) by app.scripts.verify_company_boards. The region filter keeps UK and EU roles only."
@@ -76,6 +84,7 @@
   "board_id": "contentful",
   "company_name": "Contentful",
   "region_hint": "eu",
+  "website": null,
   "enabled": true,
   "verified": true,
   "notes": "Verified public (HTTP 200 with jobs) by app.scripts.verify_company_boards. The region filter keeps UK and EU roles only."
@@ -85,6 +94,7 @@
   "board_id": "sumup",
   "company_name": "SumUp",
   "region_hint": "eu",
+  "website": "https://www.sumup.com",
   "enabled": true,
   "verified": true,
   "notes": "Verified public (HTTP 200 with jobs) by app.scripts.verify_company_boards. The region filter keeps UK and EU roles only."
@@ -94,6 +104,7 @@
   "board_id": "hellofresh",
   "company_name": "HelloFresh",
   "region_hint": "eu",
+  "website": "https://www.hellofresh.com",
   "enabled": true,
   "verified": true,
   "notes": "Verified public (HTTP 200 with jobs) by app.scripts.verify_company_boards. The region filter keeps UK and EU roles only."
@@ -103,6 +114,7 @@
   "board_id": "graphcore",
   "company_name": "Graphcore",
   "region_hint": "uk",
+  "website": "https://www.graphcore.ai",
   "enabled": true,
   "verified": true,
   "notes": "Verified public (HTTP 200 with jobs) by app.scripts.verify_company_boards. The region filter keeps UK and EU roles only."
@@ -112,6 +124,7 @@
   "board_id": "tide",
   "company_name": "Tide",
   "region_hint": "uk",
+  "website": "https://www.tide.co",
   "enabled": true,
   "verified": true,
   "notes": "Verified public (HTTP 200 with jobs) by app.scripts.verify_company_boards. The region filter keeps UK and EU roles only."
@@ -121,6 +134,7 @@
   "board_id": "gitlab",
   "company_name": "GitLab",
   "region_hint": "global",
+  "website": "https://about.gitlab.com",
   "enabled": true,
   "verified": true,
   "notes": "Verified public (HTTP 200 with jobs) by app.scripts.verify_company_boards. The region filter keeps UK and EU roles only."
@@ -130,6 +144,7 @@
   "board_id": "elastic",
   "company_name": "Elastic",
   "region_hint": "global",
+  "website": "https://www.elastic.co",
   "enabled": true,
   "verified": true,
   "notes": "Verified public (HTTP 200 with jobs) by app.scripts.verify_company_boards. The region filter keeps UK and EU roles only."
@@ -139,6 +154,7 @@
   "board_id": "canonical",
   "company_name": "Canonical",
   "region_hint": "global",
+  "website": "https://canonical.com",
   "enabled": true,
   "verified": true,
   "notes": "Verified public (HTTP 200 with jobs) by app.scripts.verify_company_boards. The region filter keeps UK and EU roles only."
@@ -148,6 +164,7 @@
   "board_id": "cloudflare",
   "company_name": "Cloudflare",
   "region_hint": "global",
+  "website": "https://www.cloudflare.com",
   "enabled": true,
   "verified": true,
   "notes": "Verified public (HTTP 200 with jobs) by app.scripts.verify_company_boards. The region filter keeps UK and EU roles only."
@@ -157,6 +174,7 @@
   "board_id": "stripe",
   "company_name": "Stripe",
   "region_hint": "global",
+  "website": "https://stripe.com",
   "enabled": true,
   "verified": true,
   "notes": "Verified public (HTTP 200 with jobs) by app.scripts.verify_company_boards. The region filter keeps UK and EU roles only."
@@ -166,6 +184,7 @@
   "board_id": "datadog",
   "company_name": "Datadog",
   "region_hint": "global",
+  "website": "https://www.datadoghq.com",
   "enabled": true,
   "verified": true,
   "notes": "Verified public (HTTP 200 with jobs) by app.scripts.verify_company_boards. The region filter keeps UK and EU roles only."
@@ -175,6 +194,7 @@
   "board_id": "twilio",
   "company_name": "Twilio",
   "region_hint": "global",
+  "website": "https://www.twilio.com",
   "enabled": true,
   "verified": true,
   "notes": "Verified public (HTTP 200 with jobs) by app.scripts.verify_company_boards. The region filter keeps UK and EU roles only."
@@ -184,6 +204,7 @@
   "board_id": "mongodb",
   "company_name": "MongoDB",
   "region_hint": "global",
+  "website": "https://www.mongodb.com",
   "enabled": true,
   "verified": true,
   "notes": "Verified public (HTTP 200 with jobs) by app.scripts.verify_company_boards. The region filter keeps UK and EU roles only."
@@ -193,6 +214,7 @@
   "board_id": "databricks",
   "company_name": "Databricks",
   "region_hint": "global",
+  "website": "https://www.databricks.com",
   "enabled": true,
   "verified": true,
   "notes": "Verified public (HTTP 200 with jobs) by app.scripts.verify_company_boards. The region filter keeps UK and EU roles only."
@@ -202,6 +224,7 @@
   "board_id": "zopa",
   "company_name": "Zopa",
   "region_hint": "uk",
+  "website": "https://www.zopa.com",
   "enabled": true,
   "verified": true,
   "notes": "Verified public (HTTP 200 with jobs) by app.scripts.verify_company_boards. The region filter keeps UK and EU roles only."
@@ -211,6 +234,7 @@
   "board_id": "palantir",
   "company_name": "Palantir",
   "region_hint": "global",
+  "website": "https://www.palantir.com",
   "enabled": true,
   "verified": true,
   "notes": "Verified public (HTTP 200 with jobs) by app.scripts.verify_company_boards. The region filter keeps UK and EU roles only."
@@ -220,6 +244,7 @@
   "board_id": "multiverse",
   "company_name": "Multiverse",
   "region_hint": "uk",
+  "website": "https://www.multiverse.io",
   "enabled": true,
   "verified": true,
   "notes": "Verified public (HTTP 200 with jobs) by app.scripts.verify_company_boards. The region filter keeps UK and EU roles only."
@@ -229,6 +254,7 @@
   "board_id": "snyk",
   "company_name": "Snyk",
   "region_hint": "global",
+  "website": "https://snyk.io",
   "enabled": true,
   "verified": true,
   "notes": "Verified public (HTTP 200 with jobs) by app.scripts.verify_company_boards. The region filter keeps UK and EU roles only."
@@ -238,6 +264,7 @@
   "board_id": "attio",
   "company_name": "Attio",
   "region_hint": "uk",
+  "website": "https://attio.com",
   "enabled": true,
   "verified": true,
   "notes": "Verified public (HTTP 200 with jobs) by app.scripts.verify_company_boards. The region filter keeps UK and EU roles only."
@@ -247,6 +274,7 @@
   "board_id": "ramp",
   "company_name": "Ramp",
   "region_hint": "global",
+  "website": "https://ramp.com",
   "enabled": true,
   "verified": true,
   "notes": "Verified public (HTTP 200 with jobs) by app.scripts.verify_company_boards. The region filter keeps UK and EU roles only."
@@ -256,6 +284,7 @@
   "board_id": "elevenlabs",
   "company_name": "ElevenLabs",
   "region_hint": "global",
+  "website": "https://elevenlabs.io",
   "enabled": true,
   "verified": true,
   "notes": "Verified public (HTTP 200 with jobs) by app.scripts.verify_company_boards. The region filter keeps UK and EU roles only."
@@ -265,6 +294,7 @@
   "board_id": "synthesia",
   "company_name": "Synthesia",
   "region_hint": "uk",
+  "website": "https://www.synthesia.io",
   "enabled": true,
   "verified": true,
   "notes": "Verified public (HTTP 200 with jobs) by app.scripts.verify_company_boards. The region filter keeps UK and EU roles only."
@@ -274,6 +304,7 @@
   "board_id": "openai",
   "company_name": "OpenAI",
   "region_hint": "global",
+  "website": "https://openai.com",
   "enabled": true,
   "verified": true,
   "notes": "Verified public (HTTP 200 with jobs) by app.scripts.verify_company_boards. The region filter keeps UK and EU roles only."
@@ -283,6 +314,7 @@
   "board_id": "notion",
   "company_name": "Notion",
   "region_hint": "global",
+  "website": "https://www.notion.com",
   "enabled": true,
   "verified": true,
   "notes": "Verified public (HTTP 200 with jobs) by app.scripts.verify_company_boards. The region filter keeps UK and EU roles only."
@@ -292,6 +324,7 @@
   "board_id": "cohere",
   "company_name": "Cohere",
   "region_hint": "global",
+  "website": "https://cohere.com",
   "enabled": true,
   "verified": true,
   "notes": "Verified public (HTTP 200 with jobs) by app.scripts.verify_company_boards. The region filter keeps UK and EU roles only."
@@ -301,6 +334,7 @@
   "board_id": "linear",
   "company_name": "Linear",
   "region_hint": "global",
+  "website": "https://linear.app",
   "enabled": true,
   "verified": true,
   "notes": "Verified public (HTTP 200 with jobs) by app.scripts.verify_company_boards. The region filter keeps UK and EU roles only."
@@ -310,6 +344,7 @@
   "board_id": "Canva",
   "company_name": "Canva",
   "region_hint": "global",
+  "website": "https://www.canva.com",
   "enabled": true,
   "verified": true,
   "notes": "Verified public (HTTP 200 with jobs) by app.scripts.verify_company_boards. The region filter keeps UK and EU roles only."
@@ -319,6 +354,7 @@
   "board_id": "ServiceNow",
   "company_name": "ServiceNow",
   "region_hint": "global",
+  "website": null,
   "enabled": true,
   "verified": true,
   "notes": "Verified public (HTTP 200 with jobs) by app.scripts.verify_company_boards. The region filter keeps UK and EU roles only."
@@ -328,6 +364,7 @@
   "board_id": "BoschGroup",
   "company_name": "Bosch",
   "region_hint": "eu",
+  "website": "https://www.bosch.com",
   "enabled": true,
   "verified": true,
   "notes": "Verified public (HTTP 200 with jobs) by app.scripts.verify_company_boards. The region filter keeps UK and EU roles only."
@@ -337,6 +374,7 @@
   "board_id": "Ubisoft2",
   "company_name": "Ubisoft",
   "region_hint": "eu",
+  "website": "https://www.ubisoft.com",
   "enabled": true,
   "verified": true,
   "notes": "Verified public (HTTP 200 with jobs) by app.scripts.verify_company_boards. The region filter keeps UK and EU roles only."
@@ -346,6 +384,7 @@
   "board_id": "huggingface",
   "company_name": "Hugging Face",
   "region_hint": "global",
+  "website": "https://huggingface.co",
   "enabled": true,
   "verified": true,
   "notes": "Verified public (HTTP 200 with jobs) by app.scripts.verify_company_boards. The region filter keeps UK and EU roles only."

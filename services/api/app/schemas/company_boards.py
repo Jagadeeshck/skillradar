@@ -8,6 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field
 BoardProvider = Literal["greenhouse", "lever", "ashby", "smartrecruiters", "workable"]
 RegionHint = Literal["uk", "eu", "global"]
 BOARD_ID_PATTERN = r"^[A-Za-z0-9._-]{1,100}$"
+WEBSITE_PATTERN = r"^https://[A-Za-z0-9.-]+(:\d+)?(/[^?#\s]*)?$"
 
 
 class CompanyBoardCreate(BaseModel):
@@ -19,6 +20,16 @@ class CompanyBoardCreate(BaseModel):
     notes: str | None = Field(default=None, max_length=2000)
 
 
+class CompanyBoardSeedEntry(BaseModel):
+    """One entry of app/data/company_boards.json. `website` is the company homepage (https, no query) used for logo fetching; null when unverified."""
+    provider: BoardProvider
+    board_id: str = Field(pattern=BOARD_ID_PATTERN)
+    company_name: str = Field(min_length=1, max_length=255)
+    region_hint: RegionHint | None = None
+    website: str | None = Field(default=None, max_length=500, pattern=WEBSITE_PATTERN)
+    enabled: bool = True
+    verified: bool = False
+    notes: str | None = Field(default=None, max_length=2000)
 class CompanyBoardUpdate(BaseModel):
     company_name: str | None = Field(default=None, min_length=1, max_length=255)
     region_hint: RegionHint | None = None

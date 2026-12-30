@@ -5,9 +5,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import CompanyBoard
+from app.models import Company, CompanyBoard
+from app.schemas.company_boards import CompanyBoardSeedEntry
 from app.services.ingestion.http import get_json
 from app.services.ingestion.providers._http_ats import BOARD_ID_RE
 
@@ -82,7 +84,36 @@ def verify_board(db: Session, board: CompanyBoard) -> CompanyBoard:
 
 def load_seed_entries() -> list[dict[str, Any]]:
     data = json.loads(SEED_FILE.read_text(encoding="utf-8"))
-    return data if isinstance(data, list) else []
+    return [CompanyBoardSeedEntry.model_validate(item).model_dump() for item in data] if isinstance(data, list) else []
+
+
+def registry_websites() -> dict[str, str]:
+    """Registry homepages keyed by normalized company name (entries without a verified website are left out)."""
+    from app.services.companies import normalize_company_name
+
+    sites: dict[str, str] = {}
+    for entry in load_seed_entries():
+        parsed = CompanyBoardSeedEntry.model_validate(entry)
+        if parsed.website:
+            sites.setdefault(normalize_company_name(parsed.company_name) or parsed.company_name.casefold(), parsed.website)
+    return sites
+
+
+def apply_registry_websites(db: Session) -> int:
+    """Set companies.website from the registry where it is NULL or blank. A non-empty value is never overwritten."""
+    from app.services.companies import normalize_company_name
+
+    sites = registry_websites()
+    changed = 0
+    for company in db.scalars(select(Company)):
+        if (company.website or "").strip():
+            continue
+        site = sites.get(company.normalized_name or normalize_company_name(company.name))
+        if site:
+            company.website = site
+            changed += 1
+    db.commit()
+    return changed
 
 
 def seed_if_empty(db: Session) -> int:
