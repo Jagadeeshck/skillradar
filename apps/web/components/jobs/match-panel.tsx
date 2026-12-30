@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { SeekerOnly } from "@/components/auth/seeker-only";
 import { Card, CardTitle } from "@/components/ui/card";
-import { ApiError } from "@skillradar/shared";
+import { ApiError, fractionToPercent } from "@skillradar/shared";
 import { getJobMatch, type JobMatchResponse } from "@/lib/api";
 export function MatchPanel({ jobId }: { jobId: number }) {
   return (
@@ -16,9 +16,6 @@ const chipClass = {
   related: "bg-amber-100 text-amber-800",
   missing: "bg-red-100 text-red-800",
 } as const;
-function pct(value: number): number {
-  return Math.round(value * 100);
-}
 function Panel({ jobId }: { jobId: number }) {
   const [match, setMatch] = useState<JobMatchResponse | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -42,7 +39,7 @@ function Panel({ jobId }: { jobId: number }) {
   return (
     <Card>
       <CardTitle>Your match</CardTitle>
-      <div className="mt-3 text-4xl font-semibold">{pct(match.score)}%</div>
+      <div className="mt-3 text-4xl font-semibold">{fractionToPercent(match.score)}%</div>
       <p className="mt-2 text-sm text-muted-foreground">{match.summary}</p>
       {match.low_confidence ? <p className="mt-2 text-sm font-medium text-amber-700">Low confidence: the job lists few skills.</p> : null}
       <div className="mt-4 space-y-2">
@@ -50,10 +47,10 @@ function Panel({ jobId }: { jobId: number }) {
           <div key={label}>
             <div className="flex justify-between text-xs text-muted-foreground">
               <span>{label}</span>
-              <span>{pct(component.score)}%</span>
+              <span>{fractionToPercent(component.score)}%</span>
             </div>
             <div className="h-2 rounded-full bg-muted">
-              <div className="h-2 rounded-full bg-primary" style={{ width: `${pct(component.score)}%` }} />
+              <div className="h-2 rounded-full bg-primary" style={{ width: `${fractionToPercent(component.score)}%` }} />
             </div>
           </div>
         ))}
