@@ -55,6 +55,14 @@ SKILL_CATALOG: dict[str, tuple[str, tuple[str, ...]]] = {
     "Machine Learning": ("AI/ML", ("machine learning", "model training")),
     "LLM": ("AI/ML", ("llm", "large language model", "generative ai")),
     "MLOps": ("AI/ML", ("mlops", "model deployment", "model serving")),
+    "Kibana": ("Observability", ("kibana",)),
+    "Logstash": ("Observability", ("logstash",)),
+    "Splunk": ("Security", ("splunk",)),
+    "SIEM": ("Security", ("siem", "security information and event management")),
+    "OpenTelemetry": ("Observability", ("opentelemetry", "otel")),
+    "Prometheus": ("Observability", ("prometheus",)),
+    "Grafana": ("Observability", ("grafana",)),
+    "Datadog": ("Observability", ("datadog",)),
     "CI/CD": ("Platform", ("ci/cd", "continuous integration", "github actions")),
 }
 

@@ -2285,6 +2285,596 @@
      "monitor"
     ]
    ]
+  },
+  {
+   "key": "kibana-1",
+   "skill": "Kibana",
+   "question": "How would you build a Kibana dashboard that stays fast on a large index?",
+   "expected_points": [
+    [
+     "lens",
+     "visuali"
+    ],
+    [
+     "filter",
+     "query"
+    ],
+    [
+     "index pattern",
+     "data view"
+    ],
+    [
+     "time",
+     "aggregat",
+     "sampl"
+    ]
+   ]
+  },
+  {
+   "key": "kibana-2",
+   "skill": "Kibana",
+   "question": "What is the difference between KQL and Lucene query syntax in Kibana?",
+   "expected_points": [
+    [
+     "kql"
+    ],
+    [
+     "lucene"
+    ],
+    [
+     "filter",
+     "field"
+    ],
+    [
+     "wildcard",
+     "regex",
+     "phrase",
+     "boolean"
+    ]
+   ]
+  },
+  {
+   "key": "kibana-3",
+   "skill": "Kibana",
+   "question": "How do you control who can see which data in Kibana?",
+   "expected_points": [
+    [
+     "space"
+    ],
+    [
+     "role"
+    ],
+    [
+     "index",
+     "data view"
+    ],
+    [
+     "privilege",
+     "permission",
+     "document level",
+     "field level"
+    ]
+   ]
+  },
+  {
+   "key": "logstash-1",
+   "skill": "Logstash",
+   "question": "How is a Logstash pipeline structured and what does each stage do?",
+   "expected_points": [
+    [
+     "input"
+    ],
+    [
+     "filter"
+    ],
+    [
+     "output"
+    ],
+    [
+     "codec",
+     "plugin",
+     "grok"
+    ]
+   ]
+  },
+  {
+   "key": "logstash-2",
+   "skill": "Logstash",
+   "question": "How do you stop events being lost in Logstash when the output is slow?",
+   "expected_points": [
+    [
+     "queue",
+     "persistent"
+    ],
+    [
+     "back",
+     "pressure"
+    ],
+    [
+     "dead letter",
+     "dlq",
+     "retry"
+    ],
+    [
+     "batch",
+     "worker"
+    ]
+   ]
+  },
+  {
+   "key": "logstash-3",
+   "skill": "Logstash",
+   "question": "When would you use Logstash instead of Beats or an ingest pipeline?",
+   "expected_points": [
+    [
+     "beats",
+     "filebeat"
+    ],
+    [
+     "ingest"
+    ],
+    [
+     "transform",
+     "enrich",
+     "grok"
+    ],
+    [
+     "resource",
+     "memory",
+     "heap",
+     "throughput"
+    ]
+   ]
+  },
+  {
+   "key": "splunk-1",
+   "skill": "Splunk",
+   "question": "How does a Splunk search use indexes, sourcetypes and time ranges to stay efficient?",
+   "expected_points": [
+    [
+     "index"
+    ],
+    [
+     "sourcetype",
+     "source type"
+    ],
+    [
+     "time",
+     "earliest"
+    ],
+    [
+     "stats",
+     "tstats",
+     "filter"
+    ]
+   ]
+  },
+  {
+   "key": "splunk-2",
+   "skill": "Splunk",
+   "question": "What is the difference between a search head and an indexer in Splunk?",
+   "expected_points": [
+    [
+     "search head"
+    ],
+    [
+     "indexer"
+    ],
+    [
+     "forwarder"
+    ],
+    [
+     "cluster",
+     "distribut",
+     "replicat"
+    ]
+   ]
+  },
+  {
+   "key": "splunk-3",
+   "skill": "Splunk",
+   "question": "How would you write an alert in Splunk that avoids noisy false positives?",
+   "expected_points": [
+    [
+     "threshold",
+     "baseline"
+    ],
+    [
+     "schedule",
+     "cron",
+     "real-time",
+     "real time"
+    ],
+    [
+     "throttl",
+     "suppress"
+    ],
+    [
+     "tune",
+     "false positive",
+     "correlat"
+    ]
+   ]
+  },
+  {
+   "key": "siem-1",
+   "skill": "SIEM",
+   "question": "How do you decide which log sources to onboard into a SIEM first?",
+   "expected_points": [
+    [
+     "risk",
+     "threat",
+     "use case"
+    ],
+    [
+     "log source",
+     "authentication",
+     "endpoint",
+     "firewall"
+    ],
+    [
+     "coverage",
+     "gap",
+     "mitre"
+    ],
+    [
+     "volume",
+     "cost",
+     "retention"
+    ]
+   ]
+  },
+  {
+   "key": "siem-2",
+   "skill": "SIEM",
+   "question": "How would you reduce false positives from a SIEM detection rule?",
+   "expected_points": [
+    [
+     "tune",
+     "tuning"
+    ],
+    [
+     "baseline",
+     "allowlist",
+     "whitelist",
+     "exclusion"
+    ],
+    [
+     "context",
+     "enrich",
+     "correlat"
+    ],
+    [
+     "test",
+     "review",
+     "feedback"
+    ]
+   ]
+  },
+  {
+   "key": "siem-3",
+   "skill": "SIEM",
+   "question": "Describe how you would build and test a new detection rule.",
+   "expected_points": [
+    [
+     "hypothesis",
+     "use case",
+     "threat"
+    ],
+    [
+     "data",
+     "log",
+     "field"
+    ],
+    [
+     "test",
+     "simulat",
+     "replay",
+     "atomic"
+    ],
+    [
+     "mitre",
+     "severity",
+     "tune",
+     "document"
+    ]
+   ]
+  },
+  {
+   "key": "opentelemetry-1",
+   "skill": "OpenTelemetry",
+   "question": "What are the three signals in OpenTelemetry and how do they relate?",
+   "expected_points": [
+    [
+     "trace"
+    ],
+    [
+     "metric"
+    ],
+    [
+     "log"
+    ],
+    [
+     "context",
+     "correlat",
+     "span"
+    ]
+   ]
+  },
+  {
+   "key": "opentelemetry-2",
+   "skill": "OpenTelemetry",
+   "question": "What does the OpenTelemetry Collector do and why run one?",
+   "expected_points": [
+    [
+     "receiver"
+    ],
+    [
+     "processor"
+    ],
+    [
+     "exporter"
+    ],
+    [
+     "pipeline",
+     "batch",
+     "sampl",
+     "vendor"
+    ]
+   ]
+  },
+  {
+   "key": "opentelemetry-3",
+   "skill": "OpenTelemetry",
+   "question": "How do you propagate trace context between services?",
+   "expected_points": [
+    [
+     "context",
+     "propagat"
+    ],
+    [
+     "traceparent",
+     "w3c",
+     "header"
+    ],
+    [
+     "span"
+    ],
+    [
+     "sampl",
+     "baggage",
+     "async",
+     "queue"
+    ]
+   ]
+  },
+  {
+   "key": "prometheus-1",
+   "skill": "Prometheus",
+   "question": "How does Prometheus collect metrics and what is the pull model?",
+   "expected_points": [
+    [
+     "scrape",
+     "pull"
+    ],
+    [
+     "target",
+     "exporter"
+    ],
+    [
+     "label"
+    ],
+    [
+     "time series",
+     "tsdb",
+     "retention"
+    ]
+   ]
+  },
+  {
+   "key": "prometheus-2",
+   "skill": "Prometheus",
+   "question": "What are the Prometheus metric types and when would you use each?",
+   "expected_points": [
+    [
+     "counter"
+    ],
+    [
+     "gauge"
+    ],
+    [
+     "histogram",
+     "summary"
+    ],
+    [
+     "rate",
+     "quantile"
+    ]
+   ]
+  },
+  {
+   "key": "prometheus-3",
+   "skill": "Prometheus",
+   "question": "How would you design alerts in Prometheus that page only when users are affected?",
+   "expected_points": [
+    [
+     "alertmanager",
+     "alert rule"
+    ],
+    [
+     "slo",
+     "symptom",
+     "error rate",
+     "latency"
+    ],
+    [
+     "for",
+     "duration",
+     "burn"
+    ],
+    [
+     "route",
+     "silence",
+     "group",
+     "inhibit"
+    ]
+   ]
+  },
+  {
+   "key": "grafana-1",
+   "skill": "Grafana",
+   "question": "How would you design a Grafana dashboard that helps during an incident?",
+   "expected_points": [
+    [
+     "panel",
+     "visuali"
+    ],
+    [
+     "variable",
+     "template"
+    ],
+    [
+     "time",
+     "range"
+    ],
+    [
+     "alert",
+     "annotation",
+     "link",
+     "drill"
+    ]
+   ]
+  },
+  {
+   "key": "grafana-2",
+   "skill": "Grafana",
+   "question": "How do you manage Grafana dashboards as code?",
+   "expected_points": [
+    [
+     "provision"
+    ],
+    [
+     "json"
+    ],
+    [
+     "git",
+     "version",
+     "terraform",
+     "jsonnet"
+    ],
+    [
+     "review",
+     "folder",
+     "permission",
+     "deploy"
+    ]
+   ]
+  },
+  {
+   "key": "grafana-3",
+   "skill": "Grafana",
+   "question": "How can Grafana query several data sources in one dashboard?",
+   "expected_points": [
+    [
+     "data source",
+     "datasource"
+    ],
+    [
+     "prometheus",
+     "elasticsearch",
+     "loki",
+     "sql"
+    ],
+    [
+     "mixed",
+     "variable",
+     "transform"
+    ],
+    [
+     "permission",
+     "performance",
+     "cache",
+     "query"
+    ]
+   ]
+  },
+  {
+   "key": "datadog-1",
+   "skill": "Datadog",
+   "question": "What does the Datadog agent collect and how is it configured?",
+   "expected_points": [
+    [
+     "agent"
+    ],
+    [
+     "integration",
+     "check"
+    ],
+    [
+     "tag"
+    ],
+    [
+     "metric",
+     "log",
+     "trace",
+     "apm"
+    ]
+   ]
+  },
+  {
+   "key": "datadog-2",
+   "skill": "Datadog",
+   "question": "How would you use tags well in Datadog?",
+   "expected_points": [
+    [
+     "tag"
+    ],
+    [
+     "service",
+     "env",
+     "version",
+     "unified"
+    ],
+    [
+     "cardinality",
+     "cost"
+    ],
+    [
+     "monitor",
+     "dashboard",
+     "filter",
+     "aggregate"
+    ]
+   ]
+  },
+  {
+   "key": "datadog-3",
+   "skill": "Datadog",
+   "question": "How do you set up a Datadog monitor that is actionable?",
+   "expected_points": [
+    [
+     "threshold",
+     "anomaly",
+     "composite"
+    ],
+    [
+     "notify",
+     "route",
+     "pager",
+     "slack"
+    ],
+    [
+     "runbook",
+     "message",
+     "context"
+    ],
+    [
+     "tune",
+     "mute",
+     "downtime",
+     "noise"
+    ]
+   ]
   }
  ],
  "generic": [

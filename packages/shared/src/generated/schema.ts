@@ -541,6 +541,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/career/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Career Roles */
+        get: operations["get_career_roles_career_roles_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/career/roles/{role_id}/preference": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Role Preference */
+        put: operations["put_role_preference_career_roles__role_id__preference_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/companies": {
         parameters: {
             query?: never;
@@ -2966,6 +3000,27 @@ export interface components {
             /** Total Relation */
             total_relation: string;
         };
+        /** CareerEvidence */
+        CareerEvidence: {
+            /** Achievements */
+            achievements: string[];
+            /** Skills */
+            skills: string[];
+            /** Titles */
+            titles: string[];
+        };
+        /** CareerGap */
+        CareerGap: {
+            /**
+             * Jobs Asking
+             * @description Open live jobs of this family that ask for the term; null when the term is not in our skill catalogue
+             */
+            jobs_asking?: number | null;
+            /** Resources */
+            resources: components["schemas"]["CareerResource"][];
+            /** Term */
+            term: string;
+        };
         /** CareerPath */
         CareerPath: {
             /** Example Roles */
@@ -2979,12 +3034,126 @@ export interface components {
             /** Share */
             share: number;
         };
+        /** CareerPreferenceRead */
+        CareerPreferenceRead: {
+            /** Role Id */
+            role_id: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "pinned" | "hidden" | "none";
+        };
+        /** CareerPreferenceWrite */
+        CareerPreferenceWrite: {
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "pinned" | "hidden" | "none";
+        };
+        /** CareerResource */
+        CareerResource: {
+            /** Est Hours */
+            est_hours?: number | null;
+            /** Is Free */
+            is_free: boolean;
+            /** Provider */
+            provider: string;
+            /** Title */
+            title: string;
+            /** Type */
+            type: string;
+            /** Url */
+            url: string;
+        };
+        /** CareerRoleItem */
+        CareerRoleItem: {
+            /** Confidence Note */
+            confidence_note: string;
+            evidence: components["schemas"]["CareerEvidence"];
+            /** Gaps */
+            gaps: components["schemas"]["CareerGap"][];
+            /** Hidden */
+            hidden: boolean;
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Open Jobs */
+            open_jobs: number;
+            /** Pinned */
+            pinned: boolean;
+            salary: components["schemas"]["CareerSalary"];
+            /** Score */
+            score?: number | null;
+            /** Summary */
+            summary: string;
+            /**
+             * Tier
+             * @enum {string}
+             */
+            tier: "strong" | "stretch" | "pick" | "explore" | "none";
+            /** Why */
+            why: string;
+        };
+        /** CareerRolesResponse */
+        CareerRolesResponse: {
+            /** Explore */
+            explore: components["schemas"]["CareerRoleItem"][];
+            /** Hidden */
+            hidden: components["schemas"]["CareerRoleItem"][];
+            /** Items */
+            items: components["schemas"]["CareerRoleItem"][];
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "rules" | "rules+embeddings";
+            /** Needs Resume */
+            needs_resume: boolean;
+            /** Not Enough Evidence */
+            not_enough_evidence: components["schemas"]["CareerRoleItem"][];
+            /** Open Jobs Total */
+            open_jobs_total: number;
+            /** Steps */
+            steps: components["schemas"]["CareerStep"][];
+            /** Taxonomy Version */
+            taxonomy_version: number;
+        };
+        /** CareerSalary */
+        CareerSalary: {
+            /** Currency */
+            currency?: string | null;
+            /** Median */
+            median?: number | null;
+            /** P25 */
+            p25?: number | null;
+            /** P75 */
+            p75?: number | null;
+            /** Sample Size */
+            sample_size: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "insufficient_data";
+        };
         /** CareerSnapshot */
         CareerSnapshot: {
             /** Strengths */
             strengths: string[];
             /** Summary */
             summary: string;
+        };
+        /** CareerStep */
+        CareerStep: {
+            /** Href */
+            href: string;
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
         };
         /** ChecklistItem */
         ChecklistItem: {
@@ -7117,6 +7286,73 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApplicationDocumentRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_career_roles_career_roles_get: {
+        parameters: {
+            query?: {
+                /** @description Skip the 60-second cache */
+                refresh?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CareerRolesResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_role_preference_career_roles__role_id__preference_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                role_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CareerPreferenceWrite"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CareerPreferenceRead"];
                 };
             };
             /** @description Validation Error */

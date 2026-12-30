@@ -203,3 +203,45 @@ def test_logs_never_contain_resume_text_or_titles(raw_client, make_user, auth_he
     logged = caplog.text + " ".join(str(getattr(r, "ecs", "")) for r in caplog.records)
     for secret in ("Northwind", "Alex Example", "Senior Elasticsearch Engineer", "BM25", "zero-result", user.id):
         assert secret not in logged
+# ---------------------------------------------------------------- optional LLM phrasing
+class FakeLLM:
+    name = "fake"
+    def __init__(self, reply=None, error=None):  # type: ignore[no-untyped-def]
+        self.reply, self.error, self.prompts = reply, error, []
+    def complete_json(self, prompt, schema):  # type: ignore[no-untyped-def]
+        self.prompts.append(prompt)
+        if self.error:
+            raise self.error
+        return {"why": self.reply}
+def _ai_user(db_session, make_user):  # type: ignore[no-untyped-def]
+    from app.models import AgentPreferences
+    user = make_user("job_seeker")
+    make_text_resume(db_session, user, ES_ENGINEER_TEXT, ES_TITLES)
+    db_session.add(AgentPreferences(user_id=user.id, use_ai=True))
+    db_session.commit()
+    return user
+def _search_why(raw_client, headers):  # type: ignore[no-untyped-def]
+    return next(i for i in _roles(raw_client, headers, refresh=True)["items"] if i["id"] == "search-engineer")["why"]
+def test_llm_phrasing_is_used_when_valid_and_never_sees_resume_text(raw_client, make_user, auth_headers, db_session, monkeypatch):  # type: ignore[no-untyped-def]
+    user = _ai_user(db_session, make_user)
+    llm = FakeLLM("Your work with Elasticsearch and Lucene fits this role well.")
+    monkeypatch.setattr("app.api.career.get_llm_provider", lambda: llm)
+    why = _search_why(raw_client, auth_headers(user))
+    assert why.endswith("Your work with Elasticsearch and Lucene fits this role well.") and why.startswith("Your latest title")
+    assert llm.prompts and not any(w in " ".join(llm.prompts) for w in ("Northwind", "Alex", "Contoso", "zero-result"))
+def test_llm_phrasing_that_invents_a_skill_or_fails_keeps_the_template(raw_client, make_user, auth_headers, db_session, monkeypatch):  # type: ignore[no-untyped-def]
+    user = _ai_user(db_session, make_user)
+    headers = auth_headers(user)
+    for llm in (FakeLLM("You are an expert in Kubernetes, Terraform and Rust."), FakeLLM(error=TimeoutError("slow")), FakeLLM("")):
+        monkeypatch.setattr("app.api.career.get_llm_provider", lambda llm=llm: llm)
+        assert "which this role asks for." in _search_why(raw_client, headers)
+def test_llm_is_not_called_unless_the_user_turned_ai_on(raw_client, make_user, auth_headers, db_session, monkeypatch):  # type: ignore[no-untyped-def]
+    user = make_user("job_seeker")
+    make_text_resume(db_session, user, ES_ENGINEER_TEXT, ES_TITLES)
+    llm = FakeLLM("Your work with Elasticsearch fits.")
+    monkeypatch.setattr("app.api.career.get_llm_provider", lambda: llm)
+    _roles(raw_client, auth_headers(user))
+    assert llm.prompts == []
+def test_catalogue_now_knows_observability_and_security_tools():
+    from app.services.classifier import SKILL_CATALOG
+    assert {"Kibana", "Splunk", "SIEM", "OpenTelemetry", "Prometheus", "Grafana", "Logstash", "Datadog"} <= set(SKILL_CATALOG)

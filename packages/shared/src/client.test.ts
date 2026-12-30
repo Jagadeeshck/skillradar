@@ -336,6 +336,20 @@ describe("createApiClient", () => {
     expect(calls[1][0]).toBe("http://api/profile/overview?refresh=true");
     expect(new Headers(calls[1][1].headers).get("Authorization")).toBe("Bearer secret-token");
   });
+ it("calls the career role endpoints with the bearer token", async () => {
+    const fetchMock = vi.fn(async () => jsonResponse({}));
+    const client = createApiClient({ baseUrl: "http://api", getAccessToken: () => "secret-token", fetch: fetchMock });
+    await client.getCareerRoles();
+    await client.getCareerRoles(true);
+    await client.setCareerRolePreference("siem-engineer", "hidden");
+    const calls = fetchMock.mock.calls as unknown as [string, RequestInit][];
+    expect(calls[0][0]).toBe("http://api/career/roles");
+    expect(calls[1][0]).toBe("http://api/career/roles?refresh=true");
+    expect(calls[2][0]).toBe("http://api/career/roles/siem-engineer/preference");
+    expect(calls[2][1].method).toBe("PUT");
+    expect(JSON.parse(String(calls[2][1].body))).toEqual({ state: "hidden" });
+    expect(new Headers(calls[2][1].headers).get("Authorization")).toBe("Bearer secret-token");
+  });
   it("calls the company endpoints with filters, the review body and the bearer token", async () => {
     const fetchMock = vi.fn(async () => jsonResponse([]));
     const client = createApiClient({ baseUrl: "http://api", getAccessToken: () => "tok", fetch: fetchMock });

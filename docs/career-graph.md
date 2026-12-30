@@ -1,6 +1,6 @@
 # Career graph and resume assessment
 
-Status: slice 1 (role-family assessment on the profile page) is built. Slices 2 (evolving graph) and 3 (job page application kit) are described here as design and will be marked as built when they land.
+Status: slice 1 (role-family assessment on the profile page: `GET /career/roles`, pin and hide, Career roles section on `/profile`) is built. Slices 2 (evolving graph) and 3 (job page application kit) are described here as design and will be marked as built when they land.
 
 ## 1. What we are building
 
@@ -66,7 +66,7 @@ Each item returned carries the explanation, not just a number:
 
 Embeddings (bge-small via `matching.get_embedder()`, skill names and titles only, as today) may only reorder items that have the same tier and the same score. They never change tier or score. The response reports `mode: "rules"` or `"rules+embeddings"`. With no model installed the mode is `rules` and nothing errors.
 
-LLM: used only to rephrase the `why` sentence, only when `AgentPreferences.use_ai` is true and a provider is configured, redacted input (family label and matched term names, no resume text), output validated and passed through `guardrail.check_generated`; any failure keeps the template sentence. Off by default. Cloud fallback is not used for this feature at all. (Last item of slice 1, droppable.)
+LLM: used only to rephrase the `why` sentence, only when `AgentPreferences.use_ai` is true and a provider is configured, redacted input (family label and matched term names, no resume text), output validated and passed through `guardrail.check_generated`; any failure keeps the template sentence. Off by default. Cloud fallback is not used for this feature at all.
 
 ### 3.3 Adjacent roles from the Elasticsearch example
 
@@ -194,13 +194,11 @@ Not touched. Shared types are regenerated so `pnpm -r typecheck` covers mobile. 
 - Real-job location data is uneven (`country_code`, `city` may be null): such jobs fall into "Other locations".
 - Migration 0018 is applied by the orchestrator after merge following a pg_dump backup. Code must not require the table to exist until then in tests (tests use `create_all`).
 
-## 9. Open points that need the owner
-
-1. **Landing page change**: seekers land on `/profile` after login in slice 1 and on `/career` from slice 2 (was `/dashboard`). Decided as in the brief; confirm.
-2. **Taxonomy content**: the ~12 families, labels, core and supporting terms (especially SIEM and security analytics, observability, big data) are domain judgement. Owner reviews `career_roles.json` in slice 1.
-3. **Tier thresholds** (60 / 35 / 2 evidence items): need a manual test with real resumes (owner, friends). Not stored in the repo.
-4. **Skill catalog gap**: Kibana, Splunk, SIEM etc. are not in `SKILL_CATALOG`. Extending it improves job-side matching but forces a reclassify backfill. Not done here; needs a decision and an orchestrator run later.
-5. **Fit percentage fix** in flight: possible small rebase in slice 2 (shared helper name).
-6. **Migration 0018** applied by the orchestrator after merge and pg_dump.
-7. **Optional LLM phrasing** (slice 1, last item): keep or drop. Default plan keeps it, off by default.
-
+## 9. Owner decisions
+1. **Landing**: job seekers land on `/profile` after sign-in (slice 1) and on `/career` from slice 2. Recruiters and admins keep `/dashboard`. A `next` parameter always wins.
+2. **Taxonomy content**: `app/data/career_roles.json` is curated (12 families). The owner reviews labels and terms after slice 1.
+3. **Tier thresholds**: `STRONG_MIN` 60, `STRETCH_MIN` 35, `MIN_EVIDENCE` 2 and `MIN_STRONG_CORE` 3 are constants in `app/services/career_roles.py`, tuned later on real resumes (manual step, nothing stored in the repo).
+4. **Skill catalogue**: `SKILL_CATALOG` now includes Kibana, Logstash, Splunk, SIEM, OpenTelemetry, Prometheus, Grafana and Datadog (with interview-bank questions). Stored jobs only pick these up after a reclassify run (`make reclassify-jobs`), which the orchestrator runs after merge. Until then `jobs_asking` for those terms is 0 or low.
+5. **Percentages**: integers 0..100 through `app/services/fit_scale.to_percent` (halves round up) and `fractionToPercent` / `clampPercent` in `packages/shared/src/percent.ts`.
+6. **Migration `0018_career_role_preferences`** is applied by the orchestrator after a `pg_dump`. Tests use `create_all`.
+7. **LLM phrasing**: optional, off by default. It runs only when the user turned on `AgentPreferences.use_ai` and an Ollama provider is configured. The model sees the family label and matched term names only. Output that fails `guardrail.check_generated`, is longer than 240 characters or errors keeps the template sentence. At most six roles per request are rephrased.

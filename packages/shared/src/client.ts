@@ -1,4 +1,6 @@
 import type {
+  CareerPreferenceState,
+  CareerRolesResponse,
   ProfileOverview,
   JobFitResponse,
   JobSearchResponse,
@@ -239,6 +241,14 @@ export function createApiClient(options: ApiClientOptions) {
     /** Job seeker only. Without a resume the response has onboarding true and resume null. refresh skips the 60-second server cache. */
     getProfileOverview(refresh = false): Promise<ProfileOverview> {
       return request<ProfileOverview>(`/profile/overview${refresh ? "?refresh=true" : ""}`);
+    },
+    /** Job seeker only. Never 404s: without a resume needs_resume is true and explore lists the role families. refresh skips the 60-second server cache. */
+    getCareerRoles(refresh = false): Promise<CareerRolesResponse> {
+      return request<CareerRolesResponse>(`/career/roles${refresh ? "?refresh=true" : ""}`);
+    },
+    /** Job seeker only. state "none" clears a pin or hide. */
+    setCareerRolePreference(roleId: string, state: CareerPreferenceState): Promise<{ role_id: string; state: CareerPreferenceState }> {
+      return request<{ role_id: string; state: CareerPreferenceState }>(`/career/roles/${encodeURIComponent(roleId)}/preference`, jsonBody({ state }, "PUT"));
     },
     getJob(id: number | string): Promise<JobRead> {
       return request<JobRead>(`/jobs/${encodeURIComponent(String(id))}`);

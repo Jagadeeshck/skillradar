@@ -15,6 +15,7 @@ from app.services.career_preferences import list_preferences, set_preference
 from app.services.career_roles import build_career_roles
 from app.services.career_taxonomy import load_taxonomy
 from app.services.job_role_index import get_index
+from app.ai.factory import get_llm_provider
 from app.services.matching import get_embedder
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/career", tags=["career"], dependencies=[Depends(require_role("job_seeker"))])
@@ -40,7 +41,7 @@ def get_career_roles(
     taxonomy = load_taxonomy()
     prefs = db.query(AgentPreferences).filter(AgentPreferences.user_id == user.id).first()
     with capture_observed_span("career.roles", "skillradar.career", {"skillradar.user_hash": stable_hash(user.id)}):
-        result = build_career_roles(db, resume, prefs, states, taxonomy, get_index(db, taxonomy), get_embedder())
+        result = build_career_roles(db, resume, prefs, states, taxonomy, get_index(db, taxonomy), get_embedder(), get_llm_provider() if prefs and prefs.use_ai else None)
     career_cache.store(user.id, resume_id, signature, now, result)
     logger.info(
         "career roles built",

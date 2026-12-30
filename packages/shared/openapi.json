@@ -2950,6 +2950,71 @@
         "title": "CandidateSearchResponse",
         "type": "object"
       },
+      "CareerEvidence": {
+        "properties": {
+          "achievements": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Achievements",
+            "type": "array"
+          },
+          "skills": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Skills",
+            "type": "array"
+          },
+          "titles": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Titles",
+            "type": "array"
+          }
+        },
+        "required": [
+          "titles",
+          "skills",
+          "achievements"
+        ],
+        "title": "CareerEvidence",
+        "type": "object"
+      },
+      "CareerGap": {
+        "properties": {
+          "jobs_asking": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Open live jobs of this family that ask for the term; null when the term is not in our skill catalogue",
+            "title": "Jobs Asking"
+          },
+          "resources": {
+            "items": {
+              "$ref": "#/components/schemas/CareerResource"
+            },
+            "title": "Resources",
+            "type": "array"
+          },
+          "term": {
+            "title": "Term",
+            "type": "string"
+          }
+        },
+        "required": [
+          "term",
+          "resources"
+        ],
+        "title": "CareerGap",
+        "type": "object"
+      },
       "CareerPath": {
         "properties": {
           "example_roles": {
@@ -2986,6 +3051,318 @@
         "title": "CareerPath",
         "type": "object"
       },
+      "CareerPreferenceRead": {
+        "properties": {
+          "role_id": {
+            "title": "Role Id",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "pinned",
+              "hidden",
+              "none"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "role_id",
+          "state"
+        ],
+        "title": "CareerPreferenceRead",
+        "type": "object"
+      },
+      "CareerPreferenceWrite": {
+        "properties": {
+          "state": {
+            "enum": [
+              "pinned",
+              "hidden",
+              "none"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "state"
+        ],
+        "title": "CareerPreferenceWrite",
+        "type": "object"
+      },
+      "CareerResource": {
+        "properties": {
+          "est_hours": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Est Hours"
+          },
+          "is_free": {
+            "title": "Is Free",
+            "type": "boolean"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "url",
+          "provider",
+          "type",
+          "is_free"
+        ],
+        "title": "CareerResource",
+        "type": "object"
+      },
+      "CareerRoleItem": {
+        "properties": {
+          "confidence_note": {
+            "title": "Confidence Note",
+            "type": "string"
+          },
+          "evidence": {
+            "$ref": "#/components/schemas/CareerEvidence"
+          },
+          "gaps": {
+            "items": {
+              "$ref": "#/components/schemas/CareerGap"
+            },
+            "title": "Gaps",
+            "type": "array"
+          },
+          "hidden": {
+            "title": "Hidden",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "open_jobs": {
+            "title": "Open Jobs",
+            "type": "integer"
+          },
+          "pinned": {
+            "title": "Pinned",
+            "type": "boolean"
+          },
+          "salary": {
+            "$ref": "#/components/schemas/CareerSalary"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "tier": {
+            "enum": [
+              "strong",
+              "stretch",
+              "pick",
+              "explore",
+              "none"
+            ],
+            "title": "Tier",
+            "type": "string"
+          },
+          "why": {
+            "title": "Why",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "summary",
+          "tier",
+          "pinned",
+          "hidden",
+          "why",
+          "confidence_note",
+          "evidence",
+          "gaps",
+          "open_jobs",
+          "salary"
+        ],
+        "title": "CareerRoleItem",
+        "type": "object"
+      },
+      "CareerRolesResponse": {
+        "properties": {
+          "explore": {
+            "items": {
+              "$ref": "#/components/schemas/CareerRoleItem"
+            },
+            "title": "Explore",
+            "type": "array"
+          },
+          "hidden": {
+            "items": {
+              "$ref": "#/components/schemas/CareerRoleItem"
+            },
+            "title": "Hidden",
+            "type": "array"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CareerRoleItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "mode": {
+            "enum": [
+              "rules",
+              "rules+embeddings"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "needs_resume": {
+            "title": "Needs Resume",
+            "type": "boolean"
+          },
+          "not_enough_evidence": {
+            "items": {
+              "$ref": "#/components/schemas/CareerRoleItem"
+            },
+            "title": "Not Enough Evidence",
+            "type": "array"
+          },
+          "open_jobs_total": {
+            "title": "Open Jobs Total",
+            "type": "integer"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/CareerStep"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "taxonomy_version": {
+            "title": "Taxonomy Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "needs_resume",
+          "steps",
+          "taxonomy_version",
+          "mode",
+          "open_jobs_total",
+          "items",
+          "explore",
+          "hidden",
+          "not_enough_evidence"
+        ],
+        "title": "CareerRolesResponse",
+        "type": "object"
+      },
+      "CareerSalary": {
+        "properties": {
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "median": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median"
+          },
+          "p25": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P25"
+          },
+          "p75": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P75"
+          },
+          "sample_size": {
+            "title": "Sample Size",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "insufficient_data"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "sample_size"
+        ],
+        "title": "CareerSalary",
+        "type": "object"
+      },
       "CareerSnapshot": {
         "properties": {
           "strengths": {
@@ -3005,6 +3382,29 @@
           "strengths"
         ],
         "title": "CareerSnapshot",
+        "type": "object"
+      },
+      "CareerStep": {
+        "properties": {
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "href"
+        ],
+        "title": "CareerStep",
         "type": "object"
       },
       "ChecklistItem": {
@@ -13905,6 +14305,113 @@
         "summary": "Generate Document",
         "tags": [
           "application-documents"
+        ]
+      }
+    },
+    "/career/roles": {
+      "get": {
+        "operationId": "get_career_roles_career_roles_get",
+        "parameters": [
+          {
+            "description": "Skip the 60-second cache",
+            "in": "query",
+            "name": "refresh",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "Skip the 60-second cache",
+              "title": "Refresh",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CareerRolesResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Career Roles",
+        "tags": [
+          "career"
+        ]
+      }
+    },
+    "/career/roles/{role_id}/preference": {
+      "put": {
+        "operationId": "put_role_preference_career_roles__role_id__preference_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "role_id",
+            "required": true,
+            "schema": {
+              "title": "Role Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CareerPreferenceWrite"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CareerPreferenceRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Role Preference",
+        "tags": [
+          "career"
         ]
       }
     },

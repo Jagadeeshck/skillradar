@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Card, CardTitle } from "@/components/ui/card";
 import { useAuth } from "@/components/auth/auth-provider";
 import { getProfileOverview, type ProfileOverview } from "@/lib/api";
+import { CareerRoles } from "./career-roles";
 import { OverviewSections } from "./overview-sections";
 const ROLE_LABELS: Record<string, string> = { recruiter: "Recruiter", admin: "Administrator", job_seeker: "Job seeker" };
 function AccountCard({ name, email, role, created }: { name: string | null | undefined; email: string | null | undefined; role: string; created: string }) {
@@ -49,7 +50,12 @@ function SeekerProfile() {
     );
   }
   if (!data) return <Skeleton />;
-  return <OverviewSections data={data} />;
+  return (
+    <div className="space-y-4">
+      <OverviewSections data={data} />
+      <CareerRoles />
+    </div>
+  );
 }
 export function ProfileView() {
   const { loading, profile } = useAuth();

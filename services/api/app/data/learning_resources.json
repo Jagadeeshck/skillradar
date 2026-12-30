@@ -966,5 +966,181 @@
     "is_free": true,
     "language": "en",
     "est_hours": 15
+  },
+  {
+    "skill_name": "Kibana",
+    "title": "Kibana introduction",
+    "url": "https://www.elastic.co/guide/en/kibana/current/introduction.html",
+    "provider": "Elastic",
+    "type": "docs",
+    "level": "beginner",
+    "is_free": true,
+    "language": "en",
+    "est_hours": 6
+  },
+  {
+    "skill_name": "Kibana",
+    "title": "Elastic free training",
+    "url": "https://www.elastic.co/training/free",
+    "provider": "Elastic",
+    "type": "course",
+    "level": "beginner",
+    "is_free": true,
+    "language": "en",
+    "est_hours": 8
+  },
+  {
+    "skill_name": "Logstash",
+    "title": "Logstash introduction",
+    "url": "https://www.elastic.co/guide/en/logstash/current/introduction.html",
+    "provider": "Elastic",
+    "type": "docs",
+    "level": "beginner",
+    "is_free": true,
+    "language": "en",
+    "est_hours": 3
+  },
+  {
+    "skill_name": "Logstash",
+    "title": "Stashing your first event",
+    "url": "https://www.elastic.co/guide/en/logstash/current/first-event.html",
+    "provider": "Elastic",
+    "type": "tutorial",
+    "level": "beginner",
+    "is_free": true,
+    "language": "en",
+    "est_hours": 2
+  },
+  {
+    "skill_name": "Splunk",
+    "title": "Splunk Search Tutorial",
+    "url": "https://docs.splunk.com/Documentation/Splunk/latest/SearchTutorial/WelcometotheSearchTutorial",
+    "provider": "Splunk",
+    "type": "tutorial",
+    "level": "beginner",
+    "is_free": true,
+    "language": "en",
+    "est_hours": 6
+  },
+  {
+    "skill_name": "Splunk",
+    "title": "Splunk free courses",
+    "url": "https://www.splunk.com/en_us/training/free-courses/overview.html",
+    "provider": "Splunk",
+    "type": "course",
+    "level": "beginner",
+    "is_free": true,
+    "language": "en",
+    "est_hours": 8
+  },
+  {
+    "skill_name": "SIEM",
+    "title": "Elastic Security overview",
+    "url": "https://www.elastic.co/guide/en/security/current/es-overview.html",
+    "provider": "Elastic",
+    "type": "docs",
+    "level": "beginner",
+    "is_free": true,
+    "language": "en",
+    "est_hours": 4
+  },
+  {
+    "skill_name": "SIEM",
+    "title": "Getting started with MITRE ATT&CK",
+    "url": "https://attack.mitre.org/resources/getting-started/",
+    "provider": "MITRE",
+    "type": "docs",
+    "level": "beginner",
+    "is_free": true,
+    "language": "en",
+    "est_hours": 4
+  },
+  {
+    "skill_name": "OpenTelemetry",
+    "title": "What is OpenTelemetry?",
+    "url": "https://opentelemetry.io/docs/what-is-opentelemetry/",
+    "provider": "OpenTelemetry",
+    "type": "docs",
+    "level": "beginner",
+    "is_free": true,
+    "language": "en",
+    "est_hours": 2
+  },
+  {
+    "skill_name": "OpenTelemetry",
+    "title": "OpenTelemetry Collector",
+    "url": "https://opentelemetry.io/docs/collector/",
+    "provider": "OpenTelemetry",
+    "type": "docs",
+    "level": "intermediate",
+    "is_free": true,
+    "language": "en",
+    "est_hours": 4
+  },
+  {
+    "skill_name": "Prometheus",
+    "title": "Prometheus overview",
+    "url": "https://prometheus.io/docs/introduction/overview/",
+    "provider": "Prometheus",
+    "type": "docs",
+    "level": "beginner",
+    "is_free": true,
+    "language": "en",
+    "est_hours": 2
+  },
+  {
+    "skill_name": "Prometheus",
+    "title": "Getting started with Prometheus",
+    "url": "https://prometheus.io/docs/prometheus/latest/getting_started/",
+    "provider": "Prometheus",
+    "type": "tutorial",
+    "level": "beginner",
+    "is_free": true,
+    "language": "en",
+    "est_hours": 3
+  },
+  {
+    "skill_name": "Grafana",
+    "title": "Getting started with Grafana",
+    "url": "https://grafana.com/docs/grafana/latest/getting-started/",
+    "provider": "Grafana Labs",
+    "type": "docs",
+    "level": "beginner",
+    "is_free": true,
+    "language": "en",
+    "est_hours": 4
+  },
+  {
+    "skill_name": "Grafana",
+    "title": "Grafana tutorials",
+    "url": "https://grafana.com/tutorials/",
+    "provider": "Grafana Labs",
+    "type": "tutorial",
+    "level": "beginner",
+    "is_free": true,
+    "language": "en",
+    "est_hours": 6
+  },
+  {
+    "skill_name": "Datadog",
+    "title": "Datadog getting started",
+    "url": "https://docs.datadoghq.com/getting_started/",
+    "provider": "Datadog",
+    "type": "docs",
+    "level": "beginner",
+    "is_free": true,
+    "language": "en",
+    "est_hours": 4
+  },
+  {
+    "skill_name": "Datadog",
+    "title": "Datadog Learning Center",
+    "url": "https://learn.datadoghq.com/",
+    "provider": "Datadog",
+    "type": "course",
+    "level": "beginner",
+    "is_free": true,
+    "language": "en",
+    "est_hours": 8
   }
 ]

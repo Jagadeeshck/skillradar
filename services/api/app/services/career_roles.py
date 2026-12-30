@@ -13,6 +13,7 @@ from app.models import AgentPreferences, ResumeProfile
 from app.services.career_taxonomy import Family, Taxonomy, Term, boundary_pattern
 from app.services.classifier import SKILL_CATALOG
 from app.services.fit_scale import to_percent
+from app.services.guardrail import check_generated, build_source_facts
 from app.services.job_role_index import JobRoleIndex
 from app.services.profile_overview import _resources
 from app.services.semantic_profile import build_semantic_profile, clean_title
@@ -148,6 +149,36 @@ def assess(facts: ResumeFacts, taxonomy: Taxonomy, job_index: JobRoleIndex) -> l
             confidence_note=TIER_NOTES[tier], core_found=core, title_match=title_match,
         ))
     return results
+# ---------------------------------------------------------------- optional LLM phrasing
+MAX_PHRASED = 6
+MAX_WHY_CHARS = 240
+def phrase_why(llm: Any, label: str, matched: list[str]) -> str | None:
+    """Rephrase the skills sentence. The model sees only the family label and matched term names, never resume text.
+    Anything that fails the guardrail (an invented skill, employer, number) or errors out returns None: keep the template."""
+    if llm is None or not matched:
+        return None
+    prompt = (
+        f"Write one plain sentence, at most 30 words, telling a job seeker why their resume suits the role '{label}'. "
+        f"Use only these skills they list: {', '.join(matched[:5])}. Do not add other skills, employers, numbers or claims. "
+        'Reply as JSON: {"why": "..."}'
+    )
+    try:
+        text = str(llm.complete_json(prompt, {"type": "object", "properties": {"why": {"type": "string"}}, "required": ["why"]}).get("why", "")).strip()
+        facts = build_source_facts({"summary": label, "skills": matched})
+        if not text or len(text) > MAX_WHY_CHARS or not check_generated(text, facts).ok:
+            return None
+        return text
+    except Exception as exc:  # noqa: BLE001  (timeout, HTTP, invalid JSON: use the template)
+        logger.warning("career why phrasing degraded: %s", type(exc).__name__)
+        return None
+def _apply_phrasing(llm: Any, shown: list[tuple[str, RoleAssessment]]) -> None:
+    for tier, a in shown[:MAX_PHRASED]:
+        if tier not in ("strong", "stretch"):
+            continue
+        sentence = phrase_why(llm, a.family.label, a.evidence.skills)
+        if sentence:
+            head = "" if a.why.startswith("You list") else a.why.split(" You list")[0].strip() + " "
+            a.why = head + sentence
 # ---------------------------------------------------------------- orchestration (database side)
 TIER_RANK = {"strong": 0, "stretch": 1, "pick": 2, "none": 3}
 STEPS = [
@@ -180,7 +211,7 @@ def _item(a: RoleAssessment | None, family: Family, index: JobRoleIndex, tier: s
             for r in resources.get(g.term.lower(), [])[:3]]} for g in gaps],
         "open_jobs": index.open_count(family.id), "salary": index.salary(family.id),
     }
-def build_career_roles(db: Session, resume: ResumeProfile | None, prefs: AgentPreferences | None, states: dict[str, str], taxonomy: Taxonomy, index: JobRoleIndex, embedder: Any = None) -> dict[str, Any]:
+def build_career_roles(db: Session, resume: ResumeProfile | None, prefs: AgentPreferences | None, states: dict[str, str], taxonomy: Taxonomy, index: JobRoleIndex, embedder: Any = None, llm: Any = None) -> dict[str, Any]:
     base = {"taxonomy_version": taxonomy.version, "mode": "rules", "open_jobs_total": len({j.id for j in index.jobs})}
     if resume is None:
         explore = sorted((f for f in taxonomy.families if states.get(f.id) != "hidden"), key=lambda f: (-index.open_count(f.id), f.label))
@@ -211,6 +242,8 @@ def build_career_roles(db: Session, resume: ResumeProfile | None, prefs: AgentPr
     sims = _similarities(embedder, facts, [a.family for _, a in shown]) if embedder and len(shown) > 1 else None
     shown.sort(key=lambda ta: (TIER_RANK[ta[0]], -ta[1].score, -(sims or {}).get(ta[1].family.id, 0.0), ta[1].family.label))
     unclaimed.sort(key=lambda a: (-a.score, a.family.label))
+    if llm is not None:
+        _apply_phrasing(llm, shown)
     terms = [g.term for _, a in shown for g in a.gaps]
     resources = _resources(db, terms)
     return {
