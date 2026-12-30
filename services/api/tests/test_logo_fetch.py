@@ -166,23 +166,52 @@ def test_requests_to_one_host_are_spaced():
     assert waits == [2.0]
 
 
-def test_robots_disallow_blocks_the_page_but_favicon_fallback_is_still_tried():
+def test_robots_disallow_stops_the_fetch_with_no_favicon_fallback():
     calls: list[str] = []
     routes = {
         "https://acme.example/robots.txt": httpx.Response(200, text="User-agent: *\nDisallow: /"),
         "https://acme.example/favicon.ico": image(ico(), "image/x-icon"),
     }
-    data, source, _ = find_logo("acme.example", make_fetcher(routes, calls=calls))
-    assert "https://acme.example/" not in calls
+    with pytest.raises(LogoError):
+        find_logo("acme.example", make_fetcher(routes, calls=calls))
+    assert calls == ["https://acme.example/robots.txt"]
+
+
+def test_robots_is_checked_for_icons_on_another_host():
+    calls: list[str] = []
+    routes = {
+        "https://acme.example/robots.txt": httpx.Response(404),
+        "https://acme.example": html('<link rel="apple-touch-icon" href="https://cdn.example/a.png">'),
+        "https://cdn.example/robots.txt": httpx.Response(200, text="User-agent: *\nDisallow: /"),
+        "https://cdn.example/a.png": image(png((180, 180))),
+        "https://acme.example/favicon.ico": image(ico(), "image/x-icon"),
+    }
+    _, source, _ = find_logo("acme.example", make_fetcher(routes, calls=calls))
+    assert "https://cdn.example/a.png" not in calls
     assert source == "https://acme.example/favicon.ico"
-    assert Image.open(io.BytesIO(data)).format == "PNG"
+
+
+def test_robots_is_checked_for_the_origin_a_page_redirects_to():
+    calls: list[str] = []
+    routes = {
+        "https://acme.example/robots.txt": httpx.Response(404),
+        "https://acme.example": httpx.Response(301, headers={"location": "https://other.example/"}),
+        "https://other.example/robots.txt": httpx.Response(200, text="User-agent: *\nDisallow: /"),
+        "https://other.example/": html('<link rel="apple-touch-icon" href="/a.png">'),
+        "https://other.example/a.png": image(png((180, 180))),
+        "https://acme.example/favicon.ico": image(ico(), "image/x-icon"),
+    }
+    _, source, _ = find_logo("acme.example", make_fetcher(routes, calls=calls))
+    assert "https://other.example/a.png" not in calls
+    assert source == "https://acme.example/favicon.ico"
 
 
 def test_robots_server_error_means_the_page_is_not_crawled():
     calls: list[str] = []
     routes = {"https://acme.example/robots.txt": httpx.Response(500), "https://acme.example/favicon.ico": image(ico(), "image/x-icon")}
-    find_logo("https://acme.example", make_fetcher(routes, calls=calls))
-    assert "https://acme.example" not in calls and "https://acme.example/" not in calls
+    with pytest.raises(LogoError):
+        find_logo("https://acme.example", make_fetcher(routes, calls=calls))
+    assert set(calls) == {"https://acme.example/robots.txt"}
 
 
 # ---- choosing and sanitising the image -----------------------------------------------------------------------

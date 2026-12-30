@@ -1,7 +1,7 @@
 """Fetch a company's logo from its own website, rasterise it and cache it in our database.
 
 Only the company's own site is contacted (no third-party logo API). The fetcher is polite and defensive:
-generic User-Agent, robots.txt for pages, timeouts, size limits, per-host rate limiting, retries with backoff,
+generic User-Agent, robots.txt for the page and every icon URL (per origin), timeouts, size limits, per-host rate limiting, retries with backoff,
 and SSRF protection (private, loopback, link-local and other non-public addresses are refused, including
 on every redirect hop). Images are decoded with Pillow and re-encoded as a 128 px PNG, so nothing the site
 sent is served as-is. SVG is rejected, so no script can reach a browser.
@@ -304,16 +304,18 @@ def find_logo(website: str, fetcher: SafeFetcher) -> tuple[bytes, str, int]:
     parts = urlsplit(site)
     fetcher.check_url(site)
     origin = f"{parts.scheme}://{parts.netloc}"
+    if not fetcher.robots_allows(site):
+        raise LogoError("robots.txt does not allow fetching")
     candidates: list[Candidate] = []
-    if fetcher.robots_allows(site):
-        try:
-            page = fetcher.get(site, MAX_HTML_BYTES, "text/html", truncate=True)
-            if page.content_type in {"text/html", "application/xhtml+xml", ""}:
-                candidates = candidates_from_html(page.body.decode("utf-8", errors="replace"), page.url)
-        except BlockedAddress:
-            raise
-        except LogoError:
-            candidates = []
+    try:
+        page = fetcher.get(site, MAX_HTML_BYTES, "text/html", truncate=True)
+        # The page may have redirected to another origin, which has its own robots.txt.
+        if fetcher.robots_allows(page.url) and page.content_type in {"text/html", "application/xhtml+xml", ""}:
+            candidates = candidates_from_html(page.body.decode("utf-8", errors="replace"), page.url)
+    except BlockedAddress:
+        raise
+    except LogoError:
+        candidates = []
     candidates.append(Candidate(f"{origin}/favicon.ico", "icon", 0))
     best: tuple[float, Image.Image, str] | None = None
     tried = 0
@@ -322,6 +324,8 @@ def find_logo(website: str, fetcher: SafeFetcher) -> tuple[bytes, str, int]:
             break
         tried += 1
         try:
+            if not fetcher.robots_allows(candidate.url):
+                continue
             fetched = fetcher.get(candidate.url, MAX_IMAGE_BYTES, "image/*")
             image, score = decode_logo(fetched.content_type, fetched.body)
         except BlockedAddress:

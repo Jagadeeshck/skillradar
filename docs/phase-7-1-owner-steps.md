@@ -80,6 +80,7 @@ ollama --version && make ollama-pull    # pulls qwen2.5:7b-instruct (about 5 GB)
 3. Model missing: `ollama rm <model>` (or set `OLLAMA_MODEL=does-not-exist`), parse again. Expected: the app falls back to the rule-based parser and shows a result, with no 500 error.
 4. Ollama stopped: quit Ollama, parse again. Same expectation.
 5. Report what happened for each case. `docs/ai-providers.md` describes the expected fallback order.
+
 ## H. Chrome extension on a real apply page (you click Submit)
 The extension fills fields and never submits. This check needs a real Chrome and a signed-in stack, so it is yours to run. Use a throwaway or real job you are happy to look at; do not submit an application unless you mean to.
 1. `pnpm --filter @skillradar/extension build` (or `make extension-build`). Output goes to `apps/extension/dist`.

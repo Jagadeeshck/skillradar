@@ -1,7 +1,7 @@
 """Company logos fetched from each company's own website and cached in our database
 Revision ID: 0017_company_logos
 Revises: 0016_review_tombstone_marker
-Create Date: 2026-07-15
+Create Date: 2026-12-29
 """
 from collections.abc import Sequence
 import sqlalchemy as sa
