@@ -2950,6 +2950,237 @@
         "title": "CandidateSearchResponse",
         "type": "object"
       },
+      "CareerBriefArtefacts": {
+        "properties": {
+          "application_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Application Id"
+          },
+          "application_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Application Status"
+          },
+          "base_resume_document_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Resume Document Id"
+          },
+          "cover_letter_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cover Letter Id"
+          },
+          "interview_prep_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interview Prep Id"
+          },
+          "tailored_resume_document_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tailored Resume Document Id"
+          }
+        },
+        "title": "CareerBriefArtefacts",
+        "type": "object"
+      },
+      "CareerBriefCompany": {
+        "properties": {
+          "benefits": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Benefits",
+            "type": "array"
+          },
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set when review data is thin",
+            "title": "Note"
+          },
+          "open_jobs": {
+            "title": "Open Jobs",
+            "type": "integer"
+          },
+          "reviews": {
+            "$ref": "#/components/schemas/CareerBriefReviews"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "href",
+          "open_jobs",
+          "benefits",
+          "reviews"
+        ],
+        "title": "CareerBriefCompany",
+        "type": "object"
+      },
+      "CareerBriefJob": {
+        "properties": {
+          "apply_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Apply Url"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title"
+        ],
+        "title": "CareerBriefJob",
+        "type": "object"
+      },
+      "CareerBriefReviews": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "thin": {
+            "title": "Thin",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "count",
+          "thin"
+        ],
+        "title": "CareerBriefReviews",
+        "type": "object"
+      },
+      "CareerBriefRole": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          },
+          "tier": {
+            "anyOf": [
+              {
+                "enum": [
+                  "strong",
+                  "stretch",
+                  "pick",
+                  "explore",
+                  "none"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tier"
+          }
+        },
+        "required": [
+          "id",
+          "label"
+        ],
+        "title": "CareerBriefRole",
+        "type": "object"
+      },
       "CareerEvidence": {
         "properties": {
           "achievements": {
@@ -3337,6 +3568,84 @@
           "open_jobs_basis"
         ],
         "title": "CareerGraphResponse",
+        "type": "object"
+      },
+      "CareerJobBrief": {
+        "properties": {
+          "artefacts": {
+            "$ref": "#/components/schemas/CareerBriefArtefacts"
+          },
+          "company": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CareerBriefCompany"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fit": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Whole percent 0..100; null without a resume",
+            "title": "Fit"
+          },
+          "job": {
+            "$ref": "#/components/schemas/CareerBriefJob"
+          },
+          "missing": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
+          "needs_resume": {
+            "title": "Needs Resume",
+            "type": "boolean"
+          },
+          "revise": {
+            "description": "Top skills to revise before an interview",
+            "items": {
+              "type": "string"
+            },
+            "title": "Revise",
+            "type": "array"
+          },
+          "roles": {
+            "items": {
+              "$ref": "#/components/schemas/CareerBriefRole"
+            },
+            "title": "Roles",
+            "type": "array"
+          },
+          "why": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Why",
+            "type": "array"
+          }
+        },
+        "required": [
+          "needs_resume",
+          "job",
+          "why",
+          "missing",
+          "revise",
+          "roles",
+          "artefacts"
+        ],
+        "title": "CareerJobBrief",
         "type": "object"
       },
       "CareerPath": {
@@ -14716,6 +15025,53 @@
           }
         ],
         "summary": "Get Career Graph",
+        "tags": [
+          "career"
+        ]
+      }
+    },
+    "/career/jobs/{job_id}/brief": {
+      "get": {
+        "operationId": "get_job_brief_career_jobs__job_id__brief_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "title": "Job Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CareerJobBrief"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Job Brief",
         "tags": [
           "career"
         ]

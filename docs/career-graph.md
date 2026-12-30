@@ -215,3 +215,17 @@ At most 27 nodes are drawn. Location keys are `remote` (work mode remote), `city
 Errors: 422 for an unknown role, a hidden role, a location the role does not have, or a location or company id without its parent; 404 for a company with no open roles in the selection. A family with no open jobs returns `empty.code = no_open_roles` with an `alert` suggestion (`keyword` from the family's first job title pattern). The web "Alert me" button posts that to `POST /job-alerts`. With no resume and no pins `empty.code = no_roles` and the page links to `/resume`.
 Layout (`packages/shared/src/career-graph.ts`): `columnLayout` puts profile, role, location, company and job in five columns, spaces the nodes of a column evenly and puts the best fit nearest the middle. It is deterministic for the same input in any order. `recentre` and `select` drop later selections. The canvas (`apps/web/components/career/career-graph-canvas.tsx`) uses the existing `cytoscape` dependency on the same dark panel as the skill graph. Job nodes link to `/jobs/{id}`.
 Privacy: the graph reads only the resume skills, target roles and seniority for fits. Logs carry the hashed user id, level and counts, not titles or text.
+
+## 11. As built: the job page application kit (slice 3)
+`GET /career/jobs/{job_id}/brief` (job seeker only, 404 for a missing job) feeds a "For you" panel and an Application kit on `/jobs/[id]` (`components/jobs/application-kit.tsx`). Anonymous visitors and other roles see nothing extra.
+
+The brief returns:
+- `fit`: whole percent 0..100, or null without a resume. It uses the same formula as the graph (`calibrate_fit` with no similarity, then `to_percent`), so the number on a graph job leaf equals the number on its page.
+- `why` (matched skills), `missing` (skills the resume does not show) and `revise` (the first three missing skills, used as the interview revision list).
+- `roles`: the role families the job belongs to, with your score and tier. Hidden roles are left out.
+- `company`: name, link to `/companies/{id}`, open jobs, benefits found in its ads, and the review count. When reviews are thin the response says so in `note`.
+- `artefacts`: ids of your own application, interview prep, base CV, tailored CV and cover letter. Every query filters by your user id.
+
+The kit has five steps, each started by you: company, interview preparation (opens `/interview?job_id=`, which opens or creates the prep), track this job and tailor my CV (the tailor step only reorders skills), cover letter draft (the existing editor, with guardrail flags, Copy and Download), and apply. SkillRadar never applies for you. "Open employer page" opens the job's apply link, you submit there, and "I applied" then sets the application to `applied`.
+
+Cover letters now name your most recent employer and title and quote one bullet from that role, cut at 200 characters. The bullet is chosen verbatim from your CV, preferring one that names a skill the job asks for. If the template with the bullet fails the guardrail, the bullet is dropped. The model prompt does not receive the employer or the bullet. The brief logs only a hashed user id, the job id, a flag and counts.

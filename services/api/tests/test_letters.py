@@ -86,3 +86,49 @@ def test_known_employer_in_letter_is_caught(job, monkeypatch):
     with pytest.raises(LetterGuardrailError) as raised:
         generate_letter("cover_letter", sample_content(), job, known_names=known)
     assert "employer" in raised.value.kinds or "proper_noun" in raised.value.kinds
+
+
+def test_letter_names_latest_employer_title_and_one_verbatim_bullet(job):
+    content = sample_content()
+    _, body, mode, guardrail = generate_letter("cover_letter", content, job)
+    assert mode == "rules" and guardrail["ok"]
+    assert "Most recently I worked as Senior Backend Engineer at Acme Synthetic Ltd." in body
+    assert "Example Labs" not in body
+    bullets = content["experience"][0]["bullets"]
+    assert sum(b.rstrip(".") in body for b in bullets) == 1
+    result = check_generated(body, build_source_facts(content), allow=letters.allowed_terms(letter_context(content, job)))
+    assert result.ok and not result.violations
+
+
+def test_bullet_prefers_a_skill_the_job_asks_for_and_is_cut_at_200(job):
+    content = sample_content()
+    content["experience"][0]["bullets"] = ["Wrote documentation", "Tuned Kubernetes clusters " + "carefully " * 30]
+    ctx = letter_context(content, job)
+    assert ctx["recent_bullet"].startswith("Tuned Kubernetes") and len(ctx["recent_bullet"]) <= 200
+    _, body, _, guardrail = generate_letter("cover_letter", content, job)
+    assert guardrail["ok"] and "Tuned Kubernetes" in body
+
+
+def test_resume_without_experience_has_no_new_sentence(job):
+    content = sample_content()
+    content["experience"] = []
+    _, body, _, guardrail = generate_letter("cover_letter", content, job)
+    assert guardrail["ok"] and "Most recently" not in body and "In that role" not in body
+
+
+def test_ai_letter_inventing_an_employer_falls_back_to_the_template(job):
+    invented = {"subject": "Application", "body": "Dear Hiring Team,\n\nMost recently I worked as Senior Backend Engineer at Initech, where I led the platform.\n\nYours faithfully,\n{{NAME}}"}
+    _, body, mode, guardrail = generate_letter("cover_letter", sample_content(), job, use_ai=True, llm=_Fake(invented))
+    assert mode == "rules" and guardrail["ok"] and "Initech" not in body and "Acme Synthetic Ltd" in body
+
+
+def test_unsafe_bullet_is_dropped_but_the_letter_still_generates(job, monkeypatch):
+    content = sample_content()
+    original = letters.check_letter
+    calls = []
+    def flaky(subject, body, c, ctx, known_names=None):
+        calls.append(ctx.get("recent_bullet"))
+        return original(subject, body + (" Initech" if ctx.get("recent_bullet") else ""), c, ctx, known_names)
+    monkeypatch.setattr(letters, "check_letter", flaky)
+    _, body, _, guardrail = generate_letter("cover_letter", content, job)
+    assert calls[0] and calls[-1] is None and "In that role" not in body and guardrail["ok"]

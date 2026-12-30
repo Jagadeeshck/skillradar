@@ -1,7 +1,7 @@
 # Interview preparation
 Interview prep builds a plan for one job or one target role, lets you practise answers and scores them with a rubric. It works offline.
 ## Creating a prep
-`POST /interview-preps` with a `job_id` or a `target_role` text. Each prep belongs to one user. Another user's prep returns 404.
+`POST /interview-preps` with a `job_id` or a `target_role` text. Each prep belongs to one user. Another user's prep returns 404. The job page application kit links to `/interview?job_id=<id>`, which opens your prep for that job or creates it when you click (see `docs/career-graph.md` section 11).
 ## Where the content comes from
 - Technical questions: the bundled bank `app/data/interview_bank.json` (96 skill questions, 14 generic ones, 8 behavioural prompts). Skills come from the job's required and core skills, or from the most requested skills for a role. A prep has at most 8 topics, 12 technical questions and 2 questions per skill.
 - STAR mapping: the behavioural prompts are paired with your own CV experience (employers and titles you already have) so you start from real stories. Nothing is invented.

@@ -3,15 +3,16 @@ from __future__ import annotations
 import logging
 import time
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload, selectinload
 from app.core.apm import set_transaction_name
 from app.core.auth import require_role
 from app.db.session import get_db
-from app.models import AgentPreferences, ResumeProfile, User
-from app.schemas.career import CareerGraphResponse, CareerPreferenceRead, CareerPreferenceWrite, CareerRolesResponse
+from app.models import AgentPreferences, Job, ResumeProfile, User
+from app.schemas.career import CareerGraphResponse, CareerJobBrief, CareerPreferenceRead, CareerPreferenceWrite, CareerRolesResponse
 from app.services import career_cache
 from app.services.apm_observability import capture_observed_span, stable_hash
 from app.services.career_preferences import list_preferences, set_preference
+from app.services.career_brief import build_brief
 from app.services.career_graph import GraphSelectionError, build_graph
 from app.services.career_roles import build_career_roles
 from app.services.career_taxonomy import load_taxonomy
@@ -94,6 +95,34 @@ def get_career_graph(
         "career graph built",
         extra={"ecs": {"event": {"action": "career_graph"}, "skillradar": {
             "user_hash": stable_hash(user.id), "level": result["level"], "nodes": len(result["nodes"]), "rows": len(result["rows"]), "needs_resume": result["needs_resume"],
+        }}},
+    )
+    return result
+
+@router.get("/jobs/{job_id}/brief", response_model=CareerJobBrief)
+def get_job_brief(
+    job_id: int,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_role("job_seeker")),
+) -> dict:
+    set_transaction_name("skillradar.career.job_brief")
+    job = db.query(Job).options(selectinload(Job.skills), joinedload(Job.company)).filter(Job.id == job_id).first()
+    if job is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Job not found")
+    resume = (
+        db.query(ResumeProfile)
+        .filter(ResumeProfile.owner_user_id == user.id)
+        .order_by(ResumeProfile.created_at.desc(), ResumeProfile.id.desc())
+        .first()
+    )
+    prefs = db.query(AgentPreferences).filter(AgentPreferences.user_id == user.id).first()
+    taxonomy = load_taxonomy()
+    with capture_observed_span("career.job_brief", "skillradar.career", {"skillradar.user_hash": stable_hash(user.id)}):
+        result = build_brief(db, user.id, resume, prefs, list_preferences(db, user.id), taxonomy, get_index(db, taxonomy), job)
+    logger.info(
+        "career job brief built",
+        extra={"ecs": {"event": {"action": "career_job_brief"}, "skillradar": {
+            "user_hash": stable_hash(user.id), "job_id": job.id, "needs_resume": result["needs_resume"], "roles": len(result["roles"]),
         }}},
     )
     return result

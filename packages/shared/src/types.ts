@@ -15,6 +15,7 @@ export type CareerRoleItem = Schemas["CareerRoleItem"];
 export type CareerGap = Schemas["CareerGap"];
 export type CareerGraphResponse = Schemas["CareerGraphResponse"];
 export type CareerGraphNode = Schemas["CareerGraphNode"];
+export type CareerJobBrief = Schemas["CareerJobBrief"];
 export type CareerGraphQuery = { role?: string; location?: string; company_id?: number };
 export type CareerPreferenceState = Schemas["CareerPreferenceWrite"]["state"];
 export type UserRead = Schemas["UserRead"];

@@ -153,3 +153,12 @@ def test_career_graph_uses_only_the_callers_resume_and_preferences(raw_client, m
     assert mine["needs_resume"] is False and any(n["kind"] == "role" for n in mine["nodes"])
     assert theirs["needs_resume"] is True and not any(n["kind"] == "role" for n in theirs["nodes"])
     assert "Northwind" not in str(theirs) and "Elasticsearch Engineer" not in str(theirs)
+def test_career_job_brief_never_shows_another_users_artefacts(raw_client, make_user, auth_headers, db_session):
+    from seeker_helpers import make_job
+    from app.models import JobApplication
+    owner, other = make_user("job_seeker"), make_user("job_seeker")
+    job = make_job(db_session, title="Search Engineer", skills=[("Elasticsearch", True, True)])
+    db_session.add(JobApplication(user_id=owner.id, job_id=job.id, status="applied"))
+    db_session.commit()
+    assert raw_client.get(f"/career/jobs/{job.id}/brief", headers=auth_headers(owner)).json()["artefacts"]["application_status"] == "applied"
+    assert raw_client.get(f"/career/jobs/{job.id}/brief", headers=auth_headers(other)).json()["artefacts"]["application_id"] is None

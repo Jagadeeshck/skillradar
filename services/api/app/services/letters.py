@@ -15,6 +15,7 @@ from app.services.rewrite import strip_name_tokens
 logger = logging.getLogger("skillradar.ai")
 KINDS = ("cover_letter", "recruiter_email")
 MAX_LETTER_SKILLS = 3
+MAX_LETTER_BULLET = 200
 SALUTATION = "Dear Hiring Team,"
 NAME_PLACEHOLDER = "{{NAME}}"
 class LetterGuardrailError(Exception):
@@ -25,6 +26,18 @@ class LetterGuardrailError(Exception):
 class AILetter(BaseModel):
     subject: str = Field(default="", max_length=200)
     body: str = Field(min_length=40, max_length=3000)
+def _recent_bullet(entry: dict[str, Any], skills: list[str]) -> str | None:
+    """One verbatim bullet of the most recent role, preferring one that names a skill the job asks for. Cut at 200 characters."""
+    bullets = [re.sub(r"\s+", " ", str(b)).strip() for b in entry.get("bullets") or [] if str(b).strip()]
+    if not bullets:
+        return None
+    wanted = [re.compile(r"(?<![\w+#.])" + re.escape(s.lower()) + r"(?![\w+#])") for s in skills]
+    chosen = next((b for b in bullets if any(w.search(b.lower()) for w in wanted)), bullets[0])
+    if len(chosen) > MAX_LETTER_BULLET:
+        chosen = chosen[:MAX_LETTER_BULLET].rsplit(" ", 1)[0].rstrip(" ,;:.-")
+    return chosen.rstrip(".")
+
+
 def letter_context(content: dict[str, Any], job: Any) -> dict[str, Any]:
     """Facts for a letter: job title, company, the job's skills the user has, years and the most recent title."""
     have = {str(s).strip().lower(): str(s).strip() for s in content.get("skills") or [] if str(s).strip()}
@@ -38,6 +51,7 @@ def letter_context(content: dict[str, Any], job: Any) -> dict[str, Any]:
             skills.append(have[name.lower()])
     experience = [e for e in content.get("experience") or [] if e.get("title")]
     current = next((e for e in experience if e.get("current")), experience[0] if experience else None)
+    employer = str(current.get("employer") or "").strip() if current else ""
     years = int(experience_years(content))
     contact = content.get("contact") or {}
     return {
@@ -46,6 +60,8 @@ def letter_context(content: dict[str, Any], job: Any) -> dict[str, Any]:
         "skills": skills[:MAX_LETTER_SKILLS],
         "years": years if years >= 1 else None,
         "recent_title": str(current["title"]) if current else None,
+        "recent_employer": employer or None,
+        "recent_bullet": _recent_bullet(current, skills) if current else None,
         "name": str(contact.get("name") or "").strip(),
     }
 def _join(items: list[str]) -> str:
@@ -54,7 +70,11 @@ def _at(ctx: dict[str, Any]) -> str:
     return f" at {ctx['company']}" if ctx["company"] else ""
 def _strengths(ctx: dict[str, Any]) -> list[str]:
     sentences = []
-    if ctx["recent_title"]:
+    if ctx["recent_title"] and ctx.get("recent_employer"):
+        sentences.append(f"Most recently I worked as {ctx['recent_title']} at {ctx['recent_employer']}.")
+        if ctx.get("recent_bullet"):
+            sentences.append(f"In that role: {ctx['recent_bullet']}.")
+    elif ctx["recent_title"]:
         sentences.append(f"My most recent job title is {ctx['recent_title']}.")
     if ctx["years"]:
         sentences.append(f"I have {ctx['years']} year{'s' if ctx['years'] != 1 else ''} of dated work history.")
@@ -141,6 +161,11 @@ def generate_letter(
             return ai[0], ai[1], "ai", check_letter(ai[0], ai[1], content, ctx, known_names).as_dict()
     subject, body = _TEMPLATES[kind](ctx)
     result = check_letter(subject, body, content, ctx, known_names)
+    if not result.ok and ctx.get("recent_bullet"):
+        # The verbatim bullet is the only new free text; drop it before giving up.
+        ctx = {**ctx, "recent_bullet": None}
+        subject, body = _TEMPLATES[kind](ctx)
+        result = check_letter(subject, body, content, ctx, known_names)
     if not result.ok:
         raise LetterGuardrailError(sorted({v["kind"] for v in result.violations}))
     return subject, body, "rules", result.as_dict()

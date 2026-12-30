@@ -1,6 +1,7 @@
 import type {
   CareerGraphQuery,
   CareerGraphResponse,
+  CareerJobBrief,
   CareerPreferenceState,
   CareerRolesResponse,
   ProfileOverview,
@@ -255,6 +256,10 @@ export function createApiClient(options: ApiClientOptions) {
     /** Job seeker only. Stateless: pass the selection so far. 422 for an unknown role or location, 404 for a company with no open roles in the selection. */
     getCareerGraph(selection: CareerGraphQuery = {}): Promise<CareerGraphResponse> {
       return request<CareerGraphResponse>(`/career/graph${queryString({ ...selection })}`);
+    },
+    /** Job seeker only. Fit, why, missing skills, company summary and the caller's own artefact ids for one job. 404 for a missing job. */
+    getCareerJobBrief(jobId: number | string): Promise<CareerJobBrief> {
+      return request<CareerJobBrief>(`/career/jobs/${encodeURIComponent(String(jobId))}/brief`);
     },
     getJob(id: number | string): Promise<JobRead> {
       return request<JobRead>(`/jobs/${encodeURIComponent(String(id))}`);

@@ -96,3 +96,41 @@ class CareerGraphResponse(BaseModel):
     roles: list[CareerGraphNode] = Field(description="Role selector options (never hidden roles)")
     open_jobs_basis: int
     empty: CareerGraphEmpty | None = None
+class CareerBriefJob(BaseModel):
+    id: int
+    title: str
+    location: str | None = None
+    apply_url: str | None = None
+class CareerBriefRole(BaseModel):
+    id: str
+    label: str
+    tier: Literal["strong", "stretch", "pick", "explore", "none"] | None = None
+    score: int | None = Field(default=None, ge=0, le=100)
+class CareerBriefReviews(BaseModel):
+    count: int
+    thin: bool
+class CareerBriefCompany(BaseModel):
+    id: int
+    name: str
+    href: str
+    open_jobs: int
+    benefits: list[str]
+    reviews: CareerBriefReviews
+    note: str | None = Field(default=None, description="Set when review data is thin")
+class CareerBriefArtefacts(BaseModel):
+    application_id: int | None = None
+    application_status: str | None = None
+    interview_prep_id: int | None = None
+    base_resume_document_id: int | None = None
+    tailored_resume_document_id: int | None = None
+    cover_letter_id: int | None = None
+class CareerJobBrief(BaseModel):
+    needs_resume: bool
+    job: CareerBriefJob
+    fit: int | None = Field(default=None, ge=0, le=100, description="Whole percent 0..100; null without a resume")
+    why: list[str]
+    missing: list[str]
+    revise: list[str] = Field(description="Top skills to revise before an interview")
+    roles: list[CareerBriefRole]
+    company: CareerBriefCompany | None = None
+    artefacts: CareerBriefArtefacts

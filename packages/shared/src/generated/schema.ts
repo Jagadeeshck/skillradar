@@ -558,6 +558,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/career/jobs/{job_id}/brief": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Job Brief */
+        get: operations["get_job_brief_career_jobs__job_id__brief_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/career/roles": {
         parameters: {
             query?: never;
@@ -3017,6 +3034,69 @@ export interface components {
             /** Total Relation */
             total_relation: string;
         };
+        /** CareerBriefArtefacts */
+        CareerBriefArtefacts: {
+            /** Application Id */
+            application_id?: number | null;
+            /** Application Status */
+            application_status?: string | null;
+            /** Base Resume Document Id */
+            base_resume_document_id?: number | null;
+            /** Cover Letter Id */
+            cover_letter_id?: number | null;
+            /** Interview Prep Id */
+            interview_prep_id?: number | null;
+            /** Tailored Resume Document Id */
+            tailored_resume_document_id?: number | null;
+        };
+        /** CareerBriefCompany */
+        CareerBriefCompany: {
+            /** Benefits */
+            benefits: string[];
+            /** Href */
+            href: string;
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /**
+             * Note
+             * @description Set when review data is thin
+             */
+            note?: string | null;
+            /** Open Jobs */
+            open_jobs: number;
+            reviews: components["schemas"]["CareerBriefReviews"];
+        };
+        /** CareerBriefJob */
+        CareerBriefJob: {
+            /** Apply Url */
+            apply_url?: string | null;
+            /** Id */
+            id: number;
+            /** Location */
+            location?: string | null;
+            /** Title */
+            title: string;
+        };
+        /** CareerBriefReviews */
+        CareerBriefReviews: {
+            /** Count */
+            count: number;
+            /** Thin */
+            thin: boolean;
+        };
+        /** CareerBriefRole */
+        CareerBriefRole: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Score */
+            score?: number | null;
+            /** Tier */
+            tier?: ("strong" | "stretch" | "pick" | "explore" | "none") | null;
+        };
         /** CareerEvidence */
         CareerEvidence: {
             /** Achievements */
@@ -3144,6 +3224,30 @@ export interface components {
             rows: components["schemas"]["CareerGraphNode"][];
             /** Taxonomy Version */
             taxonomy_version: number;
+        };
+        /** CareerJobBrief */
+        CareerJobBrief: {
+            artefacts: components["schemas"]["CareerBriefArtefacts"];
+            company?: components["schemas"]["CareerBriefCompany"] | null;
+            /**
+             * Fit
+             * @description Whole percent 0..100; null without a resume
+             */
+            fit?: number | null;
+            job: components["schemas"]["CareerBriefJob"];
+            /** Missing */
+            missing: string[];
+            /** Needs Resume */
+            needs_resume: boolean;
+            /**
+             * Revise
+             * @description Top skills to revise before an interview
+             */
+            revise: string[];
+            /** Roles */
+            roles: components["schemas"]["CareerBriefRole"][];
+            /** Why */
+            why: string[];
         };
         /** CareerPath */
         CareerPath: {
@@ -7443,6 +7547,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CareerGraphResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_job_brief_career_jobs__job_id__brief_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CareerJobBrief"];
                 };
             };
             /** @description Validation Error */
