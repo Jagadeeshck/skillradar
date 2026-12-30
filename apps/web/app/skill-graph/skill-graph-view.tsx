@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { GraphSidePanel } from "@/components/graph/graph-side-panel";
 import { Card, CardTitle } from "@/components/ui/card";
 import { ApiError, ROLE_FAMILIES, getSkillNetwork, type SkillNetworkFilters, type SkillNetworkResponse } from "@/lib/api";
-import { expand, reveal, selectFocusView, showMore, subNetwork, SHOW_MORE_STEP, type GraphNode } from "@skillradar/shared";
+import { expand, fractionToPercent, reveal, selectFocusView, showMore, subNetwork, SHOW_MORE_STEP, type GraphNode } from "@skillradar/shared";
 // Cytoscape touches the DOM, so the canvas is loaded in the browser only.
 const GraphCanvas = dynamic(() => import("@/components/graph/graph-canvas"), { ssr: false, loading: () => <div className="h-[600px] rounded-xl border border-slate-700 bg-slate-900 p-6 text-sm text-slate-200">Loading graph…</div> });
 type Draft = { country: string; work_mode: string; employment_type: string; min_salary: string; min_score: string; role_family: string };
@@ -20,7 +20,7 @@ function toFilters(draft: Draft): SkillNetworkFilters {
   if (draft.role_family) filters.role_family = draft.role_family;
   return filters;
 }
-const pct = (value: number | null | undefined) => `${Math.round((value ?? 0) * 100)}%`;
+const pct = (value: number | null | undefined) => `${fractionToPercent(value)}%`;
 export function SkillGraphView() {
   const [draft, setDraft] = useState<Draft>(EMPTY);
   const [network, setNetwork] = useState<SkillNetworkResponse | null>(null);

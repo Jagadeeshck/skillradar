@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { analyseResume, getJobRecommendations, seedSampleJobs, type JobRecommendation, type ResumeProfile } from "@/lib/api";
 import { fileSizeBucket, trackEvent } from "@/lib/telemetry";
+import { fractionToPercent } from "@skillradar/shared";
 
 const EMPTY_RECOMMENDATIONS_MESSAGE = "Resume analysed successfully, but no open jobs are loaded yet.";
 const isDevelopment = process.env.NODE_ENV !== "production";
@@ -172,7 +173,7 @@ export function ResumeUpload() {
                     <p className="text-sm text-muted-foreground">{recommendation.job?.company?.name ?? "Unknown company"}</p>
                   </div>
                   <div className="rounded-full bg-primary px-3 py-1 text-sm font-semibold text-primary-foreground">
-                    {Math.round(recommendation.match_score * 100)}% match
+                    {fractionToPercent(recommendation.match_score)}% match
                   </div>
                 </div>
                 <p className="mt-3 text-sm text-muted-foreground">{recommendation.match_summary}</p>

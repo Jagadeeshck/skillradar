@@ -30,3 +30,8 @@ describe("profile helpers", () => {
     expect(pathText({ name: "data", example_roles: [], open_jobs: 4, share: 0.256, is_current: true })).toBe("data (your area): 4 open, 26% of live jobs");
   });
 });
+describe("fitPercent scale", () => {
+  it("maps 0, 0.5 and 1 to 0, 50 and 100", () => {
+    expect([0, 0.5, 1].map(fitPercent)).toEqual(["0% fit", "50% fit", "100% fit"]);
+  });
+});

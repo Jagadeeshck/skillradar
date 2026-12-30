@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/components/auth/auth-provider";
 import { Card, CardTitle } from "@/components/ui/card";
 import { getRecommendedCompanies, type RecommendedCompanies } from "@/lib/api";
+import { clampPercent } from "@skillradar/shared";
 /** Job seekers only. Other visitors see nothing, so the public page stays unchanged for them. */
 export function RecommendedCompaniesPanel() {
   const auth = useAuth();
@@ -34,7 +35,7 @@ export function RecommendedCompaniesPanel() {
             <li key={company.id} className="rounded-lg border p-3">
               <div className="flex items-start justify-between gap-2">
                 <Link href={`/companies/${company.id}`} className="font-semibold text-primary hover:underline">{company.name}</Link>
-                <span className="shrink-0 rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-900">{Math.round(company.fit_score * 100)}% fit</span>
+                <span className="shrink-0 rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-900">{clampPercent(company.fit_score)}% fit</span>
               </div>
               <p className="text-xs text-muted-foreground">{company.open_jobs} open jobs</p>
               <ul className="mt-2 list-disc space-y-0.5 pl-4 text-sm">

@@ -134,7 +134,7 @@ class RecommendedCompany(BaseModel):
     id: int
     name: str
     open_jobs: int
-    fit_score: float
+    fit_score: float = Field(ge=0, le=100)
     score: float
     benefits_count: int
     review_data: Literal["ok", "thin", "none"]

@@ -55,3 +55,18 @@ def test_reviews_count_only_above_threshold_and_preferences_add_points(raw_clien
     boosted = {i["name"]: i for i in raw_client.get("/companies/recommended", headers=auth_headers(user)).json()["items"]}
     assert boosted["Plain Co"]["score"] > items["Plain Co"]["score"]
     assert any("preferred" in reason for reason in boosted["Plain Co"]["reasons"])
+def test_fit_percent_is_whole_number_between_0_and_100():
+    from app.services.company_profiles import fit_percent
+    assert [fit_percent(v) for v in (0, 0.5, 1)] == [0.0, 50.0, 100.0]
+    assert fit_percent(0.913) == 91.0 and fit_percent(0.905) == 91.0
+    assert fit_percent(1.4) == 100.0 and fit_percent(-0.3) == 0.0 and fit_percent(float("nan")) == 0.0
+def test_headline_fit_is_on_a_100_scale_and_matches_the_sentence(raw_client, make_user, auth_headers, db_session):
+    user = make_user("job_seeker")
+    make_resume(db_session, user, skills=("Python", "Kafka"))
+    add_job(db_session, "Strong Fit", "Engineer", skills=["Python", "Kafka"])
+    add_job(db_session, "Weak Fit", "Engineer", skills=["Cobol", "Fortran"])
+    items = raw_client.get("/companies/recommended", headers=auth_headers(user)).json()["items"]
+    assert items
+    for item in items:
+        assert 0 <= item["fit_score"] <= 100 and item["fit_score"] == int(item["fit_score"])
+        assert f"about {int(item['fit_score'])}%" in item["reasons"][0]

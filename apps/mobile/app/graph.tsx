@@ -1,4 +1,4 @@
-import { ApiError, type GraphNode, type SkillNetworkResponse } from "@skillradar/shared";
+import { ApiError, fractionToPercent, type GraphNode, type SkillNetworkResponse } from "@skillradar/shared";
 import { useRouter } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { Pressable, SafeAreaView, ScrollView, Text, useWindowDimensions, View } from "react-native";
@@ -87,7 +87,7 @@ export default function SkillGraph() {
         {jobs.map((node) => (
           <Pressable key={node.id} onPress={() => setSelected(byId.get(node.id) ?? node)} style={styles.card}>
             <Text style={styles.body}>{node.title ?? node.label}</Text>
-            <Text style={styles.muted}>{`${node.company ?? "Unknown company"} · ${Math.round((node.score ?? 0) * 100)}%`}</Text>
+            <Text style={styles.muted}>{`${node.company ?? "Unknown company"} · ${fractionToPercent(node.score)}%`}</Text>
           </Pressable>
         ))}
         <Text style={styles.heading}>Skills</Text>

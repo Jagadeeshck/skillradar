@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Card, CardTitle } from "@/components/ui/card";
 import type { ProfileOverview } from "@/lib/api";
+import { fractionToPercent } from "@skillradar/shared";
 // Chip colours follow the skill graph palette: emerald strong, amber partial, rose missing.
 const CHIP = {
   strong: "bg-emerald-50 text-emerald-900 ring-emerald-200",
@@ -123,10 +124,10 @@ function Recommended({ data }: { data: ProfileOverview }) {
                 <Link href={`/jobs/${job.id}`} className="font-semibold text-primary hover:underline">{job.title}</Link>
                 <p className="text-xs text-muted-foreground">{[job.company?.name, job.city, job.country].filter(Boolean).join(" · ")}</p>
               </div>
-              <span className="shrink-0 text-sm font-semibold">{Math.round(fit * 100)}%</span>
+              <span className="shrink-0 text-sm font-semibold">{fractionToPercent(fit)}%</span>
             </div>
-            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-valuenow={Math.round(fit * 100)} aria-valuemin={0} aria-valuemax={100} aria-label={`Fit ${Math.round(fit * 100)} percent`}>
-              <div className="h-full rounded-full bg-indigo-600" style={{ width: `${Math.round(fit * 100)}%` }} />
+            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-valuenow={fractionToPercent(fit)} aria-valuemin={0} aria-valuemax={100} aria-label={`Fit ${fractionToPercent(fit)} percent`}>
+              <div className="h-full rounded-full bg-indigo-600" style={{ width: `${fractionToPercent(fit)}%` }} />
             </div>
             {(locations ?? []).filter((l) => l.job_id !== job.id).length > 0 ? (
               <details className="mt-2 text-xs">

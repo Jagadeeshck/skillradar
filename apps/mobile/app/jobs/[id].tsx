@@ -1,4 +1,4 @@
-import { ApiError, type JobMatchResponse, type JobRead } from "@skillradar/shared";
+import { ApiError, fractionToPercent, type JobMatchResponse, type JobRead } from "@skillradar/shared";
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { Linking, SafeAreaView, ScrollView, Text, View } from "react-native";
@@ -63,7 +63,7 @@ export default function JobDetail() {
             {matchNote ? <Text style={styles.muted}>{matchNote}</Text> : null}
             {match ? (
               <>
-                <Text style={styles.title}>{Math.round(match.score * 100)}%</Text>
+                <Text style={styles.title}>{fractionToPercent(match.score)}%</Text>
                 <Text style={styles.body}>{match.summary}</Text>
                 <View style={styles.row}>
                   {match.skills.map((skill) => (

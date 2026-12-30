@@ -5,8 +5,8 @@ import { ApplyLink } from "@/components/telemetry/apply-link";
 import { TrackButtons } from "@/components/jobs/track-buttons";
 import { Card, CardTitle } from "@/components/ui/card";
 import { ApiError, getJobMatch, type JobMatchResponse } from "@/lib/api";
-import type { GraphNode } from "@skillradar/shared";
-const pct = (value: number) => Math.round(value * 100);
+import { fractionToPercent, type GraphNode } from "@skillradar/shared";
+const pct = fractionToPercent;
 export function GraphSidePanel({ node, onClose }: { node: GraphNode; onClose: () => void }) {
   return (
     <Card aria-live="polite">

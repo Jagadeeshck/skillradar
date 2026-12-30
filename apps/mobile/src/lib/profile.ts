@@ -1,6 +1,7 @@
 import type { ProfileOverview } from "@skillradar/shared";
+import { fractionToPercent } from "@skillradar/shared";
 export function fitPercent(fit: number): string {
-  return `${Math.round(Math.min(1, Math.max(0, fit)) * 100)}% fit`;
+  return `${fractionToPercent(fit)}% fit`;
 }
 export function completenessText(overview: Pick<ProfileOverview, "completeness" | "checklist">): string {
   const done = overview.checklist.filter((item) => item.done).length;

@@ -1,5 +1,6 @@
 import {
   GRAPH_PANEL,
+  fractionToPercent,
   applyClientFilters,
   edgeColour,
   edgeWidth,
@@ -45,7 +46,7 @@ export function listNodes(network: SkillNetworkResponse): { jobs: GraphNode[]; s
 /** Lines for the bottom panel, the same facts as the web detail panel. */
 export function nodeDetailLines(node: GraphNode): string[] {
   if (node.type === "job") {
-    const lines = [node.company ?? "Unknown company", `Match ${Math.round((node.score ?? 0) * 100)}%`];
+    const lines = [node.company ?? "Unknown company", `Match ${fractionToPercent(node.score)}%`];
     if (node.work_mode) lines.push(`Work mode: ${node.work_mode}`);
     if (node.country_code) lines.push(`Country: ${node.country_code}`);
     if (node.salary_min != null || node.salary_max != null) {
@@ -61,7 +62,7 @@ export function nodeDetailLines(node: GraphNode): string[] {
     if (node.status === "missing" && node.jobs_unlocked != null) lines.push(`Unlocks ${node.jobs_unlocked} jobs at 70% or more`);
     return lines;
   }
-  if (node.type === "cluster") return [`${node.count ?? 0} more jobs`, `Average match ${Math.round((node.avg_score ?? 0) * 100)}%`];
+  if (node.type === "cluster") return [`${node.count ?? 0} more jobs`, `Average match ${fractionToPercent(node.avg_score)}%`];
   return ["You"];
 }
 

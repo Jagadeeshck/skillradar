@@ -1,4 +1,4 @@
-import { ApiError, type AtsCheckResponse, type JobRecommendationRead, type ResumeAnalyseResponse, type SpellcheckResponse } from "@skillradar/shared";
+import { ApiError, fractionToPercent, type AtsCheckResponse, type JobRecommendationRead, type ResumeAnalyseResponse, type SpellcheckResponse } from "@skillradar/shared";
 import * as DocumentPicker from "expo-document-picker";
 import { Link } from "expo-router";
 import { useState } from "react";
@@ -116,7 +116,7 @@ export default function Resume() {
         {recommendations.map((rec) => (
           <View key={rec.id} style={styles.card}>
             <Text style={styles.heading}>{rec.job?.title ?? `Job ${rec.job_id}`}</Text>
-            <Text style={styles.muted}>Match {Math.round(rec.match_score)}</Text>
+            <Text style={styles.muted}>Match {fractionToPercent(rec.match_score)}%</Text>
             {rec.match_summary ? <Text style={styles.body}>{rec.match_summary}</Text> : null}
             {(rec.missing_skills ?? []).length ? (
               <Text style={styles.muted}>Missing: {(rec.missing_skills ?? []).join(", ")}</Text>

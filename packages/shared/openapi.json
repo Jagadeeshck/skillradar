@@ -9234,6 +9234,8 @@
             "type": "integer"
           },
           "fit_score": {
+            "maximum": 100.0,
+            "minimum": 0.0,
             "title": "Fit Score",
             "type": "number"
           },

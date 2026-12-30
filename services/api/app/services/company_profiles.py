@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import math
 import unicodedata
 from collections import defaultdict
 from datetime import UTC, datetime, timedelta
@@ -267,6 +268,13 @@ def company_profile(db: Session, company: Company) -> dict[str, Any]:
     }
 
 
+def fit_percent(fraction: float) -> float:
+    """Match score on a 0..1 scale to a whole-number percentage clamped to 0..100 (halves round up, like the web UI)."""
+    if not isinstance(fraction, (int, float)) or not math.isfinite(fraction):
+        return 0.0
+    return float(min(100, max(0, math.floor(fraction * 100 + 0.5))))
+
+
 def recommended_companies(db: Session, user: User, limit: int = 10) -> dict[str, Any]:
     profile = db.scalars(select(ResumeProfile).where(ResumeProfile.owner_user_id == user.id).order_by(ResumeProfile.created_at.desc(), ResumeProfile.id.desc()).limit(1)).first()
     if profile is None:
@@ -301,13 +309,13 @@ def recommended_companies(db: Session, user: User, limit: int = 10) -> dict[str,
     items: list[dict[str, Any]] = []
     for company_id, entry in per_company.items():
         top = sorted(entry["scores"], reverse=True)[:3]
-        fit = sum(top) / len(top) * 100
+        fit = fit_percent(sum(top) / len(top))
         benefits = extract_benefits(entry["descriptions"])
         summary = summaries.get(company_id)
         review_data = "none" if summary is None else ("thin" if summary["thin"] else "ok")
         rating = summary["overall"] if review_data == "ok" else None
         score = fit * 0.7 + 10 * min(len(benefits), 5) / 5 + (10 * rating / 5 if rating else 0) + (10 if entry["pref_hit"] and (countries or modes) else 0)
-        reasons = [f"Your resume fits its top open roles at about {round(fit)}%."]
+        reasons = [f"Your resume fits its top open roles at about {int(fit)}%."]
         if entry["best"][1]:
             reasons.append("Skills you already have that it asks for: " + ", ".join(sorted(entry["best"][1])[:5]) + ".")
         if benefits:
@@ -323,7 +331,7 @@ def recommended_companies(db: Session, user: User, limit: int = 10) -> dict[str,
                 "id": company_id,
                 "name": entry["company"].name,
                 "open_jobs": len(entry["scores"]),
-                "fit_score": round(fit, 1),
+                "fit_score": fit,
                 "score": round(min(score, 100.0), 1),
                 "benefits_count": len(benefits),
                 "review_data": review_data,
