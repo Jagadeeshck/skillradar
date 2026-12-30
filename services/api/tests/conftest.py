@@ -196,3 +196,13 @@ def _isolate_redis_and_rate_limit(monkeypatch: pytest.MonkeyPatch):  # type: ign
     rate_limit.reset_in_process_counters()
     yield
     rate_limit.reset_in_process_counters()
+
+@pytest.fixture(autouse=True)
+def _reset_career_caches():  # type: ignore[no-untyped-def]
+    """The career job index and per-user cache live in process, so every test starts empty."""
+    from app.services import career_cache, job_role_index
+    job_role_index.clear()
+    career_cache.clear_cache()
+    yield
+    job_role_index.clear()
+    career_cache.clear_cache()

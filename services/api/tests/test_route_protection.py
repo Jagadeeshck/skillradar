@@ -115,6 +115,8 @@ SEEKER_ROUTES = [
     ("GET", "/companies/recommended"),
     ("GET", "/jobs/fit"),
     ("GET", "/profile/overview"),
+    ("GET", "/career/roles"),
+    ("PUT", "/career/roles/search-engineer/preference"),
 ]
 @pytest.mark.parametrize(("method", "path"), SEEKER_ROUTES)
 def test_seeker_routes_require_authentication_and_the_job_seeker_role(raw_client, make_user, auth_headers, method, path):

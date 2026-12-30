@@ -609,3 +609,14 @@ class CompanyReviewReport(Base):
     reporter_user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), nullable=False, index=True)
     reason: Mapped[str] = mapped_column(String(50), nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+class CareerRolePreference(TimestampMixin, Base):
+    """A job seeker's correction of the career role assessment: pin a role family or hide it."""
+    __tablename__ = "career_role_preferences"
+    __table_args__ = (
+        UniqueConstraint("user_id", "role_id", name="uq_career_role_preferences_user_role"),
+        CheckConstraint("state in ('pinned', 'hidden')", name="ck_career_role_preferences_state"),
+    )
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), nullable=False, index=True)
+    role_id: Mapped[str] = mapped_column(String(60), nullable=False)
+    state: Mapped[str] = mapped_column(String(10), nullable=False)

@@ -148,6 +148,7 @@ Phase 6 reworks the Companies tab so it is built from the jobs in the database i
 - [`docs/resume-tools.md`](docs/resume-tools.md): ATS check weights, spelling engine, rewrite flow, guardrail, downloads, privacy.
 - [`docs/interview-prep.md`](docs/interview-prep.md): question sources, STAR mapping, practice rubric, AI fallback.
 - [`docs/skill-graph.md`](docs/skill-graph.md): graph nodes, statuses, caps, filters, libraries.
+- [`docs/career-graph.md`](docs/career-graph.md): role-family assessment from your resume, tiers, evidence, gaps, and the planned career graph and job page kit.
 
 - [`docs/architecture.md`](docs/architecture.md): current system boundaries and data flows.
 - [`docs/local-demo.md`](docs/local-demo.md): local job demo and high-level POC choices.

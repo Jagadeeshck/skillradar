@@ -133,3 +133,13 @@ def test_profile_overview_uses_only_the_callers_rows(raw_client, make_user, auth
     body = raw_client.get("/profile/overview", headers=auth_headers(other)).json()
     assert body["onboarding"] is True and body["resume"] is None and body["recommended_jobs"] == []
     profile_overview.clear_cache()
+def test_career_roles_use_only_the_callers_resume_and_preferences(raw_client, make_user, auth_headers, db_session):
+    from career_helpers import ES_ENGINEER_TEXT, ES_TITLES, make_text_resume
+    owner, other = make_user("job_seeker"), make_user("job_seeker")
+    make_text_resume(db_session, owner, ES_ENGINEER_TEXT, ES_TITLES)
+    assert raw_client.put("/career/roles/siem-engineer/preference", json={"state": "hidden"}, headers=auth_headers(owner)).status_code == 200
+    mine = raw_client.get("/career/roles", headers=auth_headers(owner)).json()
+    theirs = raw_client.get("/career/roles", headers=auth_headers(other)).json()
+    assert mine["needs_resume"] is False and [i["id"] for i in mine["hidden"]] == ["siem-engineer"]
+    assert theirs["needs_resume"] is True and theirs["items"] == [] and theirs["hidden"] == []
+    assert "Northwind" not in str(theirs) and "Elasticsearch Engineer" not in str(theirs)

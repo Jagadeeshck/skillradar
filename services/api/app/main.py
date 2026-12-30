@@ -11,6 +11,7 @@ from app.api.application_documents import router as application_documents_router
 from app.api.companies import router as companies_router
 from app.api.company_boards import router as company_boards_router
 from app.api.company_reviews import router as company_reviews_router
+from app.api.career import router as career_router
 from app.api.graph import router as graph_router
 from app.api.insights import router as insights_router
 from app.api.interview import router as interview_router
@@ -73,6 +74,7 @@ app.include_router(resume_documents_router)
 app.include_router(application_documents_router)
 app.include_router(interview_router)
 app.include_router(graph_router)
+app.include_router(career_router)
 app.include_router(agent_router)
 app.include_router(push_router)
 app.include_router(extension_tokens_router)

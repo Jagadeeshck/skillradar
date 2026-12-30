@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.models import AgentPreferences, InterviewPrep, Job, JobApplication, JobSkill, LearningResource, ResumeProfile, Skill, StudyPlan, User
 from app.schemas.entities import JobRead
+from app.services import career_cache
 from app.services.apm_observability import capture_observed_span, stable_hash
 from app.services.ats import run_ats_check
 from app.services.hybrid_search import Embedder
@@ -39,10 +40,12 @@ MIN_GAP_JOBS = 2
 _cache: OrderedDict[tuple[str, int | None], tuple[float, dict[str, Any]]] = OrderedDict()
 def clear_cache() -> None:
     _cache.clear()
+    career_cache.clear_cache()
 def invalidate(user_id: str) -> None:
     """Drop every cached profile of one user (resume or preference write)."""
     for key in [k for k in _cache if k[0] == user_id]:
         del _cache[key]
+    career_cache.invalidate(user_id)
 def cached(user_id: str, resume_id: int | None, now: float) -> dict[str, Any] | None:
     key = (user_id, resume_id)
     hit = _cache.get(key)

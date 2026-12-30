@@ -1,0 +1,1034 @@
+{
+  "version": 1,
+  "families": [
+    {
+      "id": "search-engineer",
+      "label": "Search engineer",
+      "summary": "Builds and tunes search systems: indexing, queries, ranking and relevance.",
+      "title_patterns": [
+        "search engineer",
+        "elasticsearch engineer",
+        "opensearch engineer",
+        "relevance engineer",
+        "search developer",
+        "search architect"
+      ],
+      "core_terms": [
+        {
+          "name": "Elasticsearch",
+          "aliases": [
+            "elastic stack",
+            "elk stack"
+          ]
+        },
+        {
+          "name": "OpenSearch"
+        },
+        {
+          "name": "Solr"
+        },
+        {
+          "name": "Lucene"
+        },
+        {
+          "name": "Query DSL"
+        },
+        {
+          "name": "Relevance tuning",
+          "aliases": [
+            "search relevance",
+            "relevancy"
+          ]
+        },
+        {
+          "name": "BM25"
+        },
+        {
+          "name": "Full-text search",
+          "aliases": [
+            "full text search"
+          ]
+        }
+      ],
+      "supporting_terms": [
+        {
+          "name": "Kibana"
+        },
+        {
+          "name": "Analyzers",
+          "aliases": [
+            "analysers"
+          ]
+        },
+        {
+          "name": "Index mappings",
+          "aliases": [
+            "index mapping"
+          ]
+        },
+        {
+          "name": "Learning to rank"
+        },
+        {
+          "name": "Logstash"
+        },
+        {
+          "name": "Autocomplete"
+        }
+      ],
+      "adjacent_from": [
+        "data-engineer",
+        "ai-search-engineer"
+      ],
+      "job_title_patterns": [
+        "search engineer",
+        "search developer",
+        "elasticsearch",
+        "opensearch",
+        "relevance engineer"
+      ],
+      "job_legacy_families": [
+        "Search/Elasticsearch/OpenSearch",
+        "Search Engineering"
+      ]
+    },
+    {
+      "id": "ai-search-engineer",
+      "label": "AI search and relevance engineer",
+      "summary": "Builds semantic and hybrid search, retrieval for LLM applications and ranking models.",
+      "title_patterns": [
+        "ai search engineer",
+        "relevance engineer",
+        "search engineer",
+        "retrieval engineer",
+        "machine learning engineer"
+      ],
+      "core_terms": [
+        {
+          "name": "Vector search",
+          "aliases": [
+            "vector database",
+            "vector databases"
+          ]
+        },
+        {
+          "name": "Embeddings",
+          "aliases": [
+            "embedding models"
+          ]
+        },
+        {
+          "name": "Semantic search"
+        },
+        {
+          "name": "Hybrid search"
+        },
+        {
+          "name": "RAG",
+          "aliases": [
+            "retrieval augmented generation",
+            "retrieval-augmented generation"
+          ]
+        },
+        {
+          "name": "Reranking",
+          "aliases": [
+            "re-ranking",
+            "cross-encoder"
+          ]
+        }
+      ],
+      "supporting_terms": [
+        {
+          "name": "Elasticsearch"
+        },
+        {
+          "name": "OpenSearch"
+        },
+        {
+          "name": "LLM",
+          "aliases": [
+            "large language models"
+          ]
+        },
+        {
+          "name": "Learning to rank"
+        },
+        {
+          "name": "Sentence transformers",
+          "aliases": [
+            "sentence-transformers"
+          ]
+        },
+        {
+          "name": "Pinecone"
+        },
+        {
+          "name": "Weaviate"
+        },
+        {
+          "name": "FAISS"
+        }
+      ],
+      "adjacent_from": [
+        "search-engineer",
+        "ml-engineer"
+      ],
+      "job_title_patterns": [
+        "ai search",
+        "relevance engineer",
+        "retrieval",
+        "rag",
+        "search engineer"
+      ],
+      "job_legacy_families": [
+        "Search/Elasticsearch/OpenSearch",
+        "Search Engineering"
+      ]
+    },
+    {
+      "id": "observability-engineer",
+      "label": "Observability engineer",
+      "summary": "Builds monitoring, logging, tracing and alerting so teams can see how systems behave.",
+      "title_patterns": [
+        "observability engineer",
+        "monitoring engineer",
+        "site reliability engineer",
+        "sre",
+        "apm engineer",
+        "logging engineer"
+      ],
+      "core_terms": [
+        {
+          "name": "Observability"
+        },
+        {
+          "name": "OpenTelemetry",
+          "aliases": [
+            "otel"
+          ]
+        },
+        {
+          "name": "APM",
+          "aliases": [
+            "application performance monitoring",
+            "elastic apm"
+          ]
+        },
+        {
+          "name": "Distributed tracing",
+          "aliases": [
+            "tracing"
+          ]
+        },
+        {
+          "name": "Elasticsearch",
+          "aliases": [
+            "elastic stack",
+            "elk stack"
+          ]
+        },
+        {
+          "name": "Prometheus"
+        },
+        {
+          "name": "Grafana"
+        }
+      ],
+      "supporting_terms": [
+        {
+          "name": "Kibana"
+        },
+        {
+          "name": "Logstash"
+        },
+        {
+          "name": "Beats",
+          "aliases": [
+            "filebeat",
+            "metricbeat"
+          ]
+        },
+        {
+          "name": "Datadog"
+        },
+        {
+          "name": "Alerting"
+        },
+        {
+          "name": "SLO",
+          "aliases": [
+            "service level objectives"
+          ]
+        },
+        {
+          "name": "Log analytics",
+          "aliases": [
+            "log analysis"
+          ]
+        }
+      ],
+      "adjacent_from": [
+        "search-engineer",
+        "platform-sre"
+      ],
+      "job_title_patterns": [
+        "observability",
+        "monitoring engineer",
+        "apm",
+        "sre",
+        "site reliability",
+        "logging engineer"
+      ],
+      "job_legacy_families": []
+    },
+    {
+      "id": "siem-engineer",
+      "label": "SIEM and security analytics engineer",
+      "summary": "Builds detections, log pipelines and analytics for security operations.",
+      "title_patterns": [
+        "siem engineer",
+        "security engineer",
+        "detection engineer",
+        "security analyst",
+        "soc analyst",
+        "security analytics engineer"
+      ],
+      "core_terms": [
+        {
+          "name": "SIEM",
+          "aliases": [
+            "security information and event management"
+          ]
+        },
+        {
+          "name": "Detection rules",
+          "aliases": [
+            "detection engineering",
+            "detection rule"
+          ]
+        },
+        {
+          "name": "Elastic Security"
+        },
+        {
+          "name": "Splunk"
+        },
+        {
+          "name": "Threat hunting"
+        },
+        {
+          "name": "MITRE ATT&CK",
+          "aliases": [
+            "mitre attack"
+          ]
+        },
+        {
+          "name": "Security analytics"
+        }
+      ],
+      "supporting_terms": [
+        {
+          "name": "Elasticsearch",
+          "aliases": [
+            "elastic stack",
+            "elk stack"
+          ]
+        },
+        {
+          "name": "Kibana"
+        },
+        {
+          "name": "Sigma"
+        },
+        {
+          "name": "Incident response"
+        },
+        {
+          "name": "Log ingestion",
+          "aliases": [
+            "log pipelines"
+          ]
+        },
+        {
+          "name": "SOC",
+          "aliases": [
+            "security operations"
+          ]
+        }
+      ],
+      "adjacent_from": [
+        "observability-engineer",
+        "search-engineer"
+      ],
+      "job_title_patterns": [
+        "siem",
+        "security engineer",
+        "detection engineer",
+        "security analyst",
+        "soc",
+        "threat"
+      ],
+      "job_legacy_families": []
+    },
+    {
+      "id": "data-engineer",
+      "label": "Data and big-data engineer",
+      "summary": "Builds pipelines and platforms that move and store data at scale.",
+      "title_patterns": [
+        "data engineer",
+        "big data engineer",
+        "etl developer",
+        "analytics engineer",
+        "data platform engineer"
+      ],
+      "core_terms": [
+        {
+          "name": "Kafka",
+          "aliases": [
+            "apache kafka"
+          ]
+        },
+        {
+          "name": "Apache Spark",
+          "aliases": [
+            "pyspark"
+          ]
+        },
+        {
+          "name": "Airflow",
+          "aliases": [
+            "apache airflow"
+          ]
+        },
+        {
+          "name": "ETL",
+          "aliases": [
+            "elt"
+          ]
+        },
+        {
+          "name": "Data pipelines",
+          "aliases": [
+            "data pipeline"
+          ]
+        },
+        {
+          "name": "Hadoop"
+        },
+        {
+          "name": "Data lake",
+          "aliases": [
+            "data lakehouse"
+          ]
+        }
+      ],
+      "supporting_terms": [
+        {
+          "name": "Elasticsearch",
+          "aliases": [
+            "elastic stack",
+            "elk stack"
+          ]
+        },
+        {
+          "name": "Logstash"
+        },
+        {
+          "name": "Flink",
+          "aliases": [
+            "apache flink"
+          ]
+        },
+        {
+          "name": "dbt"
+        },
+        {
+          "name": "Snowflake"
+        },
+        {
+          "name": "BigQuery"
+        },
+        {
+          "name": "Databricks"
+        },
+        {
+          "name": "Redshift"
+        }
+      ],
+      "adjacent_from": [
+        "search-engineer",
+        "analyst-engineer"
+      ],
+      "job_title_patterns": [
+        "data engineer",
+        "big data",
+        "etl",
+        "data platform"
+      ],
+      "job_legacy_families": [
+        "Data Engineering"
+      ]
+    },
+    {
+      "id": "ml-engineer",
+      "label": "Machine learning engineer",
+      "summary": "Trains, evaluates and ships machine learning models.",
+      "title_patterns": [
+        "machine learning engineer",
+        "ml engineer",
+        "data scientist",
+        "ai engineer",
+        "mlops engineer",
+        "applied scientist"
+      ],
+      "core_terms": [
+        {
+          "name": "Machine learning"
+        },
+        {
+          "name": "PyTorch"
+        },
+        {
+          "name": "TensorFlow"
+        },
+        {
+          "name": "Scikit-learn",
+          "aliases": [
+            "sklearn",
+            "scikit learn"
+          ]
+        },
+        {
+          "name": "Model training"
+        },
+        {
+          "name": "MLOps"
+        },
+        {
+          "name": "Deep learning"
+        }
+      ],
+      "supporting_terms": [
+        {
+          "name": "Feature engineering"
+        },
+        {
+          "name": "Hugging Face",
+          "aliases": [
+            "huggingface"
+          ]
+        },
+        {
+          "name": "LLM",
+          "aliases": [
+            "large language models"
+          ]
+        },
+        {
+          "name": "Model deployment"
+        },
+        {
+          "name": "Experiment tracking"
+        },
+        {
+          "name": "MLflow"
+        }
+      ],
+      "adjacent_from": [
+        "data-engineer",
+        "ai-search-engineer"
+      ],
+      "job_title_patterns": [
+        "machine learning",
+        "ml engineer",
+        "ai engineer",
+        "mlops",
+        "data scientist",
+        "applied scientist"
+      ],
+      "job_legacy_families": [
+        "AI/ML Engineering"
+      ]
+    },
+    {
+      "id": "backend-engineer",
+      "label": "Backend engineer",
+      "summary": "Builds services, APIs and the data stores behind them.",
+      "title_patterns": [
+        "backend engineer",
+        "back-end engineer",
+        "backend developer",
+        "software engineer",
+        "api developer",
+        "java developer",
+        "python developer"
+      ],
+      "core_terms": [
+        {
+          "name": "REST APIs",
+          "aliases": [
+            "rest api",
+            "restful"
+          ]
+        },
+        {
+          "name": "Microservices",
+          "aliases": [
+            "microservice"
+          ]
+        },
+        {
+          "name": "PostgreSQL",
+          "aliases": [
+            "postgres"
+          ]
+        },
+        {
+          "name": "Java"
+        },
+        {
+          "name": "Python"
+        },
+        {
+          "name": "Node.js",
+          "aliases": [
+            "nodejs",
+            "node js"
+          ]
+        },
+        {
+          "name": "Spring Boot"
+        }
+      ],
+      "supporting_terms": [
+        {
+          "name": "Redis"
+        },
+        {
+          "name": "gRPC"
+        },
+        {
+          "name": "Docker"
+        },
+        {
+          "name": "SQL"
+        },
+        {
+          "name": "GraphQL"
+        },
+        {
+          "name": "Message queues",
+          "aliases": [
+            "rabbitmq"
+          ]
+        }
+      ],
+      "adjacent_from": [
+        "search-engineer",
+        "platform-sre"
+      ],
+      "job_title_patterns": [
+        "backend",
+        "back-end",
+        "software engineer",
+        "api engineer",
+        "java developer",
+        "python developer"
+      ],
+      "job_legacy_families": [
+        "Backend Engineering",
+        "Software Engineering"
+      ]
+    },
+    {
+      "id": "platform-sre",
+      "label": "Platform, SRE and DevOps engineer",
+      "summary": "Runs the infrastructure and delivery pipelines other engineers build on.",
+      "title_patterns": [
+        "devops engineer",
+        "platform engineer",
+        "site reliability engineer",
+        "sre",
+        "infrastructure engineer",
+        "systems engineer"
+      ],
+      "core_terms": [
+        {
+          "name": "Kubernetes",
+          "aliases": [
+            "k8s"
+          ]
+        },
+        {
+          "name": "Terraform"
+        },
+        {
+          "name": "CI/CD",
+          "aliases": [
+            "cicd",
+            "continuous integration"
+          ]
+        },
+        {
+          "name": "Docker"
+        },
+        {
+          "name": "Ansible"
+        },
+        {
+          "name": "Infrastructure as code",
+          "aliases": [
+            "iac"
+          ]
+        },
+        {
+          "name": "Linux"
+        }
+      ],
+      "supporting_terms": [
+        {
+          "name": "Helm"
+        },
+        {
+          "name": "Jenkins"
+        },
+        {
+          "name": "GitHub Actions"
+        },
+        {
+          "name": "Prometheus"
+        },
+        {
+          "name": "Grafana"
+        },
+        {
+          "name": "ArgoCD",
+          "aliases": [
+            "argo cd"
+          ]
+        },
+        {
+          "name": "GitOps"
+        }
+      ],
+      "adjacent_from": [
+        "observability-engineer",
+        "cloud-engineer"
+      ],
+      "job_title_patterns": [
+        "devops",
+        "platform engineer",
+        "sre",
+        "site reliability",
+        "infrastructure engineer"
+      ],
+      "job_legacy_families": [
+        "Platform Engineering"
+      ]
+    },
+    {
+      "id": "cloud-engineer",
+      "label": "Cloud engineer",
+      "summary": "Designs and runs systems on a public cloud.",
+      "title_patterns": [
+        "cloud engineer",
+        "cloud architect",
+        "solutions architect",
+        "cloud developer"
+      ],
+      "core_terms": [
+        {
+          "name": "AWS",
+          "aliases": [
+            "amazon web services"
+          ]
+        },
+        {
+          "name": "Azure",
+          "aliases": [
+            "microsoft azure"
+          ]
+        },
+        {
+          "name": "GCP",
+          "aliases": [
+            "google cloud"
+          ]
+        },
+        {
+          "name": "Cloud architecture"
+        },
+        {
+          "name": "Terraform"
+        },
+        {
+          "name": "CloudFormation"
+        }
+      ],
+      "supporting_terms": [
+        {
+          "name": "Lambda"
+        },
+        {
+          "name": "S3"
+        },
+        {
+          "name": "VPC"
+        },
+        {
+          "name": "IAM"
+        },
+        {
+          "name": "Kubernetes",
+          "aliases": [
+            "k8s"
+          ]
+        },
+        {
+          "name": "Serverless"
+        }
+      ],
+      "adjacent_from": [
+        "platform-sre"
+      ],
+      "job_title_patterns": [
+        "cloud engineer",
+        "cloud architect",
+        "solutions architect"
+      ],
+      "job_legacy_families": []
+    },
+    {
+      "id": "frontend-engineer",
+      "label": "Frontend engineer",
+      "summary": "Builds the parts of web products that people see and use.",
+      "title_patterns": [
+        "frontend engineer",
+        "front-end engineer",
+        "frontend developer",
+        "front-end developer",
+        "ui engineer",
+        "web developer"
+      ],
+      "core_terms": [
+        {
+          "name": "React",
+          "aliases": [
+            "reactjs",
+            "react.js"
+          ]
+        },
+        {
+          "name": "TypeScript"
+        },
+        {
+          "name": "JavaScript"
+        },
+        {
+          "name": "HTML"
+        },
+        {
+          "name": "CSS"
+        },
+        {
+          "name": "Next.js",
+          "aliases": [
+            "nextjs"
+          ]
+        }
+      ],
+      "supporting_terms": [
+        {
+          "name": "Vue",
+          "aliases": [
+            "vue.js"
+          ]
+        },
+        {
+          "name": "Angular"
+        },
+        {
+          "name": "Tailwind CSS",
+          "aliases": [
+            "tailwind"
+          ]
+        },
+        {
+          "name": "Webpack"
+        },
+        {
+          "name": "Accessibility",
+          "aliases": [
+            "wcag"
+          ]
+        },
+        {
+          "name": "Jest"
+        }
+      ],
+      "adjacent_from": [],
+      "job_title_patterns": [
+        "frontend",
+        "front-end",
+        "ui engineer",
+        "web developer"
+      ],
+      "job_legacy_families": [
+        "Frontend Engineering"
+      ]
+    },
+    {
+      "id": "analyst-engineer",
+      "label": "Data analyst and analytics engineer",
+      "summary": "Turns data into reports, dashboards and decisions.",
+      "title_patterns": [
+        "data analyst",
+        "analytics engineer",
+        "business intelligence analyst",
+        "bi developer",
+        "bi analyst"
+      ],
+      "core_terms": [
+        {
+          "name": "SQL"
+        },
+        {
+          "name": "Tableau"
+        },
+        {
+          "name": "Power BI",
+          "aliases": [
+            "powerbi"
+          ]
+        },
+        {
+          "name": "Dashboards",
+          "aliases": [
+            "dashboard"
+          ]
+        },
+        {
+          "name": "Data analysis"
+        },
+        {
+          "name": "Looker"
+        }
+      ],
+      "supporting_terms": [
+        {
+          "name": "Excel"
+        },
+        {
+          "name": "dbt"
+        },
+        {
+          "name": "Python"
+        },
+        {
+          "name": "A/B testing",
+          "aliases": [
+            "ab testing"
+          ]
+        },
+        {
+          "name": "Kibana"
+        },
+        {
+          "name": "Data visualisation",
+          "aliases": [
+            "data visualization"
+          ]
+        }
+      ],
+      "adjacent_from": [
+        "data-engineer"
+      ],
+      "job_title_patterns": [
+        "data analyst",
+        "analytics engineer",
+        "business intelligence",
+        "bi developer",
+        "bi analyst"
+      ],
+      "job_legacy_families": []
+    },
+    {
+      "id": "solutions-engineer",
+      "label": "Solutions and support engineer",
+      "summary": "Helps customers adopt and run a product, from pre-sales to escalations.",
+      "title_patterns": [
+        "solutions engineer",
+        "support engineer",
+        "technical support engineer",
+        "consulting engineer",
+        "customer engineer",
+        "sales engineer",
+        "technical consultant"
+      ],
+      "core_terms": [
+        {
+          "name": "Customer success"
+        },
+        {
+          "name": "Technical support"
+        },
+        {
+          "name": "Troubleshooting"
+        },
+        {
+          "name": "Solution design"
+        },
+        {
+          "name": "Proof of concept",
+          "aliases": [
+            "poc"
+          ]
+        },
+        {
+          "name": "Customer workshops",
+          "aliases": [
+            "workshops"
+          ]
+        }
+      ],
+      "supporting_terms": [
+        {
+          "name": "Elasticsearch",
+          "aliases": [
+            "elastic stack",
+            "elk stack"
+          ]
+        },
+        {
+          "name": "Documentation"
+        },
+        {
+          "name": "Pre-sales",
+          "aliases": [
+            "presales"
+          ]
+        },
+        {
+          "name": "Training"
+        },
+        {
+          "name": "Escalations"
+        }
+      ],
+      "adjacent_from": [
+        "search-engineer",
+        "observability-engineer"
+      ],
+      "job_title_patterns": [
+        "solutions engineer",
+        "support engineer",
+        "sales engineer",
+        "customer engineer",
+        "consulting engineer",
+        "technical consultant"
+      ],
+      "job_legacy_families": []
+    }
+  ]
+}
