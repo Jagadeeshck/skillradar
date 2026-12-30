@@ -330,9 +330,10 @@ Date: 2026-12-29. Environment: a scratch stack of uniquely named `skr-p71-*` con
 - `services/api/app/services/guardrail.py`, `tests/test_guardrail.py`: flag ordinary-word employer names after cue words in any case (3 new tests); Go resume cases added to `tests/test_skill_ambiguity.py`.
 - `apps/mobile/src/lib/config.ts`, `push.ts` and a jest test: read each `EXPO_PUBLIC_*` variable by literal name. Expo inlines only literal reads, so before this fix the API URL, Supabase URL and anon key, recruiter flag and EAS project id were ignored in bundles (the web bundle threw "supabaseKey is required").
 - `scripts/verify-phase-7-1-fresh-run.sh` (new, added to the `bash -n` list in `ci.yml`) and `docs/phase-7-1-owner-steps.md` (new).
-### Final integration run (this commit)
-- `services/api` full pytest on scratch Postgres 55437: 1257 passed, 19 warnings, 886 s (venv with the API requirements; system `python3` has no pytest).
-- `pnpm -r typecheck`: shared, extension, mobile, web all clean. `@skillradar/shared` tests 74 passed (7 files), mobile 78 passed (16 suites), extension 95 passed (4 files). Run in a `/tmp` mirror because pnpm cannot write under `~/Desktop`.
+### Final integration run (with the company logos feature)
+- `services/api` full pytest on scratch Postgres 55437: 1302 passed, 19 warnings, 825 s (venv with the API requirements; system `python3` has no pytest).
+- Migration `0017_company_logos` on scratch Postgres: `upgrade head` (4 logo columns on `companies`), `downgrade -1` (0 logo columns, at `0016_review_tombstone_marker`), `upgrade head` again (4 columns, at `0017_company_logos`).
+- `pnpm -r typecheck`: shared, extension, mobile, web all clean. `@skillradar/shared` tests 74 passed (7 files), web 15 passed (2 files), mobile 78 passed (16 suites), extension 95 passed (4 files). Run in a `/tmp` mirror because pnpm cannot write under `~/Desktop`.
 - Web `lint` clean and `next build` succeeded.
 - OpenAPI drift: `export_openapi.py` then `pnpm --filter @skillradar/shared generate` produced no change in `packages/shared`.
 - `bash -n scripts/*.sh`: clean.
