@@ -1,6 +1,6 @@
 # Phase 7: Product readiness, then recruiter-first launch
 
-Status: draft for owner approval. Base: local `main`.
+Status: draft for owner approval. Base: local `main`. 7.1 report is written in `docs/testing.md`; items 1 and 5 (real browser) await the owner, see `docs/phase-7-1-owner-steps.md`.
 
 ## Goal
 

@@ -80,3 +80,15 @@ ollama --version && make ollama-pull    # pulls qwen2.5:7b-instruct (about 5 GB)
 3. Model missing: `ollama rm <model>` (or set `OLLAMA_MODEL=does-not-exist`), parse again. Expected: the app falls back to the rule-based parser and shows a result, with no 500 error.
 4. Ollama stopped: quit Ollama, parse again. Same expectation.
 5. Report what happened for each case. `docs/ai-providers.md` describes the expected fallback order.
+## H. Chrome extension on a real apply page (you click Submit)
+The extension fills fields and never submits. This check needs a real Chrome and a signed-in stack, so it is yours to run. Use a throwaway or real job you are happy to look at; do not submit an application unless you mean to.
+1. `pnpm --filter @skillradar/extension build` (or `make extension-build`). Output goes to `apps/extension/dist`.
+2. In Chrome open `chrome://extensions`, switch on **Developer mode**, click **Load unpacked**, choose `apps/extension/dist`, and pin the icon.
+3. Sign in to the web app as `demo.seeker@example.com`, open the Agent settings page, and create a pairing code (valid 120 seconds, single use). Click the extension icon, paste the code, press **Connect**. Expected: the popup shows connected.
+4. Approve a pack for a job (Agent page), then open a real apply page on a supported board. Three that were fetched read-only on 2026-12-29 (jobs may have closed; pick a live one from the same boards):
+   - Greenhouse: `https://job-boards.greenhouse.io/monzo/jobs/<id>` (the form is on the same page).
+   - Lever: `https://jobs.lever.co/zopa/<id>/apply`.
+   - Ashby: `https://jobs.ashbyhq.com/multiverse/<id>/application` (JavaScript-rendered; the static HTML has no form, so this is the case most likely to differ).
+5. Click **Autofill** in the popup. Expected: first name, last name, email, phone and city fill on Greenhouse; full name, email, phone, current employer, city and links fill on Lever; the CV upload shows "attach manually" and stays empty; no page navigation happens and no form is submitted.
+6. Check that sensitive questions (right to work, sponsorship, salary, equality monitoring) are either left empty or filled only from your approved answers. Note any field filled with the wrong value or any field that broke the page.
+7. Review the page yourself and click the employer's Submit button only if you want to apply. Report per page: filled fields, fields missed, anything wrong.

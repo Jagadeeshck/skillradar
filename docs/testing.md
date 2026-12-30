@@ -262,7 +262,7 @@ Scratch-stack procedure used to check `make up` without touching a running stack
 
 Syntax checks that CI runs for the scripts: `bash -n scripts/up.sh scripts/reset-demo.sh scripts/load-people-search-poc.sh scripts/start-people-search-poc.sh` and `python3 -m py_compile scripts/smoke_demo_users.py`.
 
-Not verified: a from-scratch run of `make up` with the real Supabase CLI stack (the Supabase part was exercised with the test double and real signed JWTs only), and `make reset-demo` execution.
+Not verified: a from-scratch run of `make up` with the real Supabase CLI stack and `make reset-demo` execution. Phase 7.1 results are in the report at the end of this file.
 
 ## CI behavior
 
@@ -299,3 +299,51 @@ These were not checked and need a person or a real environment:
 - Extension disconnect calls `POST /extension/revoke` with a 4 s timeout; if it fails the token stays valid until revoked from the web token list.
 - The up.sh banner and `docs/local-demo.md` state that recommendations stay empty until ingestion completes.
 - Migrations 0014 to 0016 were run on a restored COPY of the pre-reset backup (3,921 jobs, stamped 0013, `create_all` schema) in a scratch Postgres: `db_migrate --check` reported `would_migrate`, the run reached `0016_review_tombstone_marker`, a second `--check` reported `already_current`, and down to `0003_users_and_roles` then up to head worked with 3,921 jobs intact. This found that 0014 failed on that schema (it dropped a constraint that does not exist), so 0014 and 0015 now use IF EXISTS / IF NOT EXISTS. Tests: `test_0014_backfills_nulls_before_not_null` and `test_create_all_database_stamped_at_0013_upgrades`.
+## Phase 7.1 verification report
+Date: 2026-12-29. Environment: a scratch stack of uniquely named `skr-p71-*` containers on alternate ports (Postgres 55437, Elasticsearch 19201, API 18000, web 13000, Redis 16379), an HS256 JWT test double with a stub of the Supabase `/auth/v1/user` route (no `supabase start`), synthetic data, and the user's own containers, volumes and databases untouched. Live probes used the User-Agent `SkillRadar-probe/1.0`. Evidence files are in `/tmp/skr-p71-evidence` (not committed; they contain no secrets or PII).
+| Item | Status | Evidence |
+| --- | --- | --- |
+| 1. From-scratch `make up` (owner wipes volumes), three demo logins, idempotent second run, Berlin Kubernetes query, `/jobs/fit` | BLOCKED-PENDING-OWNER | The wipe and `make up` are owner-run (`docs/phase-7-1-owner-steps.md` A to D). `scripts/verify-phase-7-1-fresh-run.sh` is ready: `bash -n` clean, a clear FAIL (exit 1) against an unreachable Supabase, and steps 2 to 6 pass against a fake HTTP stack. |
+| 2. Browser walkthrough of every web page as each role | PASS (with one finding) | 22 routes x 4 roles (anonymous, seeker, recruiter, admin) = 96 page loads, all HTTP 200, unknown route 404. Anonymous protected routes redirect to `/login?next=`. Role gates render the documented in-page messages. 0 uncaught page errors. Only expected API 404s (no resume data). The run used a Playwright CORS shim, see finding F1. |
+| 3. Expo app on a simulator and on a real phone | PARTIAL | jest 78/78 in 16 suites, `tsc` clean. iOS simulator BLOCKED (no `simctl`/Xcode), no Android SDK. A bug was fixed (see Fixes). Web target is not supported (F4). Real phone: owner step E in `docs/phase-7-1-owner-steps.md`. |
+| 4. Ollama run, fallback off and no model | PARTIAL | Ollama is not installed here. Provider tests (ai_providers, study_plan, rewrite, letters, interview): 65 passed. Scratch API with `AI_LLM_PROVIDER=ollama` at a closed port: fallback `none`, and `gemini` without a key, both gave 201 with `mode=rules` for study plans (`use_ai` true and false), no crash. A run against a real Ollama model is owner step G. |
+| 5. Extension autofill on 2 to 3 real ATS apply pages | PARTIAL (live static HTML only), real Chrome run BLOCKED-PENDING-OWNER | Static HTML fetched with `curl` (no scripts run, nothing submitted) and the shipped mappers run over it in jsdom (synthetic pack). Greenhouse `job-boards.greenhouse.io/monzo/jobs/<id>` (HTTP 200, 1 form, 26 controls): 5 fields filled (first name, last name, email, phone, city), CV left for manual attach, 11 keys not found (cover letter, links, right to work, sponsorship, notice, start, salary, employer, why this role). Lever `jobs.lever.co/zopa/<id>/apply` (HTTP 200, 1 form, 114 controls): 8 filled (full name, email, phone, current employer, city, LinkedIn, GitHub, website), CV manual, 7 not found. Ashby `jobs.ashbyhq.com/multiverse/<id>/application` (HTTP 200, 0 forms, 0 controls in static HTML): JavaScript-rendered, 0 fields mapped, PARTIAL by construction. Not found keys are mostly employer-specific custom questions, which the extension is meant to leave to the user. Real Chrome load, pairing and click are owner step H. Files: `/tmp/skr-p71-evidence/ats/` (`probe-result.json`, the three HTML files). |
+| 6. Search before and after on real data | PASS (offline metrics), qualitative live | Concept embedder: keyword nDCG@10 0.581 and recall 0.424, hybrid 0.906 and 0.758. Real `bge-small-en-v1.5`: keyword 0.581 and 0.424, hybrid 0.762 and 0.614 (hybrid is slightly worse on "site reliability engineer" and "build data pipelines"). Live scratch index of 3285 jobs (greenhouse 3098, lever 177; ingestion capped at 600 s, 24 of 39 boards done, Adzuna skipped): top-5 overlap between keyword and hybrid 0/5 to 4/5, Berlin Kubernetes query 1/5 overlap, neither clearly better. There are no relevance labels for live data, so the live part is a judgement, not a score. |
+| 7. GitHub Actions | PASS locally, BLOCKED for a real run | Every `ci.yml` command replayed locally: actionlint clean, backend 1234 passed in 574 s (before the Phase 7.1 fixes), migrations up/down/up, OpenAPI drift none, web lint and build, extension build, vitest and jest. Needs a push: action versions, Python 3.15 and Node 26 availability, the `postgres:19` service image, the link-check schedule. `link-check.yml` commands were not run. |
+| 8. UK gender pay gap CSV and Companies House | PASS (pay gap, after a fix), BLOCKED (Companies House live) | The live 2025 CSV header contains every column the importer reads. Dates use `YYYY/MM/DD HH:MM:SS`, which the importer could not parse (reporting year would have been null). Fixed, with the real 27-column header as fixture. Dry run on the real file: 11,212 rows, 11,207 employers, 2 of 2 seeded scratch companies matched. OGL v3.0 text confirmed on the source page. Companies House base URL and basic auth match the docs, but live calls need an API key we do not have. |
+| 9. Guardrail and "Go" skill gaps | PASS | Guardrail: ordinary-word employer names (bright, target, square, apple) after `at`, `joined` or `left` are now flagged in any case. 3 new tests failed on the old code (3 failed, 60 passed) and pass now. Go: 11 realistic multi-section synthetic resumes (go to market, go-to, let's go, Go lists, Golang, `Go (Golang)`, all-caps headings) pass with no classifier change. `test_skill_ambiguity` 46 passed. |
+| 10. Cold start and latency | PASS (with a finding) | Cold start to `/health` 200: 13.95 s first boot (migrations and index creation), 6.92, 6.99 and 6.91 s on restarts. Warm latency over 50 calls: keyword p50 228 ms and p95 275 ms, hybrid p50 427 ms and p95 528 ms. See F2. |
+### Findings (not fixed)
+- F1, medium: the API CORS `allow_origins` is hard-coded to `http://localhost:3000` in `services/api/app/main.py`. Any other web origin (the VPS in 7.5) breaks every signed-in browser call (`/me`, `/telemetry/events`). Needs a `CORS_ALLOW_ORIGINS` setting before deployment.
+- F2, low: `/health` returns 200 before the embedding model loads. The first hybrid search after each start took 10.06 to 10.14 s. Warm the model at startup or gate readiness on it (7.2).
+- F3, low: pay gap matching is by normalized name only. The CSV also has `CompanyNumber`, which Companies House shares; using it would remove name collisions. Not done.
+- F4, low: the Expo web target is not supported. The project has no `react-native-web`, and with it added the app still fails on `expo-secure-store` (no web implementation).
+- F5, low: a sentence-initial ordinary-word employer with no cue word or company suffix ("Bright hired me") is not flagged by the guardrail unless it is a multi-word known name. Documented limit.
+- F6, info: Ashby apply pages are JavaScript-rendered, so the extension cannot be checked against them without a real browser (owner step H).
+### Fixes made in Phase 7.1
+- `services/api/app/services/hr_sources.py` and `tests/fixtures`, `tests/test_hr_sources.py`: parse `YYYY/MM/DD HH:MM:SS` dates; real 27-column header fixture.
+- `services/api/app/services/guardrail.py`, `tests/test_guardrail.py`: flag ordinary-word employer names after cue words in any case (3 new tests); Go resume cases added to `tests/test_skill_ambiguity.py`.
+- `apps/mobile/src/lib/config.ts`, `push.ts` and a jest test: read each `EXPO_PUBLIC_*` variable by literal name. Expo inlines only literal reads, so before this fix the API URL, Supabase URL and anon key, recruiter flag and EAS project id were ignored in bundles (the web bundle threw "supabaseKey is required").
+- `scripts/verify-phase-7-1-fresh-run.sh` (new, added to the `bash -n` list in `ci.yml`) and `docs/phase-7-1-owner-steps.md` (new).
+### Final integration run (this commit)
+- `services/api` full pytest on scratch Postgres 55437: 1257 passed, 19 warnings, 886 s (venv with the API requirements; system `python3` has no pytest).
+- `pnpm -r typecheck`: shared, extension, mobile, web all clean. `@skillradar/shared` tests 74 passed (7 files), mobile 78 passed (16 suites), extension 95 passed (4 files). Run in a `/tmp` mirror because pnpm cannot write under `~/Desktop`.
+- Web `lint` clean and `next build` succeeded.
+- OpenAPI drift: `export_openapi.py` then `pnpm --filter @skillradar/shared generate` produced no change in `packages/shared`.
+- `bash -n scripts/*.sh`: clean.
+### Not verified and why
+- GitHub Actions on a push (needs a push; owner decides when).
+- `act` is not installed, so workflows were replayed command by command.
+- Ollama and any real local model (not installed, no 5 GB pull).
+- Playwright was not installed in the repo; the walkthrough used a throwaway runner outside the repo.
+- iOS simulator and Android emulator (no Xcode `simctl`, no Android SDK), and a real phone with Expo Go.
+- A real Chrome loading the unpacked extension, and any click on a live apply page.
+- A from-scratch `make up` with the real Supabase CLI stack and `make reset-demo`.
+- Companies House live calls (no API key).
+- Live search quality against labelled data (none exists).
+### Open decisions for the owner
+- Run the wipe and `make up` (steps A to D), Expo Go (E), extension (H) and, if you want, Ollama (G). Send back the output.
+- Approve adding a `CORS_ALLOW_ORIGINS` setting (F1) in 7.2 or 7.5.
+- Decide whether to push the branch so CI can run for real (item 7).
+- Decide whether `CompanyNumber` matching for pay gap (F3) is worth doing before Companies House is enabled.
+- Decide how to handle the hybrid regression on two queries with the real embedding model (item 6): accept, or tune.
