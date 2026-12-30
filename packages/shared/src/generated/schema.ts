@@ -541,6 +541,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/career/graph": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Career Graph */
+        get: operations["get_career_graph_career_graph_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/career/roles": {
         parameters: {
             query?: never;
@@ -3020,6 +3037,113 @@ export interface components {
             resources: components["schemas"]["CareerResource"][];
             /** Term */
             term: string;
+        };
+        /** CareerGraphAlert */
+        CareerGraphAlert: {
+            criteria: components["schemas"]["CareerGraphAlertCriteria"];
+            /** Name */
+            name: string;
+        };
+        /** CareerGraphAlertCriteria */
+        CareerGraphAlertCriteria: {
+            /** Keyword */
+            keyword: string;
+        };
+        /** CareerGraphCrumb */
+        CareerGraphCrumb: {
+            /** Id */
+            id?: string | null;
+            /** Label */
+            label: string;
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "profile" | "role" | "location" | "company";
+        };
+        /** CareerGraphEdge */
+        CareerGraphEdge: {
+            /** Source */
+            source: string;
+            /** Target */
+            target: string;
+        };
+        /** CareerGraphEmpty */
+        CareerGraphEmpty: {
+            alert?: components["schemas"]["CareerGraphAlert"] | null;
+            /**
+             * Code
+             * @enum {string}
+             */
+            code: "no_roles" | "no_open_roles" | "no_companies";
+            /** Message */
+            message: string;
+        };
+        /** CareerGraphNode */
+        CareerGraphNode: {
+            /** Detail */
+            detail?: string | null;
+            /**
+             * Fit
+             * @description Whole percent 0..100; null without a resume
+             */
+            fit?: number | null;
+            /**
+             * Flags
+             * @default []
+             */
+            flags: string[];
+            /** Href */
+            href?: string | null;
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "profile" | "role" | "location" | "company" | "job";
+            /** Label */
+            label: string;
+            /**
+             * Missing
+             * @default []
+             */
+            missing: string[];
+            /** Open Jobs */
+            open_jobs?: number | null;
+            /** Tier */
+            tier?: ("strong" | "stretch" | "pick" | "explore" | "none") | null;
+            /** Why */
+            why?: string | null;
+        };
+        /** CareerGraphResponse */
+        CareerGraphResponse: {
+            /** Breadcrumb */
+            breadcrumb: components["schemas"]["CareerGraphCrumb"][];
+            /** Edges */
+            edges: components["schemas"]["CareerGraphEdge"][];
+            empty?: components["schemas"]["CareerGraphEmpty"] | null;
+            /**
+             * Level
+             * @description Level of the ranked rows (the next choice)
+             * @enum {string}
+             */
+            level: "role" | "location" | "company" | "job";
+            /** Needs Resume */
+            needs_resume: boolean;
+            /** Nodes */
+            nodes: components["schemas"]["CareerGraphNode"][];
+            /** Open Jobs Basis */
+            open_jobs_basis: number;
+            /**
+             * Roles
+             * @description Role selector options (never hidden roles)
+             */
+            roles: components["schemas"]["CareerGraphNode"][];
+            /** Rows */
+            rows: components["schemas"]["CareerGraphNode"][];
+            /** Taxonomy Version */
+            taxonomy_version: number;
         };
         /** CareerPath */
         CareerPath: {
@@ -7286,6 +7410,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApplicationDocumentRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_career_graph_career_graph_get: {
+        parameters: {
+            query?: {
+                role?: string | null;
+                location?: string | null;
+                company_id?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CareerGraphResponse"];
                 };
             };
             /** @description Validation Error */

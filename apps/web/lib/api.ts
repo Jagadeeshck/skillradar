@@ -25,6 +25,9 @@ import {
   type ApplicationDocumentUpdated,
   type AtsCheckResponse,
   type CompletenessResponse,
+  type CareerGraphNode,
+  type CareerGraphQuery,
+  type CareerGraphResponse,
   type CareerPreferenceState,
   type CareerRoleItem,
   type CareerRolesResponse,
@@ -192,7 +195,10 @@ export function getCareerRoles(refresh = false): Promise<CareerRolesResponse> {
 export function setCareerRolePreference(roleId: string, state: CareerPreferenceState): Promise<{ role_id: string; state: CareerPreferenceState }> {
   return browserClient.setCareerRolePreference(roleId, state);
 }
-export type { CareerRoleItem, CareerRolesResponse, CareerPreferenceState };
+export function getCareerGraph(selection: CareerGraphQuery = {}): Promise<CareerGraphResponse> {
+  return browserClient.getCareerGraph(selection);
+}
+export type { CareerRoleItem, CareerRolesResponse, CareerPreferenceState, CareerGraphNode, CareerGraphResponse };
 export function createCompanyReview(companyId: number, payload: CompanyReviewCreate): Promise<MyCompanyReview> {
   return browserClient.createCompanyReview(companyId, payload);
 }

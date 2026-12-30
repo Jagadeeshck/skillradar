@@ -143,3 +143,13 @@ def test_career_roles_use_only_the_callers_resume_and_preferences(raw_client, ma
     assert mine["needs_resume"] is False and [i["id"] for i in mine["hidden"]] == ["siem-engineer"]
     assert theirs["needs_resume"] is True and theirs["items"] == [] and theirs["hidden"] == []
     assert "Northwind" not in str(theirs) and "Elasticsearch Engineer" not in str(theirs)
+
+def test_career_graph_uses_only_the_callers_resume_and_preferences(raw_client, make_user, auth_headers, db_session):
+    from career_helpers import ES_ENGINEER_TEXT, ES_TITLES, make_text_resume
+    owner, other = make_user("job_seeker"), make_user("job_seeker")
+    make_text_resume(db_session, owner, ES_ENGINEER_TEXT, ES_TITLES)
+    mine = raw_client.get("/career/graph", headers=auth_headers(owner)).json()
+    theirs = raw_client.get("/career/graph", headers=auth_headers(other)).json()
+    assert mine["needs_resume"] is False and any(n["kind"] == "role" for n in mine["nodes"])
+    assert theirs["needs_resume"] is True and not any(n["kind"] == "role" for n in theirs["nodes"])
+    assert "Northwind" not in str(theirs) and "Elasticsearch Engineer" not in str(theirs)

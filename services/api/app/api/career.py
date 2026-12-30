@@ -8,10 +8,11 @@ from app.core.apm import set_transaction_name
 from app.core.auth import require_role
 from app.db.session import get_db
 from app.models import AgentPreferences, ResumeProfile, User
-from app.schemas.career import CareerPreferenceRead, CareerPreferenceWrite, CareerRolesResponse
+from app.schemas.career import CareerGraphResponse, CareerPreferenceRead, CareerPreferenceWrite, CareerRolesResponse
 from app.services import career_cache
 from app.services.apm_observability import capture_observed_span, stable_hash
 from app.services.career_preferences import list_preferences, set_preference
+from app.services.career_graph import GraphSelectionError, build_graph
 from app.services.career_roles import build_career_roles
 from app.services.career_taxonomy import load_taxonomy
 from app.services.job_role_index import get_index
@@ -66,3 +67,33 @@ def put_role_preference(
     career_cache.invalidate(user.id)
     logger.info("career role preference set", extra={"ecs": {"event": {"action": "career_role_preference"}, "skillradar": {"user_hash": stable_hash(user.id), "state": payload.state}}})
     return {"role_id": role_id, "state": payload.state}
+
+@router.get("/graph", response_model=CareerGraphResponse)
+def get_career_graph(
+    role: str | None = Query(default=None, max_length=60),
+    location: str | None = Query(default=None, max_length=120),
+    company_id: int | None = Query(default=None, ge=1),
+    db: Session = Depends(get_db),
+    user: User = Depends(require_role("job_seeker")),
+) -> dict:
+    set_transaction_name("skillradar.career.graph")
+    resume = (
+        db.query(ResumeProfile)
+        .filter(ResumeProfile.owner_user_id == user.id)
+        .order_by(ResumeProfile.created_at.desc(), ResumeProfile.id.desc())
+        .first()
+    )
+    prefs = db.query(AgentPreferences).filter(AgentPreferences.user_id == user.id).first()
+    taxonomy = load_taxonomy()
+    with capture_observed_span("career.graph", "skillradar.career", {"skillradar.user_hash": stable_hash(user.id)}):
+        try:
+            result = build_graph(db, resume, prefs, list_preferences(db, user.id), taxonomy, get_index(db, taxonomy), role, location, company_id)
+        except GraphSelectionError as exc:
+            raise HTTPException(status_code=exc.status_code, detail=exc.detail) from exc
+    logger.info(
+        "career graph built",
+        extra={"ecs": {"event": {"action": "career_graph"}, "skillradar": {
+            "user_hash": stable_hash(user.id), "level": result["level"], "nodes": len(result["nodes"]), "rows": len(result["rows"]), "needs_resume": result["needs_resume"],
+        }}},
+    )
+    return result

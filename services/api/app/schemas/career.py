@@ -56,3 +56,43 @@ class CareerPreferenceWrite(BaseModel):
 class CareerPreferenceRead(BaseModel):
     role_id: str
     state: Literal["pinned", "hidden", "none"]
+
+class CareerGraphNode(BaseModel):
+    id: str
+    kind: Literal["profile", "role", "location", "company", "job"]
+    label: str
+    fit: int | None = Field(default=None, ge=0, le=100, description="Whole percent 0..100; null without a resume")
+    open_jobs: int | None = None
+    tier: Literal["strong", "stretch", "pick", "explore", "none"] | None = None
+    flags: list[str] = []
+    href: str | None = None
+    detail: str | None = None
+    why: str | None = None
+    missing: list[str] = []
+class CareerGraphEdge(BaseModel):
+    source: str
+    target: str
+class CareerGraphCrumb(BaseModel):
+    level: Literal["profile", "role", "location", "company"]
+    id: str | None = None
+    label: str
+class CareerGraphAlertCriteria(BaseModel):
+    keyword: str
+class CareerGraphAlert(BaseModel):
+    name: str
+    criteria: CareerGraphAlertCriteria
+class CareerGraphEmpty(BaseModel):
+    code: Literal["no_roles", "no_open_roles", "no_companies"]
+    message: str
+    alert: CareerGraphAlert | None = None
+class CareerGraphResponse(BaseModel):
+    needs_resume: bool
+    taxonomy_version: int
+    level: Literal["role", "location", "company", "job"] = Field(description="Level of the ranked rows (the next choice)")
+    breadcrumb: list[CareerGraphCrumb]
+    nodes: list[CareerGraphNode]
+    edges: list[CareerGraphEdge]
+    rows: list[CareerGraphNode]
+    roles: list[CareerGraphNode] = Field(description="Role selector options (never hidden roles)")
+    open_jobs_basis: int
+    empty: CareerGraphEmpty | None = None

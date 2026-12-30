@@ -1,4 +1,6 @@
 import type {
+  CareerGraphQuery,
+  CareerGraphResponse,
   CareerPreferenceState,
   CareerRolesResponse,
   ProfileOverview,
@@ -249,6 +251,10 @@ export function createApiClient(options: ApiClientOptions) {
     /** Job seeker only. state "none" clears a pin or hide. */
     setCareerRolePreference(roleId: string, state: CareerPreferenceState): Promise<{ role_id: string; state: CareerPreferenceState }> {
       return request<{ role_id: string; state: CareerPreferenceState }>(`/career/roles/${encodeURIComponent(roleId)}/preference`, jsonBody({ state }, "PUT"));
+    },
+    /** Job seeker only. Stateless: pass the selection so far. 422 for an unknown role or location, 404 for a company with no open roles in the selection. */
+    getCareerGraph(selection: CareerGraphQuery = {}): Promise<CareerGraphResponse> {
+      return request<CareerGraphResponse>(`/career/graph${queryString({ ...selection })}`);
     },
     getJob(id: number | string): Promise<JobRead> {
       return request<JobRead>(`/jobs/${encodeURIComponent(String(id))}`);

@@ -14,13 +14,13 @@ const buttonClass = "w-full rounded-lg bg-primary px-4 py-2 text-sm font-semibol
 function safeNext(next: string | null): string | null {
   return next && next.startsWith("/") && !next.startsWith("//") ? next : null;
 }
-/** Job seekers land on their profile; recruiters and admins keep the dashboard. A `next` parameter always wins. */
+/** Job seekers land on their career graph; recruiters and admins keep the dashboard. A `next` parameter always wins. */
 async function landingPath(next: string | null): Promise<string> {
   const requested = safeNext(next);
   if (requested) return requested;
   try {
     const api = createApiClient({ baseUrl: BROWSER_API_URL, getAccessToken: getBrowserAccessToken });
-    return (await api.getMe()).role === "job_seeker" ? "/profile" : "/dashboard";
+    return (await api.getMe()).role === "job_seeker" ? "/career" : "/dashboard";
   } catch {
     return "/dashboard";
   }
@@ -121,7 +121,7 @@ export function SignupForm() {
         return;
       }
       await refreshProfile();
-      router.replace(role === "recruiter" ? "/jobs" : "/profile");
+      router.replace(role === "recruiter" ? "/jobs" : "/career");
       router.refresh();
     } finally {
       setBusy(false);
@@ -170,7 +170,7 @@ export function CompleteRegistrationForm() {
     try {
       await register(role, displayName);
       await refreshProfile();
-      router.replace(role === "recruiter" ? "/jobs" : "/profile");
+      router.replace(role === "recruiter" ? "/jobs" : "/career");
     } catch (registerError) {
       setError(registrationErrorMessage(registerError));
     } finally {

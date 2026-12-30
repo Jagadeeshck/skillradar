@@ -1,9 +1,9 @@
 export type Role = "job_seeker" | "recruiter" | "admin";
-export type NavIcon = "dashboard" | "jobs" | "companies" | "resume" | "profile" | "ingestion" | "candidates" | "applications" | "alerts" | "notifications" | "market" | "skills" | "studyplan" | "interview" | "graph" | "agent";
+export type NavIcon = "dashboard" | "career" | "jobs" | "companies" | "resume" | "profile" | "ingestion" | "candidates" | "applications" | "alerts" | "notifications" | "market" | "skills" | "studyplan" | "interview" | "graph" | "agent";
 export type NavItem = { href: string; label: string; icon: NavIcon; disabled?: boolean };
 
 // Paths that need a signed-in user (enforced in proxy.ts). /jobs and /companies stay public.
-export const PROTECTED_PATHS = ["/resume", "/applications", "/alerts", "/notifications", "/profile", "/ingestion", "/skills", "/study-plans", "/interview", "/agent", "/skill-graph", "/recruiter", "/complete-registration"];
+export const PROTECTED_PATHS = ["/career", "/resume", "/applications", "/alerts", "/notifications", "/profile", "/ingestion", "/skills", "/study-plans", "/interview", "/agent", "/skill-graph", "/recruiter", "/complete-registration"];
 
 export function isProtectedPath(pathname: string): boolean {
   return PROTECTED_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`));
@@ -18,7 +18,7 @@ export function navFor(role: Role | null): NavItem[] {
   const ingestion: NavItem = { href: "/ingestion", label: "Ingestion", icon: "ingestion" };
   let items: NavItem[];
   if (role === "job_seeker") {
-    items = [market, { href: "/dashboard", label: "Dashboard", icon: "dashboard" }, jobs, companies, { href: "/resume", label: "Resume", icon: "resume" },
+    items = [{ href: "/career", label: "Career", icon: "career" }, market, { href: "/dashboard", label: "Dashboard", icon: "dashboard" }, jobs, companies, { href: "/resume", label: "Resume", icon: "resume" },
       { href: "/skills", label: "Skills", icon: "skills" },
       { href: "/study-plans", label: "Study plan", icon: "studyplan" },
       { href: "/skill-graph", label: "Skill graph", icon: "graph" },

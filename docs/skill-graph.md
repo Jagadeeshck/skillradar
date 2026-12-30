@@ -28,3 +28,5 @@ The graph panel is always dark (slate-950 to indigo-950 gradient) whatever the p
 
 ## Libraries
 Web: `cytoscape` 3.35.1 (MIT, canvas renderer, bundled types, no dependencies), loaded with `next/dynamic` and `ssr: false`. Mobile: `react-native-svg` 15.16.0 (MIT, the Expo SDK 58 pin). Alternatives considered: Sigma (needs graphology and a layout package), react-force-graph-2d (non-deterministic positions) and React Flow (DOM based, slow at hundreds of nodes).
+## Related
+The career graph at `/career` is a separate view (profile to role to location to company to job) and shares only the dark panel palette. See [`career-graph.md`](career-graph.md).

@@ -350,6 +350,16 @@ describe("createApiClient", () => {
     expect(JSON.parse(String(calls[2][1].body))).toEqual({ state: "hidden" });
     expect(new Headers(calls[2][1].headers).get("Authorization")).toBe("Bearer secret-token");
   });
+  it("calls the career graph endpoint with only the selection that is set", async () => {
+    const fetchMock = vi.fn(async () => jsonResponse({}));
+    const client = createApiClient({ baseUrl: "http://api", getAccessToken: () => "secret-token", fetch: fetchMock });
+    await client.getCareerGraph();
+    await client.getCareerGraph({ role: "search-engineer", location: "city:london", company_id: 7 });
+    const calls = fetchMock.mock.calls as unknown as [string, RequestInit][];
+    expect(calls[0][0]).toBe("http://api/career/graph");
+    expect(calls[1][0]).toBe("http://api/career/graph?role=search-engineer&location=city%3Alondon&company_id=7");
+    expect(new Headers(calls[1][1].headers).get("Authorization")).toBe("Bearer secret-token");
+  });
   it("calls the company endpoints with filters, the review body and the bearer token", async () => {
     const fetchMock = vi.fn(async () => jsonResponse([]));
     const client = createApiClient({ baseUrl: "http://api", getAccessToken: () => "tok", fetch: fetchMock });

@@ -3015,6 +3015,330 @@
         "title": "CareerGap",
         "type": "object"
       },
+      "CareerGraphAlert": {
+        "properties": {
+          "criteria": {
+            "$ref": "#/components/schemas/CareerGraphAlertCriteria"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "criteria"
+        ],
+        "title": "CareerGraphAlert",
+        "type": "object"
+      },
+      "CareerGraphAlertCriteria": {
+        "properties": {
+          "keyword": {
+            "title": "Keyword",
+            "type": "string"
+          }
+        },
+        "required": [
+          "keyword"
+        ],
+        "title": "CareerGraphAlertCriteria",
+        "type": "object"
+      },
+      "CareerGraphCrumb": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "level": {
+            "enum": [
+              "profile",
+              "role",
+              "location",
+              "company"
+            ],
+            "title": "Level",
+            "type": "string"
+          }
+        },
+        "required": [
+          "level",
+          "label"
+        ],
+        "title": "CareerGraphCrumb",
+        "type": "object"
+      },
+      "CareerGraphEdge": {
+        "properties": {
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "target": {
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "target"
+        ],
+        "title": "CareerGraphEdge",
+        "type": "object"
+      },
+      "CareerGraphEmpty": {
+        "properties": {
+          "alert": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CareerGraphAlert"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "code": {
+            "enum": [
+              "no_roles",
+              "no_open_roles",
+              "no_companies"
+            ],
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "CareerGraphEmpty",
+        "type": "object"
+      },
+      "CareerGraphNode": {
+        "properties": {
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "fit": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Whole percent 0..100; null without a resume",
+            "title": "Fit"
+          },
+          "flags": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Flags",
+            "type": "array"
+          },
+          "href": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Href"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "profile",
+              "role",
+              "location",
+              "company",
+              "job"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "missing": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
+          "open_jobs": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Open Jobs"
+          },
+          "tier": {
+            "anyOf": [
+              {
+                "enum": [
+                  "strong",
+                  "stretch",
+                  "pick",
+                  "explore",
+                  "none"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tier"
+          },
+          "why": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Why"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "label"
+        ],
+        "title": "CareerGraphNode",
+        "type": "object"
+      },
+      "CareerGraphResponse": {
+        "properties": {
+          "breadcrumb": {
+            "items": {
+              "$ref": "#/components/schemas/CareerGraphCrumb"
+            },
+            "title": "Breadcrumb",
+            "type": "array"
+          },
+          "edges": {
+            "items": {
+              "$ref": "#/components/schemas/CareerGraphEdge"
+            },
+            "title": "Edges",
+            "type": "array"
+          },
+          "empty": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CareerGraphEmpty"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "level": {
+            "description": "Level of the ranked rows (the next choice)",
+            "enum": [
+              "role",
+              "location",
+              "company",
+              "job"
+            ],
+            "title": "Level",
+            "type": "string"
+          },
+          "needs_resume": {
+            "title": "Needs Resume",
+            "type": "boolean"
+          },
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/CareerGraphNode"
+            },
+            "title": "Nodes",
+            "type": "array"
+          },
+          "open_jobs_basis": {
+            "title": "Open Jobs Basis",
+            "type": "integer"
+          },
+          "roles": {
+            "description": "Role selector options (never hidden roles)",
+            "items": {
+              "$ref": "#/components/schemas/CareerGraphNode"
+            },
+            "title": "Roles",
+            "type": "array"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/CareerGraphNode"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "taxonomy_version": {
+            "title": "Taxonomy Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "needs_resume",
+          "taxonomy_version",
+          "level",
+          "breadcrumb",
+          "nodes",
+          "edges",
+          "rows",
+          "roles",
+          "open_jobs_basis"
+        ],
+        "title": "CareerGraphResponse",
+        "type": "object"
+      },
       "CareerPath": {
         "properties": {
           "example_roles": {
@@ -14305,6 +14629,95 @@
         "summary": "Generate Document",
         "tags": [
           "application-documents"
+        ]
+      }
+    },
+    "/career/graph": {
+      "get": {
+        "operationId": "get_career_graph_career_graph_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 60,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Role"
+            }
+          },
+          {
+            "in": "query",
+            "name": "location",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 120,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Location"
+            }
+          },
+          {
+            "in": "query",
+            "name": "company_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Company Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CareerGraphResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Career Graph",
+        "tags": [
+          "career"
         ]
       }
     },
