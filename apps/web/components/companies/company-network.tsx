@@ -3,6 +3,7 @@ import type { CompanyGraph } from "@skillradar/shared";
 import cytoscape from "cytoscape";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { initialsBadgeDataUri, logoSrc } from "@/lib/logo";
 export const NETWORK_COMPANY_CAP = 300;
 const TOP_LABELS = 15;
 const COMPANY_COLOUR = "#4338ca";
@@ -23,7 +24,7 @@ export function buildElements(graph: CompanyGraph): cytoscape.ElementDefinition[
     const radius = 18 * Math.sqrt(index + 1);
     elements.push({
       group: "nodes",
-      data: { id: `c${company.id}`, kind: "company", companyId: company.id, label: company.name, size: 12 + 30 * Math.sqrt(company.open_jobs / maxJobs) },
+      data: { id: `c${company.id}`, kind: "company", companyId: company.id, label: company.name, size: 24 + 30 * Math.sqrt(company.open_jobs / maxJobs), logo: logoSrc(company.logo_url) ?? initialsBadgeDataUri(company.name), fallback: initialsBadgeDataUri(company.name), hasLogo: logoSrc(company.logo_url) !== null },
       position: { x: radius * Math.cos(angle), y: radius * Math.sin(angle) },
       classes: top.has(company.id) ? "company top" : "company",
     });
@@ -53,7 +54,7 @@ export default function CompanyNetwork({ graph }: { graph: CompanyGraph }) {
       layout: { name: "cose", animate: false, randomize: false, numIter: 400, nodeRepulsion: () => 9000, idealEdgeLength: () => 70, gravity: 0.5, fit: true, padding: 24 } as cytoscape.LayoutOptions,
       style: [
         { selector: "node", style: { width: "data(size)", height: "data(size)", label: "", "font-size": 11, "text-valign": "bottom", "text-margin-y": 3, color: "#0f172a", "text-background-color": "#ffffff", "text-background-opacity": 0.85, "text-background-padding": "2px" } },
-        { selector: ".company", style: { "background-color": COMPANY_COLOUR } },
+        { selector: ".company", style: { "background-color": "#ffffff", "background-image": "data(logo)", "background-fit": "cover", "background-clip": "node", "border-width": 2, "border-color": COMPANY_COLOUR } },
         { selector: ".skill", style: { "background-color": SKILL_COLOUR, shape: "diamond" } },
         { selector: ".top, .shown", style: { label: "data(label)" } },
         { selector: "edge", style: { width: 1, "line-color": "#94a3b8", opacity: 0.45, "curve-style": "haystack" } },
@@ -65,6 +66,13 @@ export default function CompanyNetwork({ graph }: { graph: CompanyGraph }) {
       wheelSensitivity: 0.3,
       textureOnViewport: true,
       hideEdgesOnViewport: true,
+    });
+    // A logo that fails to load becomes the initials badge, so a company node is never blank.
+    cy.nodes(".company").forEach((node) => {
+      if (!node.data("hasLogo")) return;
+      const probe = new Image();
+      probe.onerror = () => node.data("logo", node.data("fallback"));
+      probe.src = node.data("logo");
     });
     cy.on("mouseover", "node", (event) => {
       const node = event.target as cytoscape.NodeSingular;
@@ -88,7 +96,7 @@ export default function CompanyNetwork({ graph }: { graph: CompanyGraph }) {
     <div>
       <div ref={container} role="img" aria-label={`Network of ${shown} companies linked to the skills they hire for. The same companies are listed in the table below.`} className="h-[600px] w-full rounded-xl border bg-white" />
       <p className="mt-2 text-xs text-muted-foreground">
-        Indigo circles are companies sized by open jobs. Cyan diamonds are skills. Hover to see names, click a company to open its profile.
+        Round badges are companies (logo, or initials when there is none), sized by open jobs. Cyan diamonds are skills. Hover to see names, click a company to open its profile.
         {graph.capped || graph.companies.length >= NETWORK_COMPANY_CAP ? ` Showing the ${NETWORK_COMPANY_CAP} busiest companies.` : ""}
       </p>
     </div>

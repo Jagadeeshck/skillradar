@@ -4,6 +4,7 @@ import { geoMercator, geoPath } from "d3-geo";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { feature } from "topojson-client";
+import { LogoBadge } from "@/components/companies/logo-badge";
 import { cityColour, cityKey, cityRadius } from "@/lib/companies";
 const WIDTH = 900;
 const HEIGHT = 560;
@@ -182,11 +183,14 @@ export default function CompanyMap({ cities, unmappedJobs }: { cities: CompanyGr
         {chosen ? (
           <>
             <h3 className="font-semibold">{chosen.city}, {chosen.country_code}</h3>
-            <p className="text-muted-foreground">{chosen.open_jobs} open jobs, {chosen.companies.length} companies</p>
+            <p className="text-muted-foreground">{chosen.open_jobs} open jobs, {chosen.company_count ?? chosen.companies.length} companies</p>
             <ul className="mt-3 space-y-1">
               {listed.map((company) => (
                 <li key={company.id} className="flex justify-between gap-2">
-                  <Link href={`/companies/${company.id}`} className="truncate font-medium text-primary hover:underline">{company.name}</Link>
+                  <Link href={`/companies/${company.id}`} className="flex min-w-0 items-center gap-2 font-medium text-primary hover:underline">
+                    <LogoBadge name={company.name} logoUrl={company.logo_url} size={22} />
+                    <span className="truncate">{company.name}</span>
+                  </Link>
                   <span className="shrink-0 text-muted-foreground">{company.open_jobs}</span>
                 </li>
               ))}

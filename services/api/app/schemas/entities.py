@@ -22,6 +22,7 @@ class CompanyCreate(CompanyBase):
 
 class CompanyRead(CompanyBase):
     id: int
+    logo_url: str | None = None
     created_at: datetime
     updated_at: datetime
 

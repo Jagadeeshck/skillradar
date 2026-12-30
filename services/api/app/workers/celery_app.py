@@ -17,6 +17,7 @@ celery_app.conf.beat_schedule = {
         "task": "skillradar.run_agent_nudges",
         "schedule": float(max(settings.agent_nudge_interval_minutes, 1) * 60),
     },
+    "backfill-company-logos": {"task": "skillradar.backfill_company_logos", "schedule": 86400.0},
     "deliver-pushes": {"task": "skillradar.deliver_pushes", "schedule": 60.0},
     "check-push-receipts": {"task": "skillradar.check_push_receipts", "schedule": 300.0},
 }

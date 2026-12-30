@@ -87,6 +87,8 @@ jobs:
         run: |
           pnpm --filter @skillradar/extension build
           test -f apps/extension/dist/manifest.json
+      - name: Web tests
+        run: pnpm --filter skillradar-web test
       - name: Web lint
         run: pnpm --filter skillradar-web lint
       - name: Web build

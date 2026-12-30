@@ -59,6 +59,7 @@ class CompanyListItem(CompanyRead):
 class GraphCompany(BaseModel):
     id: int
     name: str
+    logo_url: str | None = None
     open_jobs: int
     remote_share: float
     top_skills: list[str]
@@ -78,6 +79,7 @@ class GraphEdgeItem(BaseModel):
 class GraphCityCompany(BaseModel):
     id: int
     name: str
+    logo_url: str | None = None
     open_jobs: int
 
 
@@ -87,6 +89,7 @@ class GraphCity(BaseModel):
     lat: float
     lon: float
     open_jobs: int
+    company_count: int = 0
     companies: list[GraphCityCompany]
 
 

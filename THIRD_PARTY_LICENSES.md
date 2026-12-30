@@ -2,7 +2,7 @@
 SkillRadar is proprietary software of KJC InfoTech Limited (see `LICENSE`). It depends on
 third-party components, each under its own license. Their licenses are not changed by the
 SkillRadar license.
-Generated 2026-12-29 from the API `requirements.txt` closure (installed in a clean virtual environment) and the production dependencies of `apps/web`, `apps/mobile`, `apps/extension` and `packages/shared`. Regenerate on dependency changes with `make licenses` (or `python3 scripts/generate-third-party-licenses.py` after `pnpm install`). `make licenses-check` fails when the file is out of date.
+Generated 2026-12-30 from the API `requirements.txt` closure (installed in a clean virtual environment) and the production dependencies of `apps/web`, `apps/mobile`, `apps/extension` and `packages/shared`. Regenerate on dependency changes with `make licenses` (or `python3 scripts/generate-third-party-licenses.py` after `pnpm install`). `make licenses-check` fails when the file is out of date.
 ## Notes
 - **psycopg / psycopg-binary (LGPL-3.0)**: installed as separate libraries and not modified or statically linked, so users can replace them.
 - **fpdf2 (LGPL-3.0-only)**: used as a separate, unmodified library for PDF generation, so users can replace it.
@@ -83,7 +83,7 @@ Generated 2026-12-29 from the API `requirements.txt` closure (installed in a cle
 | wcwidth | 0.9.6 | MIT License |
 | websockets | 17.4 | BSD-3-Clause |
 | wrapt | 2.5.2 | BSD-2-Clause |
-## Web production dependencies (127)
+## Web production dependencies (152)
 | Package | Version | License |
 |---|---|---|
 | @babel/code-frame | 7.29.20 | MIT |
@@ -110,6 +110,15 @@ Generated 2026-12-29 from the API `requirements.txt` closure (installed in a cle
 | @jridgewell/resolve-uri | 3.1.3 | MIT |
 | @jridgewell/sourcemap-codec | 1.6.0 | MIT |
 | @jridgewell/trace-mapping | 0.3.31 | MIT |
+| @mapbox/jsonlint-lines-primitives | 2.0.3 | MIT |
+| @mapbox/point-geometry | 1.1.0 | ISC |
+| @mapbox/tiny-sdf | 2.3.0 | BSD-2-Clause |
+| @mapbox/unitbezier | 1.0.0 | BSD-2-Clause |
+| @mapbox/vector-tile | 3.0.0 | BSD-3-Clause |
+| @maplibre/geojson-vt | 7.1.1 | ISC |
+| @maplibre/maplibre-gl-style-spec | 27.7.0 | ISC |
+| @maplibre/mlt | 1.6.1 | (MIT OR Apache-2.0) |
+| @maplibre/vt-pbf | 4.3.5 | MIT |
 | @next/env | 16.5.3 | MIT |
 | @next/safe-image-optimization | 0.0.5 | MIT |
 | @reduxjs/toolkit | 2.17.0 | MIT |
@@ -137,9 +146,11 @@ Generated 2026-12-29 from the API `requirements.txt` closure (installed in a cle
 | @types/d3-shape | 3.2.0 | MIT |
 | @types/d3-time | 3.0.4 | MIT |
 | @types/d3-timer | 3.0.2 | MIT |
+| @types/geojson | 7946.0.16 | MIT |
 | @types/node | 26.6.12 | MIT |
 | babel-plugin-react-compiler | 1.0.0 | MIT |
 | baseline-browser-mapping | 2.11.46 | Apache-2.0 |
+| bidi-js | 1.1.0 | MIT |
 | browserslist | 4.30.0 | MIT |
 | caniuse-lite | 1.0.30001835 | CC-BY-4.0 |
 | class-variance-authority | 0.7.1 | Apache-2.0 |
@@ -164,28 +175,39 @@ Generated 2026-12-29 from the API `requirements.txt` closure (installed in a cle
 | debug | 4.4.3 | MIT |
 | decimal.js-light | 2.5.1 | MIT |
 | detect-libc | 2.1.2 | Apache-2.0 |
+| earcut | 3.3.0 | ISC |
 | electron-to-chromium | 1.5.515 | ISC |
 | error-stack-parser | 1.3.6 | Unlicense |
 | es-toolkit | 1.54.0 | MIT |
 | escalade | 3.2.0 | MIT |
 | eventemitter3 | 5.0.4 | MIT |
 | gensync | 1.0.0-beta.2 | MIT |
+| gl-matrix | 3.4.4 | MIT |
 | iceberg-js | 0.8.1 | MIT |
 | immer | 11.2.26 | MIT |
 | internmap | 2.0.3 | ISC |
 | js-tokens | 4.0.0 | MIT |
 | jsesc | 3.1.0 | MIT |
+| json-stringify-pretty-compact | 4.0.0 | MIT |
 | json5 | 2.2.3 | MIT |
+| kdbush | 4.1.0 | ISC |
 | lru-cache | 5.1.1 | ISC |
 | lucide-react | 1.96.0 | ISC |
+| maplibre-gl | 6.23.1 | BSD-3-Clause |
+| minimist | 1.2.8 | MIT |
 | ms | 2.1.3 | MIT |
+| murmurhash-js | 1.0.0 | MIT |
 | nanoid | 3.3.20 | MIT |
 | next | 16.5.3 | MIT |
 | node-releases | 2.0.71 | MIT |
 | opentracing | 0.14.7 | Apache-2.0 |
+| pbf | 5.2.1 | BSD-3-Clause |
 | picocolors | 1.1.1 | ISC |
 | postcss | 8.5.23 | MIT |
+| potpack | 2.1.0 | ISC |
 | promise-polyfill | 8.3.0 | MIT |
+| protocol-buffers-schema | 3.6.1 | MIT |
+| quickselect | 3.0.0 | ISC |
 | react | 19.3.0 | MIT |
 | react-dom | 19.3.0 | MIT |
 | react-is | 16.13.1 | MIT |
@@ -193,6 +215,7 @@ Generated 2026-12-29 from the API `requirements.txt` closure (installed in a cle
 | recharts | 3.11.3 | MIT |
 | redux | 5.0.1 | MIT |
 | redux-thunk | 3.1.0 | MIT |
+| require-from-string | 2.0.2 | MIT |
 | reselect | 5.2.0 | MIT |
 | reselect | 5.4.0 | MIT |
 | scheduler | 0.28.0 | MIT |
@@ -205,6 +228,7 @@ Generated 2026-12-29 from the API `requirements.txt` closure (installed in a cle
 | supports-color | 10.2.2 | MIT |
 | tailwind-merge | 3.7.3 | MIT |
 | tiny-invariant | 1.3.3 | MIT |
+| tinyqueue | 3.0.0 | ISC |
 | topojson-client | 3.1.0 | ISC |
 | tslib | 2.8.1 | 0BSD |
 | tw-animate-css | 1.5.0 | MIT |
@@ -213,6 +237,7 @@ Generated 2026-12-29 from the API `requirements.txt` closure (installed in a cle
 | use-sync-external-store | 1.7.0 | MIT |
 | victory-vendor | 38.2.1 | MIT AND ISC AND BSD-3-Clause |
 | yallist | 3.1.1 | ISC |
+| zustand | 5.1.1 | MIT |
 ## Mobile production dependencies (523)
 | Package | Version | License |
 |---|---|---|

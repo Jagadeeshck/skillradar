@@ -10,7 +10,7 @@ from app.core.apm import set_transaction_name
 from app.core.auth import get_claims, get_current_user, require_role
 from app.core.rate_limit import public_rate_limit
 from app.db.session import get_db
-from app.models import Company, User
+from app.models import Company, CompanyLogo, User
 from app.schemas.companies import CompanyGraph, CompanyListItem, CompanyProfile, RecommendedCompanies
 from app.services import company_profiles
 
@@ -86,3 +86,16 @@ def company_profile(company_id: int, db: Annotated[Session, Depends(get_db)]) ->
     if company is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Company not found")
     return company_profiles.company_profile(db, company)
+
+
+@router.get("/companies/{company_id}/logo", dependencies=_public, responses={200: {"content": {"image/png": {}}}, 404: {"description": "No logo cached"}})
+def company_logo(company_id: int, db: Annotated[Session, Depends(get_db)]) -> Response:
+    """The cached PNG logo, fetched from the company's own website. Served from our storage, never hotlinked."""
+    logo = db.get(CompanyLogo, company_id)
+    if logo is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Logo not found")
+    return Response(
+        content=logo.data,
+        media_type=logo.content_type,
+        headers={"Cache-Control": "public, max-age=86400", "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "default-src 'none'"},
+    )

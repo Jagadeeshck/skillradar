@@ -16,4 +16,14 @@ services, which are governed by their own terms:
 - Job data providers and public applicant tracking system job boards (for
   example Adzuna, Greenhouse, Lever, Ashby, SmartRecruiters and Workable).
   Job data remains subject to each provider's terms of use.
+- OpenFreeMap (Hyperknot Software Kft.) vector tiles, OpenMapTiles schema and
+  OpenStreetMap data, used for the Companies map under their attribution terms:
+  (c) OpenFreeMap (c) OpenMapTiles (c) OpenStreetMap contributors.
+
+Company logos shown on the Companies tab are fetched from each company's own
+website, are trademarks of their owners, and are used only to identify companies
+that are hiring. SkillRadar does not imply endorsement. To request removal of a
+logo, contact KJC InfoTech Limited through the contact channels listed in this
+repository. See docs/company-profiles.md.
+
 All trademarks are the property of their respective owners.

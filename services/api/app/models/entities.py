@@ -2,7 +2,7 @@ from datetime import date, datetime, time
 from enum import StrEnum
 from typing import Any
 
-from sqlalchemy import Boolean, CheckConstraint, Date, DateTime, Float, ForeignKey, Index, Integer, Numeric, SmallInteger, String, Text, Time, UniqueConstraint, func, text
+from sqlalchemy import Boolean, CheckConstraint, Date, DateTime, Float, ForeignKey, Index, Integer, LargeBinary, Numeric, SmallInteger, String, Text, Time, UniqueConstraint, func, text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -68,8 +68,26 @@ class Company(TimestampMixin, Base):
     normalized_name: Mapped[str | None] = mapped_column(String(255), index=True)
     origin: Mapped[str] = mapped_column(String(20), nullable=False, default="demo", server_default="demo")
     facts: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, default=dict, server_default=text("'{}'::jsonb"))
+    # Logo cached from the company's own website (see app/services/logo_fetch.py). logo_url is our own API path.
+    logo_url: Mapped[str | None] = mapped_column(String(300))
+    logo_status: Mapped[str] = mapped_column(String(20), nullable=False, default="none", server_default="none")
+    logo_attempts: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
+    logo_attempted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     jobs: Mapped[list["Job"]] = relationship(back_populates="company")
+
+
+class CompanyLogo(Base):
+    """The rasterised PNG for a company logo, stored in our own database and served by the API."""
+
+    __tablename__ = "company_logos"
+
+    company_id: Mapped[int] = mapped_column(ForeignKey("companies.id", ondelete="CASCADE"), primary_key=True)
+    content_type: Mapped[str] = mapped_column(String(50), nullable=False, default="image/png")
+    data: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)
+    source_url: Mapped[str | None] = mapped_column(String(800))
+    width: Mapped[int] = mapped_column(Integer, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
 
 
 class Job(TimestampMixin, Base):

@@ -181,6 +181,7 @@ def company_graph(db: Session, **filters: Any) -> dict[str, Any]:
     for edge in edges:
         skill_companies[edge["skill"]] += 1
     names = {item["id"]: item["name"] for item in items}
+    logos = {item["id"]: item.get("logo_url") for item in items}
     city_rows = db.execute(
         select(Job.company_id, Job.city, Job.country_code, func.count(Job.id)).where(Job.company_id.in_(ids), *conditions).group_by(Job.company_id, Job.city, Job.country_code)
     ).all()
@@ -198,12 +199,12 @@ def company_graph(db: Session, **filters: Any) -> dict[str, Any]:
     cities = []
     for group in sorted(groups.values(), key=lambda g: (-g["open_jobs"], g["city"])):
         top = sorted(group["companies"].items(), key=lambda pair: (-pair[1], names[pair[0]]))[:10]
-        cities.append({**group, "companies": [{"id": cid, "name": names[cid], "open_jobs": n} for cid, n in top]})
+        cities.append({**group, "company_count": len(group["companies"]), "companies": [{"id": cid, "name": names[cid], "logo_url": logos.get(cid), "open_jobs": n} for cid, n in top]})
     by_company: dict[int, list[str]] = defaultdict(list)
     for edge in edges:
         by_company[edge["company_id"]].append(edge["skill"])
     return {
-        "companies": [{"id": i["id"], "name": i["name"], "open_jobs": i["open_jobs"], "remote_share": i["remote_share"], "top_skills": by_company.get(i["id"], [])} for i in items],
+        "companies": [{"id": i["id"], "name": i["name"], "logo_url": i.get("logo_url"), "open_jobs": i["open_jobs"], "remote_share": i["remote_share"], "top_skills": by_company.get(i["id"], [])} for i in items],
         "skills": [{"name": name, "companies": n} for name, n in sorted(skill_companies.items(), key=lambda pair: (-pair[1], pair[0]))],
         "edges": edges,
         "cities": cities,

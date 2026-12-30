@@ -1,4 +1,4 @@
-.PHONY: help up reset-demo bootstrap-demo dev dev-observability demo people-search-poc demo-traffic down api web seed seed-api seed-boards seed-resources reclassify-jobs backfill-companies reindex-jobs grant-role db-migrate test lint format logs-api logs-web logs-elasticsearch logs-agent ps smoke-test check-apm-data web-typecheck web-build gen-api supabase-up supabase-down supabase-status ollama-pull mobile extension-build extension-test licenses licenses-check
+.PHONY: help up reset-demo bootstrap-demo dev dev-observability demo people-search-poc demo-traffic down api web seed seed-api seed-boards seed-resources reclassify-jobs backfill-companies backfill-logos reindex-jobs grant-role db-migrate test lint format logs-api logs-web logs-elasticsearch logs-agent ps smoke-test check-apm-data web-typecheck web-build gen-api supabase-up supabase-down supabase-status ollama-pull mobile extension-build extension-test licenses licenses-check
 
 help:
 	@echo "SkillRadar local commands"
@@ -22,6 +22,7 @@ help:
 	@echo "  make seed-resources Load the learning resource catalog (idempotent)"
 	@echo "  make reclassify-jobs Re-run skill extraction on stored jobs (add ARGS=--dry-run to preview)"
 	@echo "  make backfill-companies Normalize company rows and report duplicates (ARGS=--apply writes and merges)"
+	@echo "  make backfill-logos Fetch company logos from company websites (ARGS=\"--limit 25 --force\")"
 	@echo "  make reindex-jobs Rebuild the jobs-v2 search index with embeddings and swap the alias (ARGS=--dry-run, --no-swap)"
 	@echo "  make db-migrate Bring the database schema to Alembic head (also runs at API startup)"
 	@echo "  make grant-role USER_ID=<uuid> ROLE=<job_seeker|recruiter|admin> Set a user's role"
@@ -85,6 +86,8 @@ reclassify-jobs:
 
 backfill-companies:
 	docker compose exec api python -m app.scripts.backfill_companies $(ARGS)
+backfill-logos:
+	docker compose exec api python -m app.scripts.backfill_logos $(ARGS)
 reindex-jobs:
 	docker compose exec api python -m app.scripts.reindex_jobs $(ARGS)
 

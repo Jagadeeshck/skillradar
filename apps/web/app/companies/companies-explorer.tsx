@@ -3,12 +3,15 @@ import type { CompanyGraph, CompanyListItem } from "@skillradar/shared";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useState, useSyncExternalStore, useTransition } from "react";
 import { CompanyTable } from "@/components/companies/company-table";
 import { RecommendedCompaniesPanel } from "@/components/companies/recommended-companies";
 import { ROLE_FAMILIES } from "@/lib/api";
+import { webglSupported } from "@/lib/company-map";
 import { COMPANY_VIEWS, COUNTRY_CHOICES, PAGE_SIZE, hasFilters, hrefFor, type CompanyFilterValues, type CompanyView } from "@/lib/companies";
 const loading = <div className="grid h-[400px] place-items-center rounded-xl border bg-white text-sm text-muted-foreground">Loading…</div>;
+const CompanyMapGl = dynamic(() => import("@/components/companies/company-map-gl"), { ssr: false, loading: () => loading });
+// The earlier SVG map stays as the fallback for browsers without WebGL.
 const CompanyMap = dynamic(() => import("@/components/companies/company-map"), { ssr: false, loading: () => loading });
 const CompanyNetwork = dynamic(() => import("@/components/companies/company-network"), { ssr: false, loading: () => loading });
 const VIEW_LABELS: Record<CompanyView, string> = { map: "Map", network: "Network", table: "Table" };
@@ -17,6 +20,8 @@ export function CompaniesExplorer({ filters, view, page, items, total, graph }: 
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [draft, setDraft] = useState(filters);
+  // Server and first client render assume WebGL; browsers without it switch to the SVG map.
+  const webgl = useSyncExternalStore(() => () => {}, webglSupported, () => true);
   function apply(next: CompanyFilterValues, nextView: CompanyView = view, nextPage = 0) {
     startTransition(() => router.push(hrefFor(next, nextView, nextPage)));
   }
@@ -59,7 +64,9 @@ export function CompaniesExplorer({ filters, view, page, items, total, graph }: 
         </div>
         <p className="text-sm text-muted-foreground">{total} {total === 1 ? "company" : "companies"} with live open jobs{graph ? ` · ${graph.cities.length} cities` : ""}</p>
       </div>
-      {view === "map" ? (graph ? <CompanyMap cities={graph.cities} unmappedJobs={graph.unmapped_jobs} /> : <p className="rounded-xl border bg-white p-6 text-sm text-muted-foreground">The map is unavailable. The table below still works.</p>) : null}
+      {view === "map" ? (graph ? (
+        !webgl ? <CompanyMap cities={graph.cities} unmappedJobs={graph.unmapped_jobs} /> : <CompanyMapGl cities={graph.cities} unmappedJobs={graph.unmapped_jobs} totalCompanies={graph.companies.length} />
+      ) : <p className="rounded-xl border bg-white p-6 text-sm text-muted-foreground">The map is unavailable. The table below still works.</p>) : null}
       {view === "network" ? (graph && graph.companies.length > 0 ? <CompanyNetwork graph={graph} /> : <p className="rounded-xl border bg-white p-6 text-sm text-muted-foreground">No companies to draw for these filters.</p>) : null}
       <section aria-label="Company table" className="space-y-3">
         {view !== "table" ? <h2 className="text-lg font-semibold">All companies (table)</h2> : null}

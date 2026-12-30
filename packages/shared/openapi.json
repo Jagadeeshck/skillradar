@@ -3469,6 +3469,17 @@
             ],
             "title": "Industry"
           },
+          "logo_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Logo Url"
+          },
           "name": {
             "title": "Name",
             "type": "string"
@@ -3669,6 +3680,17 @@
             "title": "Locations",
             "type": "array"
           },
+          "logo_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Logo Url"
+          },
           "name": {
             "title": "Name",
             "type": "string"
@@ -3815,6 +3837,17 @@
               }
             ],
             "title": "Industry"
+          },
+          "logo_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Logo Url"
           },
           "name": {
             "title": "Name",
@@ -4717,6 +4750,11 @@
             "title": "Companies",
             "type": "array"
           },
+          "company_count": {
+            "default": 0,
+            "title": "Company Count",
+            "type": "integer"
+          },
           "country_code": {
             "title": "Country Code",
             "type": "string"
@@ -4751,6 +4789,17 @@
             "title": "Id",
             "type": "integer"
           },
+          "logo_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Logo Url"
+          },
           "name": {
             "title": "Name",
             "type": "string"
@@ -4773,6 +4822,17 @@
           "id": {
             "title": "Id",
             "type": "integer"
+          },
+          "logo_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Logo Url"
           },
           "name": {
             "title": "Name",
@@ -14295,6 +14355,51 @@
           }
         },
         "summary": "Get Company"
+      }
+    },
+    "/companies/{company_id}/logo": {
+      "get": {
+        "description": "The cached PNG logo, fetched from the company's own website. Served from our storage, never hotlinked.",
+        "operationId": "company_logo_companies__company_id__logo_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "company_id",
+            "required": true,
+            "schema": {
+              "title": "Company Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              },
+              "image/png": {}
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No logo cached"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Company Logo",
+        "tags": [
+          "companies"
+        ]
       }
     },
     "/companies/{company_id}/profile": {

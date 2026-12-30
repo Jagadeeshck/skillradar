@@ -1,5 +1,6 @@
 import type { CompanyListItem } from "@skillradar/shared";
 import Link from "next/link";
+import { LogoBadge } from "@/components/companies/logo-badge";
 import { COUNTRY_NAMES, sharePercent } from "@/lib/companies";
 import { formatMoney } from "@/lib/insights";
 /** Plain table; it is the accessible alternative to the map and the network. */
@@ -24,8 +25,13 @@ export function CompanyTable({ items }: { items: CompanyListItem[] }) {
           {items.map((company) => (
             <tr key={company.id} className="border-b last:border-0 align-top">
               <th scope="row" className="px-3 py-2 font-semibold">
-                <Link href={`/companies/${company.id}`} className="text-primary hover:underline">{company.name}</Link>
-                {company.industry ? <span className="block text-xs font-normal text-muted-foreground">{company.industry}</span> : null}
+                <div className="flex items-center gap-2">
+                  <LogoBadge name={company.name} logoUrl={company.logo_url} size={28} />
+                  <div>
+                    <Link href={`/companies/${company.id}`} className="text-primary hover:underline">{company.name}</Link>
+                    {company.industry ? <span className="block text-xs font-normal text-muted-foreground">{company.industry}</span> : null}
+                  </div>
+                </div>
               </th>
               <td className="px-3 py-2">{company.open_jobs}</td>
               <td className="px-3 py-2">{sharePercent(company.remote_share)}</td>
