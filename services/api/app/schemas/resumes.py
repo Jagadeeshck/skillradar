@@ -2,6 +2,34 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any, Literal
 from pydantic import BaseModel, Field
+class ScoreBands(BaseModel):
+    resume: str
+    ats: str
+class ScorePair(BaseModel):
+    """Both scores as 0..100 integers. Estimates from SkillRadar's own rules."""
+    resume_score: int = Field(ge=0, le=100)
+    ats_score: int = Field(ge=0, le=100)
+    bands: ScoreBands
+class ScoreCheck(BaseModel):
+    id: str
+    label: str
+    weight: int
+    credit: float | None = None
+    status: Literal["pass", "warn", "fail", "not_assessed"]
+    detail: str
+    fix: str | None = None
+class ScoreReport(BaseModel):
+    score: int = Field(ge=0, le=100)
+    band: str
+    checks: list[ScoreCheck] = Field(default_factory=list)
+    not_assessed: list[str] = Field(default_factory=list)
+    disclaimer: str
+class ResumeScores(BaseModel):
+    resume_id: int
+    resume_score: ScoreReport | None = None
+    ats_score: ScoreReport | None = None
+    bands: ScoreBands | None = None
+    disclaimer: str
 class ResumeSummary(BaseModel):
     """One resume in the library. Never carries the resume text."""
     id: int
@@ -17,6 +45,7 @@ class ResumeSummary(BaseModel):
     skill_count: int = 0
     parser: str | None = None
     file_checks: dict[str, Any] | None = None
+    scores: ScorePair | None = None
 class ResumeDetail(ResumeSummary):
     summary: str | None = None
     titles: list[str] = Field(default_factory=list)

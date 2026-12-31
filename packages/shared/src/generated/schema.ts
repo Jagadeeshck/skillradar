@@ -2170,6 +2170,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/resumes/{resume_id}/scores": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Resume Scores */
+        get: operations["get_resume_scores_resumes__resume_id__scores_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/seed": {
         parameters: {
             query?: never;
@@ -5823,6 +5840,8 @@ export interface components {
             last_analysed?: string | null;
             /** Partial Skills */
             partial_skills: string[];
+            /** Resume Score */
+            resume_score?: number | null;
             /** Seniority */
             seniority?: string | null;
             /** Strong Skills */
@@ -6000,6 +6019,7 @@ export interface components {
             original_filename?: string | null;
             /** Parser */
             parser?: string | null;
+            scores?: components["schemas"]["ScorePair"] | null;
             /** Seniority */
             seniority?: string | null;
             /**
@@ -6193,6 +6213,16 @@ export interface components {
             /** Years Experience */
             years_experience?: number | null;
         };
+        /** ResumeScores */
+        ResumeScores: {
+            ats_score?: components["schemas"]["ScoreReport"] | null;
+            bands?: components["schemas"]["ScoreBands"] | null;
+            /** Disclaimer */
+            disclaimer: string;
+            /** Resume Id */
+            resume_id: number;
+            resume_score?: components["schemas"]["ScoreReport"] | null;
+        };
         /**
          * ResumeSummary
          * @description One resume in the library. Never carries the resume text.
@@ -6219,6 +6249,7 @@ export interface components {
             original_filename?: string | null;
             /** Parser */
             parser?: string | null;
+            scores?: components["schemas"]["ScorePair"] | null;
             /** Seniority */
             seniority?: string | null;
             /**
@@ -6515,6 +6546,57 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+        };
+        /** ScoreBands */
+        ScoreBands: {
+            /** Ats */
+            ats: string;
+            /** Resume */
+            resume: string;
+        };
+        /** ScoreCheck */
+        ScoreCheck: {
+            /** Credit */
+            credit?: number | null;
+            /** Detail */
+            detail: string;
+            /** Fix */
+            fix?: string | null;
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pass" | "warn" | "fail" | "not_assessed";
+            /** Weight */
+            weight: number;
+        };
+        /**
+         * ScorePair
+         * @description Both scores as 0..100 integers. Estimates from SkillRadar's own rules.
+         */
+        ScorePair: {
+            /** Ats Score */
+            ats_score: number;
+            bands: components["schemas"]["ScoreBands"];
+            /** Resume Score */
+            resume_score: number;
+        };
+        /** ScoreReport */
+        ScoreReport: {
+            /** Band */
+            band: string;
+            /** Checks */
+            checks?: components["schemas"]["ScoreCheck"][];
+            /** Disclaimer */
+            disclaimer: string;
+            /** Not Assessed */
+            not_assessed?: string[];
+            /** Score */
+            score: number;
         };
         /** ScreeningAnswer */
         ScreeningAnswer: {
@@ -11684,6 +11766,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ResumeDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_resume_scores_resumes__resume_id__scores_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                resume_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResumeScores"];
                 };
             };
             /** @description Validation Error */

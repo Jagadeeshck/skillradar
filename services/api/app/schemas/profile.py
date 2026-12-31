@@ -20,6 +20,7 @@ class ProfileResume(BaseModel):
     certifications: list[str]
     gaps: list[str]
     ats_score: int | None = None
+    resume_score: int | None = None
     last_analysed: datetime | None = None
 class CareerSnapshot(BaseModel):
     summary: str

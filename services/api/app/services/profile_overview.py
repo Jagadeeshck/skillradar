@@ -17,13 +17,11 @@ from app.models import AgentPreferences, InterviewPrep, Job, JobApplication, Job
 from app.schemas.entities import JobRead
 from app.services import career_cache
 from app.services.apm_observability import capture_observed_span, stable_hash
-from app.services.ats import run_ats_check
 from app.services.hybrid_search import Embedder
 from app.services.insights import salary_stats
 from app.services.job_origin import LIVE_SOURCES
-from app.services.resume_structure import parse_resume_structure
 from app.services.semantic_profile import _groups_for, build_semantic_profile, fit_jobs, role_groups
-from app.services.spellcheck import check_text
+from app.services import resume_scoring
 from app.services.resume_library import get_active_resume
 logger = logging.getLogger(__name__)
 CERT_FILE = Path(__file__).resolve().parent.parent / "data" / "certifications.json"
@@ -73,17 +71,14 @@ def split_skills(skills: list[str], text: str) -> tuple[list[str], list[str]]:
 def find_certifications(education: list[str], text: str) -> list[str]:
     haystack = " ".join([*education, text]).lower()
     return [cert for cert in known_certifications() if re.search(rf"(?<![a-z0-9]){re.escape(cert.lower())}(?![a-z0-9])", haystack)]
-def _ats_score(db: Session, resume: ResumeProfile) -> int | None:
-    text = resume.extracted_text or ""
-    if not text.strip():
-        return None
+def _scores(db: Session, user: User, resume: ResumeProfile) -> tuple[int | None, int | None]:
+    """(ats, resume score) from the shared scoring module; the profile still renders without them."""
     try:
-        structure = parse_resume_structure(text)
-        issues = check_text(text, "en-GB", [name for (name,) in db.query(Skill.name).all()], structure)
-        return int(run_ats_check(text, structure, None, None, issues, "en-GB")["score"])
-    except Exception as exc:  # the profile still renders without a score
-        logger.warning("profile ats score unavailable: %s", type(exc).__name__)
-        return None
+        pair = resume_scoring.score_pair(db, user, resume)
+    except Exception as exc:
+        logger.warning("profile scores unavailable: %s", type(exc).__name__)
+        return None, None
+    return (pair["ats_score"], pair["resume_score"]) if pair else (None, None)
 def snapshot(resume: ResumeProfile, profile: dict[str, Any], strong: list[str], certs: list[str], ats: int | None) -> dict[str, Any]:
     skills = strong or list(profile["skills"])
     role = profile["titles"][0] if profile["titles"] else "professional"
@@ -261,7 +256,7 @@ def build_profile_overview(db: Session, user: User, es: Any = None, embedder: Em
         profile = build_semantic_profile(resume, prefs)
         strong, partial = split_skills(skills, text)
         certs = find_certifications(list(resume.education or []), text)
-        ats = _ats_score(db, resume)
+        ats, resume_score = _scores(db, user, resume)
         fit = fit_jobs(db, user, FIT_POOL, es, embedder)
         families = target_families(profile, resume, prefs, fit.items)
         built = _build_gaps(db, fit.items, skills, families)
@@ -282,7 +277,7 @@ def build_profile_overview(db: Session, user: User, es: Any = None, embedder: Em
             "resume": {
                 "seniority": resume.seniority, "years_experience": resume.years_experience, "titles": profile["titles"],
                 "education": list(resume.education or []), "strong_skills": strong, "partial_skills": partial,
-                "domains": domains, "certifications": certs, "gaps": gaps, "ats_score": ats, "last_analysed": resume.created_at,
+                "domains": domains, "certifications": certs, "gaps": gaps, "ats_score": ats, "resume_score": resume_score, "last_analysed": resume.created_at,
             },
             "snapshot": snapshot(resume, profile, strong, certs, ats),
             "fit_mode": fit.mode,

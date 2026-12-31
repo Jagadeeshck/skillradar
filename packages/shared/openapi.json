@@ -10881,6 +10881,17 @@
             "title": "Partial Skills",
             "type": "array"
           },
+          "resume_score": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resume Score"
+          },
           "seniority": {
             "anyOf": [
               {
@@ -11418,6 +11429,16 @@
               }
             ],
             "title": "Parser"
+          },
+          "scores": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ScorePair"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "seniority": {
             "anyOf": [
@@ -12003,6 +12024,54 @@
         "title": "ResumeProfileRead",
         "type": "object"
       },
+      "ResumeScores": {
+        "properties": {
+          "ats_score": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ScoreReport"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "bands": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ScoreBands"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "disclaimer": {
+            "title": "Disclaimer",
+            "type": "string"
+          },
+          "resume_id": {
+            "title": "Resume Id",
+            "type": "integer"
+          },
+          "resume_score": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ScoreReport"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "resume_id",
+          "disclaimer"
+        ],
+        "title": "ResumeScores",
+        "type": "object"
+      },
       "ResumeSummary": {
         "description": "One resume in the library. Never carries the resume text.",
         "properties": {
@@ -12067,6 +12136,16 @@
               }
             ],
             "title": "Parser"
+          },
+          "scores": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ScorePair"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "seniority": {
             "anyOf": [
@@ -12977,6 +13056,151 @@
           "updated_at"
         ],
         "title": "SavedSearchRead",
+        "type": "object"
+      },
+      "ScoreBands": {
+        "properties": {
+          "ats": {
+            "title": "Ats",
+            "type": "string"
+          },
+          "resume": {
+            "title": "Resume",
+            "type": "string"
+          }
+        },
+        "required": [
+          "resume",
+          "ats"
+        ],
+        "title": "ScoreBands",
+        "type": "object"
+      },
+      "ScoreCheck": {
+        "properties": {
+          "credit": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Credit"
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "fix": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fix"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "pass",
+              "warn",
+              "fail",
+              "not_assessed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "weight": {
+            "title": "Weight",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "weight",
+          "status",
+          "detail"
+        ],
+        "title": "ScoreCheck",
+        "type": "object"
+      },
+      "ScorePair": {
+        "description": "Both scores as 0..100 integers. Estimates from SkillRadar's own rules.",
+        "properties": {
+          "ats_score": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Ats Score",
+            "type": "integer"
+          },
+          "bands": {
+            "$ref": "#/components/schemas/ScoreBands"
+          },
+          "resume_score": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Resume Score",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "resume_score",
+          "ats_score",
+          "bands"
+        ],
+        "title": "ScorePair",
+        "type": "object"
+      },
+      "ScoreReport": {
+        "properties": {
+          "band": {
+            "title": "Band",
+            "type": "string"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ScoreCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "disclaimer": {
+            "title": "Disclaimer",
+            "type": "string"
+          },
+          "not_assessed": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Not Assessed",
+            "type": "array"
+          },
+          "score": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Score",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "score",
+          "band",
+          "disclaimer"
+        ],
+        "title": "ScoreReport",
         "type": "object"
       },
       "ScreeningAnswer": {
@@ -22213,6 +22437,53 @@
           }
         ],
         "summary": "Reparse Resume",
+        "tags": [
+          "resumes"
+        ]
+      }
+    },
+    "/resumes/{resume_id}/scores": {
+      "get": {
+        "operationId": "get_resume_scores_resumes__resume_id__scores_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "resume_id",
+            "required": true,
+            "schema": {
+              "title": "Resume Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResumeScores"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Resume Scores",
         "tags": [
           "resumes"
         ]

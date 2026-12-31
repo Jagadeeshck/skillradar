@@ -17,6 +17,26 @@ The score is SkillRadar's own heuristic. It is not the result of any real applic
 | Spelling and grammar | 10 |
 A check that cannot be assessed is dropped and the others are renormalised. File checks need an uploaded file. Keyword coverage needs a target job or role. The response lists the checks that were not assessed.
 A per-check credit of 0.9 or more is `pass`, 0.5 or more is `warn`, and below that is `fail`. The overall score is `good` at 80 or more, `needs_work` from 60 to 79, and `at_risk` below 60. Keywords are only suggested for skills the resume already shows. The response warns against claiming skills you do not have.
+
+## Resume score and ATS score
+
+`GET /resumes/{id}/scores` returns two 0 to 100 integers for one of your resumes, each with a band, its checks and a fix for every check that is not a pass. `GET /resumes` embeds `{resume_score, ats_score, bands}` for each item, and the profile overview carries the same `ats_score` and `resume_score` for your primary resume. Every response says: "Estimate from SkillRadar's own rule-based checks. It is not a score from a real ATS vendor." No model is needed. Fixes are fixed rule texts such as "Add a number to 3 bullets", and no fix adds a fact about you.
+
+The ATS score runs the same `run_ats_check` rules as `POST /resume/ats-check`, without a target. The resume score weights are in `services/api/app/services/resume_scoring.py` (`WEIGHTS`) and total 100:
+
+| Check | Weight | Source |
+| --- | --- | --- |
+| Sections present (profile, experience, achievements, education, skills, target roles) | 15 | completeness |
+| Contact information | 10 | ATS contact rule |
+| Quantified achievements | 20 | share of bullets with a number, full credit at 40% |
+| Skills for your target role | 20 | skills open jobs of your target role families ask for |
+| Keywords from your chosen jobs | 15 | saved or tracked jobs, else the agent shortlist |
+| Length | 5 | ATS length rule |
+| Date consistency | 5 | ATS date rule |
+| Readable by software | 10 | file type, text extraction and layout risks from the upload |
+
+File checks use booleans and counts stored at upload (`file_checks`). A resume without them reports the file checks as not assessed ("upload the file again"), and the weights of the remaining checks are renormalised, so a missing file never counts as a failure. The same applies to keyword coverage when you have no saved, tracked or shortlisted jobs, and to skills coverage when no target family has open jobs with skills.
+
 ## Spelling and grammar
 `POST /resume/spellcheck` with `variant` `en-GB` (default) or `en-US`. `GET /resume/completeness` reports which CV sections are missing.
 - Engine: `pyspellchecker` 0.9.1 (MIT, pure Python, bundled word list, no network, no Java).

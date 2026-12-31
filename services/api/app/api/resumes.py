@@ -11,8 +11,9 @@ from app.core.apm import capture_span, set_transaction_name
 from app.core.auth import require_role
 from app.db.session import get_db
 from app.models import ResumeProfile, User
-from app.schemas.resumes import ResumeDetail, ResumeList, ResumePatch, ResumeSummary
+from app.schemas.resumes import ResumeDetail, ResumeList, ResumePatch, ResumeScores, ResumeSummary
 from app.services import resume_library as library
+from app.services import resume_scoring
 from app.services.resume_inspect import inspect_file
 from app.services.resume_parser import ResumeAnalysis, ResumeTooLargeError, _read_limited, detect_file_kind, extract_text_from_bytes, get_resume_parser
 from app.services.resume_library import get_active_resume
@@ -80,7 +81,8 @@ def list_resumes(db: Session = Depends(get_db), user: User = Depends(require_rol
     set_transaction_name("skillradar.resumes.list")
     rows = library.list_resumes(db, user)
     active_id = rows[0].id if rows else None
-    return {"items": [_summary(row, active_id) for row in rows], "max_resumes": library.MAX_RESUMES}
+    items = [{**_summary(row, active_id), "scores": resume_scoring.score_pair(db, user, row)} for row in rows]
+    return {"items": items, "max_resumes": library.MAX_RESUMES}
 @router.post("", response_model=ResumeDetail, status_code=status.HTTP_201_CREATED)
 async def upload_resume(file: UploadFile = File(...), db: Session = Depends(get_db), user: User = Depends(require_role("job_seeker"))) -> dict[str, Any]:
     set_transaction_name("skillradar.resumes.create")
@@ -93,6 +95,14 @@ async def upload_resume(file: UploadFile = File(...), db: Session = Depends(get_
     except library.ResumeLimitError as exc:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=limit_detail()) from exc
     return _detail(db, user, profile)
+@router.get("/{resume_id}/scores", response_model=ResumeScores)
+def get_resume_scores(resume_id: int, db: Session = Depends(get_db), user: User = Depends(require_role("job_seeker"))) -> dict[str, Any]:
+    set_transaction_name("skillradar.resumes.scores")
+    profile = _owned_or_404(db, user, resume_id)
+    scores = resume_scoring.compute_scores(db, user, profile)
+    if scores is None:
+        return {"resume_id": profile.id, "resume_score": None, "ats_score": None, "bands": None, "disclaimer": resume_scoring.DISCLAIMER}
+    return {"resume_id": profile.id, **scores}
 @router.get("/{resume_id}", response_model=ResumeDetail)
 def get_resume(resume_id: int, db: Session = Depends(get_db), user: User = Depends(require_role("job_seeker"))) -> dict[str, Any]:
     set_transaction_name("skillradar.resumes.get")
