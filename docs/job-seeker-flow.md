@@ -77,4 +77,4 @@ Suggested answers, none blocks work. The owner may change any of them.
 3. **ATS and resume score weights** are our own rules (`WEIGHTS` in `app/services/resume_scoring.py`, table in [`resume-tools.md`](resume-tools.md)), kept in one place to retune.
 4. **Delete semantics.** Deleting a resume removes its text, parsed fields, CV versions, suggestions and recommendations. Application documents already created for tracked applications are kept as the user's record of what was sent. This is flagged for the owner: say if they must be deleted too.
 5. **Default shortlist size stays 5.** It is a ceiling, never padded.
-6. **Migration numbering.** The resume migration is `0021_resume_management`, after `0019_job_freshness` and `0020_web_discovery` on `main`. It is tested on a scratch database only.
+6. **Migration numbering.** The resume migration is `0022_resume_management`, after `0019_job_freshness`, `0020_web_discovery` and `0021_job_fit_feedback` on `main`. It is tested on a scratch database only.
