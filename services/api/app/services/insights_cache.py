@@ -11,6 +11,8 @@ from app.services.cache import get_redis_client
 logger = logging.getLogger(__name__)
 
 VERSION_KEY = "skillradar:insights:data_version"
+# Bump when a cached payload shape changes, so entries written by older code are never read.
+SCHEMA_VERSION = "v2"
 TTL_SECONDS: dict[str, int] = {
     "overview": 600,
     "hot-jobs": 600,
@@ -46,7 +48,7 @@ def get_or_compute(endpoint: str, params: dict[str, Any], compute: Callable[[], 
     try:
         client = get_redis_client()
         version = client.get(VERSION_KEY) or "0"
-        key = cache_key(str(version), endpoint, params)
+        key = cache_key(f"{SCHEMA_VERSION}.{version}", endpoint, params)
         cached = client.get(key)
         if cached:
             return json.loads(cached)

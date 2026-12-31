@@ -66,7 +66,7 @@ def test_cache_hit_avoids_database(raw_client, db_session, fake_redis, monkeypat
     seed_job(db_session, skills=["Python"])
     first = raw_client.get("/insights/overview?region=uk")
     assert first.json()["open_jobs"] == 1
-    assert any(key.startswith("skillradar:insights:0:overview:") for key in fake_redis.store)
+    assert any(key.startswith("skillradar:insights:v2.0:overview:") for key in fake_redis.store)
     key = next(k for k in fake_redis.store if ":overview:" in k)
     assert fake_redis.ttls[key] == 600
 
@@ -106,3 +106,17 @@ def test_redis_down_still_serves(raw_client, db_session) -> None:  # type: ignor
     response = raw_client.get("/insights/overview")  # autouse fixture makes Redis raise
     assert response.status_code == 200 and response.json()["open_jobs"] == 1
     insights_cache.bump_version()  # must not raise
+
+
+def test_old_shape_cached_overview_is_not_served(raw_client, db_session, fake_redis) -> None:  # type: ignore[no-untyped-def]
+    from app.services.insights_cache import cache_key, params_digest  # noqa: F401
+
+    raw_client.get("/insights/overview")
+    new_keys = [k for k in fake_redis.store if k.startswith("skillradar:insights:v2.0:overview:")]
+    assert new_keys
+    # An entry written by pre-v2 code lives under the old "0" version token and must be ignored.
+    old_key = new_keys[0].replace("v2.0", "0")
+    fake_redis.store[old_key] = '{"total_open_jobs": 1}'
+    response = raw_client.get("/insights/overview")
+    assert response.status_code == 200
+    assert "remote_share" in response.json()

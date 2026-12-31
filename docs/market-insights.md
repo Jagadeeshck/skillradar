@@ -33,7 +33,7 @@ Every percent field in `/insights/*` and `/skills/demand` (`share`, `salary_disc
 
 ## Cache and rate limits
 
-- Aggregation runs in PostgreSQL. Results are cached in Redis under `skillradar:insights:{data_version}:{endpoint}:{sha1(params)}`. The data version is a Redis counter bumped after every ingestion run, so new data shows up without waiting for a TTL. If Redis is down, results are computed directly.
+- Aggregation runs in PostgreSQL. Results are cached in Redis under `skillradar:insights:{schema_version}.{data_version}:{endpoint}:{sha1(params)}`. The data version is a Redis counter bumped after every ingestion run, so new data shows up without waiting for a TTL. The schema version (`SCHEMA_VERSION` in `insights_cache.py`) is bumped whenever a payload shape changes, so entries cached by older code are never read after a deploy; they expire by TTL. Responses also carry `Cache-Control: public, s-maxage=300`, so a CDN can serve the previous shape for up to 5 minutes after a deploy. If Redis is down, results are computed directly.
 - TTLs: overview 600 s, hot jobs 600 s, remote and contract lists 600 s, top companies 1800 s, skill and role trends 3600 s, salaries 3600 s.
 - Public routes are limited to `PUBLIC_RATE_LIMIT_PER_MINUTE` (default 120) per client IP, returning 429 with `Retry-After`. Counters live in Redis with an in-process fallback. The client IP is the socket address, or the last `X-Forwarded-For` entry only when `TRUST_PROXY_HEADERS=true`. Keys use a hash of the IP and no IP is logged by this limiter.
 - Responses send `Cache-Control: public, max-age=60, s-maxage=300`. The Next.js home page fetches with `next: { revalidate: 300 }`, so the web server, not each visitor, uses the per-IP budget.
