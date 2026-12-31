@@ -6,7 +6,6 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton as Shimmer } from "@/components/ui/skeleton";
 import { useAuth } from "@/components/auth/auth-provider";
 import { getProfileOverview, type ProfileOverview } from "@/lib/api";
-import { CareerRoles } from "./career-roles";
 import { OverviewSections } from "./overview-sections";
 const ROLE_LABELS: Record<string, string> = { recruiter: "Recruiter", admin: "Administrator", job_seeker: "Job seeker" };
 function AccountCard({ name, email, role, created }: { name: string | null | undefined; email: string | null | undefined; role: string; created: string }) {
@@ -54,10 +53,7 @@ function SeekerProfile() {
   }
   if (!data) return <Skeleton />;
   return (
-    <div className="space-y-4">
-      <OverviewSections data={data} />
-      <CareerRoles />
-    </div>
+    <OverviewSections data={data} version={attempt} onChanged={() => setAttempt((n) => n + 1)} />
   );
 }
 export function ProfileView() {

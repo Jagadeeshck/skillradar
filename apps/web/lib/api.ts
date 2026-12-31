@@ -96,6 +96,7 @@ import {
   type TrendResponse,
   type ResumeAnalyseResponse as SharedResumeAnalyseResponse,
   type ResumeProfileRead,
+  type ResumePatch,
   type SavedSearchRead,
   type UserRead,
 } from "@skillradar/shared";
@@ -313,6 +314,28 @@ export function analyseResume(file: File): Promise<ResumeAnalyseResponse> {
   return browserClient.analyseResume(file);
 }
 
+export type { ResumeDetail, ResumeList, ResumePatch, ResumeScores, ResumeSummary, ScoreCheck, ScoreReport } from "@skillradar/shared";
+export function listResumes() {
+  return browserClient.listResumes();
+}
+export function uploadResume(file: File) {
+  return browserClient.uploadResume(file);
+}
+export function updateResume(id: number, payload: ResumePatch) {
+  return browserClient.updateResume(id, payload);
+}
+export function deleteResume(id: number) {
+  return browserClient.deleteResume(id);
+}
+export function replaceResumeFile(id: number, file: File) {
+  return browserClient.replaceResumeFile(id, file);
+}
+export function reparseResume(id: number) {
+  return browserClient.reparseResume(id);
+}
+export function getResumeScores(id: number) {
+  return browserClient.getResumeScores(id);
+}
 export function getJobRecommendations(resumeProfileId: number): Promise<JobRecommendationResponse> {
   return browserClient.getJobRecommendations(resumeProfileId);
 }

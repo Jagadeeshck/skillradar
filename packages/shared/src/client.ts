@@ -5,6 +5,10 @@ import type {
   CareerPreferenceState,
   CareerRolesResponse,
   ProfileOverview,
+  ResumeDetail,
+  ResumeList,
+  ResumePatch,
+  ResumeScores,
   JobFitResponse,
   FitFeedbackItem,
   FitFeedbackList,
@@ -342,6 +346,37 @@ export function createApiClient(options: ApiClientOptions) {
       // React Native accepts {uri,name,type} objects in place of a Blob.
       formData.append("file", file as Blob);
       return request<ResumeAnalyseResponse>("/resume/analyse", { method: "POST", body: formData });
+    },
+    /** Job seeker only. Resumes the user has uploaded, newest first, with max_resumes. List items never carry resume text. */
+    listResumes(): Promise<ResumeList> {
+      return request<ResumeList>("/resumes");
+    },
+    /** 409 at the resume limit. The first resume becomes primary. */
+    uploadResume(file: Blob | NativeFile): Promise<ResumeDetail> {
+      const formData = new FormData();
+      formData.append("file", file as Blob);
+      return request<ResumeDetail>("/resumes", { method: "POST", body: formData });
+    },
+    /** Rename with label (null clears) or make primary with is_primary true. */
+    updateResume(id: number, payload: ResumePatch): Promise<ResumeDetail> {
+      return request<ResumeDetail>(`/resumes/${id}`, jsonBody(payload, "PATCH"));
+    },
+    /** Drops the resume text, extracted skills and every version made from it. */
+    deleteResume(id: number): Promise<void> {
+      return request<void>(`/resumes/${id}`, { method: "DELETE" });
+    },
+    /** Replaces the file and drops the versions made from the old one. */
+    replaceResumeFile(id: number, file: Blob | NativeFile): Promise<ResumeDetail> {
+      const formData = new FormData();
+      formData.append("file", file as Blob);
+      return request<ResumeDetail>(`/resumes/${id}/file`, { method: "PUT", body: formData });
+    },
+    reparseResume(id: number): Promise<ResumeDetail> {
+      return request<ResumeDetail>(`/resumes/${id}/reparse`, { method: "POST" });
+    },
+    /** Resume score and ATS-readiness score with their checks. Estimates, not a real applicant tracking system. */
+    getResumeScores(id: number): Promise<ResumeScores> {
+      return request<ResumeScores>(`/resumes/${id}/scores`);
     },
     /** Job seeker only. The file is optional and is never stored; without it file-level checks are not assessed. */
     atsCheck(file?: Blob | NativeFile | null, options: AtsCheckOptions = {}): Promise<AtsCheckResponse> {

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ClosedChip } from "@/components/freshness/closed-chip";
 import { useCallback, useEffect, useState } from "react";
 import { Card, CardTitle } from "@/components/ui/card";
+import { Pill } from "@/components/ui/pill";
 import {
   approveAgentItem,
   dismissAgentItem,
@@ -28,6 +29,30 @@ function violationsOf(value: unknown): Violation[] {
   return Array.isArray(list) ? (list as Violation[]) : [];
 }
 
+const EVIDENCE_LABEL: Record<string, string> = {
+  employer: "Employer", title: "Job title", dates: "Dates", skill: "Skill on your CV", not_on_cv: "Not on your CV",
+  linkedin: "LinkedIn", github: "GitHub", portfolio: "Portfolio", other: "Link",
+};
+export function AnswerEvidence({ evidence, missing }: { evidence?: Record<string, string>[]; missing?: string[] }) {
+  const rows = evidence ?? [];
+  const absent = missing ?? [];
+  if (rows.length === 0 && absent.length === 0) return null;
+  return (
+    <div className="mt-2 text-xs text-muted-foreground">
+      {rows.length > 0 ? (
+        <ul aria-label="Evidence from your CV" className="space-y-0.5">
+          {rows.map((row, index) => <li key={`${row.kind}-${index}`}><span className="font-medium">{EVIDENCE_LABEL[row.kind] ?? "Evidence"}:</span> {row.text}</li>)}
+        </ul>
+      ) : null}
+      {absent.length > 0 ? (
+        <p className="mt-1 flex flex-wrap items-center gap-1.5">
+          <span className="font-medium">Asked for but not on your CV:</span>
+          {absent.map((skill) => <Pill key={skill} tone="warning">{skill}</Pill>)}
+        </p>
+      ) : null}
+    </div>
+  );
+}
 function CopyButton({ label, value }: { label: string; value: string }) {
   const [done, setDone] = useState(false);
   return (
@@ -113,6 +138,15 @@ export function ReviewView({ id }: { id: number }) {
       if (!item) return;
       apply(await approveAgentItem(item.id));
     }, "Could not approve.");
+  const approveAnswer = (key: string, original: string | null | undefined) =>
+    run(async () => {
+      if (!item) return;
+      const text = answers[key] ?? "";
+      // Edited text is saved (which approves it); unchanged text is approved as it stands.
+      const patch = text !== (original ?? "") ? { key, answer: text } : { key, approve: true };
+      apply(await updateAgentPack(item.id, { screening_answers: [patch] }));
+      setNotice("Answer approved.");
+    }, "Could not approve this answer.");
 
   const dismiss = () =>
     run(async () => {
@@ -161,8 +195,13 @@ export function ReviewView({ id }: { id: number }) {
           {typeof explanation.work_mode === "string" ? <li>Work mode: {explanation.work_mode}</li> : null}
           {typeof explanation.visa === "string" ? <li>Visa: {explanation.visa}</li> : null}
           {matched.length > 0 ? <li>Matched skills: {matched.join(", ")}</li> : null}
-          {missing.length > 0 ? <li>Missing skills: {missing.join(", ")}</li> : null}
         </ul>
+        {missing.length > 0 ? (
+          <p className="mt-2 flex flex-wrap items-center gap-1.5 text-sm">
+            <span className="text-muted-foreground">Missing skills:</span>
+            {missing.map((skill) => <Pill key={skill} tone="warning">{skill} · not on your CV</Pill>)}
+          </p>
+        ) : null}
       </Card>
 
       {!pack ? (
@@ -207,11 +246,21 @@ export function ReviewView({ id }: { id: number }) {
             <div className="mt-2 space-y-3">
               {(pack.screening_answers ?? []).map((a) => {
                 const missingFact = a.needs_input && (answers[a.key] ?? "") === "";
+                const awaiting = Boolean(a.suggested) && !a.approved;
+                const box = missingFact ? "border-warning/40 bg-warning/10" : awaiting ? "border-dashed border-accent/60 bg-accent/10" : "";
                 return (
-                  <div key={a.key} className={`rounded-lg border p-3 ${missingFact ? "border-warning/40 bg-warning/10" : ""}`}>
+                  <div key={a.key} className={`rounded-lg border p-3 ${box}`}>
                     <label className="block text-sm"><span className="font-medium">{a.label}</span> <span className="text-xs text-muted-foreground">(from {a.source})</span>
                       <textarea value={answers[a.key] ?? ""} disabled={!editable} onChange={(e) => setAnswers({ ...answers, [a.key]: e.target.value })} maxLength={2000} rows={2} className="mt-1 w-full rounded-lg border p-2 disabled:bg-muted" />
                     </label>
+                    {awaiting ? (
+                      <div className="mt-1 flex flex-wrap items-center gap-2 text-sm">
+                        <Pill tone="accent">Suggestion: edit or approve</Pill>
+                        <span className="text-xs text-muted-foreground">Drafted from your CV. It is not used until you approve it.</span>
+                        {editable ? <button type="button" disabled={busy || (answers[a.key] ?? "") === ""} onClick={() => void approveAnswer(a.key, a.answer)} className="rounded-lg border px-3 py-1 text-sm font-semibold disabled:opacity-60">Approve this answer</button> : null}
+                      </div>
+                    ) : a.suggested ? <p className="mt-1"><Pill tone="success">Approved by you</Pill></p> : null}
+                    <AnswerEvidence evidence={a.evidence} missing={a.missing} />
                     {missingFact ? <p className="mt-1 text-sm font-medium text-warning">Needs your input. The agent does not guess facts about you.</p> : null}
                     <Flags violations={violationsOf(a.guardrail)} />
                   </div>
@@ -268,7 +317,7 @@ export function ReviewView({ id }: { id: number }) {
               <div className="flex flex-wrap gap-2">
                 <CopyButton label="Copy cover letter" value={packLetterText(pack.cover_letter)} />
                 <CopyButton label="Copy recruiter email" value={packLetterText(pack.recruiter_email)} />
-                {(pack.screening_answers ?? []).filter((a) => a.answer).map((a) => <CopyButton key={a.key} label={`Copy: ${a.label}`} value={a.answer as string} />)}
+                {(pack.screening_answers ?? []).filter((a) => a.answer && !(a.suggested && !a.approved)).map((a) => <CopyButton key={a.key} label={`Copy: ${a.label}`} value={a.answer as string} />)}
               </div>
             ) : null}
             {pack?.interview_link ? <p><Link className="font-semibold text-primary hover:underline" href={pack.interview_link}>Prepare for the interview</Link></p> : null}

@@ -1,8 +1,13 @@
+"use client";
 import Link from "next/link";
-import { ButtonLink } from "@/components/ui/button";
+import { useCallback, useState } from "react";
 import { Card, CardTitle } from "@/components/ui/card";
-import type { ProfileOverview } from "@/lib/api";
-import { formatFractionPercent, fractionToPercent } from "@skillradar/shared";
+import { StatCard } from "@/components/ui/stat-card";
+import type { ProfileOverview, ResumeList } from "@/lib/api";
+import { clampPercent, formatFractionPercent, fractionToPercent } from "@skillradar/shared";
+import { CareerRoles } from "./career-roles";
+import { ResumesPanel } from "./resumes-panel";
+import { ScoreCards } from "./score-cards";
 // Chip colours follow the skill graph palette: emerald strong, amber partial, rose missing.
 const CHIP = {
   strong: "bg-success/10 text-success ring-success/30",
@@ -44,12 +49,24 @@ function Header({ data }: { data: ProfileOverview }) {
     </Card>
   );
 }
+function Summary({ data }: { data: ProfileOverview }) {
+  const resume = data.resume;
+  if (!resume) return null;
+  const score = (value: number | null | undefined) => (value == null ? "Not scored" : `${clampPercent(value)} / 100`);
+  return (
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <StatCard title="Profile completeness" value={`${clampPercent(data.completeness)}%`} />
+      <StatCard title="Resume score" value={score(resume.resume_score)} detail="Estimate" />
+      <StatCard title="ATS readiness" value={score(resume.ats_score)} detail="Estimate" />
+      <StatCard title="Strong skills" value={String(resume.strong_skills.length)} detail={`${resume.partial_skills.length} partial`} />
+    </div>
+  );
+}
 function Onboarding({ data }: { data: ProfileOverview }) {
   return (
     <Card variant="glow" className="border-primary/30 bg-primary/10">
       <h2 className="text-lg font-semibold">Build your profile from your resume</h2>
-      <p className="mt-1 text-sm">Upload your resume and SkillRadar will generate your skills, recommended jobs, learning plan and career paths. Nothing is shown until you do.</p>
-      <ButtonLink href="/resume" className="mt-4">Upload your resume</ButtonLink>
+      <p className="mt-1 text-sm">Upload your resume below and SkillRadar will generate your skills, scores, recommended jobs, learning plan and career paths. Nothing is shown until you do.</p>
       <Checklist data={data} bare />
     </Card>
   );
@@ -89,7 +106,6 @@ function Snapshot({ data }: { data: ProfileOverview }) {
         <div><dt className="font-medium">Education</dt><dd className="text-muted-foreground">{resume.education.join(", ") || "None detected"}</dd></div>
         <div><dt className="font-medium">Certifications</dt><dd className="text-muted-foreground">{resume.certifications.join(", ") || "None detected"}</dd></div>
       </dl>
-      {resume.ats_score != null ? <p className="mt-3 text-xs text-muted-foreground">ATS score {resume.ats_score} of 100. This is SkillRadar&apos;s own heuristic, not a real applicant tracking system.</p> : null}
     </Card>
   );
 }
@@ -240,16 +256,26 @@ function Activity({ data }: { data: ProfileOverview }) {
     </div>
   );
 }
-export function OverviewSections({ data }: { data: ProfileOverview }) {
+export function OverviewSections({ data, version = 0, onChanged }: { data: ProfileOverview; version?: number; onChanged?: () => void }) {
+  const [primaryId, setPrimaryId] = useState<number | null>(null);
+  const onLoaded = useCallback((list: ResumeList) => {
+    const primary = (list.items ?? []).find((item) => item.is_primary) ?? (list.items ?? [])[0];
+    setPrimaryId(primary ? primary.id : null);
+  }, []);
   return (
     <div className="space-y-4">
       <Header data={data} />
-      {data.onboarding ? <Onboarding data={data} /> : (
+      {data.onboarding ? <Onboarding data={data} /> : <Summary data={data} />}
+      {!data.onboarding && primaryId !== null ? <ScoreCards key={`${primaryId}-${version}`} resumeId={primaryId} /> : null}
+      <ResumesPanel onChanged={onChanged} onLoaded={onLoaded} />
+      {data.onboarding ? null : (
         <>
           <Snapshot data={data} />
+          <CareerRoles key={version} />
           <Skills data={data} />
+          <Build data={data} />
           <Recommended data={data} />
-          <div className="grid gap-4 lg:grid-cols-2"><Build data={data} /><Paths data={data} /></div>
+          <Paths data={data} />
           <Salary data={data} />
           <Checklist data={data} />
         </>
