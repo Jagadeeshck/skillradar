@@ -19,15 +19,11 @@ from app.services.resume_inspect import FileFacts, inspect_file
 from app.services.resume_parser import ROLE_FAMILIES, ResumeTooLargeError, _read_limited, detect_file_kind, extract_text_from_bytes
 from app.services.resume_structure import parse_resume_structure
 from app.services.spellcheck import VARIANTS, check_text
+from app.services.resume_library import get_active_resume
 logger = logging.getLogger("skillradar.resume_tools")
 router = APIRouter(prefix="/resume", tags=["resume-tools"], dependencies=[Depends(require_role("job_seeker"))])
 def _latest_profile(db: Session, user: User) -> ResumeProfile:
-    profile = (
-        db.query(ResumeProfile)
-        .filter(ResumeProfile.owner_user_id == user.id)
-        .order_by(ResumeProfile.created_at.desc(), ResumeProfile.id.desc())
-        .first()
-    )
+    profile = get_active_resume(db, user.id)
     if profile is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Resume profile not found")
     return profile

@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from app.models import Job, ResumeDocument, ResumeProfile, RewriteSuggestion, User
 from app.services.ats import target_from_job
 from app.services.rewrite import content_from_profile, order_skills
+from app.services.resume_library import get_active_resume
 
 
 def tailor_for_job(db: Session, user: User, source: ResumeDocument, job: Job) -> tuple[ResumeDocument, bool]:
@@ -28,23 +29,18 @@ def tailor_for_job(db: Session, user: User, source: ResumeDocument, job: Job) ->
 
 
 def base_document_for(db: Session, user: User) -> ResumeDocument | None:
-    """The user's newest base CV, created from their latest resume profile when none exists yet. None without a profile."""
+    """The base CV of the user's active resume, created from it when none exists yet. None without a resume."""
+    profile = get_active_resume(db, user.id)
+    if profile is None:
+        return None
     document = (
         db.query(ResumeDocument)
-        .filter(ResumeDocument.user_id == user.id, ResumeDocument.kind == "base")
+        .filter(ResumeDocument.user_id == user.id, ResumeDocument.kind == "base", ResumeDocument.resume_profile_id == profile.id)
         .order_by(ResumeDocument.created_at.desc(), ResumeDocument.id.desc())
         .first()
     )
     if document is not None:
         return document
-    profile = (
-        db.query(ResumeProfile)
-        .filter(ResumeProfile.owner_user_id == user.id)
-        .order_by(ResumeProfile.created_at.desc(), ResumeProfile.id.desc())
-        .first()
-    )
-    if profile is None:
-        return None
     document = ResumeDocument(user_id=user.id, resume_profile_id=profile.id, kind="base", title="Base CV", variant="en-GB", content=content_from_profile(profile))
     db.add(document)
     db.flush()

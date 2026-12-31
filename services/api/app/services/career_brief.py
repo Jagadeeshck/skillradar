@@ -36,10 +36,13 @@ def _company(db: Session, job: Job) -> dict[str, Any] | None:
         "reviews": {"count": int(summary.get("count", 0)), "thin": thin},
         "note": THIN_REVIEWS_NOTE if thin else None,
     }
-def _artefacts(db: Session, user_id: str, job: Job) -> dict[str, Any]:
+def _artefacts(db: Session, user_id: str, job: Job, resume: ResumeProfile | None = None) -> dict[str, Any]:
     application = db.query(JobApplication).filter(JobApplication.user_id == user_id, JobApplication.job_id == job.id).first()
     prep = db.query(InterviewPrep).filter(InterviewPrep.user_id == user_id, InterviewPrep.job_id == job.id).order_by(InterviewPrep.id.desc()).first()
-    base = db.query(ResumeDocument).filter(ResumeDocument.user_id == user_id, ResumeDocument.kind == "base").order_by(ResumeDocument.id.desc()).first()
+    base_query = db.query(ResumeDocument).filter(ResumeDocument.user_id == user_id, ResumeDocument.kind == "base")
+    if resume is not None:
+        base_query = base_query.filter(ResumeDocument.resume_profile_id == resume.id)
+    base = base_query.order_by(ResumeDocument.id.desc()).first()
     tailored = db.query(ResumeDocument).filter(ResumeDocument.user_id == user_id, ResumeDocument.target_job_id == job.id).first()
     letter = (
         db.query(ApplicationDocument).filter(ApplicationDocument.user_id == user_id, ApplicationDocument.application_id == application.id, ApplicationDocument.kind == "cover_letter").first()
@@ -80,5 +83,5 @@ def build_brief(
         "job": {"id": job.id, "title": job.title, "location": _location(job), "apply_url": job.apply_url},
         "fit": fit, "why": why, "missing": missing, "revise": missing[:MAX_REVISE], "roles": roles,
         "company": _company(db, job),
-        "artefacts": _artefacts(db, user_id, job),
+        "artefacts": _artefacts(db, user_id, job, resume),
     }

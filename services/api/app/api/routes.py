@@ -43,7 +43,9 @@ from app.services.context_ranker import ResumeScorer
 from app.services.job_feedback import bad_job_ids, load_signal
 from app.services.matching import get_embedder, score_recommendation
 from app.services.job_classification import apply_classification
-from app.services.resume_parser import ResumeTooLargeError, extract_resume_text, get_resume_parser
+from app.api import resumes as resumes_api
+from app.services import resume_library
+from app.services.resume_parser import get_resume_parser
 from app.services.search import JOB_INDEX_NAME, JobSearchIndexer
 from app.services.observability import (
     emit_frontend_event,
@@ -471,41 +473,19 @@ def get_company(company_id: int, db: Session = Depends(get_db)) -> Company:
 @router.post("/resume/analyse", response_model=ResumeAnalyseResponse)
 async def analyse_resume(file: UploadFile = File(...), db: Session = Depends(get_db), user: User = Depends(require_user)) -> ResumeAnalyseResponse:
     set_transaction_name("skillradar.resume.analyse")
-    try:
-        with capture_span("resume text extraction", "skillradar.resume"):
-            resume_text = await extract_resume_text(file)
-    except ResumeTooLargeError as exc:
-        raise HTTPException(status_code=413, detail=str(exc)) from exc
-    except ValueError as exc:
-        raise HTTPException(status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, detail=str(exc)) from exc
-    except Exception as exc:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Could not extract text from resume file.") from exc
-
-    if not resume_text.strip():
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Resume file did not contain extractable text.")
+    if len(resume_library.list_resumes(db, user)) >= resume_library.MAX_RESUMES:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=resumes_api.limit_detail())
+    resume_text, file_checks = await resumes_api.read_resume_upload(file)
 
     emit_resume_uploaded(resume_file_type=_file_type(file.filename, file.content_type), source="api")
     analysis = await run_in_threadpool(get_resume_parser().analyse, resume_text, file.filename)
-    profile = ResumeProfile(
-        owner_user_id=user.id,
-        original_filename=analysis.original_filename,
-        extracted_text=analysis.extracted_text,
-        summary=analysis.summary,
-        seniority=analysis.seniority,
-        target_roles=analysis.target_roles,
-        extracted_skills=[skill.name for skill in analysis.extracted_skills],
-        years_experience=analysis.years_experience,
-        education=analysis.education,
-        titles=analysis.titles,
-        parser=analysis.parser,
-    )
     # TODO: Encrypt extracted resume text before persistence for non-local deployments.
-    # TODO: Add retention policy controls, delete-profile endpoint, and explicit user consent tracking.
-    with capture_observed_span("resume.profile.persist", "skillradar.resume", {"skillradar.resume_file_type": _file_type(file.filename, file.content_type), "skillradar.skills_count": len(profile.extracted_skills or []), "skillradar.seniority": profile.seniority, "skillradar.target_role_count": len(profile.target_roles or [])}):
-        db.add(profile)
-        db.commit()
-        db.refresh(profile)
-    profile_overview.invalidate(user.id)
+    # TODO: Add retention policy controls and explicit user consent tracking. Deleting a resume: DELETE /resumes/{id}.
+    with capture_observed_span("resume.profile.persist", "skillradar.resume", {"skillradar.resume_file_type": _file_type(file.filename, file.content_type), "skillradar.skills_count": len(analysis.extracted_skills), "skillradar.seniority": analysis.seniority, "skillradar.target_role_count": len(analysis.target_roles)}):
+        try:
+            profile = resume_library.create_from_upload(db, user, analysis, file_checks)
+        except resume_library.ResumeLimitError as exc:
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=resumes_api.limit_detail()) from exc
     emit_resume_analysed(
         skills_count=len(profile.extracted_skills or []),
         resume_file_type=_file_type(file.filename, file.content_type),

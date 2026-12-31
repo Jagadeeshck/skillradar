@@ -24,6 +24,7 @@ from app.services.context_ranker import ResumeScorer
 from app.services.job_feedback import load_signal
 from app.services.fit_scale import to_percent
 from app.services.matching import get_embedder
+from app.services.resume_library import get_active_resume
 
 MAX_LIMIT = 100
 GRAPH_COMPANY_CAP = 300
@@ -277,7 +278,7 @@ def fit_percent(fraction: float) -> float:
 
 
 def recommended_companies(db: Session, user: User, limit: int = 10) -> dict[str, Any]:
-    profile = db.scalars(select(ResumeProfile).where(ResumeProfile.owner_user_id == user.id).order_by(ResumeProfile.created_at.desc(), ResumeProfile.id.desc()).limit(1)).first()
+    profile = get_active_resume(db, user.id)
     if profile is None:
         return {"items": [], "needs_resume": True}
     prefs = db.scalars(select(AgentPreferences).where(AgentPreferences.user_id == user.id)).first()

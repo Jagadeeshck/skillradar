@@ -30,6 +30,7 @@ from app.schemas import (
 from app.services.apm_observability import capture_observed_span, stable_hash
 from app.services.job_alerts import evaluate_alerts
 from app.services.matching import build_action_plan, explain_match, get_embedder
+from app.services.resume_library import get_active_resume
 
 _seeker = [Depends(require_role("job_seeker"))]
 MAX_ALERTS_PER_USER = 10
@@ -54,12 +55,7 @@ def get_job_match(
 ) -> dict:
     set_transaction_name("skillradar.jobs.match")
     if resume_profile_id is None:
-        profile = (
-            db.query(ResumeProfile)
-            .filter(ResumeProfile.owner_user_id == user.id)
-            .order_by(ResumeProfile.created_at.desc(), ResumeProfile.id.desc())
-            .first()
-        )
+        profile = get_active_resume(db, user.id)
     else:
         profile = db.get(ResumeProfile, resume_profile_id)
         if profile is not None and profile.owner_user_id != user.id:

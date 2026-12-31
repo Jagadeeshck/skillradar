@@ -23,6 +23,7 @@ from app.schemas.learning import (
 from app.services.apm_observability import stable_hash
 from app.services.learning import seed_resources
 from app.services.skill_demand import compute_skill_demand
+from app.services.resume_library import get_active_resume
 
 logger = logging.getLogger(__name__)
 
@@ -136,12 +137,7 @@ def get_skill_demand(
     user: User = Depends(require_role("job_seeker")),
 ) -> dict:
     set_transaction_name("skillradar.skills.demand")
-    profile = (
-        db.query(ResumeProfile)
-        .filter(ResumeProfile.owner_user_id == user.id)
-        .order_by(ResumeProfile.created_at.desc(), ResumeProfile.id.desc())
-        .first()
-    )
+    profile = get_active_resume(db, user.id)
     if profile is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Resume profile not found")
     return compute_skill_demand(db, profile, top_n=top_n, region=region)

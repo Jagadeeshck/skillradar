@@ -32,6 +32,7 @@ from app.services.job_understanding import build_job_profile
 from app.services.matching import explain_match, get_embedder
 from app.services.reranker import blend_fit, build_document, build_query, get_reranker, rerank_with_timeout
 from app.core.config import settings
+from app.services.resume_library import get_active_resume
 
 logger = logging.getLogger(__name__)
 
@@ -266,12 +267,7 @@ def _apply_reranker(items: list[FitItem], experience: ExperienceProfile, job_pro
 def fit_jobs(db: Session, user: User, limit: int = 20, es: Any = None, embedder: Embedder | None = None, include_demo: bool = False) -> FitResult:
     """Jobs that fit the caller's own latest resume, scored by the context ranker (work history, level, must-haves).
     Reads only that user's rows. Real jobs only unless include_demo. Jobs under MIN_SHOW percent are dropped, never padded in."""
-    resume = (
-        db.query(ResumeProfile)
-        .filter(ResumeProfile.owner_user_id == user.id)
-        .order_by(ResumeProfile.created_at.desc(), ResumeProfile.id.desc())
-        .first()
-    )
+    resume = get_active_resume(db, user.id)
     if resume is None:
         return FitResult("keyword", "needs_resume", True)
     prefs = db.query(AgentPreferences).filter(AgentPreferences.user_id == user.id).first()

@@ -184,6 +184,11 @@ class ResumeProfile(Base):
     titles: Mapped[list[str] | None] = mapped_column(JSONB, default=list)
     parser: Mapped[str | None] = mapped_column(String(50))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    label: Mapped[str | None] = mapped_column(String(255))
+    is_primary: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default=text("false"))
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+    # Facts about the original file (booleans and counts only, never text). Null when the file was not inspected.
+    file_checks: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
 
     recommendations: Mapped[list["JobRecommendation"]] = relationship(back_populates="resume_profile")
 

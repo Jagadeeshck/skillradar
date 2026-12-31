@@ -14,6 +14,7 @@ from app.models import ResumeProfile, StudyPlan, User
 from app.schemas.learning import StudyPlanCreate, StudyPlanRead
 from app.services.apm_observability import capture_observed_span, stable_hash
 from app.services.study_plan import JobNotFoundError, PlanInputs, UnknownRoleError, build_study_plan, stored_inputs
+from app.services.resume_library import get_active_resume
 
 logger = logging.getLogger(__name__)
 
@@ -30,12 +31,7 @@ def _get_plan(db: Session, user: User, plan_id: int) -> StudyPlan:
 @router.post("", response_model=StudyPlanRead, status_code=status.HTTP_201_CREATED)
 def create_study_plan(payload: StudyPlanCreate, db: Session = Depends(get_db), user: User = Depends(require_role("job_seeker"))) -> StudyPlan:
     set_transaction_name("skillradar.study_plans.create")
-    profile = (
-        db.query(ResumeProfile)
-        .filter(ResumeProfile.owner_user_id == user.id)
-        .order_by(ResumeProfile.created_at.desc(), ResumeProfile.id.desc())
-        .first()
-    )
+    profile = get_active_resume(db, user.id)
     if profile is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Resume profile not found")
     inputs = PlanInputs(

@@ -35,6 +35,7 @@ from app.services.resume_parser import ROLE_FAMILIES
 from app.services.resume_render import render_docx, render_pdf
 from app.services.rewrite import apply_at_path, content_from_profile, generate_suggestions, get_at_path
 from app.services.tailoring import tailor_for_job
+from app.services.resume_library import get_active_resume
 
 logger = logging.getLogger("skillradar.resume_documents")
 
@@ -62,12 +63,7 @@ def _get_suggestion(db: Session, user: User, suggestion_id: int) -> RewriteSugge
 
 
 def _latest_profile(db: Session, user: User) -> ResumeProfile:
-    profile = (
-        db.query(ResumeProfile)
-        .filter(ResumeProfile.owner_user_id == user.id)
-        .order_by(ResumeProfile.created_at.desc(), ResumeProfile.id.desc())
-        .first()
-    )
+    profile = get_active_resume(db, user.id)
     if profile is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Resume profile not found")
     return profile

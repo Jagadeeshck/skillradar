@@ -37,6 +37,7 @@ from app.services.career_preferences import list_preferences
 from app.services.context_ranker import ResumeScorer
 from app.services.job_feedback import load_signal
 from app.services.matching import SENIORITY_RANK, _infer_seniority_rank, get_embedder
+from app.services.resume_library import get_active_resume
 
 logger = logging.getLogger("skillradar.agent_shortlist")
 
@@ -374,12 +375,7 @@ def run_for_user(db: Session, user: User, now: datetime, *, manual: bool = False
     result = RunResult(run_date=today)
     with capture_observed_span("agent.shortlist", "skillradar.agent", {"skillradar.user_hash": stable_hash(user.id), "skillradar.manual": manual}):
         expire_stale_items(db, user.id, today)
-        profile = (
-            db.query(ResumeProfile)
-            .filter(ResumeProfile.owner_user_id == user.id)
-            .order_by(ResumeProfile.created_at.desc(), ResumeProfile.id.desc())
-            .first()
-        )
+        profile = get_active_resume(db, user.id)
         taken = (
             db.query(AgentShortlistItem)
             .filter(AgentShortlistItem.user_id == user.id, AgentShortlistItem.run_date == today, AgentShortlistItem.status != "dismissed")

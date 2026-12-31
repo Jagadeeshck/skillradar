@@ -12,6 +12,7 @@ from app.services.agent_shortlist import local_day_start
 from app.services.apm_observability import stable_hash
 from app.services.notify import create_notification, kind_enabled
 from app.services.skill_demand import candidate_jobs, compute_skill_demand
+from app.services.resume_library import get_active_resume
 logger = logging.getLogger("skillradar.agent")
 GAP_CANDIDATES = 10
 def _job_label(job: Job) -> str:
@@ -77,7 +78,7 @@ def _near_miss(db: Session, user: User, now: datetime) -> bool:
     suffix = f":{week_tag}"
     if any(key.endswith(suffix) for key in _used_keys(db, user.id, "near_miss")):
         return False
-    profile = db.query(ResumeProfile).filter(ResumeProfile.owner_user_id == user.id).order_by(ResumeProfile.created_at.desc(), ResumeProfile.id.desc()).first()
+    profile = get_active_resume(db, user.id)
     if profile is None:
         return False
     gap = [item["skill"] for item in compute_skill_demand(db, profile)["gap"][:GAP_CANDIDATES]]

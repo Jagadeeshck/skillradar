@@ -24,6 +24,7 @@ from app.services.job_origin import LIVE_SOURCES
 from app.services.resume_structure import parse_resume_structure
 from app.services.semantic_profile import _groups_for, build_semantic_profile, fit_jobs, role_groups
 from app.services.spellcheck import check_text
+from app.services.resume_library import get_active_resume
 logger = logging.getLogger(__name__)
 CERT_FILE = Path(__file__).resolve().parent.parent / "data" / "certifications.json"
 ATS_TARGET = 70
@@ -242,7 +243,7 @@ LINKS = [
 ]
 def build_profile_overview(db: Session, user: User, es: Any = None, embedder: Embedder | None = None) -> dict[str, Any]:
     now = datetime.now(timezone.utc)
-    resume = db.query(ResumeProfile).filter(ResumeProfile.owner_user_id == user.id).order_by(ResumeProfile.created_at.desc(), ResumeProfile.id.desc()).first()
+    resume = get_active_resume(db, user.id)
     prefs = db.query(AgentPreferences).filter(AgentPreferences.user_id == user.id).first()
     plan = db.query(StudyPlan).filter(StudyPlan.user_id == user.id).order_by(StudyPlan.created_at.desc(), StudyPlan.id.desc()).first()
     prepared = db.query(InterviewPrep.id).filter(InterviewPrep.user_id == user.id).first() is not None

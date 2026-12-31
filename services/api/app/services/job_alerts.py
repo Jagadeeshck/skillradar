@@ -11,6 +11,7 @@ from app.models import Job, JobAlert, JobSkill, Notification, ResumeProfile, Ski
 from app.schemas.job_seeker import AlertCriteria
 from app.services.apm_observability import capture_observed_span, stable_hash
 from app.services.matching import explain_match, get_embedder
+from app.services.resume_library import get_active_resume
 
 logger = logging.getLogger(__name__)
 
@@ -67,12 +68,7 @@ def _evaluate_alerts(db: Session, user_id: str | None, now: datetime | None) -> 
 
             if criteria.min_match_score is not None:
                 if alert.user_id not in resumes:
-                    resumes[alert.user_id] = (
-                        db.query(ResumeProfile)
-                        .filter(ResumeProfile.owner_user_id == alert.user_id)
-                        .order_by(ResumeProfile.created_at.desc(), ResumeProfile.id.desc())
-                        .first()
-                    )
+                    resumes[alert.user_id] = get_active_resume(db, alert.user_id)
                 resume = resumes[alert.user_id]
                 if resume is None:
                     continue

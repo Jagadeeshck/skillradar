@@ -19,6 +19,7 @@ from app.services.career_taxonomy import load_taxonomy
 from app.services.job_role_index import get_index
 from app.ai.factory import get_llm_provider
 from app.services.matching import get_embedder
+from app.services.resume_library import get_active_resume
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/career", tags=["career"], dependencies=[Depends(require_role("job_seeker"))])
 @router.get("/roles", response_model=CareerRolesResponse)
@@ -28,12 +29,7 @@ def get_career_roles(
     user: User = Depends(require_role("job_seeker")),
 ) -> dict:
     set_transaction_name("skillradar.career.roles")
-    resume = (
-        db.query(ResumeProfile)
-        .filter(ResumeProfile.owner_user_id == user.id)
-        .order_by(ResumeProfile.created_at.desc(), ResumeProfile.id.desc())
-        .first()
-    )
+    resume = get_active_resume(db, user.id)
     states = list_preferences(db, user.id)
     signature = ",".join(f"{k}:{v}" for k, v in sorted(states.items()))
     now = time.monotonic()
@@ -78,12 +74,7 @@ def get_career_graph(
     user: User = Depends(require_role("job_seeker")),
 ) -> dict:
     set_transaction_name("skillradar.career.graph")
-    resume = (
-        db.query(ResumeProfile)
-        .filter(ResumeProfile.owner_user_id == user.id)
-        .order_by(ResumeProfile.created_at.desc(), ResumeProfile.id.desc())
-        .first()
-    )
+    resume = get_active_resume(db, user.id)
     prefs = db.query(AgentPreferences).filter(AgentPreferences.user_id == user.id).first()
     taxonomy = load_taxonomy()
     with capture_observed_span("career.graph", "skillradar.career", {"skillradar.user_hash": stable_hash(user.id)}):
@@ -109,12 +100,7 @@ def get_job_brief(
     job = db.query(Job).options(selectinload(Job.skills), joinedload(Job.company)).filter(Job.id == job_id).first()
     if job is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Job not found")
-    resume = (
-        db.query(ResumeProfile)
-        .filter(ResumeProfile.owner_user_id == user.id)
-        .order_by(ResumeProfile.created_at.desc(), ResumeProfile.id.desc())
-        .first()
-    )
+    resume = get_active_resume(db, user.id)
     prefs = db.query(AgentPreferences).filter(AgentPreferences.user_id == user.id).first()
     taxonomy = load_taxonomy()
     with capture_observed_span("career.job_brief", "skillradar.career", {"skillradar.user_hash": stable_hash(user.id)}):

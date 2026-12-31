@@ -14,6 +14,7 @@ from app.services.apm_observability import capture_observed_span, stable_hash
 from app.services.matching import get_embedder
 from app.services.regions import COUNTRY_TO_REGION
 from app.services.skill_graph import DEFAULT_LIMIT, MAX_LIMIT, GraphFilters, build_skill_network
+from app.services.resume_library import get_active_resume
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/graph", tags=["graph"], dependencies=[Depends(require_role("job_seeker"))])
 def _country(value: str | None) -> str | None:
@@ -37,12 +38,7 @@ def get_skill_network(
     user: User = Depends(require_role("job_seeker")),
 ) -> dict:
     set_transaction_name("skillradar.graph.skill_network")
-    profile = (
-        db.query(ResumeProfile)
-        .filter(ResumeProfile.owner_user_id == user.id)
-        .order_by(ResumeProfile.created_at.desc(), ResumeProfile.id.desc())
-        .first()
-    )
+    profile = get_active_resume(db, user.id)
     if profile is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Resume profile not found")
     filters = GraphFilters(country, work_mode, employment_type, min_salary, min_score, role_family)
