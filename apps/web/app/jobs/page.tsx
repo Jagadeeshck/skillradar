@@ -1,4 +1,5 @@
 import { JobsTable } from "@/components/jobs/jobs-table";
+import { PageHeader } from "@/components/ui/page-header";
 import { getJobSearch, getJobs } from "@/lib/api";
 export const dynamic = "force-dynamic";
 export default async function JobsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -12,10 +13,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
   const jobs = search ? search.items.map((hit) => hit.job) : await getJobs(resolvedSearchParams);
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">Jobs</h1>
-        <p className="mt-2 text-muted-foreground">Describe the job you want in your own words, or filter classified roles by skills, location, role family, and SkillRadar score.</p>
-      </div>
+      <PageHeader eyebrow="Find work" title="Jobs" description="Describe the job you want in your own words, or filter classified roles by skills, location, role family, and SkillRadar score." />
       <JobsTable jobs={jobs} searchParams={resolvedSearchParams} search={search} />
     </div>
   );

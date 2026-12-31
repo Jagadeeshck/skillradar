@@ -15,7 +15,7 @@ const RATINGS = [
 const RELATIONSHIPS = [["employed", "I work here"], ["former", "I used to work here"], ["interviewed", "I interviewed here"]] as const;
 const REPORT_REASONS: [ReviewReportReason, string][] = [["personal_info", "Contains personal details"], ["abusive", "Abusive"], ["spam", "Spam"], ["false", "False"], ["other", "Other"]];
 type Ratings = Record<(typeof RATINGS)[number][0], number>;
-const field = "mt-1 w-full rounded-md border bg-white px-2 py-1.5 text-sm";
+const field = "mt-1 w-full rounded-md border bg-card px-2 py-1.5 text-sm";
 function problem(error: unknown): string {
   const body = (error as { body?: { detail?: unknown } } | null)?.body;
   const detail = body?.detail;
@@ -105,7 +105,7 @@ export function ReviewsSection({ companyId, summary, reviews, minCount }: { comp
           {summary.interview_count ? <p className="mt-2 text-sm">Interview experience: {summary.interview_rating?.toFixed(1) ?? "n/a"} of 5 ({summary.interview_count} reports)</p> : null}
         </div>
       ) : (
-        <p className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Not enough reviews yet ({summary.count} of {minCount}). Ratings and review text appear once {minCount} people have reviewed this company, so no one can be identified.</p>
+        <p className="mt-3 rounded-lg bg-warning/10 p-3 text-sm text-warning">Not enough reviews yet ({summary.count} of {minCount}). Ratings and review text appear once {minCount} people have reviewed this company, so no one can be identified.</p>
       )}
       {enough && reviews && reviews.items.length > 0 ? (
         <ul className="mt-4 space-y-3">
@@ -119,7 +119,7 @@ export function ReviewsSection({ companyId, summary, reviews, minCount }: { comp
                 reported.has(review.id) ? <p className="mt-2 text-xs text-muted-foreground">Reported. Thank you.</p> : (
                   <label className="mt-2 block text-xs text-muted-foreground">
                     <span className="sr-only">Report this review</span>
-                    <select defaultValue="" onChange={(event) => event.target.value && report(review.id, event.target.value as ReviewReportReason)} className="rounded border bg-white px-1 py-0.5 text-xs">
+                    <select defaultValue="" onChange={(event) => event.target.value && report(review.id, event.target.value as ReviewReportReason)} className="rounded border bg-card px-1 py-0.5 text-xs">
                       <option value="">Report…</option>
                       {REPORT_REASONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                     </select>
@@ -136,7 +136,7 @@ export function ReviewsSection({ companyId, summary, reviews, minCount }: { comp
         {signedIn && !isSeeker ? <p className="mt-2 text-sm text-muted-foreground">Reviews can be written by job seeker accounts.</p> : null}
         {isSeeker ? (
           <form onSubmit={submit} className="mt-3 space-y-3">
-            <p className="rounded-lg bg-indigo-50 p-3 text-sm text-indigo-900">Never include names or contact details. Reviews with emails, phone numbers, links or @handles are rejected.</p>
+            <p className="rounded-lg bg-primary/10 p-3 text-sm text-primary">Never include names or contact details. Reviews with emails, phone numbers, links or @handles are rejected.</p>
             <label className="block text-xs font-medium text-muted-foreground">Your relationship
               <select className={field} value={relationship} onChange={(event) => setRelationship(event.target.value as typeof relationship)}>{RELATIONSHIPS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>
             </label>

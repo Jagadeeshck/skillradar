@@ -3,6 +3,8 @@ import type { CompanyProfile, CompanyReviews, Job } from "@/lib/api";
 import Link from "next/link";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { MockBadge } from "@/components/jobs/mock-badge";
+import { LogoBadge } from "@/components/companies/logo-badge";
+import { Pill } from "@/components/ui/pill";
 import { Card, CardTitle } from "@/components/ui/card";
 import { BarRow } from "@/components/insights/bars";
 import { COUNTRY_NAMES, sharePercent } from "@/lib/companies";
@@ -31,8 +33,11 @@ export function CompanyProfileView({ profile, reviews, openRoles }: { profile: C
   const countries = Array.from(new Set(profile.locations.map((location) => location.country_code).filter((code): code is string => Boolean(code))));
   return (
     <div className="space-y-6">
-      <header>
-        <h1 className="text-3xl font-bold tracking-tight">{profile.name}</h1>
+      <header className="hero-surface rounded-2xl border p-6">
+        <div className="flex items-center gap-4">
+          <LogoBadge name={profile.name} logoUrl={profile.logo_url} size={56} hiring={profile.open_jobs > 0} />
+          <h1 className="text-3xl font-bold tracking-tight">{profile.name}</h1>
+        </div>
         <MockBadge origin={profile.origin === "live" ? undefined : "mock"} />
         <p className="mt-2 text-muted-foreground">
           {[profile.industry, profile.hq_country, profile.company_size].filter(Boolean).join(" · ") || "Profile built from the company's open jobs"}
@@ -40,7 +45,7 @@ export function CompanyProfileView({ profile, reviews, openRoles }: { profile: C
         </p>
       </header>
       <section aria-label="Key facts" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card><CardTitle>Open roles</CardTitle><p className="mt-2 text-2xl font-bold">{profile.open_jobs}</p></Card>
+        <Card variant="glow"><CardTitle>Open roles</CardTitle><p className="tabular mt-2 text-2xl font-bold">{profile.open_jobs}</p></Card>
         <Card><CardTitle>Remote share</CardTitle><p className="mt-2 text-2xl font-bold">{sharePercent(remote)}</p></Card>
         <Card>
           <CardTitle>Salary</CardTitle>
@@ -70,7 +75,7 @@ export function CompanyProfileView({ profile, reviews, openRoles }: { profile: C
           <CardTitle>Contract and permanent</CardTitle>
           <p className="mt-4 text-sm">{permanent} permanent, {contract} contract or freelance of {profile.open_jobs} open roles.</p>
           <div className="mt-3 flex flex-wrap gap-2 text-xs">
-            {Object.entries(profile.work_mode_share).map(([mode, share]) => <span key={mode} className="rounded-full bg-muted px-2 py-0.5 font-medium">{mode} {sharePercent(share)}</span>)}
+            {Object.entries(profile.work_mode_share).map(([mode, share]) => <Pill key={mode}>{mode} {sharePercent(share)}</Pill>)}
           </div>
         </Card>
       </div>
@@ -80,11 +85,11 @@ export function CompanyProfileView({ profile, reviews, openRoles }: { profile: C
           <div className="mt-4 h-56" role="img" aria-label={`New jobs per week: ${trend.map((point) => `${point.week} ${point.jobs}`).join(", ")}`}>
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={trend}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                <XAxis dataKey="week" tick={{ fontSize: 11, fill: "#334155" }} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#334155" }} width={28} />
-                <Tooltip />
-                <Bar dataKey="jobs" fill="#4338ca" radius={[3, 3, 0, 0]} />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--muted)" />
+                <XAxis dataKey="week" tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} width={28} />
+                <Tooltip contentStyle={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 8, color: "var(--card-foreground)" }} cursor={{ fill: "var(--muted)" }} />
+                <Bar dataKey="jobs" fill="var(--chart-1)" radius={[3, 3, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>

@@ -3,7 +3,9 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { SeekerOnly } from "@/components/auth/seeker-only";
 import { ApplicationDocuments } from "@/components/jobs/application-documents";
+import { buttonVariants } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
+import { clampPercent } from "@skillradar/shared";
 import { trackEvent } from "@/lib/telemetry";
 import {
   createApplication,
@@ -13,7 +15,7 @@ import {
   updateApplication,
   type CareerJobBrief,
 } from "@/lib/api";
-const buttonClass = "rounded-lg border px-3 py-1.5 text-sm font-semibold disabled:opacity-60";
+const buttonClass = `${buttonVariants({ variant: "secondary" })} min-h-9 px-3 py-1.5`;
 function errorMessage(err: unknown, fallback: string): string {
   return err instanceof Error ? err.message : fallback;
 }
@@ -72,13 +74,13 @@ function Kit({ jobId }: { jobId: number }) {
   });
   return (
     <div className="space-y-4">
-      <Card>
+      <Card variant="glow">
         <CardTitle>For you</CardTitle>
         {brief.needs_resume ? (
           <p className="mt-3 text-sm text-muted-foreground">Add a resume to see how well you fit this job. <Link className="font-semibold text-primary hover:underline" href="/profile">Go to your profile</Link></p>
         ) : (
           <div className="mt-3 space-y-3 text-sm">
-            <div className="text-4xl font-semibold">{brief.fit}% fit</div>
+            <div className="tabular text-4xl font-semibold text-primary">{clampPercent(brief.fit)}% fit</div>
             {brief.why.length ? <p>You already have: {brief.why.join(", ")}.</p> : <p className="text-muted-foreground">No listed skill matches your resume yet.</p>}
             {brief.missing.length ? <p className="text-muted-foreground">Skills this job asks for that your resume does not show: {brief.missing.join(", ")}.</p> : null}
             {brief.roles.length ? (
@@ -128,8 +130,8 @@ function Kit({ jobId }: { jobId: number }) {
             </div>
           </li>
         </ol>
-        {message ? <p className="mt-3 text-sm font-medium text-green-700">{message}</p> : null}
-        {error ? <p className="mt-3 text-sm font-medium text-red-600">{error}</p> : null}
+        {message ? <p className="mt-3 text-sm font-medium text-success">{message}</p> : null}
+        {error ? <p className="mt-3 text-sm font-medium text-danger">{error}</p> : null}
       </Card>
       <ApplicationDocuments jobId={jobId} />
     </div>

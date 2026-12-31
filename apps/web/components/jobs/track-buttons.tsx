@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { SeekerOnly } from "@/components/auth/seeker-only";
+import { Button } from "@/components/ui/button";
 import { createApplication, type ApplicationStatus } from "@/lib/api";
 export function TrackButtons({ jobId }: { jobId: number }) {
   return (
@@ -28,18 +29,14 @@ function Buttons({ jobId }: { jobId: number }) {
   }
   return (
     <div className="mt-4 flex flex-wrap items-center gap-3">
-      <button type="button" disabled={busy} onClick={() => void track("saved")} className="rounded-lg border px-4 py-2 text-sm font-semibold disabled:opacity-60">
-        Save
-      </button>
-      <button type="button" disabled={busy} onClick={() => void track("applied")} className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-60">
-        Mark as applied
-      </button>
+      <Button variant="secondary" disabled={busy} onClick={() => void track("saved")}>Save</Button>
+      <Button disabled={busy} onClick={() => void track("applied")}>Mark as applied</Button>
       {message ? (
         <span className="text-sm text-muted-foreground">
           {message} <Link className="font-semibold text-primary hover:underline" href="/applications">View tracker</Link>
         </span>
       ) : null}
-      {error ? <span className="text-sm font-medium text-red-600">{error}</span> : null}
+      {error ? <span className="text-sm font-medium text-danger">{error}</span> : null}
     </div>
   );
 }

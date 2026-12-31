@@ -20,5 +20,6 @@ describe("MatchPanel percent", () => {
     expect((await screen.findAllByText(text)).length).toBeGreaterThan(0);
     const bar = container.querySelector(".bg-primary") as HTMLElement;
     expect(bar.style.width).toBe(text);
+    expect(screen.getByRole("img", { name: `Your match: ${text}` })).toBeTruthy();
   });
 });

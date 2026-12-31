@@ -90,7 +90,7 @@ export default function CompanyMapGl({ cities, unmappedJobs, totalCompanies }: {
           <MapButton label="Zoom out" onClick={() => mapRef.current?.zoomOut()}>−</MapButton>
           <MapButton label="Reset view" onClick={() => { setSelected(null); mapRef.current?.easeTo({ center: EUROPE_CENTRE, zoom: 4, duration: 500 }); }}>⟲</MapButton>
         </div>
-        {baseMapFailed ? <p className="absolute bottom-8 left-3 rounded bg-amber-100 px-2 py-1 text-xs text-amber-900">Base map unavailable. Company badges are still shown.</p> : null}
+        {baseMapFailed ? <p className="absolute bottom-8 left-3 rounded bg-warning/10 px-2 py-1 text-xs text-warning">Base map unavailable. Company badges are still shown.</p> : null}
         <p className="absolute bottom-1 right-2 rounded bg-black/50 px-1.5 text-[11px] text-slate-300" data-testid="map-attribution">
           <a href="https://openfreemap.org" target="_blank" rel="noreferrer" className="hover:underline">© OpenFreeMap</a>{" "}
           <a href="https://www.openmaptiles.org/" target="_blank" rel="noreferrer" className="hover:underline">© OpenMapTiles</a>{" "}
@@ -98,7 +98,7 @@ export default function CompanyMapGl({ cities, unmappedJobs, totalCompanies }: {
         </p>
         <span className="sr-only">{MAP_ATTRIBUTION}</span>
       </div>
-      <aside className="rounded-xl border bg-white p-4 text-sm text-slate-900" aria-live="polite">
+      <aside className="rounded-xl border bg-card p-4 text-sm text-card-foreground" aria-live="polite">
         {chosen ? (
           <>
             <h3 className="font-semibold">{chosen.city}, {chosen.country_code}</h3>

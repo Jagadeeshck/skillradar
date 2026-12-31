@@ -5,6 +5,10 @@ import { JobViewTracker } from "@/components/telemetry/job-view-tracker";
 import { MatchPanel } from "@/components/jobs/match-panel";
 import { ApplicationKit } from "@/components/jobs/application-kit";
 import { TrackButtons } from "@/components/jobs/track-buttons";
+import { RadialGauge } from "@/components/charts/radial-gauge";
+import { LogoBadge } from "@/components/companies/logo-badge";
+import { Pill } from "@/components/ui/pill";
+import { clampPercent } from "@skillradar/shared";
 import { Card, CardTitle } from "@/components/ui/card";
 import { MockBadge } from "@/components/jobs/mock-badge";
 import { salaryRangeText, titleCase } from "@/lib/insights";
@@ -25,7 +29,10 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
     <div className="space-y-6">
       <JobViewTracker jobId={job.id} skillradarScore={job.skillradar_score} skillsCount={skills.length} />
       <div>
-        <p className="text-sm font-medium text-primary">{job.company?.name ?? "Unknown company"}</p>
+        <p className="flex items-center gap-2 text-sm font-medium text-primary">
+          {job.company ? <LogoBadge name={job.company.name} logoUrl={job.company.logo_url} size={28} /> : null}
+          {job.company?.name ?? "Unknown company"}
+        </p>
         <h1 className="mt-2 text-3xl font-bold tracking-tight">{job.title}</h1>
         <MockBadge origin={job.data_origin} />
         <p className="mt-2 text-muted-foreground">
@@ -37,9 +44,9 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
       </div>
 
       <section className="grid gap-4 md:grid-cols-3">
-        <Card>
+        <Card variant="glow">
           <CardTitle>SkillRadar score</CardTitle>
-          <div className="mt-3 text-4xl font-semibold">{job.skillradar_score}%</div>
+          <div className="mt-3"><RadialGauge fraction={clampPercent(job.skillradar_score) / 100} label="SkillRadar score" size={96} /></div>
         </Card>
         <Card>
           <CardTitle>Role classification</CardTitle>
@@ -59,9 +66,7 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
         <CardTitle>Extracted skills</CardTitle>
         <div className="mt-4 flex flex-wrap gap-2">
           {skills.map((jobSkill) => (
-            <span key={jobSkill.id} className="rounded-full bg-muted px-3 py-1 text-sm font-medium">
-              {jobSkill.skill.name}
-            </span>
+            <Pill key={jobSkill.id} className="px-3 py-1 text-sm">{jobSkill.skill.name}</Pill>
           ))}
           {skills.length === 0 ? <p className="text-sm text-muted-foreground">No skills extracted yet. Classify this job from the API.</p> : null}
         </div>

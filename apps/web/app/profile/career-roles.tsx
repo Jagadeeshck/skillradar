@@ -3,16 +3,17 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { clampPercent } from "@skillradar/shared";
 import { Card, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { getCareerRoles, setCareerRolePreference, type CareerPreferenceState, type CareerRoleItem, type CareerRolesResponse } from "@/lib/api";
 const TIER_LABEL: Record<CareerRoleItem["tier"], string> = { strong: "Strong match", stretch: "Stretch role", pick: "Your pick", explore: "Explore", none: "Not enough evidence yet" };
 const TIER_STYLE: Record<CareerRoleItem["tier"], string> = {
-  strong: "bg-emerald-50 text-emerald-900 ring-emerald-200",
-  stretch: "bg-amber-50 text-amber-900 ring-amber-200",
-  pick: "bg-indigo-50 text-indigo-900 ring-indigo-200",
-  explore: "bg-slate-50 text-slate-800 ring-slate-200",
-  none: "bg-slate-50 text-slate-800 ring-slate-200",
+  strong: "bg-success/10 text-success ring-success/30",
+  stretch: "bg-warning/10 text-warning ring-warning/30",
+  pick: "bg-primary/10 text-primary ring-primary/30",
+  explore: "bg-muted text-foreground ring-border",
+  none: "bg-muted text-foreground ring-border",
 };
-const buttonClass = "rounded-md border px-2.5 py-1 text-xs font-semibold hover:bg-slate-50 disabled:opacity-60";
+const buttonClass = "rounded-md border px-2.5 py-1 text-xs font-semibold hover:bg-muted disabled:opacity-60";
 function money(value: number | null | undefined, currency: string | null | undefined): string {
   return `${currency ?? ""} ${(value ?? 0).toLocaleString("en-GB")}`.trim();
 }
@@ -36,8 +37,8 @@ function Role({ item, busy, onChange }: { item: CareerRoleItem; busy: boolean; o
       <p className="mt-1 text-xs text-muted-foreground">{item.confidence_note}</p>
       {hasEvidence ? (
         <div className="mt-2 flex flex-wrap gap-1.5" aria-label="Evidence from your resume">
-          {item.evidence.titles.map((t) => <span key={`t-${t}`} className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-900 ring-1 ring-indigo-200">{t}</span>)}
-          {item.evidence.skills.map((s) => <span key={`s-${s}`} className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-900 ring-1 ring-emerald-200">{s}</span>)}
+          {item.evidence.titles.map((t) => <span key={`t-${t}`} className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary ring-1 ring-primary/30">{t}</span>)}
+          {item.evidence.skills.map((s) => <span key={`s-${s}`} className="rounded-full bg-success/10 px-2.5 py-0.5 text-xs font-medium text-success ring-1 ring-success/30">{s}</span>)}
         </div>
       ) : null}
       {item.evidence.achievements.length > 0 ? <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted-foreground">{item.evidence.achievements.map((a) => <li key={a}>{a}</li>)}</ul> : null}
@@ -73,7 +74,7 @@ export function CareerRolesView({ data, busy, onChange }: { data: CareerRolesRes
       <h3 className="mt-1 text-lg font-semibold">Roles your resume supports</h3>
       <p className="mt-1 text-sm text-muted-foreground">Based on your titles, skills and achievements, compared with {data.open_jobs_total} open roles. Nothing is claimed without evidence from your resume.</p>
       {data.needs_resume ? (
-        <div className="mt-4 rounded-lg border border-indigo-200 bg-indigo-50 p-4">
+        <div className="mt-4 rounded-lg border border-primary/30 bg-primary/10 p-4">
           <p className="text-sm font-medium">Add a resume to see which roles you fit.</p>
           <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm">{data.steps.map((s) => <li key={s.id}><Link className="font-semibold text-primary hover:underline" href={s.href}>{s.label}</Link></li>)}</ol>
         </div>
@@ -139,6 +140,6 @@ export function CareerRoles() {
     }
   }, []);
   if (error) return <Card role="alert"><CardTitle>Career roles</CardTitle><p className="mt-3 text-sm text-muted-foreground">Career roles could not be loaded or saved. Try again in a moment.</p></Card>;
-  if (!data) return <div className="h-32 animate-pulse rounded-xl border bg-slate-100" aria-busy="true" aria-label="Loading career roles" />;
+  if (!data) return <div aria-busy="true" aria-label="Loading career roles"><Skeleton className="h-32 rounded-xl" /></div>;
   return <CareerRolesView data={data} busy={busy} onChange={change} />;
 }

@@ -3,11 +3,13 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { EMPTY_SELECTION, choiceLevel, recentre, select, selectionFromResponse, selectionQuery, type CareerSelection } from "@skillradar/shared";
+import { Button, ButtonLink, buttonVariants } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { CareerList, FitText, Flags } from "@/components/career/career-list";
 import { createAlert, getCareerGraph, type CareerGraphNode, type CareerGraphResponse } from "@/lib/api";
 const CareerGraphCanvas = dynamic(() => import("@/components/career/career-graph-canvas"), { ssr: false, loading: () => <div className="h-[600px] rounded-xl border border-slate-700 bg-slate-900 p-6 text-sm text-slate-200">Loading graph…</div> });
-const buttonClass = "rounded-md border px-2.5 py-1 text-xs font-semibold hover:bg-slate-50 disabled:opacity-60";
+const buttonClass = `${buttonVariants({ variant: "secondary" })} min-h-8 px-2.5 py-1 text-xs`;
 const NEXT_STEP: Record<string, string> = { role: "Choose a role family to see where it is hiring.", location: "Choose a location to see companies with open roles.", company: "Choose a company to see its open jobs.", job: "Open a job to see the details and prepare your application." };
 function SidePanel({ node, canChoose, onChoose, onRecentre }: { node: CareerGraphNode | null; canChoose: boolean; onChoose: (node: CareerGraphNode) => void; onRecentre: (node: CareerGraphNode) => void }) {
   if (!node) return <Card aria-label="Details"><CardTitle>Details</CardTitle><p className="mt-3 text-sm text-muted-foreground">Select a node to see why it fits and what is missing.</p></Card>;
@@ -47,10 +49,10 @@ function EmptyState({ graph }: { graph: CareerGraphResponse }) {
   return (
     <Card role="status" aria-label="Nothing to show yet">
       <p className="text-sm font-medium">{empty.message}</p>
-      {empty.code === "no_roles" && graph.needs_resume ? <Link className="mt-3 inline-block rounded-md bg-primary px-3 py-1.5 text-sm font-semibold text-white" href="/resume">Add a resume</Link> : null}
+      {empty.code === "no_roles" && graph.needs_resume ? <ButtonLink className="mt-3" href="/resume">Add a resume</ButtonLink> : null}
       {alert ? (
         <div className="mt-3">
-          <button type="button" className="rounded-md bg-primary px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-60" disabled={state === "busy" || state === "done"} onClick={onAlert}>Alert me</button>
+          <Button disabled={state === "busy" || state === "done"} onClick={onAlert}>Alert me</Button>
           <span className="ml-3 text-sm text-muted-foreground" aria-live="polite">{state === "done" ? "Alert created. We will tell you when a role appears." : state === "failed" ? "The alert could not be created. Try again." : "We will tell you when a matching role is posted."}</span>
         </div>
       ) : null}
@@ -83,11 +85,11 @@ export function CareerView() {
     return (
       <Card role="alert">
         <p className="text-sm">{error}</p>
-        <button type="button" className="mt-3 rounded-md bg-primary px-3 py-1.5 text-sm font-semibold text-white" onClick={() => setSelection(EMPTY_SELECTION)}>Start again</button>
+        <Button className="mt-3" onClick={() => setSelection(EMPTY_SELECTION)}>Start again</Button>
       </Card>
     );
   }
-  if (!graph) return <div className="space-y-4" aria-busy="true" aria-label="Loading your career graph"><div className="h-24 animate-pulse rounded-xl border bg-slate-100" /><div className="h-[600px] animate-pulse rounded-xl border bg-slate-100" /></div>;
+  if (!graph) return <div className="space-y-4" aria-busy="true" aria-label="Loading your career graph"><Skeleton className="h-24 rounded-xl" /><Skeleton className="h-[600px] rounded-xl" /></div>;
   const level = choiceLevel(graph);
   const choose = (node: CareerGraphNode) => level && setSelection((current) => select(current, level, node.id));
   const onNodeSelect = (id: string | null) => setSelectedId(id);
@@ -97,7 +99,7 @@ export function CareerView() {
   return (
     <div className="space-y-4">
       {graph.needs_resume ? (
-        <Card role="note"><p className="text-sm">Add a resume to see which roles fit you and how well. Until then you can explore any role: <Link className="font-semibold text-primary hover:underline" href="/resume">add a resume</Link>.</p></Card>
+        <Card role="note" variant="glass"><p className="text-sm">Add a resume to see which roles fit you and how well. Until then you can explore any role: <Link className="font-semibold text-primary hover:underline" href="/resume">add a resume</Link>.</p></Card>
       ) : null}
       <Card>
         <div className="flex flex-wrap items-end gap-4">
@@ -117,7 +119,7 @@ export function CareerView() {
             ))}
           </nav>
           <div className="ml-auto flex gap-1" role="group" aria-label="View">
-            {(["graph", "list"] as const).map((v) => <button key={v} type="button" aria-pressed={view === v} className={`rounded-md border px-3 py-1 text-sm font-medium ${view === v ? "bg-primary text-white" : "hover:bg-slate-50"}`} onClick={() => setView(v)}>{v === "graph" ? "Graph" : "List"}</button>)}
+            {(["graph", "list"] as const).map((v) => <button key={v} type="button" aria-pressed={view === v} className={`rounded-md border px-3 py-1 text-sm font-medium transition-colors ${view === v ? "border-primary bg-primary text-primary-foreground" : "hover:bg-muted"}`} onClick={() => setView(v)}>{v === "graph" ? "Graph" : "List"}</button>)}
           </div>
         </div>
         <p className="mt-3 text-sm text-muted-foreground">{level ? NEXT_STEP[level] : NEXT_STEP.job}{graph.open_jobs_basis > 0 ? ` Based on ${graph.open_jobs_basis} open ${graph.open_jobs_basis === 1 ? "role" : "roles"}.` : ""}</p>

@@ -1,13 +1,13 @@
 "use client";
-import type { CompanyGraph } from "@skillradar/shared";
+import { canvas, type CompanyGraph } from "@skillradar/shared";
 import cytoscape from "cytoscape";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { initialsBadgeDataUri, logoSrc } from "@/lib/logo";
 export const NETWORK_COMPANY_CAP = 300;
 const TOP_LABELS = 15;
-const COMPANY_COLOUR = "#4338ca";
-const SKILL_COLOUR = "#0891b2";
+const COMPANY_COLOUR = canvas.company;
+const SKILL_COLOUR = canvas.skill;
 /** Company nodes are sized by open jobs, skill nodes stay small. Only company and skill ids that appear in the data are used. */
 export function buildElements(graph: CompanyGraph): cytoscape.ElementDefinition[] {
   const companies = graph.companies.slice(0, NETWORK_COMPANY_CAP);
@@ -53,13 +53,13 @@ export default function CompanyNetwork({ graph }: { graph: CompanyGraph }) {
       elements: buildElements(graph),
       layout: { name: "cose", animate: false, randomize: false, numIter: 400, nodeRepulsion: () => 9000, idealEdgeLength: () => 70, gravity: 0.5, fit: true, padding: 24 } as cytoscape.LayoutOptions,
       style: [
-        { selector: "node", style: { width: "data(size)", height: "data(size)", label: "", "font-size": 11, "text-valign": "bottom", "text-margin-y": 3, color: "#0f172a", "text-background-color": "#ffffff", "text-background-opacity": 0.85, "text-background-padding": "2px" } },
-        { selector: ".company", style: { "background-color": "#ffffff", "background-image": "data(logo)", "background-fit": "cover", "background-clip": "node", "border-width": 2, "border-color": COMPANY_COLOUR } },
+        { selector: "node", style: { width: "data(size)", height: "data(size)", label: "", "font-size": 11, "text-valign": "bottom", "text-margin-y": 3, color: canvas.label, "text-background-color": canvas.ocean, "text-background-opacity": 0.85, "text-background-padding": "2px" } },
+        { selector: ".company", style: { "background-color": canvas.nodeBackground, "background-image": "data(logo)", "background-fit": "cover", "background-clip": "node", "border-width": 2, "border-color": COMPANY_COLOUR } },
         { selector: ".skill", style: { "background-color": SKILL_COLOUR, shape: "diamond" } },
         { selector: ".top, .shown", style: { label: "data(label)" } },
-        { selector: "edge", style: { width: 1, "line-color": "#94a3b8", opacity: 0.45, "curve-style": "haystack" } },
+        { selector: "edge", style: { width: 1, "line-color": canvas.edge, opacity: 0.45, "curve-style": "haystack" } },
         { selector: ".dim", style: { opacity: 0.15 } },
-        { selector: "node:selected", style: { "border-width": 3, "border-color": "#0f172a" } },
+        { selector: "node:selected", style: { "border-width": 3, "border-color": canvas.selected } },
       ],
       minZoom: 0.2,
       maxZoom: 4,
@@ -94,7 +94,7 @@ export default function CompanyNetwork({ graph }: { graph: CompanyGraph }) {
   const shown = Math.min(graph.companies.length, NETWORK_COMPANY_CAP);
   return (
     <div>
-      <div ref={container} role="img" aria-label={`Network of ${shown} companies linked to the skills they hire for. The same companies are listed in the table below.`} className="h-[600px] w-full rounded-xl border bg-white" />
+      <div ref={container} role="img" aria-label={`Network of ${shown} companies linked to the skills they hire for. The same companies are listed in the table below.`} className="h-[600px] w-full rounded-xl border border-slate-800" style={{ background: canvas.ocean }} />
       <p className="mt-2 text-xs text-muted-foreground">
         Round badges are companies (logo, or initials when there is none), sized by open jobs. Cyan diamonds are skills. Hover to see names, click a company to open its profile.
         {graph.capped || graph.companies.length >= NETWORK_COMPANY_CAP ? ` Showing the ${NETWORK_COMPANY_CAP} busiest companies.` : ""}

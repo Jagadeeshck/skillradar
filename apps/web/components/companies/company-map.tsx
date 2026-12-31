@@ -1,5 +1,5 @@
 "use client";
-import type { CompanyGraphCity } from "@skillradar/shared";
+import { canvas, type CompanyGraphCity } from "@skillradar/shared";
 import { geoMercator, geoPath } from "d3-geo";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -89,7 +89,7 @@ export default function CompanyMap({ cities, unmappedJobs }: { cities: CompanyGr
   const listed = chosen ? (showAll ? chosen.companies : chosen.companies.slice(0, LIST_CAP)) : [];
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
-      <div className="relative overflow-hidden rounded-xl border bg-slate-50">
+      <div className="relative overflow-hidden rounded-xl border border-slate-800" style={{ background: canvas.ocean }}>
         <svg
           ref={svg}
           viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
@@ -106,11 +106,11 @@ export default function CompanyMap({ cities, unmappedJobs }: { cities: CompanyGr
               <rect width={WIDTH} height={HEIGHT} />
             </clipPath>
           </defs>
-          <rect width={WIDTH} height={HEIGHT} fill="#e0f2fe" />
+          <rect width={WIDTH} height={HEIGHT} fill={canvas.ocean} />
           <g clipPath="url(#company-map-clip)">
             <g transform={`translate(${transform.x} ${transform.y}) scale(${transform.k})`}>
               {countries?.features.map((country, index) => (
-                <path key={country.properties.name ?? index} d={path(country as never) ?? undefined} fill="#f8fafc" stroke="#94a3b8" strokeWidth={0.6 / transform.k} />
+                <path key={country.properties.name ?? index} d={path(country as never) ?? undefined} fill={canvas.land} stroke={canvas.border} strokeWidth={0.6 / transform.k} />
               ))}
               {placed.map(({ city, point }) => {
                 const key = cityKey(city);
@@ -124,13 +124,13 @@ export default function CompanyMap({ cities, unmappedJobs }: { cities: CompanyGr
                       r={radius}
                       fill={cityColour(city.open_jobs, maxJobs)}
                       fillOpacity={0.8}
-                      stroke={isSelected ? "#0f172a" : "#ffffff"}
+                      stroke={isSelected ? canvas.selected : canvas.ocean}
                       strokeWidth={(isSelected ? 2.5 : 1) / transform.k}
                       tabIndex={0}
                       role="button"
                       aria-pressed={isSelected}
                       aria-label={`${city.city}, ${city.country_code}: ${city.open_jobs} open jobs at ${city.companies.length} companies`}
-                      className="cursor-pointer outline-none focus-visible:stroke-slate-900"
+                      className="cursor-pointer outline-none focus-visible:stroke-white"
                       onPointerEnter={() => setHovered(key)}
                       onPointerLeave={() => setHovered(null)}
                       onFocus={() => setHovered(key)}
@@ -150,8 +150,8 @@ export default function CompanyMap({ cities, unmappedJobs }: { cities: CompanyGr
                         textAnchor="middle"
                         fontSize={12 / transform.k}
                         fontWeight={600}
-                        fill="#0f172a"
-                        stroke="#ffffff"
+                        fill={canvas.label}
+                        stroke={canvas.labelHalo}
                         strokeWidth={3 / transform.k}
                         paintOrder="stroke"
                         pointerEvents="none"
@@ -171,15 +171,15 @@ export default function CompanyMap({ cities, unmappedJobs }: { cities: CompanyGr
           <MapButton label="Reset view" onClick={() => setTransform(IDENTITY)}>⟲</MapButton>
         </div>
         {active ? (
-          <div role="status" className="pointer-events-none absolute bottom-3 left-3 rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 shadow">
+          <div role="status" className="pointer-events-none absolute bottom-3 left-3 rounded-lg border border-white/10 bg-slate-900/85 px-3 py-2 text-sm text-slate-100 shadow backdrop-blur">
             <p className="font-semibold">{active.city}, {active.country_code}</p>
             <p>{active.open_jobs} open jobs at {active.companies.length} {active.companies.length === 1 ? "company" : "companies"}</p>
           </div>
         ) : null}
-        {failed ? <p className="absolute left-3 top-3 rounded bg-amber-100 px-2 py-1 text-xs text-amber-900">Map outline unavailable; cities are still shown.</p> : null}
-        <p className="absolute bottom-1 right-3 text-[11px] text-slate-600">Natural Earth (public domain)</p>
+        {failed ? <p className="absolute left-3 top-3 rounded bg-warning/10 px-2 py-1 text-xs text-warning">Map outline unavailable; cities are still shown.</p> : null}
+        <p className="absolute bottom-1 right-3 text-[11px] text-slate-400">Natural Earth (public domain)</p>
       </div>
-      <aside className="rounded-xl border bg-white p-4 text-sm text-slate-900" aria-live="polite">
+      <aside className="rounded-xl border bg-card p-4 text-sm text-card-foreground" aria-live="polite">
         {chosen ? (
           <>
             <h3 className="font-semibold">{chosen.city}, {chosen.country_code}</h3>
@@ -209,7 +209,7 @@ export default function CompanyMap({ cities, unmappedJobs }: { cities: CompanyGr
 }
 function MapButton({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
   return (
-    <button type="button" aria-label={label} onClick={onClick} className="h-8 w-8 rounded-md border bg-white text-lg font-semibold text-slate-900 shadow-sm hover:bg-slate-100">
+    <button type="button" aria-label={label} onClick={onClick} className="h-8 w-8 rounded-md border border-white/10 bg-slate-900/85 text-lg font-semibold text-slate-100 shadow-sm hover:bg-slate-800">
       {children}
     </button>
   );

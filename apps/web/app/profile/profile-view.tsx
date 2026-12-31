@@ -1,6 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Skeleton as Shimmer } from "@/components/ui/skeleton";
 import { useAuth } from "@/components/auth/auth-provider";
 import { getProfileOverview, type ProfileOverview } from "@/lib/api";
 import { CareerRoles } from "./career-roles";
@@ -22,7 +25,7 @@ function AccountCard({ name, email, role, created }: { name: string | null | und
 function Skeleton() {
   return (
     <div className="space-y-4" aria-busy="true" aria-label="Loading your profile">
-      {[0, 1, 2].map((i) => <div key={i} className="h-32 animate-pulse rounded-xl border bg-slate-100" />)}
+      {[0, 1, 2].map((i) => <Shimmer key={i} className="h-32 rounded-xl" />)}
     </div>
   );
 }
@@ -42,10 +45,10 @@ function SeekerProfile() {
       <Card role="alert">
         <CardTitle>Profile</CardTitle>
         <p className="mt-3 text-sm text-muted-foreground">Your profile could not be loaded. Check your connection and try again.</p>
-        <button type="button" onClick={() => {
+        <Button className="mt-3" onClick={() => {
           setError(false);
           setAttempt((n) => n + 1);
-        }} className="mt-3 rounded-md bg-primary px-3 py-1.5 text-sm font-semibold text-white">Try again</button>
+        }}>Try again</Button>
       </Card>
     );
   }
@@ -60,7 +63,7 @@ function SeekerProfile() {
 export function ProfileView() {
   const { loading, profile } = useAuth();
   if (loading) return <Skeleton />;
-  if (!profile) return <p className="text-sm text-muted-foreground">No profile loaded. The API may be unreachable or registration is incomplete.</p>;
+  if (!profile) return <EmptyState title="No profile loaded" description="The API may be unreachable or registration is incomplete." />;
   if (profile.role !== "job_seeker") return <AccountCard name={profile.display_name} email={profile.email} role={profile.role} created={profile.created_at} />;
   return <SeekerProfile />;
 }

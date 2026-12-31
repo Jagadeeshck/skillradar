@@ -110,7 +110,7 @@ function DocumentEditor({ applicationId, kind, ensureApplication }: { applicatio
             <label className="block"><span className="font-medium">Recipient email (you type it; nothing is sent from here)</span><input type="email" className={field} value={recipient} onChange={(event) => setRecipient(event.target.value)} /></label>
           ) : null}
           {flags.length > 0 ? (
-            <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-amber-950">
+            <div className="rounded-lg border border-warning/40 bg-warning/10 p-3 text-warning">
               <p className="font-semibold">Check these edits. They are not in your CV or the job.</p>
               <ul className="mt-1 list-disc pl-5">{flags.map((flag) => <li key={flag}>{flag}</li>)}</ul>
             </div>
@@ -129,8 +129,8 @@ function DocumentEditor({ applicationId, kind, ensureApplication }: { applicatio
           {kind === "recruiter_email" && truncated ? <p className="text-xs text-muted-foreground">The email app link carries only the first {MAILTO_BODY_LIMIT} characters. Use Copy to get the full text.</p> : null}
         </div>
       ) : null}
-      {message ? <p className="font-medium text-green-700">{message}</p> : null}
-      {error ? <p className="font-medium text-red-600">{error}</p> : null}
+      {message ? <p className="font-medium text-success">{message}</p> : null}
+      {error ? <p className="font-medium text-danger">{error}</p> : null}
     </div>
   );
 }
@@ -173,10 +173,10 @@ function Panels({ applicationId, jobId }: { applicationId?: number; jobId?: numb
     <Card>
       <CardTitle>Cover letter and recruiter email</CardTitle>
       <p className="mt-2 text-xs text-muted-foreground">Written from your CV and this job only. Generating saves this job to your tracker. Nothing is sent for you.</p>
-      {error ? <p className="mt-2 text-sm font-medium text-red-600">{error}</p> : null}
+      {error ? <p className="mt-2 text-sm font-medium text-danger">{error}</p> : null}
       <div role="tablist" className="mt-3 flex gap-2">
         {(["cover_letter", "recruiter_email"] as const).map((kind) => (
-          <button key={kind} type="button" role="tab" aria-selected={open === kind} onClick={() => setOpen(kind)} className={`rounded-full border px-3 py-1 text-sm font-medium ${open === kind ? "bg-primary text-primary-foreground" : "bg-white"}`}>{LABEL[kind]}</button>
+          <button key={kind} type="button" role="tab" aria-selected={open === kind} onClick={() => setOpen(kind)} className={`rounded-full border px-3 py-1 text-sm font-medium ${open === kind ? "bg-primary text-primary-foreground" : "bg-card hover:bg-muted"}`}>{LABEL[kind]}</button>
         ))}
       </div>
       <div className="mt-4">

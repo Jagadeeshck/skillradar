@@ -1,6 +1,6 @@
 # UI design system
 
-Status: slice 1 of 3 done (tokens, shell, Market home, Dashboard). Jobs, Companies, Career and Profile follow in slice 2; remaining pages and mobile in slice 3.
+Status: slices 1 and 2 of 3 done (tokens, shell, Market, Dashboard, Jobs, job detail, Companies, Career, Profile). Remaining pages and mobile in slice 3.
 
 ## Source of truth
 
@@ -66,6 +66,20 @@ Text pairs must reach 4.5, focus ring and chart series 3. The test also checks e
 
 - Optional: licensed display font, mascot.
 - Slice 2 and 3: migrate remaining hard-coded colours, map and graph canvases stay dark.
+
+## Slice 2 notes (Jobs, Companies, Career, Profile)
+- Hard-coded colours in these routes now use token classes (`bg-card`, `text-danger`, `bg-success/10`, `chart-1`). Fit scores use `RadialGauge` (job match, job detail) or a `Pill` plus bar (recommended companies); all go through `fractionToPercent` / `clampPercent`.
+- Jobs table keeps its columns; it gains filter chips for active filters, skill pills, logo badges and an `EmptyState`.
+- Each of jobs, companies, career and profile has `loading.tsx` (Skeleton) and `error.tsx` (shared `components/ui/route-error.tsx`).
+- Recharts bar chart on the company profile reads `var(--chart-1)`, `var(--border)` and `var(--muted-foreground)`.
+- Dark-canvas exceptions (stay dark in both themes): `company-map-gl.tsx` and `career-graph-canvas.tsx` overlays use fixed slate/cyan classes; `company-map.tsx` (SVG fallback) and `company-network.tsx` take colours from the `canvas` constants in `design-tokens.ts`; Cytoscape career colours come from `CAREER_PALETTE` / `GRAPH_PANEL` in shared; `logo-badge.tsx` keeps a white logo background and white initials on the brand gradient.
+- Career is client-rendered behind sign-in, so it has no screenshot (no auth in the fake API).
+
+![Jobs light](images/ui-redesign/after-jobs-light.png)
+![Jobs dark](images/ui-redesign/after-jobs-dark.png)
+![Job detail light](images/ui-redesign/after-job-detail-light.png)
+![Companies light](images/ui-redesign/after-companies-light.png)
+![Companies dark](images/ui-redesign/after-companies-dark.png)
 
 ## Mobile mapping (stub)
 

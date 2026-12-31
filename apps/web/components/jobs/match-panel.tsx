@@ -1,7 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
 import { SeekerOnly } from "@/components/auth/seeker-only";
+import { RadialGauge } from "@/components/charts/radial-gauge";
 import { Card, CardTitle } from "@/components/ui/card";
+import { Pill } from "@/components/ui/pill";
 import { ApiError, fractionToPercent } from "@skillradar/shared";
 import { getJobMatch, type JobMatchResponse } from "@/lib/api";
 export function MatchPanel({ jobId }: { jobId: number }) {
@@ -11,11 +13,7 @@ export function MatchPanel({ jobId }: { jobId: number }) {
     </SeekerOnly>
   );
 }
-const chipClass = {
-  matched: "bg-green-100 text-green-800",
-  related: "bg-amber-100 text-amber-800",
-  missing: "bg-red-100 text-red-800",
-} as const;
+const chipTone = { matched: "success", related: "warning", missing: "danger" } as const;
 function Panel({ jobId }: { jobId: number }) {
   const [match, setMatch] = useState<JobMatchResponse | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -39,9 +37,11 @@ function Panel({ jobId }: { jobId: number }) {
   return (
     <Card>
       <CardTitle>Your match</CardTitle>
-      <div className="mt-3 text-4xl font-semibold">{fractionToPercent(match.score)}%</div>
-      <p className="mt-2 text-sm text-muted-foreground">{match.summary}</p>
-      {match.low_confidence ? <p className="mt-2 text-sm font-medium text-amber-700">Low confidence: the job lists few skills.</p> : null}
+      <div className="mt-3 flex items-center gap-4">
+        <RadialGauge fraction={match.score} label="Your match" size={96} />
+        <p className="text-sm text-muted-foreground">{match.summary}</p>
+      </div>
+      {match.low_confidence ? <p className="mt-2 text-sm font-medium text-warning">Low confidence: the job lists few skills.</p> : null}
       <div className="mt-4 space-y-2">
         {bars.map(([label, component]) => (
           <div key={label}>
@@ -49,7 +49,7 @@ function Panel({ jobId }: { jobId: number }) {
               <span>{label}</span>
               <span>{fractionToPercent(component.score)}%</span>
             </div>
-            <div className="h-2 rounded-full bg-muted">
+            <div className="h-2 overflow-hidden rounded-full bg-muted">
               <div className="h-2 rounded-full bg-primary" style={{ width: `${fractionToPercent(component.score)}%` }} />
             </div>
           </div>
@@ -57,9 +57,9 @@ function Panel({ jobId }: { jobId: number }) {
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
         {match.skills.map((skill) => (
-          <span key={`${skill.status}-${skill.name}`} className={`rounded-full px-3 py-1 text-sm font-medium ${chipClass[skill.status]}`} title={skill.related_to ? `Related to ${skill.related_to}` : skill.status}>
+          <Pill key={`${skill.status}-${skill.name}`} tone={chipTone[skill.status]} className="px-3 py-1 text-sm" title={skill.related_to ? `Related to ${skill.related_to}` : skill.status}>
             {skill.name} · {skill.status}
-          </span>
+          </Pill>
         ))}
       </div>
       {match.action_plan.length ? (

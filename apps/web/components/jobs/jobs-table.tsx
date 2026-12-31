@@ -5,7 +5,12 @@ import Link from "next/link";
 import type { Job } from "@/lib/api";
 import type { JobSearchResponse } from "@skillradar/shared";
 import { trackEvent } from "@/lib/telemetry";
+import { clampPercent } from "@skillradar/shared";
+import { LogoBadge } from "@/components/companies/logo-badge";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Pill } from "@/components/ui/pill";
 import { MockBadge } from "@/components/jobs/mock-badge";
 import { salaryRangeText } from "@/lib/insights";
 
@@ -20,6 +25,7 @@ const filters = [
   { name: "min_skillradar_score", label: "Min score" },
 ];
 
+const inputClass = "rounded-lg border bg-background px-3 py-2 text-sm placeholder:text-muted-foreground";
 const REASONS: Record<string, string> = {
   semantic_unavailable: "Semantic search is not installed on this server.",
   semantic_failed: "Semantic search failed for this query.",
@@ -31,15 +37,16 @@ export function JobsTable({ jobs, searchParams, search = null }: { jobs: Job[]; 
   const hits = new Map((search?.items ?? []).map((hit) => [hit.job.id, hit]));
   const matchTypes = new Map((search?.items ?? []).map((hit) => [hit.job.id, hit.match_type]));
   const parsed = search ? Object.entries(search.parsed_filters).filter(([key, value]) => value && !(Array.isArray(value) && value.length === 0) && key !== "skills" && key !== "role_family") : [];
+  const chips = filters.map((filter) => [filter.name, fieldValue(searchParams[filter.name])] as const).filter(([, value]) => value);
   return (
     <div className="space-y-4">
-      <Card>
+      <Card variant="glass">
         <form
           className="grid gap-3 md:grid-cols-4"
           onSubmit={() => void trackEvent("job.search.filtered", { filters_count: activeFiltersCount(searchParams) }, "/jobs")}
         >
           <input
-            className="rounded-lg border px-3 py-2 text-sm md:col-span-4"
+            className={`${inputClass} md:col-span-4`}
             name="q"
             aria-label="Describe the job you want"
             placeholder="Describe the job you want, e.g. remote Kubernetes roles in Berlin paying over 70k"
@@ -52,35 +59,36 @@ export function JobsTable({ jobs, searchParams, search = null }: { jobs: Job[]; 
           {filters.map((filter) => (
             <input
               key={filter.name}
-              className="rounded-lg border px-3 py-2 text-sm"
+              className={inputClass}
               name={filter.name}
               placeholder={filter.label}
               defaultValue={fieldValue(searchParams[filter.name])}
             />
           ))}
-          <button className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground" type="submit">
-            Apply filters
-          </button>
-          <Link className="rounded-lg border px-4 py-2 text-center text-sm font-semibold" href="/jobs">
-            Clear
-          </Link>
+          <Button type="submit">Apply filters</Button>
+          <ButtonLink variant="secondary" href="/jobs">Clear</ButtonLink>
         </form>
       </Card>
+      {chips.length > 0 ? (
+        <ul className="flex flex-wrap items-center gap-2" aria-label="Active filters" data-testid="filter-chips">
+          {chips.map(([name, value]) => (
+            <li key={name}>
+              <Pill tone="primary">{filters.find((filter) => filter.name === name)?.label ?? name.replace("_", " ")}: {value}</Pill>
+            </li>
+          ))}
+        </ul>
+      ) : null}
       {search?.relaxation_note ? (
-        <div className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900" data-testid="search-relaxed" role="status">
+        <div className="rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-sm text-warning" data-testid="search-relaxed" role="status">
           Relaxed: {(search.relaxed ?? []).map((name) => name.replace("_", " ")).join(", ")}. {search.relaxation_note}
         </div>
       ) : null}
       {search ? (
         <div className="flex flex-wrap items-center gap-2 text-sm" data-testid="search-mode">
-          <span className={`rounded-full px-3 py-1 text-xs font-semibold ${search.mode === "hybrid" ? "bg-primary text-primary-foreground" : "bg-muted"}`}>
-            {search.mode === "hybrid" ? "Hybrid" : "Keyword only"}
-          </span>
+          <Pill tone={search.mode === "hybrid" ? "primary" : "neutral"}>{search.mode === "hybrid" ? "Hybrid" : "Keyword only"}</Pill>
           {search.mode === "keyword" && search.reason ? <span className="text-muted-foreground">{REASONS[search.reason] ?? search.reason}</span> : null}
           {parsed.map(([key, value]) => (
-            <span key={key} className="rounded-full border px-2 py-1 text-xs">
-              {key.replace("_", " ")}: {String(value)}
-            </span>
+            <Pill key={key}>{key.replace("_", " ")}: {String(value)}</Pill>
           ))}
           <span className="text-xs text-muted-foreground">Filters in the form below are ignored while a description is set.</span>
         </div>
@@ -99,7 +107,7 @@ export function JobsTable({ jobs, searchParams, search = null }: { jobs: Job[]; 
           </thead>
           <tbody>
             {jobs.map((job) => (
-              <tr key={job.id} className="border-t align-top">
+              <tr key={job.id} className="border-t align-top transition-colors hover:bg-muted/50">
                 <td className="p-4 font-medium">
                   <Link
                     href={`/jobs/${job.id}`}
@@ -119,7 +127,7 @@ export function JobsTable({ jobs, searchParams, search = null }: { jobs: Job[]; 
                   </div>
                   <MockBadge origin={job.data_origin} />
                   {matchTypes.get(job.id) === "semantic" || matchTypes.get(job.id) === "both" ? (
-                    <span className="mt-1 inline-block rounded-full bg-muted px-2 py-0.5 text-xs font-normal">semantic match</span>
+                    <Pill tone="accent" className="mt-1 font-normal">semantic match</Pill>
                   ) : null}
                   {salaryRangeText({ salary_min_annual: job.salary_min_annual ?? null, salary_max_annual: job.salary_max_annual ?? null, currency: job.currency ?? null }) ? (
                     <div className="text-xs font-normal text-muted-foreground">{salaryRangeText({ salary_min_annual: job.salary_min_annual ?? null, salary_max_annual: job.salary_max_annual ?? null, currency: job.currency ?? null })}</div>
@@ -128,25 +136,28 @@ export function JobsTable({ jobs, searchParams, search = null }: { jobs: Job[]; 
                   ) : null}
                   <JobLocations locations={hits.get(job.id)?.locations ?? []} currentId={job.id} />
                 </td>
-                <td>{job.company?.name ?? "Unknown"}</td>
+                <td className="py-4 pr-2">
+                  <span className="flex items-center gap-2">
+                    {job.company ? <LogoBadge name={job.company.name} logoUrl={job.company.logo_url} size={24} /> : null}
+                    {job.company?.name ?? "Unknown"}
+                  </span>
+                </td>
                 <td>{[job.city, job.country].filter(Boolean).join(", ") || "Not listed"}</td>
                 <td>{job.role_family ?? "Unclassified"}</td>
                 <td className="max-w-xs">
                   <div className="flex flex-wrap gap-1 py-3">
                     {(job.skills ?? []).slice(0, 5).map((jobSkill) => (
-                      <span key={jobSkill.id} className="rounded-full bg-muted px-2 py-1 text-xs">
-                        {jobSkill.skill.name}
-                      </span>
+                      <Pill key={jobSkill.id}>{jobSkill.skill.name}</Pill>
                     ))}
                   </div>
                 </td>
-                <td className="pr-4 text-right font-semibold">{job.skillradar_score}%</td>
+                <td className="pr-4 text-right"><Pill tone={clampPercent(job.skillradar_score) >= 70 ? "success" : "neutral"} className="tabular font-semibold">{clampPercent(job.skillradar_score)}%</Pill></td>
               </tr>
             ))}
             {jobs.length === 0 ? (
               <tr>
-                <td className="p-6 text-center text-muted-foreground" colSpan={6}>
-                  No jobs match those filters. Try running `make seed` or clearing your filters.
+                <td className="p-4" colSpan={6}>
+                  <EmptyState title="No jobs match those filters" description="Try running `make seed` or clearing your filters." action={<ButtonLink variant="secondary" href="/jobs">Clear filters</ButtonLink>} />
                 </td>
               </tr>
             ) : null}

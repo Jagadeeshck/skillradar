@@ -90,6 +90,19 @@ export const palette: Record<ThemeName, Palette> = {
 /** Brand gradient stops (decorative only, never carries text). */
 export const brand = { from: "#6366F1", to: "#06B6D4" } as const;
 
+/** Colours for the map and network canvases. These stay dark in both themes, so they are not part of the light/dark palette. */
+export const canvas = {
+  ocean: "#0B1220",
+  land: "#1E293B",
+  border: "#475569",
+  label: "#E2E8F0",
+  labelHalo: "#0B1220",
+  selected: "#F8FAFC",
+  company: "#818CF8",
+  skill: "#22D3EE",
+  edge: "#64748B",
+  nodeBackground: "#FFFFFF",
+} as const;
 /** Font sizes in px: 12/14/16/18/20/24/32/44/56. */
 export const typeScale = { xs: 12, sm: 14, base: 16, lg: 18, xl: 20, "2xl": 24, "3xl": 32, "4xl": 44, "5xl": 56 } as const;
 

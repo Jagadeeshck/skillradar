@@ -1,12 +1,13 @@
 import Link from "next/link";
+import { ButtonLink } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
 import type { ProfileOverview } from "@/lib/api";
 import { fractionToPercent } from "@skillradar/shared";
 // Chip colours follow the skill graph palette: emerald strong, amber partial, rose missing.
 const CHIP = {
-  strong: "bg-emerald-50 text-emerald-900 ring-emerald-200",
-  partial: "bg-amber-50 text-amber-900 ring-amber-200",
-  missing: "bg-rose-50 text-rose-900 ring-rose-200",
+  strong: "bg-success/10 text-success ring-success/30",
+  partial: "bg-warning/10 text-warning ring-warning/30",
+  missing: "bg-danger/10 text-danger ring-danger/30",
 } as const;
 export function initials(name: string | null | undefined, email: string | null | undefined): string {
   const source = (name ?? "").trim() || (email ?? "").split("@")[0] || "?";
@@ -22,8 +23,8 @@ function Ring({ percent }: { percent: number }) {
   return (
     <div className="relative h-16 w-16 shrink-0" role="img" aria-label={`Profile ${percent}% complete`}>
       <svg viewBox="0 0 64 64" className="h-16 w-16 -rotate-90">
-        <circle cx="32" cy="32" r={radius} fill="none" stroke="#e2e8f0" strokeWidth="6" />
-        <circle cx="32" cy="32" r={radius} fill="none" stroke="#4f46e5" strokeWidth="6" strokeLinecap="round" strokeDasharray={circumference} strokeDashoffset={circumference * (1 - percent / 100)} />
+        <circle cx="32" cy="32" r={radius} fill="none" stroke="var(--muted)" strokeWidth="6" />
+        <circle cx="32" cy="32" r={radius} fill="none" stroke="var(--chart-1)" strokeWidth="6" strokeLinecap="round" strokeDasharray={circumference} strokeDashoffset={circumference * (1 - percent / 100)} />
       </svg>
       <span className="absolute inset-0 flex items-center justify-center text-sm font-semibold">{percent}%</span>
     </div>
@@ -33,7 +34,7 @@ function Header({ data }: { data: ProfileOverview }) {
   const { account } = data;
   return (
     <Card className="flex items-center gap-4">
-      <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-lg font-semibold text-white" aria-hidden="true">{initials(account.display_name, account.email)}</div>
+      <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary text-lg font-semibold text-primary-foreground" aria-hidden="true">{initials(account.display_name, account.email)}</div>
       <div className="min-w-0 flex-1">
         <h2 className="truncate text-xl font-semibold">{account.display_name ?? "Your profile"}</h2>
         <p className="truncate text-sm text-muted-foreground">{account.email ?? "No email"} · Job seeker · Member since {new Date(account.joined).toLocaleDateString()}</p>
@@ -45,10 +46,10 @@ function Header({ data }: { data: ProfileOverview }) {
 }
 function Onboarding({ data }: { data: ProfileOverview }) {
   return (
-    <Card className="border-indigo-200 bg-indigo-50">
+    <Card variant="glow" className="border-primary/30 bg-primary/10">
       <h2 className="text-lg font-semibold">Build your profile from your resume</h2>
       <p className="mt-1 text-sm">Upload your resume and SkillRadar will generate your skills, recommended jobs, learning plan and career paths. Nothing is shown until you do.</p>
-      <Link href="/resume" className="mt-4 inline-block rounded-md bg-primary px-4 py-2 text-sm font-semibold text-white hover:opacity-90">Upload your resume</Link>
+      <ButtonLink href="/resume" className="mt-4">Upload your resume</ButtonLink>
       <Checklist data={data} bare />
     </Card>
   );
@@ -59,7 +60,7 @@ function Checklist({ data, bare = false }: { data: ProfileOverview; bare?: boole
       <ul className="mt-3 space-y-1.5 text-sm">
         {data.checklist.map((item) => (
           <li key={item.id} className="flex items-center gap-2">
-            <span aria-hidden="true" className={item.done ? "text-emerald-600" : "text-slate-400"}>{item.done ? "✓" : "○"}</span>
+            <span aria-hidden="true" className={item.done ? "text-success" : "text-muted-foreground"}>{item.done ? "✓" : "○"}</span>
             <span className={item.done ? "text-muted-foreground line-through" : ""}>{item.label}</span>
             <span className="sr-only">{item.done ? "done" : "to do"}</span>
           </li>
@@ -67,12 +68,12 @@ function Checklist({ data, bare = false }: { data: ProfileOverview; bare?: boole
       </ul>
       {data.next_actions.length > 0 ? (
         <div className="mt-4 flex flex-wrap gap-2">
-          {data.next_actions.map((action) => <Link key={action.id} href={action.href} className="rounded-md border border-indigo-300 bg-white px-3 py-1.5 text-sm font-semibold text-indigo-800 hover:bg-indigo-50">{action.label}</Link>)}
+          {data.next_actions.map((action) => <Link key={action.id} href={action.href} className="rounded-md border border-primary/40 bg-card px-3 py-1.5 text-sm font-semibold text-primary hover:bg-primary/10">{action.label}</Link>)}
         </div>
       ) : null}
     </>
   );
-  if (bare) return <div className="mt-5 border-t border-indigo-200 pt-4"><p className="text-sm font-medium">Next steps</p>{body}</div>;
+  if (bare) return <div className="mt-5 border-t border-primary/30 pt-4"><p className="text-sm font-medium">Next steps</p>{body}</div>;
   return <Card><CardTitle>Checklist and next best actions</CardTitle>{body}</Card>;
 }
 function Snapshot({ data }: { data: ProfileOverview }) {
@@ -126,8 +127,8 @@ function Recommended({ data }: { data: ProfileOverview }) {
               </div>
               <span className="shrink-0 text-sm font-semibold">{fractionToPercent(fit)}%</span>
             </div>
-            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-valuenow={fractionToPercent(fit)} aria-valuemin={0} aria-valuemax={100} aria-label={`Fit ${fractionToPercent(fit)} percent`}>
-              <div className="h-full rounded-full bg-indigo-600" style={{ width: `${fractionToPercent(fit)}%` }} />
+            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={fractionToPercent(fit)} aria-valuemin={0} aria-valuemax={100} aria-label={`Fit ${fractionToPercent(fit)} percent`}>
+              <div className="h-full rounded-full bg-primary" style={{ width: `${fractionToPercent(fit)}%` }} />
             </div>
             {(locations ?? []).filter((l) => l.job_id !== job.id).length > 0 ? (
               <details className="mt-2 text-xs">
@@ -178,7 +179,7 @@ function Paths({ data }: { data: ProfileOverview }) {
         {data.career_paths.map((path) => (
           <li key={path.name} className="flex items-start justify-between gap-3">
             <div>
-              <p className="font-medium capitalize">{path.name}{path.is_current ? <span className="ml-2 rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-900 normal-case">your area</span> : null}</p>
+              <p className="font-medium capitalize">{path.name}{path.is_current ? <span className="ml-2 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary normal-case">your area</span> : null}</p>
               <p className="text-xs text-muted-foreground">{path.example_roles.join(", ")}</p>
             </div>
             <span className="shrink-0 text-xs text-muted-foreground">{path.open_jobs} open · {Math.round(path.share * 100)}% of live jobs</span>
@@ -220,7 +221,7 @@ function Activity({ data }: { data: ProfileOverview }) {
         <CardTitle>Applications</CardTitle>
         {apps.total === 0 ? <p className="mt-3 text-sm text-muted-foreground">No applications tracked yet.</p> : (
           <>
-            <ul className="mt-3 flex flex-wrap gap-2 text-sm">{Object.entries(apps.by_status).map(([status, count]) => <li key={status} className="rounded-md bg-slate-100 px-2 py-1 capitalize">{status} {count}</li>)}</ul>
+            <ul className="mt-3 flex flex-wrap gap-2 text-sm">{Object.entries(apps.by_status).map(([status, count]) => <li key={status} className="rounded-md bg-muted px-2 py-1 capitalize">{status} {count}</li>)}</ul>
             <p className="mt-2 text-xs text-muted-foreground">{apps.last_30_days} added and {apps.applied_last_30_days} applied in the last 30 days.</p>
           </>
         )}
@@ -257,7 +258,7 @@ export function OverviewSections({ data }: { data: ProfileOverview }) {
       <Card>
         <CardTitle>Quick links</CardTitle>
         <div className="mt-3 flex flex-wrap gap-2">
-          {data.links.map((link) => <Link key={link.href + link.label} href={link.href} className="rounded-md border px-3 py-1.5 text-sm font-medium hover:bg-slate-50">{link.label}</Link>)}
+          {data.links.map((link) => <Link key={link.href + link.label} href={link.href} className="rounded-md border px-3 py-1.5 text-sm font-medium hover:bg-muted">{link.label}</Link>)}
         </div>
       </Card>
     </div>
