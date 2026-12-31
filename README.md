@@ -25,6 +25,7 @@ Job search is noisy. Search portals often optimize for keywords rather than actu
 - Interview preparation (Phase 4): questions per job or role, STAR prompts mapped to your CV, a company summary from our own data and a practice rubric. See [`docs/interview-prep.md`](docs/interview-prep.md).
 - Hybrid job search (Phase 6): natural-language search that parses filters and fuses BM25 with vector search, plus a resume-aware `/jobs/fit`. Keyword-only when the optional embedding model is not installed. After upgrading run `make reindex-jobs`. See [`docs/semantic-search.md`](docs/semantic-search.md).
 - Generated profile (Phase 6): the Profile page and mobile tab are built from your resume analysis, recommended jobs, skill gaps with free resources, career paths, salary against market and a next-steps checklist (`GET /profile/overview`). See [`docs/job-seeker-flow.md`](docs/job-seeker-flow.md).
+- Design system (visual redesign, slice 1): tokens, light/dark theme, charts and primitives. See [`docs/ui-design-system.md`](docs/ui-design-system.md).
 - Skill network graph (Phase 4): you, your skills and the best-matching jobs as a graph on web and mobile, with missing skills ranked by the jobs they unlock. See [`docs/skill-graph.md`](docs/skill-graph.md).
 - Recruiter people-search API foundation with a dedicated candidate index, include/exclude Boolean filters, facets, geo/range filtering, hybrid vector input, and `search_after` pagination.
 - A repeatable local people-search POC using synthetic candidate records and recruiter-style verification queries.

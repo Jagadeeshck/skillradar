@@ -22,7 +22,7 @@ export function LogoBadge({ name, logoUrl, size = 28, hiring = false, className 
   return (
     <span className={`relative inline-block shrink-0 align-middle ${className}`} style={{ width: size, height: size }} data-testid="logo-badge">
       <span
-        className="grid h-full w-full place-items-center overflow-hidden rounded-full ring-1 ring-white/70"
+        className="grid h-full w-full place-items-center overflow-hidden rounded-full ring-1 ring-border"
         style={showImage ? { background: "#ffffff" } : { backgroundImage: `linear-gradient(135deg, ${BRAND_FROM}, ${BRAND_TO})` }}
       >
         {showImage ? (
@@ -34,7 +34,7 @@ export function LogoBadge({ name, logoUrl, size = 28, hiring = false, className 
           </span>
         )}
       </span>
-      {hiring ? <span title="Hiring" className="absolute bottom-0 right-0 rounded-full bg-emerald-400 ring-2 ring-slate-900" style={{ width: Math.max(7, size * 0.24), height: Math.max(7, size * 0.24) }} data-testid="hiring-dot" /> : null}
+      {hiring ? <span title="Hiring" className="absolute bottom-0 right-0 rounded-full bg-success ring-2 ring-card motion-safe:animate-pulse-dot" style={{ width: Math.max(7, size * 0.24), height: Math.max(7, size * 0.24) }} data-testid="hiring-dot" /> : null}
     </span>
   );
 }

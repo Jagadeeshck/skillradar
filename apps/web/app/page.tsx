@@ -1,6 +1,9 @@
-import Link from "next/link";
-import { CompaniesCard, FreshnessFooter, JobListCard, OverviewCards, SalaryCard, TrendCard } from "@/components/insights/sections";
+import { ArrowRight } from "lucide-react";
+import { CompaniesCard, FreshnessFooter, JobListCard, MixCard, OverviewCards, SalaryCard, SkillHeatCard, TrendCard } from "@/components/insights/sections";
 import { FilterBar } from "@/components/insights/filter-bar";
+import { ButtonLink } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Hero, Scribble } from "@/components/ui/hero";
 import { getMarketInsights } from "@/lib/api";
 import { parseInsightFilters } from "@/lib/insights";
 
@@ -11,31 +14,50 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
   const status = data.overview?.data_status ?? data.hotJobs?.data_status;
   const noJobs = data.overview !== null && data.overview.data_status.real_jobs_count === 0;
   const allFailed = Object.values(data).every((value) => value === null);
-
+  const overview = data.overview;
   return (
     <div className="space-y-8">
-      <div>
-        <p className="text-sm font-medium text-primary">UK and Europe job market</p>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight">What employers are hiring for right now.</h1>
-        <p className="mt-3 max-w-3xl text-muted-foreground">Trends, hot jobs, salary ranges, top employers, remote and contract roles, from real job adverts.</p>
-        <div className="mt-4 flex gap-3">
-          <Link href="/jobs" className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">Browse jobs</Link>
-          <Link href="/dashboard" className="rounded-lg border px-4 py-2 text-sm font-semibold">Dashboard</Link>
-        </div>
-      </div>
+      <Hero
+        eyebrow="UK and Europe job market"
+        title={<>What employers are <Scribble>hiring</Scribble> for right now.</>}
+        description="Trends, hot jobs, salary ranges, top employers, remote and contract roles, from real job adverts."
+        actions={
+          <>
+            <ButtonLink href="/jobs">Browse jobs <ArrowRight className="h-4 w-4" aria-hidden="true" /></ButtonLink>
+            <ButtonLink href="/dashboard" variant="secondary">Dashboard</ButtonLink>
+          </>
+        }
+      >
+        {overview && !noJobs ? (
+          <dl className="flex flex-wrap gap-x-10 gap-y-3">
+            {[
+              { label: "open jobs", value: overview.open_jobs },
+              { label: "companies hiring", value: overview.companies_hiring },
+              { label: "new in 7 days", value: overview.new_last_7_days },
+            ].map((stat) => (
+              <div key={stat.label}>
+                <dd className="tabular brand-gradient-text text-3xl font-extrabold">{stat.value.toLocaleString("en-GB")}</dd>
+                <dt className="text-sm text-muted-foreground">{stat.label}</dt>
+              </div>
+            ))}
+          </dl>
+        ) : null}
+      </Hero>
       <FilterBar region={filters.region} country={filters.country} />
       {allFailed ? (
-        <p className="rounded-lg border bg-white px-4 py-3 text-sm">Market data is unavailable right now. Try again in a few minutes.</p>
+        <EmptyState title="Market data is unavailable right now." description="Try again in a few minutes." />
       ) : noJobs ? (
-        <p className="rounded-lg border bg-white px-4 py-3 text-sm">
-          There are no real jobs for this filter yet. An administrator can load jobs from the ingestion page, or choose a wider region.
-        </p>
+        <EmptyState title="There are no real jobs for this filter yet." description="An administrator can load jobs from the ingestion page, or choose a wider region." />
       ) : (
         <>
-          {data.overview ? <OverviewCards overview={data.overview} /> : null}
+          {overview ? <OverviewCards overview={overview} /> : null}
           <section className="grid gap-4 lg:grid-cols-2">
             <TrendCard title="Skills in demand" trend={data.skillTrends} />
             <TrendCard title="Role trends" trend={data.roleTrends} />
+          </section>
+          <section className="grid gap-4 lg:grid-cols-2">
+            <SkillHeatCard trend={data.skillTrends} />
+            {overview ? <MixCard overview={overview} /> : null}
           </section>
           <JobListCard title="Hot jobs" list={data.hotJobs} empty="No recent jobs for this filter." />
           <section className="grid gap-4 lg:grid-cols-2">

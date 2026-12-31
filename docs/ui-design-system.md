@@ -1,0 +1,87 @@
+# UI design system
+
+Status: slice 1 of 3 done (tokens, shell, Market home, Dashboard). Jobs, Companies, Career and Profile follow in slice 2; remaining pages and mobile in slice 3.
+
+## Source of truth
+
+`packages/shared/src/design-tokens.ts` holds palette (light and dark), type scale, spacing, radius, shadow/glow and motion. `apps/web/app/globals.css` mirrors the colour values by hand as CSS variables on `:root` and `.dark`, mapped to Tailwind colours with `@theme inline` (`bg-card`, `text-muted-foreground`, `border-border`, `text-primary`, `bg-success`, `chart-1..6`). `apps/web/app/globals.test.ts` fails if the two drift and checks contrast. To add a token: add it to `Palette` in the TS file, add the variable in both CSS blocks, add the `--color-*` mapping.
+
+## Themes
+
+Light, dark or system (default). The choice is stored in `localStorage` key `skillradar-theme`. An inline script in `<head>` (`components/theme/theme-script.ts`) sets the `dark` class on `<html>` before first paint, so there is no flash. `ThemeToggle` is in the sidebar and the mobile topbar and follows OS changes while on system.
+
+## Contrast (measured, WCAG 2.x ratio)
+
+Text pairs must reach 4.5, focus ring and chart series 3. The test also checks each semantic colour as text on a 10% tint of itself (pill style).
+
+| Pair (foreground on background) | Light | Dark |
+|---|---|---|
+| foreground on background | 17.7 | 16.0 |
+| cardForeground on card | 18.9 | 14.6 |
+| mutedForeground on background | 7.3 | 8.6 |
+| mutedForeground on card | 7.9 | 7.9 |
+| mutedForeground on muted | 6.6 | 6.9 |
+| primaryForeground on primary | 6.3 | 6.3 |
+| accentForeground on accent | 5.4 | 10.5 |
+| primary on card | 6.3 | 5.8 |
+| accent on card | 5.4 | 9.6 |
+| success on card | 7.1 | 9.9 |
+| warning on card | 7.1 | 10.3 |
+| danger on card | 6.5 | 6.2 |
+| ring on card | 6.3 | 8.7 |
+| chart1 on card | 6.3 | 5.8 |
+| chart2 on card | 5.4 | 9.6 |
+| chart3 on card | 7.1 | 9.9 |
+| chart4 on card | 7.1 | 10.3 |
+| chart5 on card | 6.3 | 6.4 |
+| chart6 on card | 5.7 | 6.3 |
+
+## Type, spacing, radius, elevation, motion
+
+- Type: system font stack, no webfont. Sizes 12/14/16/18/20/24/32/44/56 px; hero uses `clamp()`. Tabular numerals for stats.
+- Spacing: 4 px base (4, 8, 12, 16, 20, 24, 32, 40, 48, 64).
+- Radius: 6, 10, 14, 20 px and full.
+- Elevation: `shadow-sm`, `shadow-card`, and `glow` (indigo glow on hover/focus for interactive cards); `glass` is a translucent blurred surface.
+- Motion: CSS only, 150 to 300 ms, `fade-up`, radar `sweep`, `pulse-dot`, `shimmer`. A global `prefers-reduced-motion: reduce` rule removes animation and transitions, and the radar sweep has `motion-reduce:animate-none`.
+- Icons: lucide-react, 16/20/24 px, `aria-hidden` unless standalone.
+
+## Components
+
+- `components/ui`: Card (default, glass, glow, interactive), Button and ButtonLink, Pill (tones), TrendChip, StatCard, Hero and Scribble, EmptyState, Skeleton, PageHeader.
+- `components/brand/radar-motif.tsx`: decorative radar.
+- `components/charts` (hand-rolled SVG, no dependency, server-renderable): Sparkline, RankBars, Donut, SalaryRangePlot, SkillHeat, RadialGauge. Each has `role="img"` with an `aria-label` and a visually hidden table. Percentages come from `fractionToPercent` / `clampPercent` only.
+- `components/layout`: Sidebar, MobileTopbar (native `<dialog>` drawer, focus trap and Escape from the browser, 44 px targets), NavLinks (`aria-current="page"`), BrandLogo (swaps with theme). Skip link to `#main` is in `app/layout.tsx`.
+- `app/loading.tsx`, `app/error.tsx` (uses `retry`, as in this Next version), `app/not-found.tsx`.
+
+## Decisions
+
+- Theme follows the OS by default instead of forcing dark.
+- No time series exists in the API, so the trend visuals are two-point previous-to-current lines and change chips. A time-series endpoint would be a separate API task.
+- System fonts and an SVG scribble instead of a webfont; no mascot, abstract radar illustrations only.
+- Light success and warning are darker (`#166534`, `#92400E`) so tinted pills pass 4.5:1.
+- `BarRow` stays as a thin token-based row for pages not yet migrated (skills, company profile).
+- Remote and contract are shown as two donuts because a job can be both.
+
+## Open points
+
+- Optional: licensed display font, mascot.
+- Slice 2 and 3: migrate remaining hard-coded colours, map and graph canvases stay dark.
+
+## Mobile mapping (stub)
+
+Slice 3 makes `apps/mobile/src/components/ui.tsx` read `palette` from `@skillradar/shared` (light and dark via `useColorScheme`).
+
+## Screenshots (synthetic data, fake API)
+
+Before (main), light:
+
+![Market before](images/ui-redesign/before-market-light.png)
+![Dashboard before](images/ui-redesign/before-dashboard-light.png)
+
+After, light and dark:
+
+![Market light](images/ui-redesign/after-market-light.png)
+![Market dark](images/ui-redesign/after-market-dark.png)
+![Dashboard light](images/ui-redesign/after-dashboard-light.png)
+![Dashboard dark](images/ui-redesign/after-dashboard-dark.png)
+![Mobile drawer](images/ui-redesign/after-mobile-drawer-dark.png)

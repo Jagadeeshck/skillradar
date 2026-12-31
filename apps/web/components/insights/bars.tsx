@@ -1,15 +1,18 @@
-// Tailwind-only horizontal bars; no chart dependency.
+import { clampPercent } from "@skillradar/shared";
+
+// Single bar row kept for pages that render rows in their own loops (skills, company profile). New code should use charts/RankBars.
 export function BarRow({ label, value, max, detail }: { label: string; value: number; max: number; detail: string }) {
-  const width = max > 0 ? Math.max(2, Math.round((value / max) * 100)) : 0;
+  const width = max > 0 && Number.isFinite(value) ? Math.max(2, clampPercent((value / max) * 100)) : 0;
   return (
     <div>
       <div className="flex justify-between gap-3 text-sm">
-        <span className="truncate">{label}</span>
-        <span className="shrink-0 font-semibold">{detail}</span>
+        <span className="truncate font-medium">{label}</span>
+        <span className="tabular shrink-0 text-muted-foreground">{detail}</span>
       </div>
-      <div className="mt-1 h-2.5 rounded-full bg-muted">
-        <div className="h-2.5 rounded-full bg-primary" style={{ width: `${width}%` }} />
-      </div>
+      <svg viewBox="0 0 100 8" preserveAspectRatio="none" className="mt-1.5 h-2 w-full" aria-hidden="true" focusable="false">
+        <rect x="0" y="0" width="100" height="8" rx="4" fill="var(--muted)" />
+        {width > 0 ? <rect x="0" y="0" width={width} height="8" rx="4" fill="var(--chart-1)" /> : null}
+      </svg>
     </div>
   );
 }

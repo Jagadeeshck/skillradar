@@ -1,4 +1,4 @@
-import type { InsightJob, SalaryItem } from "@skillradar/shared";
+import { clampPercent, fractionToPercent, type InsightJob, type SalaryItem } from "@skillradar/shared";
 
 export const REGION_OPTIONS = [
   { value: "all", label: "UK and Europe" },
@@ -55,8 +55,10 @@ export function salaryItemText(item: SalaryItem, minSample: number): string {
   return `${formatMoney(item.median, item.currency)} median (${formatMoney(item.p25, item.currency)} to ${formatMoney(item.p75, item.currency)})`;
 }
 
+/** A 0 to 1 share as a percentage: whole numbers from 10%, one decimal below, always within 0 to 100. */
 export function percent(share: number): string {
-  return `${(share * 100).toFixed(share >= 0.1 ? 0 : 1)}%`;
+  if (share >= 0.1) return `${fractionToPercent(share)}%`;
+  return `${(clampPercent(Math.max(share, 0) * 1000) / 10).toFixed(1)}%`;
 }
 
 export function formatDate(value: string | null | undefined): string {

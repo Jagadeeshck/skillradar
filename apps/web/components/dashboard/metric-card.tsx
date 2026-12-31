@@ -1,11 +1,6 @@
-import { Card, CardTitle } from "@/components/ui/card";
+import { StatCard } from "@/components/ui/stat-card";
 
-export function MetricCard({ title, value, detail }: { title: string; value: string; detail: string }) {
-  return (
-    <Card>
-      <CardTitle>{title}</CardTitle>
-      <div className="mt-3 text-3xl font-semibold tracking-tight">{value}</div>
-      <p className="mt-2 text-sm text-muted-foreground">{detail}</p>
-    </Card>
-  );
+/** Kept as the stable entry point for pages; delegates to StatCard. */
+export function MetricCard({ title, value, detail, icon, trend }: { title: string; value: string; detail: string; icon?: React.ReactNode; trend?: React.ReactNode }) {
+  return <StatCard title={title} value={value} detail={detail} icon={icon} trend={trend} />;
 }

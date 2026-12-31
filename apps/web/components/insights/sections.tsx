@@ -1,47 +1,117 @@
 import Link from "next/link";
-import type { DataStatus, InsightJob, InsightJobList, InsightsOverview, SalaryResponse, TopCompaniesResponse, TrendResponse } from "@skillradar/shared";
+import { Briefcase, Building2, Globe, Wallet } from "lucide-react";
+import { fractionToPercent, type DataStatus, type InsightJob, type InsightJobList, type InsightsOverview, type SalaryResponse, type TopCompaniesResponse, type TrendResponse } from "@skillradar/shared";
 import { Card, CardTitle } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Pill } from "@/components/ui/pill";
+import { TrendChip } from "@/components/ui/trend-chip";
 import { MetricCard } from "@/components/dashboard/metric-card";
-import { BarRow } from "@/components/insights/bars";
-import { formatDate, percent, salaryItemText, salaryRangeText, titleCase } from "@/lib/insights";
+import { LogoBadge } from "@/components/companies/logo-badge";
+import { Donut } from "@/components/charts/donut";
+import { RankBars } from "@/components/charts/rank-bars";
+import { SalaryRangePlot } from "@/components/charts/salary-range";
+import { SkillHeat } from "@/components/charts/skill-heat";
+import { Sparkline } from "@/components/charts/sparkline";
+import { formatDate, percent, salaryRangeText, titleCase } from "@/lib/insights";
 import { attributionRel } from "@/lib/attribution";
+
 function Unavailable() {
-  return <p className="mt-4 text-sm text-muted-foreground">This section is unavailable right now. Try again in a few minutes.</p>;
+  return <EmptyState className="mt-4" title="This section is unavailable" description="Try again in a few minutes." />;
 }
+
+const n = (value: number) => value.toLocaleString("en-GB");
 
 export function OverviewCards({ overview }: { overview: InsightsOverview }) {
   return (
-    <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-      <MetricCard title="Open jobs" value={overview.open_jobs.toLocaleString("en-GB")} detail={`${overview.new_last_7_days.toLocaleString("en-GB")} new in the last 7 days`} />
-      <MetricCard title="Companies hiring" value={overview.companies_hiring.toLocaleString("en-GB")} detail="Employers with at least one open role" />
-      <MetricCard title="Remote and contract" value={`${overview.remote_jobs.toLocaleString("en-GB")} / ${overview.contract_jobs.toLocaleString("en-GB")}`} detail="Remote jobs / contract jobs" />
-      <MetricCard title="Salary disclosed" value={percent(overview.salary_disclosed_share)} detail={`${overview.salary_disclosed_jobs.toLocaleString("en-GB")} jobs state a salary`} />
+    <section aria-label="Market overview" className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <MetricCard
+        title="Open jobs"
+        value={n(overview.open_jobs)}
+        detail={`${n(overview.new_last_7_days)} new in the last 7 days`}
+        icon={<Briefcase className="h-4 w-4" />}
+      />
+      <MetricCard title="Companies hiring" value={n(overview.companies_hiring)} detail="Employers with at least one open role" icon={<Building2 className="h-4 w-4" />} />
+      <MetricCard title="Remote and contract" value={`${n(overview.remote_jobs)} / ${n(overview.contract_jobs)}`} detail="Remote jobs / contract jobs" icon={<Globe className="h-4 w-4" />} />
+      <MetricCard title="Salary disclosed" value={percent(overview.salary_disclosed_share)} detail={`${n(overview.salary_disclosed_jobs)} jobs state a salary`} icon={<Wallet className="h-4 w-4" />} />
     </section>
   );
 }
 
+/** Remote and contract split of open jobs. Two separate donuts because a job can be both remote and contract. */
+export function MixCard({ overview }: { overview: InsightsOverview }) {
+  const open = overview.open_jobs;
+  const remote = Math.min(overview.remote_jobs, open);
+  const contract = Math.min(overview.contract_jobs, open);
+  return (
+    <Card>
+      <CardTitle>Remote and contract mix</CardTitle>
+      <p className="mt-1 text-xs text-muted-foreground">Share of {n(open)} open jobs. A job can be both remote and contract.</p>
+      <div className="mt-4 grid gap-6 sm:grid-cols-2">
+        <Donut label="Remote jobs" segments={[{ label: "Remote", value: remote }, { label: "Not remote", value: open - remote }]} centre={{ value: percent(open > 0 ? remote / open : 0), caption: "remote" }} />
+        <Donut label="Contract jobs" segments={[{ label: "Contract", value: contract }, { label: "Other", value: open - contract }]} centre={{ value: percent(open > 0 ? contract / open : 0), caption: "contract" }} />
+      </div>
+    </Card>
+  );
+}
+
+function trendDetail(trend: TrendResponse, item: TrendResponse["items"][number]): string {
+  return trend.trend_available && item.change_pp != null ? `${percent(item.current_share)} (${item.change_pp >= 0 ? "+" : ""}${item.change_pp.toFixed(1)} pp)` : percent(item.current_share);
+}
+
 export function TrendCard({ title, trend }: { title: string; trend: TrendResponse | null }) {
   const items = trend?.items ?? [];
-  const max = Math.max(...items.map((item) => item.current_share), 0);
   return (
     <Card>
       <CardTitle>{title}</CardTitle>
       {!trend ? <Unavailable /> : (
         <>
           <p className="mt-1 text-xs text-muted-foreground">{trend.label}. Share of jobs posted in the last {trend.window_days} days.</p>
-          <div className="mt-4 space-y-3">
-            {items.map((item) => (
-              <BarRow
-                key={item.name}
-                label={item.name}
-                value={item.current_share}
-                max={max}
-                detail={trend.trend_available && item.change_pp != null ? `${percent(item.current_share)} (${item.change_pp >= 0 ? "+" : ""}${item.change_pp.toFixed(1)} pp)` : percent(item.current_share)}
-              />
-            ))}
-            {items.length === 0 ? <p className="text-sm text-muted-foreground">No data for this filter yet.</p> : null}
-          </div>
+          {items.length === 0 ? (
+            <EmptyState className="mt-4" title="No data for this filter yet" description="Try a wider region." />
+          ) : (
+            <RankBars
+              className="mt-4"
+              label={title}
+              valueLabel="Share of jobs"
+              items={items.map((item) => ({
+                label: item.name,
+                value: item.current_share,
+                detail: trendDetail(trend, item),
+                icon: trend.trend_available ? <Sparkline label={`${item.name} share, previous to current period`} values={[item.previous_share, item.current_share]} width={44} height={20} /> : undefined,
+              }))}
+            />
+          )}
+          {trend.trend_available && items.some((item) => item.change_pp != null) ? (
+            <div className="mt-4 flex flex-wrap gap-2" aria-label="Biggest movers">
+              {[...items]
+                .filter((item) => item.change_pp != null)
+                .sort((a, b) => Math.abs(b.change_pp ?? 0) - Math.abs(a.change_pp ?? 0))
+                .slice(0, 3)
+                .map((item) => (
+                  <span key={item.name} className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+                    {item.name} <TrendChip changePp={item.change_pp} label={item.name} />
+                  </span>
+                ))}
+            </div>
+          ) : null}
         </>
+      )}
+    </Card>
+  );
+}
+
+export function SkillHeatCard({ trend }: { trend: TrendResponse | null }) {
+  const items = trend?.items ?? [];
+  return (
+    <Card>
+      <CardTitle>Skill heat</CardTitle>
+      <p className="mt-1 text-xs text-muted-foreground">Bigger and brighter means a larger share of recent jobs ask for it.</p>
+      {!trend ? <Unavailable /> : items.length === 0 ? (
+        <EmptyState className="mt-4" title="No skills for this filter yet" />
+      ) : (
+        <div className="mt-4">
+          <SkillHeat label="Skills in demand" items={items.map((item) => ({ name: item.name, share: item.current_share }))} />
+        </div>
       )}
     </Card>
   );
@@ -51,16 +121,21 @@ function JobRow({ job }: { job: InsightJob }) {
   const salary = salaryRangeText(job);
   const place = [job.city, job.country_code].filter(Boolean).join(", ");
   return (
-    <li className="rounded-lg border p-3">
+    <li className="rounded-xl border bg-card p-3 transition duration-200 hover:-translate-y-0.5 hover:shadow-glow focus-within:shadow-glow">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <Link href={`/jobs/${job.id}`} className="font-medium text-primary hover:underline">{job.title}</Link>
-        {job.hot_score != null ? <span className="text-xs text-muted-foreground">Hot score {Math.round(job.hot_score * 100)}</span> : null}
+        <Link href={`/jobs/${job.id}`} className="font-semibold text-primary hover:underline">{job.title}</Link>
+        {job.hot_score != null ? <Pill tone="warning">Hot score {fractionToPercent(job.hot_score)}</Pill> : null}
       </div>
-      <p className="text-sm text-muted-foreground">
-        {[job.company, place || null, job.work_mode && job.work_mode !== "unknown" ? titleCase(job.work_mode) : null, job.employment_type && job.employment_type !== "unknown" ? titleCase(job.employment_type) : null].filter(Boolean).join(" · ")}
+      <p className="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
+        {job.company ? <LogoBadge name={job.company} size={20} /> : null}
+        <span>{[job.company, place || null].filter(Boolean).join(" · ")}</span>
       </p>
-      {salary ? <p className="mt-1 text-sm font-medium">{salary}</p> : null}
-      {job.posted_date ? <p className="text-xs text-muted-foreground">Posted {formatDate(job.posted_date)}</p> : null}
+      <div className="mt-2 flex flex-wrap gap-1.5">
+        {job.work_mode && job.work_mode !== "unknown" ? <Pill tone="accent">{titleCase(job.work_mode)}</Pill> : null}
+        {job.employment_type && job.employment_type !== "unknown" ? <Pill>{titleCase(job.employment_type)}</Pill> : null}
+        {salary ? <Pill tone="success">{salary}</Pill> : null}
+      </div>
+      {job.posted_date ? <p className="mt-2 text-xs text-muted-foreground">Posted {formatDate(job.posted_date)}</p> : null}
       {job.attribution ? (
         <a href={job.attribution.url} target="_blank" rel={attributionRel(job.attribution.url)} className="text-xs text-muted-foreground hover:underline">{job.attribution.text}</a>
       ) : null}
@@ -72,7 +147,7 @@ export function JobListCard({ title, list, empty }: { title: string; list: Insig
   return (
     <Card>
       <CardTitle>{title}</CardTitle>
-      {!list ? <Unavailable /> : list.items.length === 0 ? <p className="mt-4 text-sm text-muted-foreground">{empty}</p> : (
+      {!list ? <Unavailable /> : list.items.length === 0 ? <EmptyState className="mt-4" title={empty} /> : (
         <ul className="mt-4 space-y-3">{list.items.map((job) => <JobRow key={job.id} job={job} />)}</ul>
       )}
     </Card>
@@ -87,16 +162,15 @@ export function SalaryCard({ salaries }: { salaries: SalaryResponse | null }) {
         <>
           <p className="mt-1 text-xs text-muted-foreground">
             Permanent roles, annual, from adverts that state a salary. Amounts are never converted between currencies. A group needs {salaries.min_sample} adverts before numbers are shown.
+            The bar is the 25th to 75th percentile, the tick is the median.
           </p>
-          <ul className="mt-4 space-y-2">
-            {salaries.items.map((item) => (
-              <li key={`${item.group}-${item.currency}`} className="flex flex-wrap justify-between gap-2 rounded-lg bg-muted px-3 py-2 text-sm">
-                <span className="font-medium">{item.group} <span className="text-xs text-muted-foreground">({item.currency}, n={item.sample_size})</span></span>
-                <span className={item.status === "ok" ? "" : "text-muted-foreground"}>{salaryItemText(item, salaries.min_sample)}</span>
-              </li>
-            ))}
-            {salaries.items.length === 0 ? <li className="text-sm text-muted-foreground">No salary data for this filter yet.</li> : null}
-          </ul>
+          {salaries.items.length === 0 ? (
+            <EmptyState className="mt-4" title="No salary data for this filter yet" />
+          ) : (
+            <div className="mt-4">
+              <SalaryRangePlot items={salaries.items} minSample={salaries.min_sample} />
+            </div>
+          )}
         </>
       )}
     </Card>
@@ -105,17 +179,18 @@ export function SalaryCard({ salaries }: { salaries: SalaryResponse | null }) {
 
 export function CompaniesCard({ companies }: { companies: TopCompaniesResponse | null }) {
   const items = companies?.items ?? [];
-  const max = Math.max(...items.map((item) => item.open_jobs), 0);
   return (
     <Card>
       <CardTitle>Top hiring companies</CardTitle>
-      {!companies ? <Unavailable /> : (
-        <div className="mt-4 space-y-3">
-          {items.map((item) => (
-            <BarRow key={item.company} label={item.company} value={item.open_jobs} max={max} detail={`${item.open_jobs} open`} />
-          ))}
-          {items.length === 0 ? <p className="text-sm text-muted-foreground">No companies for this filter yet.</p> : null}
-        </div>
+      {!companies ? <Unavailable /> : items.length === 0 ? (
+        <EmptyState className="mt-4" title="No companies for this filter yet" />
+      ) : (
+        <RankBars
+          className="mt-4"
+          label="Top hiring companies"
+          valueLabel="Open jobs"
+          items={items.map((item) => ({ label: item.company, value: item.open_jobs, detail: `${item.open_jobs} open`, icon: <LogoBadge name={item.company} size={24} hiring /> }))}
+        />
       )}
     </Card>
   );

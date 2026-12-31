@@ -1,55 +1,62 @@
-import Link from "next/link";
+import { Briefcase, Building2, Cpu, Globe } from "lucide-react";
 import { MetricCard } from "@/components/dashboard/metric-card";
+import { LogoBadge } from "@/components/companies/logo-badge";
+import { RankBars } from "@/components/charts/rank-bars";
 import { Card, CardTitle } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
+import { ButtonLink } from "@/components/ui/button";
+import { PageHeader } from "@/components/ui/page-header";
 import { getDashboardStats } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
 
 export default async function DashboardPage() {
   const stats = await getDashboardStats();
-  const maxRoleCount = Math.max(...stats.jobs_by_role_family.map((item) => item.job_count), 1);
-
   return (
     <div className="space-y-8">
-      <div>
-        <p className="text-sm font-medium text-primary">Career intelligence workspace</p>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight">Find roles that match your real skills.</h1>
-        <p className="mt-3 max-w-3xl text-muted-foreground">SkillRadar now stores, classifies, indexes, and visualizes local job data end-to-end.</p>
-        <Link href="/ingestion" className="mt-4 inline-flex rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white">Run ingestion demo</Link>
-      </div>
-      <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <MetricCard title="Total jobs" value={String(stats.total_jobs)} detail="Stored in PostgreSQL and indexed when Elasticsearch is available" />
-        <MetricCard title="Core tech roles" value={String(stats.core_tech_roles)} detail="Classified into focused engineering role families" />
-        <MetricCard title="Remote jobs" value={String(stats.remote_jobs)} detail="Remote-friendly roles in the current data set" />
-        <MetricCard title="Top hiring companies" value={String(stats.top_hiring_companies.length)} detail="Companies ranked by active jobs" />
+      <PageHeader
+        eyebrow="Career intelligence workspace"
+        title="Find roles that match your real skills."
+        description="SkillRadar now stores, classifies, indexes, and visualizes local job data end-to-end."
+        actions={<ButtonLink href="/ingestion">Run ingestion demo</ButtonLink>}
+      />
+      <section aria-label="Totals" className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        <MetricCard title="Total jobs" value={String(stats.total_jobs)} detail="Stored in PostgreSQL and indexed when Elasticsearch is available" icon={<Briefcase className="h-4 w-4" />} />
+        <MetricCard title="Core tech roles" value={String(stats.core_tech_roles)} detail="Classified into focused engineering role families" icon={<Cpu className="h-4 w-4" />} />
+        <MetricCard title="Remote jobs" value={String(stats.remote_jobs)} detail="Remote-friendly roles in the current data set" icon={<Globe className="h-4 w-4" />} />
+        <MetricCard title="Top hiring companies" value={String(stats.top_hiring_companies.length)} detail="Companies ranked by active jobs" icon={<Building2 className="h-4 w-4" />} />
       </section>
       <section className="grid gap-4 lg:grid-cols-2">
         <Card>
           <CardTitle>Top hiring companies</CardTitle>
-          <div className="mt-5 space-y-3">
-            {stats.top_hiring_companies.map((company) => (
-              <div key={company.company} className="flex items-center justify-between rounded-lg bg-muted px-4 py-3">
-                <span>{company.company}</span>
-                <span className="font-semibold">{company.job_count}</span>
-              </div>
-            ))}
-          </div>
+          {stats.top_hiring_companies.length === 0 ? (
+            <EmptyState className="mt-4" title="No companies yet" description="Run the ingestion demo to load jobs." />
+          ) : (
+            <RankBars
+              className="mt-5"
+              label="Top hiring companies"
+              valueLabel="Jobs"
+              items={stats.top_hiring_companies.map((company) => ({
+                label: String(company.company),
+                value: Number(company.job_count),
+                detail: String(company.job_count),
+                icon: <LogoBadge name={String(company.company)} size={24} hiring />,
+              }))}
+            />
+          )}
         </Card>
         <Card>
           <CardTitle>Jobs by role family</CardTitle>
-          <div className="mt-5 space-y-4">
-            {stats.jobs_by_role_family.map((item) => (
-              <div key={item.role_family}>
-                <div className="flex justify-between text-sm">
-                  <span>{item.role_family}</span>
-                  <span className="font-semibold">{item.job_count}</span>
-                </div>
-                <div className="mt-2 h-3 rounded-full bg-muted">
-                  <div className="h-3 rounded-full bg-primary" style={{ width: `${(item.job_count / maxRoleCount) * 100}%` }} />
-                </div>
-              </div>
-            ))}
-          </div>
+          {stats.jobs_by_role_family.length === 0 ? (
+            <EmptyState className="mt-4" title="No role families yet" description="Run the ingestion demo to load jobs." />
+          ) : (
+            <RankBars
+              className="mt-5"
+              label="Jobs by role family"
+              valueLabel="Jobs"
+              items={stats.jobs_by_role_family.map((item) => ({ label: String(item.role_family), value: Number(item.job_count), detail: String(item.job_count) }))}
+            />
+          )}
         </Card>
       </section>
     </div>
