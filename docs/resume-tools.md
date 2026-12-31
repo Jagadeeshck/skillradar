@@ -37,6 +37,7 @@ The ATS score runs the same `run_ats_check` rules as `POST /resume/ats-check`, w
 
 File checks use booleans and counts stored at upload (`file_checks`). A resume without them reports the file checks as not assessed ("upload the file again"), and the weights of the remaining checks are renormalised, so a missing file never counts as a failure. The same applies to keyword coverage when you have no saved, tracked or shortlisted jobs, and to skills coverage when no target family has open jobs with skills.
 
+The two scores are our own estimate and never come from a real applicant tracking system, and the response says so. File checks come from facts saved at upload (file type, page count, tables, columns, images, text boxes, header or footer text, unusual fonts). The file itself is not kept. Delete removes the resume text, parsed fields and every CV version made from it. Replace swaps the file, re-parses the text and drops the versions made from the old file.
 ## Spelling and grammar
 `POST /resume/spellcheck` with `variant` `en-GB` (default) or `en-US`. `GET /resume/completeness` reports which CV sections are missing.
 - Engine: `pyspellchecker` 0.9.1 (MIT, pure Python, bundled word list, no network, no Java).

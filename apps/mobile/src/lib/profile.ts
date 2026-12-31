@@ -1,5 +1,5 @@
-import type { ProfileOverview } from "@skillradar/shared";
-import { formatFractionPercent, fractionToPercent } from "@skillradar/shared";
+import type { ProfileOverview, ResumeSummary } from "@skillradar/shared";
+import { clampPercent, formatFractionPercent, fractionToPercent } from "@skillradar/shared";
 export function fitPercent(fit: number): string {
   return `${fractionToPercent(fit)}% fit`;
 }
@@ -26,4 +26,16 @@ export function agentText(agent: ProfileOverview["agent"]): string {
 }
 export function pathText(path: ProfileOverview["career_paths"][number]): string {
   return `${path.name}${path.is_current ? " (your area)" : ""}: ${path.open_jobs} open, ${formatFractionPercent(path.share)} of live jobs`;
+}
+/** A 0..100 score as "n / 100". Out-of-range or missing values are clamped, never shown raw. */
+export function scoreText(score: number | null | undefined): string {
+  return `${Math.round(clampPercent(score))} / 100`;
+}
+/** Resume score and ATS readiness for one resume, or null when the resume has no text to score. */
+export function resumeScoresText(scores: ResumeSummary["scores"] | undefined): string | null {
+  if (!scores) return null;
+  return `Resume score ${scoreText(scores.resume_score)}. ATS readiness ${scoreText(scores.ats_score)}. Estimates, not a real applicant tracking system.`;
+}
+export function resumeTitle(resume: Pick<ResumeSummary, "label" | "display_name">): string {
+  return resume.label?.trim() || resume.display_name;
 }

@@ -1,5 +1,5 @@
 import type { ProfileOverview } from "@skillradar/shared";
-import { agentText, applicationsText, completenessText, fitPercent, pathText, salaryText } from "../profile";
+import { agentText, applicationsText, completenessText, fitPercent, pathText, resumeScoresText, resumeTitle, salaryText, scoreText } from "../profile";
 type Salary = NonNullable<ProfileOverview["salary"]>;
 const salary = (extra: Partial<Salary> = {}): Salary => ({ status: "ok", role_family: "Platform Engineering", currency: "GBP", market_median: 85000, sample_size: 6, ...extra }) as Salary;
 describe("profile helpers", () => {
@@ -33,5 +33,18 @@ describe("profile helpers", () => {
 describe("fitPercent scale", () => {
   it("maps 0, 0.5 and 1 to 0, 50 and 100", () => {
     expect([0, 0.5, 1].map(fitPercent)).toEqual(["0% fit", "50% fit", "100% fit"]);
+  });
+  it("clamps resume and ATS scores to 0..100", () => {
+    expect(scoreText(72)).toBe("72 / 100");
+    expect(scoreText(140)).toBe("100 / 100");
+    expect(scoreText(-5)).toBe("0 / 100");
+    expect(scoreText(null)).toBe("0 / 100");
+    expect(resumeScoresText(null)).toBeNull();
+    const scores = { resume_score: 81, ats_score: 250, bands: { resume: "good", ats: "good" } };
+    expect(resumeScoresText(scores)).toContain("Resume score 81 / 100. ATS readiness 100 / 100.");
+  });
+  it("titles a resume by its label, else its display name", () => {
+    expect(resumeTitle({ label: " Platform CV ", display_name: "cv.pdf" })).toBe("Platform CV");
+    expect(resumeTitle({ label: null, display_name: "cv.pdf" })).toBe("cv.pdf");
   });
 });

@@ -1,4 +1,4 @@
-import { formatFractionPercent, type AgentApplyRoute, AgentDismissReason, AgentItemRead, AgentPreferencesRead } from "@skillradar/shared";
+import { formatFractionPercent, type AgentApplyRoute, AgentDismissReason, AgentItemRead, AgentPreferencesRead, type AgentScreeningAnswer } from "@skillradar/shared";
 
 export const DISMISS_REASONS: { value: AgentDismissReason; label: string }[] = [
   { value: "not_interested", label: "Not interested" },
@@ -65,6 +65,20 @@ export function openAnswerKeys(item: AgentItemRead, edits: Record<string, string
   return (item.pack?.screening_answers ?? []).filter((a) => a.needs_input && (edits[a.key] ?? a.answer ?? "").trim() === "").map((a) => a.key);
 }
 
+/** A drafted answer the user has not approved yet. It is never offered for copying. */
+export function awaitingApproval(answer: Partial<Pick<AgentScreeningAnswer, "suggested" | "approved">>): boolean {
+  return answer.suggested === true && answer.approved !== true;
+}
+/** The CV facts an answer was built from, as "kind: text". Entries without text are dropped. */
+export function evidenceLines(answer: Pick<AgentScreeningAnswer, "evidence">): string[] {
+  return (answer.evidence ?? [])
+    .filter((e) => typeof e?.text === "string" && e.text.trim() !== "")
+    .map((e) => `${e.kind ?? "cv"}: ${e.text}`);
+}
+export function missingLine(answer: Pick<AgentScreeningAnswer, "missing">): string | null {
+  const missing = (answer.missing ?? []).filter((m) => typeof m === "string" && m.trim() !== "");
+  return missing.length ? `Asked for but not on your CV: ${missing.join(", ")}` : null;
+}
 export function guardrailFlags(guardrail: unknown): string[] {
   const list = (guardrail as { violations?: unknown } | undefined)?.violations;
   if (!Array.isArray(list)) return [];

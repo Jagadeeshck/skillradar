@@ -1,10 +1,13 @@
 import type { AgentItemRead, AgentPreferencesRead } from "@skillradar/shared";
 import {
+  awaitingApproval,
   changedAnswers,
+  evidenceLines,
   formatList,
   guardrailFlags,
   itemSubtitle,
   letterText,
+  missingLine,
   normaliseTime,
   openAnswerKeys,
   parseList,
@@ -119,5 +122,18 @@ describe("agent helpers", () => {
       shortlist_size: 10,
     });
     expect(preferencesPatch(prefs, { titles: "", countries: "", salaryFloor: "60000", shortlistSize: "x" }).shortlist_size).toBe(5);
+  });
+  it("treats a suggested, unapproved answer as awaiting approval", () => {
+    expect(awaitingApproval({ suggested: true, approved: false })).toBe(true);
+    expect(awaitingApproval({ suggested: true, approved: true })).toBe(false);
+    expect(awaitingApproval({ suggested: false, approved: false })).toBe(false);
+    expect(awaitingApproval({})).toBe(false);
+  });
+  it("lists evidence with text and the skills missing from the CV", () => {
+    expect(evidenceLines({ evidence: [{ kind: "employer", text: "Acme Test Ltd" }, { kind: "skill", text: " " }, { text: "SQL" }] })).toEqual(["employer: Acme Test Ltd", "cv: SQL"]);
+    expect(evidenceLines({})).toEqual([]);
+    expect(missingLine({ missing: ["Kafka", "Go"] })).toBe("Asked for but not on your CV: Kafka, Go");
+    expect(missingLine({ missing: [] })).toBeNull();
+    expect(missingLine({})).toBeNull();
   });
 });

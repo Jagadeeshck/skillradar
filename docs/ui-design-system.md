@@ -69,6 +69,8 @@ Text pairs must reach 4.5, focus ring and chart series 3. The test also checks e
 - Career, Resume, Interview and Recruiter need a session, so they have no screenshots and are covered by component tests only.
 - A manual in-browser keyboard pass of the mobile drawer and theme toggle is not recorded; those rest on unit tests.
 
+## Profile overview and resumes panel
+The Profile page opens with the account header and summary stat cards, then two `RadialGauge` score cards (resume score and ATS readiness, shown as "n / 100" with an "Estimate" label, expandable checks with status icon, weight, detail and fix), then the resumes panel (list with a Primary pill, upload, replace, inline rename, make primary, re-parse and delete with a confirm dialog of role `alertdialog`), then snapshot, career roles, skills, gaps, recommended jobs, career paths, salary, checklist and activity. Onboarding (no resume) shows the resumes panel as the upload call to action and hides scores. On the phone the resume tab uses the same list with `Alert` for delete confirmation. Colours come from tokens only. Not checked in a real browser or on a device.
 ## Slice status
 
 | Slice | Scope | Status |

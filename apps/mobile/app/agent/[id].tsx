@@ -9,11 +9,14 @@ import { usePalette } from "../../src/lib/theme";
 import {
   DISMISS_REASONS,
   ROUTE_LABELS,
+  awaitingApproval,
   changedAnswers,
+  evidenceLines,
   guardrailFlags,
   itemSubtitle,
   letterFields,
   letterText,
+  missingLine,
   openAnswerKeys,
   safeHttpUrl,
   whyPicked,
@@ -66,6 +69,14 @@ export default function AgentReview() {
       setNote(updated.flags?.length ? "Saved. Some text was flagged: check it against your real experience." : "Saved.");
     }, "Could not save your edits.");
 
+  const approveAnswer = (key: string) =>
+    guard(async () => {
+      if (!item) return;
+      const typed = answers[key];
+      const original = (item.pack?.screening_answers ?? []).find((a) => a.key === key)?.answer ?? "";
+      const entry = typed !== undefined && typed.trim() !== "" && typed !== original ? { key, answer: typed } : { key, approve: true };
+      apply(await api.updateAgentPack(item.id, { screening_answers: [entry] }));
+    }, "Could not approve this answer.");
   const approve = () => guard(async () => {
     if (item) apply(await api.approveAgentItem(item.id));
   }, "Could not approve.");
@@ -119,6 +130,14 @@ export default function AgentReview() {
                 <Text style={styles.label}>{a.label} (from {a.source})</Text>
                 <TextInput value={answers[a.key] ?? ""} editable={editable} multiline onChangeText={(value) => setAnswers({ ...answers, [a.key]: value })} style={styles.input} placeholder={open.has(a.key) ? "Needs your input" : undefined} placeholderTextColor={colors.mutedForeground} />
                 {open.has(a.key) ? <Text style={styles.error}>Needs your input. The agent does not guess facts about you.</Text> : null}
+                {evidenceLines(a).map((line) => <Text key={line} style={styles.muted}>{line}</Text>)}
+                {missingLine(a) ? <Text style={styles.muted}>{missingLine(a)}</Text> : null}
+                {awaitingApproval(a) ? (
+                  <>
+                    <Chip>Suggestion: edit or approve</Chip>
+                    {editable ? <Button title="Approve this answer" variant="secondary" onPress={() => approveAnswer(a.key)} disabled={busy} /> : null}
+                  </>
+                ) : null}
                 {guardrailFlags(a.guardrail).map((flag) => <ErrorText key={flag}>Flag: {flag}</ErrorText>)}
               </View>
             ))}
@@ -152,7 +171,7 @@ export default function AgentReview() {
               <>
                 <Button title="Copy cover letter" variant="secondary" onPress={() => void copy("Cover letter", letterText(pack.cover_letter))} />
                 <Button title="Copy recruiter email" variant="secondary" onPress={() => void copy("Recruiter email", letterText(pack.recruiter_email))} />
-                {(pack.screening_answers ?? []).filter((a) => a.answer).map((a) => (
+                {(pack.screening_answers ?? []).filter((a) => a.answer && !awaitingApproval(a)).map((a) => (
                   <Button key={a.key} title={`Copy: ${a.label}`} variant="secondary" onPress={() => void copy(a.label, a.answer as string)} />
                 ))}
               </>

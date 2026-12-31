@@ -1,10 +1,11 @@
-import { ApiError, fractionToPercent, type AtsCheckResponse, type JobRecommendationRead, type ResumeAnalyseResponse, type SpellcheckResponse } from "@skillradar/shared";
+import { ApiError, fractionToPercent, type AtsCheckResponse, type JobRecommendationRead, type ResumeAnalyseResponse, type ResumeList, type SpellcheckResponse } from "@skillradar/shared";
 import * as DocumentPicker from "expo-document-picker";
 import { Link } from "expo-router";
-import { useState } from "react";
-import { SafeAreaView, ScrollView, Text, View } from "react-native";
+import { useCallback, useEffect, useState } from "react";
+import { Alert, SafeAreaView, ScrollView, Text, View } from "react-native";
 import { Button, Chip, ErrorText, styles } from "../../src/components/ui";
 import { api } from "../../src/lib/api";
+import { resumeScoresText, resumeTitle } from "../../src/lib/profile";
 import { BAND_LABELS, CHECK_STATUS_LABELS, spellingSummary } from "../../src/lib/resume-tools";
 
 const RESUME_TYPES = [
@@ -21,6 +22,33 @@ export default function Resume() {
   const [ats, setAts] = useState<AtsCheckResponse | null>(null);
   const [spelling, setSpelling] = useState<SpellcheckResponse | null>(null);
 
+  const [library, setLibrary] = useState<ResumeList | null>(null);
+  const reload = useCallback(() => api.listResumes().then(setLibrary, () => setError("Could not load your resumes.")), []);
+  useEffect(() => {
+    void reload();
+  }, [reload]);
+  async function change(action: () => Promise<unknown>, failure: string) {
+    setError(null);
+    setBusy(true);
+    try {
+      await action();
+      await reload();
+    } catch (e) {
+      setError(e instanceof ApiError && e.status === 409 ? "You are at the resume limit. Delete one first." : failure);
+    }
+    setBusy(false);
+  }
+  const makePrimary = (id: number) => change(() => api.updateResume(id, { is_primary: true }), "Could not set the primary resume.");
+  function confirmDelete(id: number, title: string) {
+    Alert.alert(
+      "Delete this resume?",
+      `${title} and every CV version made from it will be deleted. Application documents already created for tracked applications are kept.`,
+      [
+        { text: "Cancel", style: "cancel" },
+        { text: "Delete", style: "destructive", onPress: () => void change(() => api.deleteResume(id), "Could not delete the resume.") },
+      ],
+    );
+  }
   async function pickAndUpload() {
     setError(null);
     const picked = await DocumentPicker.getDocumentAsync({ type: RESUME_TYPES, copyToCacheDirectory: true });
@@ -34,6 +62,7 @@ export default function Resume() {
         type: asset.mimeType ?? "application/octet-stream",
       });
       setResult(analysed);
+      await reload();
       const matches = await api.getJobRecommendations(analysed.profile.id);
       setRecommendations(matches.recommendations ?? []);
     } catch (e) {
@@ -65,6 +94,23 @@ export default function Resume() {
         <Button title={busy ? "Analysing..." : "Choose resume"} onPress={pickAndUpload} disabled={busy} />
         <Button title={busy ? "Checking..." : "Check ATS and spelling"} variant="secondary" onPress={checkAts} disabled={busy} />
         {error ? <ErrorText>{error}</ErrorText> : null}
+        {library ? (
+          <>
+            <Text style={styles.heading}>{`Your resumes (${(library.items ?? []).length} of ${library.max_resumes})`}</Text>
+            {(library.items ?? []).length === 0 ? <Text style={styles.muted}>No resume yet. Choose one above.</Text> : null}
+            {(library.items ?? []).map((resume) => (
+              <View key={resume.id} style={styles.card}>
+                <View style={styles.row}>
+                  <Text style={styles.heading}>{resumeTitle(resume)}</Text>
+                  {resume.is_primary ? <Chip>Primary</Chip> : null}
+                </View>
+                {resumeScoresText(resume.scores) ? <Text style={styles.muted}>{resumeScoresText(resume.scores)}</Text> : <Text style={styles.muted}>No scores yet: this resume has no text.</Text>}
+                {resume.is_primary ? null : <Button title="Make primary" variant="secondary" onPress={() => void makePrimary(resume.id)} disabled={busy} />}
+                <Button title="Delete" variant="secondary" onPress={() => confirmDelete(resume.id, resumeTitle(resume))} disabled={busy} />
+              </View>
+            ))}
+          </>
+        ) : null}
         {ats ? (
           <View style={styles.card}>
             <Text style={styles.title}>{`${ats.score}/100 · ${BAND_LABELS[ats.band]}`}</Text>
