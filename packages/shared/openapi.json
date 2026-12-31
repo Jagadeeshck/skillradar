@@ -353,6 +353,18 @@
             ],
             "title": "City"
           },
+          "closed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
           "company_name": {
             "anyOf": [
               {
@@ -1974,6 +1986,29 @@
             ],
             "title": "City"
           },
+          "closed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "closed_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed Reason"
+          },
           "company_name": {
             "anyOf": [
               {
@@ -2010,6 +2045,11 @@
               }
             ],
             "title": "Remote Policy"
+          },
+          "status": {
+            "default": "open",
+            "title": "Status",
+            "type": "string"
           },
           "title": {
             "title": "Title",
@@ -2466,6 +2506,96 @@
           "evidence"
         ],
         "title": "BenefitItem",
+        "type": "object"
+      },
+      "BoardHealth": {
+        "properties": {
+          "company_name": {
+            "title": "Company Name",
+            "type": "string"
+          },
+          "consecutive_failures": {
+            "title": "Consecutive Failures",
+            "type": "integer"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "last_complete_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Complete At"
+          },
+          "last_job_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Job Count"
+          },
+          "last_run_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Run At"
+          },
+          "last_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Status"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "skipped_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skipped Reason"
+          }
+        },
+        "required": [
+          "id",
+          "provider",
+          "company_name",
+          "consecutive_failures",
+          "enabled"
+        ],
+        "title": "BoardHealth",
         "type": "object"
       },
       "Body_analyse_resume_resume_analyse_post": {
@@ -4038,6 +4168,41 @@
           "href"
         ],
         "title": "CareerStep",
+        "type": "object"
+      },
+      "CatchupState": {
+        "properties": {
+          "last_finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Finished At"
+          },
+          "needed": {
+            "title": "Needed",
+            "type": "boolean"
+          },
+          "schedule_enabled": {
+            "title": "Schedule Enabled",
+            "type": "boolean"
+          },
+          "threshold_hours": {
+            "title": "Threshold Hours",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "schedule_enabled",
+          "threshold_hours",
+          "needed"
+        ],
+        "title": "CatchupState",
         "type": "object"
       },
       "ChecklistItem": {
@@ -6305,6 +6470,162 @@
         "title": "HTTPValidationError",
         "type": "object"
       },
+      "IndexCounts": {
+        "properties": {
+          "elasticsearch_open": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elasticsearch Open"
+          },
+          "postgres_open": {
+            "title": "Postgres Open",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "postgres_open"
+        ],
+        "title": "IndexCounts",
+        "type": "object"
+      },
+      "IngestionBatchRead": {
+        "properties": {
+          "boards_failed": {
+            "title": "Boards Failed",
+            "type": "integer"
+          },
+          "boards_ok": {
+            "title": "Boards Ok",
+            "type": "integer"
+          },
+          "boards_skipped": {
+            "title": "Boards Skipped",
+            "type": "integer"
+          },
+          "boards_suspicious": {
+            "title": "Boards Suspicious",
+            "type": "integer"
+          },
+          "boards_total": {
+            "title": "Boards Total",
+            "type": "integer"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "es_deleted": {
+            "title": "Es Deleted",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "jobs_closed": {
+            "title": "Jobs Closed",
+            "type": "integer"
+          },
+          "jobs_created": {
+            "title": "Jobs Created",
+            "type": "integer"
+          },
+          "jobs_reopened": {
+            "title": "Jobs Reopened",
+            "type": "integer"
+          },
+          "jobs_seen": {
+            "title": "Jobs Seen",
+            "type": "integer"
+          },
+          "jobs_updated": {
+            "title": "Jobs Updated",
+            "type": "integer"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "trigger": {
+            "title": "Trigger",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "trigger",
+          "started_at",
+          "status",
+          "boards_total",
+          "boards_ok",
+          "boards_failed",
+          "boards_skipped",
+          "boards_suspicious",
+          "jobs_seen",
+          "jobs_created",
+          "jobs_updated",
+          "jobs_closed",
+          "jobs_reopened",
+          "es_deleted"
+        ],
+        "title": "IngestionBatchRead",
+        "type": "object"
+      },
+      "IngestionHealthResponse": {
+        "properties": {
+          "batches": {
+            "items": {
+              "$ref": "#/components/schemas/IngestionBatchRead"
+            },
+            "title": "Batches",
+            "type": "array"
+          },
+          "boards": {
+            "items": {
+              "$ref": "#/components/schemas/BoardHealth"
+            },
+            "title": "Boards",
+            "type": "array"
+          },
+          "catchup": {
+            "$ref": "#/components/schemas/CatchupState"
+          },
+          "index": {
+            "$ref": "#/components/schemas/IndexCounts"
+          },
+          "jobs": {
+            "$ref": "#/components/schemas/JobCounts"
+          }
+        },
+        "required": [
+          "batches",
+          "boards",
+          "jobs",
+          "index",
+          "catchup"
+        ],
+        "title": "IngestionHealthResponse",
+        "type": "object"
+      },
       "IngestionRunCreate": {
         "properties": {
           "config": {
@@ -7148,6 +7469,34 @@
         "title": "JobCountResponse",
         "type": "object"
       },
+      "JobCounts": {
+        "properties": {
+          "closed": {
+            "title": "Closed",
+            "type": "integer"
+          },
+          "closed_24h": {
+            "title": "Closed 24H",
+            "type": "integer"
+          },
+          "closed_7d": {
+            "title": "Closed 7D",
+            "type": "integer"
+          },
+          "open": {
+            "title": "Open",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "open",
+          "closed",
+          "closed_24h",
+          "closed_7d"
+        ],
+        "title": "JobCounts",
+        "type": "object"
+      },
       "JobCreate": {
         "properties": {
           "apply_url": {
@@ -7508,6 +7857,39 @@
         "title": "JobFitResponse",
         "type": "object"
       },
+      "JobFreshnessResponse": {
+        "properties": {
+          "last_successful_ingestion_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Successful Ingestion At"
+          },
+          "open_jobs": {
+            "title": "Open Jobs",
+            "type": "integer"
+          },
+          "providers": {
+            "items": {
+              "$ref": "#/components/schemas/ProviderFreshness"
+            },
+            "title": "Providers",
+            "type": "array"
+          }
+        },
+        "required": [
+          "open_jobs",
+          "providers"
+        ],
+        "title": "JobFreshnessResponse",
+        "type": "object"
+      },
       "JobLocation": {
         "description": "One posting of a grouped job. job_id is that posting's own id, so apply, save and detail calls work per location.",
         "properties": {
@@ -7672,6 +8054,18 @@
             ],
             "title": "City"
           },
+          "closed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
           "closed_date": {
             "anyOf": [
               {
@@ -7683,6 +8077,17 @@
               }
             ],
             "title": "Closed Date"
+          },
+          "closed_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed Reason"
           },
           "company": {
             "anyOf": [
@@ -10200,6 +10605,46 @@
           "gaps"
         ],
         "title": "ProfileResume",
+        "type": "object"
+      },
+      "ProviderFreshness": {
+        "properties": {
+          "boards": {
+            "title": "Boards",
+            "type": "integer"
+          },
+          "last_complete_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Complete At"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "fresh",
+              "stale",
+              "failing"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "provider",
+          "state",
+          "boards"
+        ],
+        "title": "ProviderFreshness",
         "type": "object"
       },
       "PushDeviceCreate": {
@@ -13442,6 +13887,32 @@
         "summary": "Unhide Review",
         "tags": [
           "company-reviews"
+        ]
+      }
+    },
+    "/admin/ingestion/health": {
+      "get": {
+        "operationId": "get_ingestion_health_admin_ingestion_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngestionHealthResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Ingestion Health",
+        "tags": [
+          "job-freshness"
         ]
       }
     },
@@ -18040,6 +18511,18 @@
               ],
               "title": "Min Skillradar Score"
             }
+          },
+          {
+            "description": "Admin only: also list closed jobs",
+            "in": "query",
+            "name": "include_closed",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "Admin only: also list closed jobs",
+              "title": "Include Closed",
+              "type": "boolean"
+            }
           }
         ],
         "responses": {
@@ -18068,6 +18551,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "List Jobs"
       },
       "post": {
@@ -18189,6 +18677,27 @@
         "summary": "Job Fit",
         "tags": [
           "job-search"
+        ]
+      }
+    },
+    "/jobs/freshness": {
+      "get": {
+        "operationId": "get_job_freshness_jobs_freshness_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobFreshnessResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Job Freshness",
+        "tags": [
+          "job-freshness"
         ]
       }
     },

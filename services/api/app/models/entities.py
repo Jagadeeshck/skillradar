@@ -223,6 +223,25 @@ class IngestionRun(Base):
     skipped_reason: Mapped[str | None] = mapped_column(String(60))
 
 
+class IngestionBatch(Base):
+    """One scheduled, catch-up or manual pass over all boards. Per-board detail lives in ingestion_runs."""
+    __tablename__ = "ingestion_batches"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    trigger: Mapped[str] = mapped_column(String(20), nullable=False, default="scheduled")
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now(), index=True)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), index=True)
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="running", index=True)
+    boards_total: Mapped[int] = mapped_column(Integer, default=0, server_default="0", nullable=False)
+    boards_ok: Mapped[int] = mapped_column(Integer, default=0, server_default="0", nullable=False)
+    boards_failed: Mapped[int] = mapped_column(Integer, default=0, server_default="0", nullable=False)
+    boards_skipped: Mapped[int] = mapped_column(Integer, default=0, server_default="0", nullable=False)
+    boards_suspicious: Mapped[int] = mapped_column(Integer, default=0, server_default="0", nullable=False)
+    jobs_seen: Mapped[int] = mapped_column(Integer, default=0, server_default="0", nullable=False)
+    jobs_created: Mapped[int] = mapped_column(Integer, default=0, server_default="0", nullable=False)
+    jobs_updated: Mapped[int] = mapped_column(Integer, default=0, server_default="0", nullable=False)
+    jobs_closed: Mapped[int] = mapped_column(Integer, default=0, server_default="0", nullable=False)
+    jobs_reopened: Mapped[int] = mapped_column(Integer, default=0, server_default="0", nullable=False)
+    es_deleted: Mapped[int] = mapped_column(Integer, default=0, server_default="0", nullable=False)
 class CompanyBoard(TimestampMixin, Base):
     """Public ATS job board that scheduled ingestion reads. Admin-editable."""
 

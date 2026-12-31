@@ -27,7 +27,25 @@ def _columns() -> list[tuple[str, sa.Column]]:
         ("company_boards", sa.Column("review_status", sa.String(20), nullable=False, server_default="approved")),
     ]
 INDEXES = [("ix_jobs_board_key", "jobs"), ("ix_ingestion_runs_board_key", "ingestion_runs")]
+BATCH_COUNTS = ["boards_total", "boards_ok", "boards_failed", "boards_skipped", "boards_suspicious", "jobs_seen", "jobs_created", "jobs_updated", "jobs_closed", "jobs_reopened", "es_deleted"]
+def _create_batches() -> None:
+    if "ingestion_batches" in sa.inspect(op.get_bind()).get_table_names():
+        return
+    op.create_table(
+        "ingestion_batches",
+        sa.Column("id", sa.Integer(), primary_key=True),
+        sa.Column("trigger", sa.String(20), nullable=False, server_default="scheduled"),
+        sa.Column("started_at", sa.DateTime(timezone=True), nullable=False, server_default=sa.func.now()),
+        sa.Column("completed_at", sa.DateTime(timezone=True)),
+        sa.Column("status", sa.String(20), nullable=False, server_default="running"),
+        *[sa.Column(name, sa.Integer(), nullable=False, server_default="0") for name in BATCH_COUNTS],
+    )
+    op.create_index("ix_ingestion_batches_id", "ingestion_batches", ["id"])
+    op.create_index("ix_ingestion_batches_started_at", "ingestion_batches", ["started_at"])
+    op.create_index("ix_ingestion_batches_completed_at", "ingestion_batches", ["completed_at"])
+    op.create_index("ix_ingestion_batches_status", "ingestion_batches", ["status"])
 def upgrade() -> None:
+    _create_batches()
     inspector = sa.inspect(op.get_bind())
     for table, column in _columns():
         if column.name not in {item["name"] for item in inspector.get_columns(table)}:
@@ -37,6 +55,7 @@ def upgrade() -> None:
         if name not in {item["name"] for item in inspector.get_indexes(table)}:
             op.create_index(name, table, ["board_key"])
 def downgrade() -> None:
+    op.execute("DROP TABLE IF EXISTS ingestion_batches")
     for name, _table in INDEXES:
         op.execute(f"DROP INDEX IF EXISTS {name}")
     for table, column in reversed(_columns()):

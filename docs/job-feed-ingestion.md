@@ -80,7 +80,7 @@ Public career-page APIs, configured with `board_id` (the company's board token o
 Needs `ADZUNA_APP_ID` and `ADZUNA_APP_KEY`. Without them the run is recorded with `status="skipped"` and `error_message="not_configured"`; it does not count as a source failure. Countries come from `ADZUNA_COUNTRIES` (default `gb,de,nl,fr,es,pl`; Ireland is not an Adzuna country), `ADZUNA_MAX_PAGES` pages each, with at least 2.5 s between calls. Predicted salaries (`salary_is_predicted=1`) are discarded. Credentials are never logged and the `httpx` and `httpcore` loggers are set to WARNING because httpx logs full URLs at INFO.
 ## Company board registry and scheduler
 - `services/api/app/data/company_boards.json` lists 39 verified public boards (provider, board_id, company_name, region_hint, enabled, notes). `make seed-boards` loads it into the `company_boards` table when the table is empty. Admins manage boards through `/admin/company-boards` (list, create, patch, delete, verify). `python -m app.scripts.verify_company_boards` probes every board and exits non-zero when one is not public. Boards that returned 404 or no jobs are not committed.
-- The Celery task `skillradar.run_scheduled_ingestion` runs enabled boards one after another with `INGESTION_REQUEST_DELAY_SECONDS` between them, then Adzuna when configured. It takes a Redis lock (`SET NX`, TTL equal to the interval), so runs do not overlap. One failing board does not stop the others, and a board with 5 consecutive failures is disabled. The beat entry `run-scheduled-ingestion` exists only when `INGESTION_SCHEDULE_ENABLED=true` (code default false, `.env.example` true). `INGESTION_INTERVAL_MINUTES` defaults to 360 and is clamped to at least 15. Run it locally with the Compose `worker` service (`celery ... worker --beat`).
+- The Celery task `skillradar.run_scheduled_ingestion` runs enabled boards one after another with `INGESTION_REQUEST_DELAY_SECONDS` between them, then Adzuna when configured. It takes a Redis lock (`SET NX`, TTL equal to the interval), so runs do not overlap. One failing board does not stop the others, and a board with 5 consecutive failures is disabled. The beat entry `run-scheduled-ingestion` exists only when `INGESTION_SCHEDULE_ENABLED=true` (the default is true). `INGESTION_INTERVAL_MINUTES` defaults to 360 and is clamped to at least 15. Run it locally with the Compose `worker` service (`celery ... worker --beat`).
 - The shared HTTP helper (`ingestion/http.py`) sets the `INGESTION_USER_AGENT`, throttles per host, retries 429 and 5xx up to 2 times honouring `Retry-After`, and never puts the query string into error messages.
 ## Normalization and dedup
 All providers pass through `ingestion/normalize.py` (called from `service.py` before upsert).
@@ -116,7 +116,20 @@ Migration `0019_job_freshness` adds the columns. It is written but must be appli
 
 ### Catching up when Docker was off
 
-_To be completed by the scheduling step: catch-up on worker start and the freshness view._
+The beat interval restarts every time the worker starts, so a stack that is only up for a few hours at a time could never reach 360 minutes. Two things cover this:
+
+- **Catch-up on worker start.** When the Celery worker is ready it looks at the newest `ingestion_batches` row with status `completed` or `partial`. If there is none, or it finished more than `INGESTION_CATCHUP_AFTER_HOURS` (default 24) ago, it queues one `run_scheduled_ingestion(trigger="catchup")` with a 90 second countdown so the stack can warm up. Nothing is queued when the last pass is recent or `INGESTION_SCHEDULE_ENABLED=false`. The Redis lock stops a catch-up from overlapping a beat run (the loser writes a `locked` batch row and does nothing). The start-up check never raises; a failure logs only the exception class.
+- **Schedule is on by default.** `INGESTION_SCHEDULE_ENABLED` now defaults to true (interval stays 360 minutes). Set it to false to switch off both the beat entry and the catch-up.
+
+### Batches and health
+
+Each pass writes one `ingestion_batches` row: trigger (`scheduled`, `catchup`, `manual`), start and finish times, status (`running`, `completed`, `partial` when some boards failed, `failed` when all did, `locked`), board counts (total, ok, failed, skipped for incomplete fetches, suspicious for empty or small fetches) and job counts (seen, created, updated, closed, reopened, ES deletes sent). Per-board detail stays in `ingestion_runs`.
+
+- `GET /jobs/freshness` (public, rate limited): `last_successful_ingestion_at`, `open_jobs`, and per provider `fresh` (a board completed within 36 hours), `stale`, or `failing` (every enabled board failed on its last run).
+- `GET /admin/ingestion/health` (admin only): last 20 batches, a per-board table (last run, last complete fetch, job count, status, consecutive failures, enabled, skipped reason), open and closed job counts (closed in 24 hours and 7 days), the Elasticsearch open-document count next to the Postgres open count (`null` when Elasticsearch cannot be reached) and the catch-up state.
+- `GET /jobs` lists open jobs only; `include_closed=true` is admin only. `GET /jobs/{id}` still returns closed jobs, and `JobRead` carries `last_seen_at`, `closed_at` and `closed_reason`. Saved and applied jobs in `/applications` and the agent queue show the job as closed to their owner. Search, fit, recommendations, insights, alerts and the agent shortlist only use open jobs.
+
+Migration `0019_job_freshness` also creates `ingestion_batches`.
 
 ## API endpoints
 

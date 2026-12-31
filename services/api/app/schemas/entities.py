@@ -102,6 +102,8 @@ class JobRead(JobBase):
     salary_max_annual: float | None = None
     salary_period: str | None = None
     salary_source: str | None = None
+    closed_at: datetime | None = None
+    closed_reason: str | None = None
 
     model_config = ConfigDict(from_attributes=True)
 

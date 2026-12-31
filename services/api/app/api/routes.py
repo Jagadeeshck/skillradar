@@ -13,7 +13,8 @@ from sqlalchemy.orm import Session, joinedload
 
 from app.core.apm import capture_span, set_transaction_name
 from app.services.apm_observability import capture_observed_span, record_exception, stable_hash
-from app.core.auth import require_role, require_user
+from fastapi.security import HTTPAuthorizationCredentials
+from app.core.auth import _bearer, get_claims, get_current_user, require_role, require_user
 from app.core.config import settings
 from app.db.session import get_db
 from app.models import Company, IngestionRun, Job, JobRecommendation, JobSkill, JobSource, ResumeProfile, Skill, User
@@ -206,6 +207,14 @@ def record_frontend_event(payload: TelemetryEventPayload, user: User = Depends(r
     return TelemetryEventResponse(status="ok")
 
 
+def _closed_access(
+    include_closed: bool = Query(default=False, description="Admin only: also list closed jobs"),
+    credentials: HTTPAuthorizationCredentials | None = Depends(_bearer),
+    db: Session = Depends(get_db),
+) -> bool:
+    if include_closed and get_current_user(get_claims(credentials), db).role != "admin":
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="insufficient_role")
+    return include_closed
 @router.get("/jobs", response_model=list[JobRead])
 def list_jobs(
     keyword: str | None = None,
@@ -216,10 +225,13 @@ def list_jobs(
     role_family: str | None = None,
     skill: str | None = None,
     min_skillradar_score: int | None = Query(default=None, ge=0, le=100),
+    include_closed: bool = Depends(_closed_access),
     db: Session = Depends(get_db),
 ) -> list[Job]:
     set_transaction_name("skillradar.jobs.list")
     query = _job_query(db)
+    if not include_closed:
+        query = query.filter(func.lower(Job.status) == "open")
     if keyword:
         token = f"%{keyword}%"
         query = query.filter(or_(Job.title.ilike(token), Job.description.ilike(token), Company.name.ilike(token)))

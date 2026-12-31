@@ -64,6 +64,9 @@ class ApplicationJob(BaseModel):
     country: str | None = None
     remote_policy: str | None = None
     apply_url: str | None = None
+    status: str = "open"
+    closed_at: datetime | None = None
+    closed_reason: str | None = None
 
 
 class ApplicationCreate(BaseModel):

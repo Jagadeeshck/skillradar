@@ -198,7 +198,7 @@ def test_scheduler_expires_only_after_an_ok_board(db_session, monkeypatch) -> No
     monkeypatch.setattr(scheduler, "seed_if_empty", lambda db: 0)
     monkeypatch.setattr(scheduler, "adzuna_configured", lambda: False)
     monkeypatch.setattr(scheduler, "_acquire_lock", lambda: True)
-    monkeypatch.setattr(scheduler, "_sync_es", lambda db, ids: None)
+    monkeypatch.setattr(scheduler, "_sync_es", lambda db, ids: 0)
     expire = Mock(return_value=[])
     monkeypatch.setattr(scheduler, "expire_dead_boards", expire)
     db_session.add(CompanyBoard(provider="greenhouse", board_id="b1", company_name="B1", enabled=True))

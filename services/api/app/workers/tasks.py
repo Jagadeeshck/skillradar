@@ -28,10 +28,10 @@ def run_job_alerts() -> int:
 
 
 @celery_app.task(name="skillradar.run_scheduled_ingestion")
-def run_scheduled_ingestion() -> dict:
+def run_scheduled_ingestion(trigger: str = "scheduled") -> dict:
     db = SessionLocal()
     try:
-        return _run_scheduled_ingestion(db)
+        return _run_scheduled_ingestion(db, trigger=trigger if trigger in ("scheduled", "catchup", "manual") else "scheduled")
     except Exception as exc:
         db.rollback()
         logger.error("scheduled ingestion failed: %s", type(exc).__name__)

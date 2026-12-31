@@ -60,8 +60,9 @@ class Settings(BaseSettings):
     ingestion_user_agent: str = "SkillRadar job-feed ingestion (+https://github.com/Jagadeeshck/skillradar)"
     ingestion_request_delay_seconds: float = 1.0
     ingestion_regions: str = "uk,eu"
-    ingestion_schedule_enabled: bool = False
+    ingestion_schedule_enabled: bool = True
     ingestion_interval_minutes: int = 360
+    ingestion_catchup_after_hours: int = 24
     adzuna_app_id: str = ""
     adzuna_app_key: str = ""
     adzuna_countries: str = "gb,de,nl,fr,es,pl"

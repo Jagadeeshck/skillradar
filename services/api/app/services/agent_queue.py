@@ -106,6 +106,7 @@ def item_view(db: Session, user: User, item: AgentShortlistItem) -> dict[str, An
             "work_mode": job.work_mode,
             "apply_url": job.apply_url,
             "is_open": job.status == "open",
+            "closed_at": job.closed_at,
         },
         "run_date": item.run_date,
         "rank": item.rank,

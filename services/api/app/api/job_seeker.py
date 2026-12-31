@@ -114,6 +114,9 @@ def _application_read(application: JobApplication, detail: bool = False) -> Appl
             "country": job.country,
             "remote_policy": job.remote_policy,
             "apply_url": job.apply_url,
+            "status": job.status,
+            "closed_at": job.closed_at,
+            "closed_reason": job.closed_reason,
         },
     }
     if detail:

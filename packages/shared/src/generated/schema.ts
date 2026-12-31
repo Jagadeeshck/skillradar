@@ -108,6 +108,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/ingestion/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Ingestion Health */
+        get: operations["get_ingestion_health_admin_ingestion_health_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/learning-resources": {
         parameters: {
             query?: never;
@@ -1354,6 +1371,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/jobs/freshness": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Job Freshness */
+        get: operations["get_job_freshness_jobs_freshness_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/jobs/search": {
         parameters: {
             query?: never;
@@ -2193,6 +2227,8 @@ export interface components {
             apply_url?: string | null;
             /** City */
             city?: string | null;
+            /** Closed At */
+            closed_at?: string | null;
             /** Company Name */
             company_name?: string | null;
             /** Country */
@@ -2719,6 +2755,10 @@ export interface components {
             apply_url?: string | null;
             /** City */
             city?: string | null;
+            /** Closed At */
+            closed_at?: string | null;
+            /** Closed Reason */
+            closed_reason?: string | null;
             /** Company Name */
             company_name?: string | null;
             /** Country */
@@ -2727,6 +2767,11 @@ export interface components {
             id: number;
             /** Remote Policy */
             remote_policy?: string | null;
+            /**
+             * Status
+             * @default open
+             */
+            status: string;
             /** Title */
             title: string;
         };
@@ -2884,6 +2929,29 @@ export interface components {
             label: string;
             /** Share */
             share: number;
+        };
+        /** BoardHealth */
+        BoardHealth: {
+            /** Company Name */
+            company_name: string;
+            /** Consecutive Failures */
+            consecutive_failures: number;
+            /** Enabled */
+            enabled: boolean;
+            /** Id */
+            id: number;
+            /** Last Complete At */
+            last_complete_at?: string | null;
+            /** Last Job Count */
+            last_job_count?: number | null;
+            /** Last Run At */
+            last_run_at?: string | null;
+            /** Last Status */
+            last_status?: string | null;
+            /** Provider */
+            provider: string;
+            /** Skipped Reason */
+            skipped_reason?: string | null;
         };
         /** Body_analyse_resume_resume_analyse_post */
         Body_analyse_resume_resume_analyse_post: {
@@ -3382,6 +3450,17 @@ export interface components {
             id: string;
             /** Label */
             label: string;
+        };
+        /** CatchupState */
+        CatchupState: {
+            /** Last Finished At */
+            last_finished_at?: string | null;
+            /** Needed */
+            needed: boolean;
+            /** Schedule Enabled */
+            schedule_enabled: boolean;
+            /** Threshold Hours */
+            threshold_hours: number;
         };
         /** ChecklistItem */
         ChecklistItem: {
@@ -4085,6 +4164,61 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** IndexCounts */
+        IndexCounts: {
+            /** Elasticsearch Open */
+            elasticsearch_open?: number | null;
+            /** Postgres Open */
+            postgres_open: number;
+        };
+        /** IngestionBatchRead */
+        IngestionBatchRead: {
+            /** Boards Failed */
+            boards_failed: number;
+            /** Boards Ok */
+            boards_ok: number;
+            /** Boards Skipped */
+            boards_skipped: number;
+            /** Boards Suspicious */
+            boards_suspicious: number;
+            /** Boards Total */
+            boards_total: number;
+            /** Completed At */
+            completed_at?: string | null;
+            /** Es Deleted */
+            es_deleted: number;
+            /** Id */
+            id: number;
+            /** Jobs Closed */
+            jobs_closed: number;
+            /** Jobs Created */
+            jobs_created: number;
+            /** Jobs Reopened */
+            jobs_reopened: number;
+            /** Jobs Seen */
+            jobs_seen: number;
+            /** Jobs Updated */
+            jobs_updated: number;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /** Status */
+            status: string;
+            /** Trigger */
+            trigger: string;
+        };
+        /** IngestionHealthResponse */
+        IngestionHealthResponse: {
+            /** Batches */
+            batches: components["schemas"]["IngestionBatchRead"][];
+            /** Boards */
+            boards: components["schemas"]["BoardHealth"][];
+            catchup: components["schemas"]["CatchupState"];
+            index: components["schemas"]["IndexCounts"];
+            jobs: components["schemas"]["JobCounts"];
+        };
         /** IngestionRunCreate */
         IngestionRunCreate: {
             /** Config */
@@ -4367,6 +4501,17 @@ export interface components {
             /** Total Jobs */
             total_jobs: number;
         };
+        /** JobCounts */
+        JobCounts: {
+            /** Closed */
+            closed: number;
+            /** Closed 24H */
+            closed_24h: number;
+            /** Closed 7D */
+            closed_7d: number;
+            /** Open */
+            open: number;
+        };
         /** JobCreate */
         JobCreate: {
             /** Apply Url */
@@ -4470,6 +4615,15 @@ export interface components {
             /** Reason */
             reason?: string | null;
         };
+        /** JobFreshnessResponse */
+        JobFreshnessResponse: {
+            /** Last Successful Ingestion At */
+            last_successful_ingestion_at?: string | null;
+            /** Open Jobs */
+            open_jobs: number;
+            /** Providers */
+            providers: components["schemas"]["ProviderFreshness"][];
+        };
         /**
          * JobLocation
          * @description One posting of a grouped job. job_id is that posting's own id, so apply, save and detail calls work per location.
@@ -4521,8 +4675,12 @@ export interface components {
             apply_url?: string | null;
             /** City */
             city?: string | null;
+            /** Closed At */
+            closed_at?: string | null;
             /** Closed Date */
             closed_date?: string | null;
+            /** Closed Reason */
+            closed_reason?: string | null;
             company?: components["schemas"]["CompanyRead"] | null;
             /** Company Id */
             company_id?: number | null;
@@ -5319,6 +5477,20 @@ export interface components {
             titles: string[];
             /** Years Experience */
             years_experience?: number | null;
+        };
+        /** ProviderFreshness */
+        ProviderFreshness: {
+            /** Boards */
+            boards: number;
+            /** Last Complete At */
+            last_complete_at?: string | null;
+            /** Provider */
+            provider: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "fresh" | "stale" | "failing";
         };
         /** PushDeviceCreate */
         PushDeviceCreate: {
@@ -6570,6 +6742,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_ingestion_health_admin_ingestion_health_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IngestionHealthResponse"];
                 };
             };
         };
@@ -9116,6 +9308,8 @@ export interface operations {
                 role_family?: string | null;
                 skill?: string | null;
                 min_skillradar_score?: number | null;
+                /** @description Admin only: also list closed jobs */
+                include_closed?: boolean;
             };
             header?: never;
             path?: never;
@@ -9225,6 +9419,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_job_freshness_jobs_freshness_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobFreshnessResponse"];
                 };
             };
         };

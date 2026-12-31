@@ -208,6 +208,7 @@ class AgentJobSummary(BaseModel):
     work_mode: str | None = None
     apply_url: str | None = None
     is_open: bool = True
+    closed_at: datetime | None = None
 
 
 class ScreeningAnswer(BaseModel):
