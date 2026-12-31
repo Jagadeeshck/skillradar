@@ -176,7 +176,10 @@ class JobSearchIndexer:
 
     def delete_job(self, job_id: int) -> bool:
         try:
-            self.client.options(ignore_status=[404]).delete(index=JOB_INDEX_NAME, id=str(job_id))
+            client = self.client.options(ignore_status=[404])
+            client.delete(index=JOB_INDEX_NAME, id=str(job_id))
+            if self.client.indices.exists(index=JOB_INDEX_V1):
+                client.delete(index=JOB_INDEX_V1, id=str(job_id))
             return True
         except (ElasticsearchConnectionError, NotFoundError, TransportError, RuntimeError):
             return False

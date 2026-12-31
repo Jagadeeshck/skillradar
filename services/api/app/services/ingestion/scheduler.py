@@ -13,7 +13,7 @@ from app.services.apm_observability import stable_hash
 from app.services.cache import get_redis_client
 from app.services.company_boards import ingestion_config, seed_if_empty
 from app.services.ingestion.providers.adzuna import is_configured as adzuna_configured
-from app.services.ingestion.service import run_ingestion
+from app.services.ingestion.service import expire_dead_boards, run_ingestion, sync_closed_to_es
 
 logger = logging.getLogger(__name__)
 LOCK_KEY = "skillradar:scheduled_ingestion:lock"
@@ -37,6 +37,15 @@ def _acquire_lock() -> bool:
         # Without Redis there is no overlap protection; run anyway so a Redis outage does not stop ingestion.
         logger.warning("scheduled ingestion lock unavailable: %s", exc.__class__.__name__)
         return True
+
+
+def _sync_es(db: Session, expired_ids: list[int]) -> None:
+    """Delete expired and recently closed jobs from Elasticsearch. Skipped when there is nothing to delete."""
+    from app.services.search import JobSearchIndexer
+    indexer = JobSearchIndexer()
+    for job_id in expired_ids:
+        indexer.delete_job(job_id)
+    sync_closed_to_es(db, indexer)
 
 
 def run_scheduled_ingestion(db: Session) -> dict[str, Any]:
@@ -86,5 +95,15 @@ def run_scheduled_ingestion(db: Session) -> dict[str, Any]:
         summary["adzuna"] = run.status
     else:
         logger.info("adzuna not configured, skipping")
+    summary["expired"] = 0
+    if summary["boards"] - summary["failed"] > 0:
+        # Only after at least one board answered, so a long outage with nothing fetched never expires jobs.
+        try:
+            expired = expire_dead_boards(db)
+            summary["expired"] = len(expired)
+            _sync_es(db, expired)
+        except Exception as exc:  # noqa: BLE001
+            db.rollback()
+            logger.warning("freshness cleanup failed: %s", exc.__class__.__name__)
     logger.info("scheduled ingestion finished", extra={"ecs": {"skillradar.boards": summary["boards"], "skillradar.failed": summary["failed"]}})
     return summary

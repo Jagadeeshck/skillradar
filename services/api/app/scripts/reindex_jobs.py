@@ -1,7 +1,7 @@
 """Rebuild the job search index (jobs-v2, with embeddings) from Postgres and swap the read alias.
 
 Usage: python -m app.scripts.reindex_jobs [--batch 200] [--no-swap] [--dry-run]
-Postgres is the source of truth. The alias 'jobs' is only swapped when the jobs-v2 document count equals the Postgres job
+Postgres is the source of truth. Only open jobs are indexed and counted. The alias 'jobs' is only swapped when the jobs-v2 document count equals the Postgres job
 count. jobs-v1 is never deleted. Safe to re-run.
 """
 from __future__ import annotations
@@ -36,7 +36,7 @@ def swap_alias(client: Any) -> list[dict[str, Any]]:
 
 def reindex(db: Session, indexer: JobSearchIndexer, batch: int = 200, swap: bool = True, dry_run: bool = False) -> dict[str, Any]:
     client = indexer.client
-    pg_count = int(db.scalar(select(func.count(Job.id))) or 0)
+    pg_count = int(db.scalar(select(func.count(Job.id)).where(func.lower(Job.status) == "open")) or 0)
     report: dict[str, Any] = {"postgres_jobs": pg_count, "indexed": 0, "failed": 0, "es_jobs": None, "swapped": False, "status": "ok"}
     if dry_run:
         report.update(status="dry_run", embedder=indexer.embedder is not None, index_exists=bool(client.indices.exists(index=JOB_INDEX_V2)))
@@ -48,7 +48,7 @@ def reindex(db: Session, indexer: JobSearchIndexer, batch: int = 200, swap: bool
         jobs = (
             db.query(Job)
             .options(joinedload(Job.company), joinedload(Job.skills).joinedload(JobSkill.skill))
-            .filter(Job.id > last_id)
+            .filter(Job.id > last_id, func.lower(Job.status) == "open")
             .order_by(Job.id)
             .limit(batch)
             .all()

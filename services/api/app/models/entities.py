@@ -110,6 +110,10 @@ class Job(TimestampMixin, Base):
     currency: Mapped[str | None] = mapped_column(String(10))
     posted_date: Mapped[date | None] = mapped_column(Date)
     closed_date: Mapped[date | None] = mapped_column(Date)
+    closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    closed_reason: Mapped[str | None] = mapped_column(String(20))
+    missed_runs: Mapped[int] = mapped_column(Integer, default=0, server_default="0", nullable=False)
+    board_key: Mapped[str | None] = mapped_column(String(150), index=True)
     status: Mapped[str] = mapped_column(String(50), default="open", index=True)
     apply_url: Mapped[str | None] = mapped_column(String(800))
     first_seen_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
@@ -212,6 +216,11 @@ class IngestionRun(Base):
     jobs_created: Mapped[int] = mapped_column(Integer, default=0)
     jobs_updated: Mapped[int] = mapped_column(Integer, default=0)
     error_message: Mapped[str | None] = mapped_column(Text)
+    board_key: Mapped[str | None] = mapped_column(String(150), index=True)
+    jobs_closed: Mapped[int] = mapped_column(Integer, default=0, server_default="0", nullable=False)
+    jobs_reopened: Mapped[int] = mapped_column(Integer, default=0, server_default="0", nullable=False)
+    complete: Mapped[bool] = mapped_column(Boolean, default=True, server_default=text("true"), nullable=False)
+    skipped_reason: Mapped[str | None] = mapped_column(String(60))
 
 
 class CompanyBoard(TimestampMixin, Base):
@@ -232,6 +241,9 @@ class CompanyBoard(TimestampMixin, Base):
     last_run_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     consecutive_failures: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    last_complete_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    origin: Mapped[str] = mapped_column(String(20), default="registry", server_default="registry", nullable=False)
+    review_status: Mapped[str] = mapped_column(String(20), default="approved", server_default="approved", nullable=False)
 
 
 class LearningResource(TimestampMixin, Base):

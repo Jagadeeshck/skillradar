@@ -89,8 +89,35 @@ All providers pass through `ingestion/normalize.py` (called from `service.py` be
 - **Salary**: periods normalize to annual (year 1, month 12, week 52, day 220, hour 1820) into `salary_min_annual` and `salary_max_annual`, with currency symbols mapped to codes. The stated numbers and `salary_period` are kept. Values outside 10,000 to 1,000,000 a year are dropped, and min greater than max is swapped. `salary_source` is `structured` (provider field) or `text` (a currency symbol or code next to a number in the description).
 - **Region**: each job gets `country_code` and `region` from `services/regions.py`. Live-source jobs outside `INGESTION_REGIONS` are dropped. Mock, imported and demo rows are never dropped.
 - **Dedup**: within a source, `(source, external_job_id)` then `content_hash`, unchanged. Across sources, `dedup_key = sha256(company_slug | title_slug | location_slug)`; a job whose key matches an open job from another source seen in the last 45 days is not inserted. The first-seen row stays canonical, gets missing salary fields filled, takes an ATS `apply_url` over an aggregator one, and records the other source in `duplicate_sources`. Priority: ATS over Adzuna over RemoteOK.
-- **Stale closure**: after a successful run that returned at least one job, open jobs of the same source and companies with `last_seen_at` older than `JOB_STALE_AFTER_DAYS` (default 14) are closed.
+- **Stale closure**: jobs without a board key or external id (aggregators such as RemoteOK and Adzuna, imports) keep the old rule: after a successful run that returned at least one job, open jobs of the same source and companies with `last_seen_at` older than `JOB_STALE_AFTER_DAYS` (default 14) are closed. Board jobs use the reconciliation below.
 - **Data origin**: `JobRead.data_origin` is `live` (real sources), `mock` (`mock_*`, `global_banks_watchlist`), `imported` (csv, json) or `demo` (`manual`).
+## Job freshness (reconciliation)
+
+Every board run (`board_key` = `<provider>:<board_id>`, set by the scheduler) reconciles that board's jobs against what the provider listed.
+
+- A board fetch counts only when it is complete. SmartRecruiters reports `metadata.complete=false` when the `max_postings` cap is hit or pagination stops early; Greenhouse, Lever, Ashby and Workable return the whole board in one request.
+- Nothing closes after a failed, incomplete or empty fetch, or when the fetch lists fewer jobs than `JOB_CLOSE_MIN_FETCH_FRACTION` (0.5) of the board's open jobs. The run records `complete` and `skipped_reason` (`incomplete_fetch`, `empty_fetch`, `small_fetch`) and no miss is counted.
+- A listed job gets `missed_runs=0` and is reopened if it was closed (`closed_at`, `closed_reason` and `closed_date` cleared, counted in `jobs_reopened`). Region-filtered postings still count as listed.
+- An unlisted open job gets `missed_runs += 1`. It closes (`closed_reason='removed'`, `closed_at` set) only when `missed_runs >= JOB_CLOSE_AFTER_MISSES` (2) and `last_seen_at` is older than `JOB_CLOSE_GRACE_HOURS` (20). A cross-source duplicate that refreshes `last_seen_at` therefore keeps the canonical job open.
+- At most `max(3, JOB_CLOSE_MAX_FRACTION * open jobs)` (0.4) close per board run.
+- Backstop: after a scheduled pass in which at least one board succeeded, open jobs of disabled or failing boards not seen for `JOB_EXPIRE_AFTER_DAYS` (30) close with `closed_reason='expired'`.
+
+| Setting | Default |
+|---|---|
+| `JOB_CLOSE_AFTER_MISSES` | 2 |
+| `JOB_CLOSE_GRACE_HOURS` | 20 |
+| `JOB_CLOSE_MAX_FRACTION` | 0.4 |
+| `JOB_CLOSE_MIN_FETCH_FRACTION` | 0.5 |
+| `JOB_EXPIRE_AFTER_DAYS` | 30 |
+
+Elasticsearch holds open jobs only. Closing a job deletes its document from `jobs-v2` (and `jobs-v1` when it exists; a 404 is ignored). Closed jobs are not re-indexed. At the end of each scheduled pass, jobs closed in the last 7 days are deleted again in case an earlier delete failed. `python -m app.scripts.reindex_jobs` indexes and counts open jobs only.
+
+Migration `0019_job_freshness` adds the columns. It is written but must be applied by the owner (`alembic upgrade head`).
+
+### Catching up when Docker was off
+
+_To be completed by the scheduling step: catch-up on worker start and the freshness view._
+
 ## API endpoints
 
 - `POST /ingestion/runs` starts a synchronous MVP ingestion run and returns run metadata.

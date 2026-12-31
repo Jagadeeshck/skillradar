@@ -4,10 +4,11 @@ import time
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
+from sqlalchemy import func, or_
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
-from app.models import Company, IngestionRun, Job, JobSource
+from app.models import Company, CompanyBoard, IngestionRun, Job, JobSource
 from app.services.apm_observability import capture_observed_span, record_exception, set_custom_context, set_safe_labels, set_transaction_name
 from app.services import insights_cache
 from app.services.classifier import classify_job
@@ -60,7 +61,8 @@ def run_ingestion(db: Session, source: str, config: dict[str, Any]) -> Ingestion
     started = time.perf_counter()
     normalized_source = source.strip().lower()
     provider_name = str(config.get("provider") or normalized_source).strip().lower()
-    run = IngestionRun(source=normalized_source, status="running", started_at=_utcnow())
+    board_key = str(config.get("board_key") or "").strip() or None
+    run = IngestionRun(source=normalized_source, status="running", started_at=_utcnow(), board_key=board_key)
     db.add(run)
     db.commit()
     db.refresh(run)
@@ -91,6 +93,10 @@ def run_ingestion(db: Session, source: str, config: dict[str, Any]) -> Ingestion
 
             with capture_observed_span("ingestion.dedupe", "skillradar.ingestion", _labels(source=normalized_source, provider=provider.provider_name, mode=mode_value, jobs_parsed=len(jobs))):
                 jobs = _dedupe_normalized_jobs(jobs)
+            # Everything the provider listed counts as seen, including postings the region filter drops.
+            seen_ids = {job.external_job_id for job in jobs if job.external_job_id}
+            fetch_complete = bool(fetch_result.metadata.get("complete", True))
+            open_before = _open_board_count(db, board_key) if board_key else 0
             enriched = [(job, _enrich(job)) for job in jobs]
             enriched = [(job, meta) for job, meta in enriched if _region_allowed(job.source, meta)]
             jobs = [job for job, _ in enriched]
@@ -98,11 +104,13 @@ def run_ingestion(db: Session, source: str, config: dict[str, Any]) -> Ingestion
 
             indexer = JobSearchIndexer()
             indexed_jobs: list[Job] = []
+            events: dict[str, int] = {"reopened": 0}
+            closed_ids: list[int] = []
             with capture_observed_span("job.classify.batch", "skillradar.classifier", _labels(source=normalized_source, provider=provider.provider_name, mode=mode_value, jobs_parsed=len(jobs))):
                 with capture_observed_span("db.upsert_jobs", "db.sqlalchemy", labels):
                     for normalized_job, meta in enriched:
                         with capture_observed_span("db.job.upsert", "db.sqlalchemy", labels):
-                            job, created = _upsert_job(db, normalized_job, meta)
+                            job, created = _upsert_job(db, normalized_job, meta, board_key=board_key, events=events)
                         db.flush()
                         apply_classification(db, job, classify_job(job.title, job.description))
                         db.flush()
@@ -113,8 +121,19 @@ def run_ingestion(db: Session, source: str, config: dict[str, Any]) -> Ingestion
                         indexed_jobs.append(job)
                 emit_ingestion_persist_completed(source=normalized_source, provider=provider.provider_name, mode=mode_value, jobs_created=run.jobs_created, jobs_updated=run.jobs_updated, jobs_failed=0)
 
+            run.complete = fetch_complete
+            run.jobs_reopened = events["reopened"]
+            if board_key:
+                outcome = reconcile_board(db, normalized_source, board_key, seen_ids, fetch_complete, _utcnow(), open_before=open_before)
+                run.skipped_reason = outcome["skipped_reason"]
+                closed_ids.extend(outcome["closed_ids"])
+                if not outcome["skipped_reason"] and fetch_complete:
+                    board = db.query(CompanyBoard).filter(CompanyBoard.provider == provider_name, CompanyBoard.board_id == str(config.get("board_id") or "")).first()
+                    if board is not None:
+                        board.last_complete_at = _utcnow()
             if indexed_jobs:
-                _close_stale_jobs(db, normalized_source, {job.company_id for job in indexed_jobs if job.company_id})
+                closed_ids.extend(_close_stale_jobs(db, normalized_source, {job.company_id for job in indexed_jobs if job.company_id}))
+            run.jobs_closed = len(closed_ids)
             with capture_observed_span("elasticsearch.index_jobs", "db.elasticsearch", _labels(source=normalized_source, provider=provider.provider_name, mode=mode_value, index_name=JOB_INDEX_NAME)):
                 index_result = _index_jobs(indexer, indexed_jobs)
             emit_ingestion_index_completed(source=normalized_source, provider=provider.provider_name, mode=mode_value, jobs_found=index_result["indexed"], jobs_failed=index_result["failed"], index_name=JOB_INDEX_NAME)
@@ -125,6 +144,7 @@ def run_ingestion(db: Session, source: str, config: dict[str, Any]) -> Ingestion
                 _update_source_success(db, normalized_source)
                 with capture_observed_span("db.ingestion_run.update", "db.sqlalchemy", labels):
                     db.commit()
+                _delete_from_index(indexer, closed_ids)
                 set_custom_context({"ingestion": {"source": normalized_source, "provider": provider.provider_name, "mode": mode_value, "jobs_found": run.jobs_found, "jobs_created": run.jobs_created, "jobs_updated": run.jobs_updated}})
                 emit_ingestion_run_completed(source=normalized_source, provider=provider.provider_name, mode=mode_value, jobs_found=run.jobs_found, jobs_created=run.jobs_created, jobs_updated=run.jobs_updated)
             bump_insights_version()
@@ -262,7 +282,7 @@ def _salary_fields(meta: dict[str, Any], job: NormalizedJob) -> dict[str, Any]:
         "salary_period": salary.period,
         "salary_source": meta["salary_source"],
     }
-def _upsert_job(db: Session, normalized_job: NormalizedJob, meta: dict[str, Any] | None = None) -> tuple[Job, bool]:
+def _upsert_job(db: Session, normalized_job: NormalizedJob, meta: dict[str, Any] | None = None, board_key: str | None = None, events: dict[str, int] | None = None) -> tuple[Job, bool]:
     now = _utcnow()
     meta = meta or _enrich(normalized_job)
     digest = content_hash(normalized_job.source, normalized_job.company_name, normalized_job.title, normalized_job.description)
@@ -289,6 +309,9 @@ def _upsert_job(db: Session, normalized_job: NormalizedJob, meta: dict[str, Any]
         "status": "open",
         "apply_url": normalized_job.apply_url,
         "last_seen_at": now,
+        "missed_runs": 0,
+        "closed_at": None,
+        "closed_reason": None,
         "content_hash": digest,
         "country_code": meta["country_code"],
         "region": meta["region"],
@@ -307,12 +330,16 @@ def _upsert_job(db: Session, normalized_job: NormalizedJob, meta: dict[str, Any]
                     fields.pop(key)
         if existing.status != "open":
             existing.closed_date = None
+            if events is not None:
+                events["reopened"] = events.get("reopened", 0) + 1
+        if board_key:
+            fields["board_key"] = board_key
         for field, value in fields.items():
             setattr(existing, field, value)
         if existing.first_seen_at is None:
             existing.first_seen_at = now
         return existing, False
-    job = Job(**fields, first_seen_at=now, duplicate_sources=[])
+    job = Job(**fields, board_key=board_key, first_seen_at=now, duplicate_sources=[])
     db.add(job)
     return job, True
 def _find_existing_job(db: Session, normalized_job: NormalizedJob, digest: str) -> Job | None:
@@ -346,20 +373,89 @@ def _merge_duplicate(canonical: Job, incoming: NormalizedJob, meta: dict[str, An
         for key, value in _salary_fields(meta, incoming).items():
             setattr(canonical, key, value)
     canonical.last_seen_at = now
-def _close_stale_jobs(db: Session, source: str, company_ids: set[int]) -> int:
+def _open_board_count(db: Session, board_key: str) -> int:
+    return db.query(Job).filter(Job.board_key == board_key, func.lower(Job.status) == "open").count()
+def _mark_closed(job: Job, now: datetime, reason: str) -> None:
+    job.status = "closed"
+    job.closed_at = now
+    job.closed_date = now.date()
+    job.closed_reason = reason
+def reconcile_board(db: Session, source: str, board_key: str, seen_ids: set[str], complete: bool, now: datetime, open_before: int | None = None) -> dict[str, Any]:
+    """Close jobs of one board that stopped appearing. Closing is deliberately slow and capped.
+
+    Runs only after a complete, plausibly sized fetch. A job closes after JOB_CLOSE_AFTER_MISSES consecutive such fetches
+    without it, once it was last seen longer ago than JOB_CLOSE_GRACE_HOURS. A duplicate source that refreshes
+    last_seen_at keeps the canonical job open through the grace check.
+    """
+    outcome: dict[str, Any] = {"closed_ids": [], "skipped_reason": None}
+    if open_before is None:
+        open_before = _open_board_count(db, board_key)
+    if not complete:
+        outcome["skipped_reason"] = "incomplete_fetch"
+        return outcome
+    if not seen_ids:
+        outcome["skipped_reason"] = "empty_fetch"
+        return outcome
+    if len(seen_ids) < max(1, settings.job_close_min_fetch_fraction * open_before):
+        outcome["skipped_reason"] = "small_fetch"
+        return outcome
+    base = db.query(Job).filter(Job.board_key == board_key, Job.external_job_id.is_not(None))
+    seen = list(seen_ids)
+    for start in range(0, len(seen), 500):
+        base.filter(Job.external_job_id.in_(seen[start:start + 500]), Job.missed_runs != 0).update({Job.missed_runs: 0}, synchronize_session=False)
+    unseen = [job for job in base.filter(func.lower(Job.status) == "open").order_by(Job.last_seen_at.asc().nullsfirst(), Job.id.asc()).all() if job.external_job_id not in seen_ids]
+    grace_cutoff = now - timedelta(hours=settings.job_close_grace_hours)
+    cap = max(3, int(settings.job_close_max_fraction * open_before))
+    for job in unseen:
+        job.missed_runs = (job.missed_runs or 0) + 1
+        due = job.missed_runs >= settings.job_close_after_misses and (job.last_seen_at is None or job.last_seen_at < grace_cutoff)
+        if due and len(outcome["closed_ids"]) < cap:
+            _mark_closed(job, now, "removed")
+            outcome["closed_ids"].append(job.id)
+    return outcome
+def expire_dead_boards(db: Session, now: datetime | None = None) -> list[int]:
+    """Close open jobs of disabled or failing boards that nothing has refreshed for JOB_EXPIRE_AFTER_DAYS. Returns closed ids."""
+    now = now or _utcnow()
+    cutoff = now - timedelta(days=settings.job_expire_after_days)
+    dead = [
+        f"{board.provider}:{board.board_id}"
+        for board in db.query(CompanyBoard).all()
+        if not board.enabled or board.last_status == "failed"
+    ]
+    if not dead:
+        return []
+    jobs = db.query(Job).filter(Job.board_key.in_(dead), func.lower(Job.status) == "open", Job.last_seen_at < cutoff).all()
+    for job in jobs:
+        _mark_closed(job, now, "expired")
+    db.commit()
+    return [job.id for job in jobs]
+def sync_closed_to_es(db: Session, indexer: JobSearchIndexer, days: int = 7, now: datetime | None = None) -> int:
+    """Delete recently closed jobs from Elasticsearch again, in case an earlier delete failed. Returns how many ids were sent."""
+    cutoff = (now or _utcnow()) - timedelta(days=days)
+    ids = [row[0] for row in db.query(Job.id).filter(func.lower(Job.status) == "closed", Job.closed_at >= cutoff).all()]
+    _delete_from_index(indexer, ids)
+    return len(ids)
+def _delete_from_index(indexer: JobSearchIndexer, job_ids: list[int]) -> None:
+    for job_id in job_ids:
+        try:
+            indexer.delete_job(job_id)
+        except Exception:  # noqa: BLE001 - the retry sync at the end of a scheduled pass covers failures
+            continue
+def _close_stale_jobs(db: Session, source: str, company_ids: set[int]) -> list[int]:
+    """Legacy sweep for jobs that cannot be reconciled per board (no board key or no external id, e.g. aggregators)."""
     if not company_ids:
-        return 0
+        return []
     now = _utcnow()
     cutoff = now - timedelta(days=settings.job_stale_after_days)
     stale = (
         db.query(Job)
         .filter(Job.source == source, Job.company_id.in_(company_ids), Job.status == "open", Job.last_seen_at < cutoff)
+        .filter(or_(Job.board_key.is_(None), Job.external_job_id.is_(None)))
         .all()
     )
     for job in stale:
-        job.status = "closed"
-        job.closed_date = now.date()
-    return len(stale)
+        _mark_closed(job, now, "removed")
+    return [job.id for job in stale]
 def _get_or_create_company(db: Session, name: str, source: str | None = None) -> Company:
     return get_or_create_company(db, name, data_origin(source))
 

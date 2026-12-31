@@ -25,6 +25,8 @@ class HttpAtsProvider(StructuredListProvider):
     default_mode = ProviderMode.public_ats_feed
     supported_modes = {ProviderMode.public_ats_feed, ProviderMode.direct_public_api, ProviderMode.approved_feed, ProviderMode.user_uploaded_csv, ProviderMode.user_uploaded_json, ProviderMode.mock}
 
+    # fetch_items sets this to False when it could not list the whole board (cap hit, pagination stopped early).
+    fetch_complete: bool = True
     def fetch_items(self, board_id: str, config: dict[str, Any]) -> list[dict[str, Any]]:
         raise NotImplementedError
 
@@ -40,12 +42,13 @@ class HttpAtsProvider(StructuredListProvider):
         mode = self._mode(config, self.default_mode)
         board_id = board_id_from_config(config)
         company_name = str(config.get("company_name") or board_id).strip()
+        self.fetch_complete = True
         try:
             items = self.fetch_items(board_id, config)
         except IngestionHttpError as exc:
             raise RuntimeError(f"Could not fetch {self.provider_name} board: {exc}") from None
         payload = [{ATS_KEY: {"company_name": company_name}, "item": item} for item in items if isinstance(item, dict)]
-        return SourceFetchResult(source=str(config.get("source") or self.provider_name), provider=self.provider_name, mode=mode, payload=payload, jobs_found=len(payload))
+        return SourceFetchResult(source=str(config.get("source") or self.provider_name), provider=self.provider_name, mode=mode, payload=payload, jobs_found=len(payload), metadata={"complete": self.fetch_complete})
 
     def normalise(self, raw_jobs: list[RawJobPosting]) -> list[NormalizedJobPosting]:
         jobs: list[NormalizedJobPosting] = []

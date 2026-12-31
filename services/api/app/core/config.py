@@ -68,6 +68,11 @@ class Settings(BaseSettings):
     adzuna_max_pages: int = 2
     adzuna_category: str = "it-jobs"
     job_stale_after_days: int = 14
+    job_close_after_misses: int = 2
+    job_close_grace_hours: int = 20
+    job_close_max_fraction: float = 0.4
+    job_close_min_fetch_fraction: float = 0.5
+    job_expire_after_days: int = 30
     min_salary_sample: int = 5
     review_min_count: int = 5
     review_max_per_day: int = 5

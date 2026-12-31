@@ -44,7 +44,7 @@ def public_url(provider: str, board_id: str) -> str:
 
 
 def ingestion_config(board: CompanyBoard) -> dict[str, Any]:
-    config: dict[str, Any] = {"provider": board.provider, "board_id": board.board_id, "company_name": board.company_name, "region_hint": board.region_hint}
+    config: dict[str, Any] = {"provider": board.provider, "board_id": board.board_id, "board_key": f"{board.provider}:{board.board_id}", "company_name": board.company_name, "region_hint": board.region_hint}
     if board.provider == "greenhouse":
         config["board_token"] = board.board_id
     elif board.provider == "lever":

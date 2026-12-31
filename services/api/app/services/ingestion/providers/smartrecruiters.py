@@ -24,15 +24,27 @@ class SmartRecruitersProvider(HttpAtsProvider):
         max_postings = max(1, min(int(config.get("max_postings") or DEFAULT_MAX_POSTINGS), 500))
         listed: list[dict[str, Any]] = []
         offset = 0
+        total_found = 0
         while len(listed) < max_postings:
             payload = get_json(LIST_URL.format(board_id=board_id), params={"limit": PAGE_SIZE, "offset": offset})
             content = payload.get("content") if isinstance(payload, dict) else None
             if not isinstance(content, list):
                 raise RuntimeError("Response did not contain the expected list")
             listed.extend(item for item in content if isinstance(item, dict) and _region_ok(item))
+            total_found = int(payload.get("totalFound") or 0)
             offset += PAGE_SIZE
-            if len(content) < PAGE_SIZE or offset >= int(payload.get("totalFound") or 0):
+            if len(content) < PAGE_SIZE:
+                # A short page before totalFound means the listing stopped early.
+                if offset - PAGE_SIZE + len(content) < total_found:
+                    self.fetch_complete = False
                 break
+            if offset >= total_found:
+                break
+        else:
+            # The loop ended on the max_postings cap while more pages exist.
+            self.fetch_complete = False
+        if len(listed) > max_postings:
+            self.fetch_complete = False
         items: list[dict[str, Any]] = []
         for entry in listed[:max_postings]:
             posting_id = str(entry.get("id") or "")

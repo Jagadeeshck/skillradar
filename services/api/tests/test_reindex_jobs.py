@@ -106,3 +106,12 @@ def test_existing_v1_install_keeps_reading_v1_until_reindex_swaps():
     assert indexer.ensure_index() is True
     assert "update_aliases" not in [c[0] for c in es.indices.calls]
     assert indexer.read_index() == JOB_INDEX_V1
+
+def test_reindex_counts_and_indexes_only_open_jobs(db_session):
+    _seed(db_session, 2)
+    make_job(db_session, title="Gone", company="Gone Co", status="closed")
+    es = FakeES(count=2, aliases={JOB_ALIAS: [JOB_INDEX_V1]}, existing={JOB_INDEX_V1})
+    report = reindex(db_session, make_indexer(es), batch=10)
+    assert report["postgres_jobs"] == 2 and report["status"] == "ok"
+    assert sum(len(ops) // 2 for ops in es.bulks) == 2
+    assert all(doc["title"] != "Gone" for ops in es.bulks for doc in ops[1::2])

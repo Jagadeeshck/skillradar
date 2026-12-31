@@ -21,14 +21,14 @@ def _job(source: str, **overrides) -> NormalizedJob:  # type: ignore[no-untyped-
 def run(db_session, monkeypatch):  # type: ignore[no-untyped-def]
     import app.services.ingestion.service as service
     monkeypatch.setattr(service, "JobSearchIndexer", lambda: Mock(index_job=Mock(return_value=True)))
-    def _run(source: str, jobs: list[NormalizedJob]):  # type: ignore[no-untyped-def]
+    def _run(source: str, jobs: list[NormalizedJob], config: dict | None = None):  # type: ignore[no-untyped-def]
         class _Client:
             source_name = source
             def fetch_jobs(self, config):  # type: ignore[no-untyped-def]
                 return jobs
         monkeypatch.delitem(service.PROVIDER_REGISTRY, source, raising=False)
         monkeypatch.setitem(service._CLIENTS, source, _Client)
-        return service.run_ingestion(db_session, source, {})
+        return service.run_ingestion(db_session, source, config or {})
     return _run
 def test_same_job_on_two_sources_merges(db_session, run) -> None:  # type: ignore[no-untyped-def]
     from app.models import Job
@@ -106,16 +106,27 @@ def test_not_configured_provider_is_skipped(db_session, monkeypatch) -> None:  #
     run = service.run_ingestion(db_session, "adzuna", {})
     assert (run.status, run.error_message) == ("skipped", "not_configured")
     assert db_session.query(JobSource).one().last_failure_at is None
-def test_stale_jobs_close_after_successful_run(db_session, run) -> None:  # type: ignore[no-untyped-def]
+def test_jobs_without_a_board_key_use_the_legacy_stale_sweep(db_session, run) -> None:  # type: ignore[no-untyped-def]
     from app.models import Job
-    run("greenhouse", [_job("greenhouse"), _job("greenhouse", external_job_id="g-2", title="Data Engineer")])
+    run("adzuna", [_job("adzuna"), _job("adzuna", external_job_id="a-2", title="Data Engineer")])
     old = db_session.query(Job).filter(Job.title == "Data Engineer").one()
     old.last_seen_at = datetime.now(timezone.utc) - timedelta(days=20)
     db_session.commit()
-    run("greenhouse", [_job("greenhouse")])
+    result = run("adzuna", [_job("adzuna")])
     db_session.expire_all()
-    statuses = {job.title: job.status for job in db_session.query(Job)}
-    assert statuses == {"Senior Platform Engineer": "open", "Data Engineer": "closed"}
+    closed = db_session.query(Job).filter(Job.title == "Data Engineer").one()
+    assert (closed.status, closed.closed_reason, result.jobs_closed) == ("closed", "removed", 1)
+    assert closed.closed_at is not None
+def test_board_job_is_not_closed_by_the_14_day_sweep_alone(db_session, run) -> None:  # type: ignore[no-untyped-def]
+    from app.models import Job
+    config = {"board_key": "greenhouse:acme"}
+    run("greenhouse", [_job("greenhouse"), _job("greenhouse", external_job_id="g-2", title="Data Engineer")], config)
+    old = db_session.query(Job).filter(Job.title == "Data Engineer").one()
+    old.last_seen_at = datetime.now(timezone.utc) - timedelta(days=20)
+    db_session.commit()
+    run("greenhouse", [_job("greenhouse")], config)  # first miss: counted, not closed
+    db_session.expire_all()
+    assert {job.title: job.status for job in db_session.query(Job)} == {"Senior Platform Engineer": "open", "Data Engineer": "open"}
 def test_empty_run_does_not_close_jobs(db_session, run) -> None:  # type: ignore[no-untyped-def]
     from app.models import Job
     run("greenhouse", [_job("greenhouse")])
