@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ButtonLink } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
 import type { ProfileOverview } from "@/lib/api";
-import { fractionToPercent } from "@skillradar/shared";
+import { formatFractionPercent, fractionToPercent } from "@skillradar/shared";
 // Chip colours follow the skill graph palette: emerald strong, amber partial, rose missing.
 const CHIP = {
   strong: "bg-success/10 text-success ring-success/30",
@@ -182,7 +182,7 @@ function Paths({ data }: { data: ProfileOverview }) {
               <p className="font-medium capitalize">{path.name}{path.is_current ? <span className="ml-2 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary normal-case">your area</span> : null}</p>
               <p className="text-xs text-muted-foreground">{path.example_roles.join(", ")}</p>
             </div>
-            <span className="shrink-0 text-xs text-muted-foreground">{path.open_jobs} open · {Math.round(path.share * 100)}% of live jobs</span>
+            <span className="shrink-0 text-xs text-muted-foreground">{path.open_jobs} open · {formatFractionPercent(path.share)} of live jobs</span>
           </li>
         ))}
       </ul>

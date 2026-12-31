@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ApiError } from "@skillradar/shared";
+import { ApiError, formatPercent } from "@skillradar/shared";
 import { RankBars } from "@/components/charts/rank-bars";
 import { Card, CardTitle } from "@/components/ui/card";
 import { getSkillDemand, type SkillDemandResponse } from "@/lib/api";
@@ -70,7 +70,7 @@ export function SkillsView() {
                   className="mt-4"
                   label="Skills in demand"
                   valueLabel="Jobs"
-                  items={data.skills.map((item) => ({ label: `${item.skill}${item.user_has ? " (you have this)" : ""}`, value: item.count, detail: `${item.count} jobs, ${Math.round(item.pct)}%` }))}
+                  items={data.skills.map((item) => ({ label: `${item.skill}${item.user_has ? " (you have this)" : ""}`, value: item.count, detail: `${item.count} jobs, ${formatPercent(item.pct)}` }))}
                 />
               </Card>
               <Card>

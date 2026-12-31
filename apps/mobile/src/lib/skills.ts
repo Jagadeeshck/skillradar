@@ -1,4 +1,4 @@
-import type { SkillDemandItem, StudyPlanItem } from "@skillradar/shared";
+import { formatPercent, type SkillDemandItem, StudyPlanItem } from "@skillradar/shared";
 
 /** Highest gap score first, then more jobs, then name, so the order is stable. */
 export function sortGap(items: SkillDemandItem[]): SkillDemandItem[] {
@@ -6,7 +6,7 @@ export function sortGap(items: SkillDemandItem[]): SkillDemandItem[] {
 }
 
 export function demandLabel(item: SkillDemandItem): string {
-  return `${item.skill}${item.user_has ? " (you have this)" : ""}: ${item.count} jobs, ${Math.round(item.pct)}%`;
+  return `${item.skill}${item.user_has ? " (you have this)" : ""}: ${item.count} jobs, ${formatPercent(item.pct)}`;
 }
 
 export function planItemLabel(item: StudyPlanItem): string {

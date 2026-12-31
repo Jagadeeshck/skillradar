@@ -32,9 +32,6 @@ export function salaryItemText(item: SalaryItem, minSample: number): string {
   return `${formatSalary(item.median, item.currency)} median (${formatSalary(item.p25, item.currency)} to ${formatSalary(item.p75, item.currency)})`;
 }
 
-export function percentText(share: number): string {
-  return `${(share * 100).toFixed(share >= 0.1 ? 0 : 1)}%`;
-}
 
 export function regionLabel(value: string): string {
   return REGION_OPTIONS.find((option) => option.value === value)?.label ?? "UK and Europe";

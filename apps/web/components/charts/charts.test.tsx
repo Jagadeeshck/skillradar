@@ -73,7 +73,7 @@ describe("Sparkline", () => {
 
 describe("SkillHeat", () => {
   it("shows clamped percentages and a table", () => {
-    const { container } = render(<SkillHeat label="Skills" items={[{ name: "Go", share: 0.456 }, { name: "Rust", share: 0.034 }, { name: "Bad", share: 3 }]} />);
+    const { container } = render(<SkillHeat label="Skills" items={[{ name: "Go", share: 45.6 }, { name: "Rust", share: 3.4 }, { name: "Bad", share: 300 }]} />);
     expect(widthsOf(container)).toEqual([46, 3, 100]);
     expect(container.textContent).toContain("3.4%");
   });

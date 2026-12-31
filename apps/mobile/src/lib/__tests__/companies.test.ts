@@ -9,6 +9,7 @@ describe("companies helpers", () => {
   });
   it("describes a company in one line", () => {
     expect(remoteText(0.256)).toBe("26% remote");
+    expect([0, 0.01, 0.5, 1, 1.4, -1].map(remoteText)).toEqual(["0% remote", "1% remote", "50% remote", "100% remote", "100% remote", "0% remote"]);
     expect(companySubtitle({ open_jobs: 1, remote_share: 0, countries: [] })).toBe("1 open job · 0% remote");
     expect(companySubtitle({ open_jobs: 12, remote_share: 0.5, countries: ["GB", "DE"] })).toBe("12 open jobs · 50% remote · GB, DE");
   });

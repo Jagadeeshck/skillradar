@@ -1,5 +1,5 @@
 import type { SalaryItem } from "@skillradar/shared";
-import { formatSalary, isMockOrigin, jobSalaryText, percentText, regionLabel, REGION_OPTIONS, salaryItemText } from "../insights";
+import { formatSalary, isMockOrigin, jobSalaryText, regionLabel, REGION_OPTIONS, salaryItemText } from "../insights";
 
 const ok: SalaryItem = { group: "Data Engineering", currency: "GBP", status: "ok", sample_size: 12, p25: 60000, median: 70000, p75: 85000 };
 
@@ -26,9 +26,7 @@ describe("insights formatting", () => {
     expect(jobSalaryText({ salary_min_annual: null, salary_max_annual: null, currency: null })).toBeNull();
   });
 
-  it("formats shares and region labels", () => {
-    expect(percentText(0.256)).toBe("26%");
-    expect(percentText(0.034)).toBe("3.4%");
+  it("formats region labels", () => {
     expect(REGION_OPTIONS.map((option) => option.value)).toEqual(["all", "uk", "eu"]);
     expect(regionLabel("uk")).toBe("UK");
     expect(regionLabel("zz")).toBe("UK and Europe");

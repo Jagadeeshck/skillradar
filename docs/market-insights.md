@@ -10,6 +10,8 @@ Only these sources feed insights: `greenhouse`, `lever`, `ashby`, `smartrecruite
 
 `app/services/regions.py` holds the registry: `uk` (GB) and `eu` (DE, NL, IE, FR, ES, PL and the other EU/EEA countries plus CH). Query values: `region=uk|eu|all` (default `all`) and `country=<ISO-2 in the registry>`. Adding a region is one registry entry. Ingestion keeps a live job only when its country is in `INGESTION_REGIONS` (default `uk,eu`) or cannot be resolved.
 
+## Percent scales
+Every percent field in `/insights/*` and `/skills/demand` (`share`, `salary_disclosed_share`, `remote_share`, `contract_share`, `current_share`, `previous_share`, `pct`) is a percent on a 0..100 scale (25.8 means 25.8%), and `change_pp` is a difference of two such values in percentage points. The API schemas enforce 0..100 (`change_pp` -100..100). Other API shares (`remote_share` on companies, benefit and work mode shares, career path share, agent rates, match scores) are 0..1 fractions. Clients format both through `packages/shared/src/percent.ts`: `formatPercent` for 0..100 (one decimal, clamped), `formatFractionPercent` / `fractionToPercent` for 0..1, and `formatPointChange` for deltas. Bars on share cards are drawn against 100%, so the bar width matches the printed number.
 ## Definitions
 
 - **Event date**: `COALESCE(posted_date, first_seen_at::date)`, capped at today.
@@ -18,7 +20,7 @@ Only these sources feed insights: `greenhouse`, `lever`, `ashby`, `smartrecruite
 - **Trend not available**: when the previous window has fewer than 30 jobs, `trend_available` is `false`, `change_pp` is null and the label reads "Most in demand (trend needs more history)". Items are then ranked by current share.
 - **Role trends**: same method on `Job.role_family`.
 - **Hot job**: an open, canonical, real job with an event date in the last 14 days. Score `0.40*recency + 0.30*skill_demand + 0.20*salary_disclosed + 0.10*company_volume`. `recency = 1 - age_days/14`. `skill_demand` is the mean current-window share of the job's skills divided by the largest share. `company_volume = min(1, ln(1+open_jobs)/ln(51))`. The 500 most recent jobs are scored and the top `limit` (default 10, max 25) are returned.
-- **Remote jobs**: `work_mode = remote`. **Contract jobs**: `employment_type = contract` only (fixed-term, temporary and interim map to contract during normalization; freelance is separate).
+- **Remote jobs**: `work_mode = remote`; `remote_share` and `contract_share` are their share of all open jobs. **Contract jobs**: `employment_type = contract` only (fixed-term, temporary and interim map to contract during normalization; freelance is separate).
 - **Top companies**: open jobs per company, with the remote count.
 
 ## Salaries

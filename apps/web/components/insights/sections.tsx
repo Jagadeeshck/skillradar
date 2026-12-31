@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { Briefcase, Building2, Globe, Wallet } from "lucide-react";
-import { fractionToPercent, type DataStatus, type InsightJob, type InsightJobList, type InsightsOverview, type SalaryResponse, type TopCompaniesResponse, type TrendResponse } from "@skillradar/shared";
+import { Briefcase, Building2, FileText, Globe, Wallet } from "lucide-react";
+import { boundedPercent, formatPercent, formatPointChange, fractionToPercent, type DataStatus, type InsightJob, type InsightJobList, type InsightsOverview, type SalaryResponse, type TopCompaniesResponse, type TrendResponse } from "@skillradar/shared";
 import { Card, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Pill } from "@/components/ui/pill";
@@ -12,7 +12,7 @@ import { RankBars } from "@/components/charts/rank-bars";
 import { SalaryRangePlot } from "@/components/charts/salary-range";
 import { SkillHeat } from "@/components/charts/skill-heat";
 import { Sparkline } from "@/components/charts/sparkline";
-import { formatDate, percent, salaryRangeText, titleCase } from "@/lib/insights";
+import { formatDate, salaryRangeText, titleCase } from "@/lib/insights";
 import { attributionRel } from "@/lib/attribution";
 
 function Unavailable() {
@@ -23,7 +23,7 @@ const n = (value: number) => value.toLocaleString("en-GB");
 
 export function OverviewCards({ overview }: { overview: InsightsOverview }) {
   return (
-    <section aria-label="Market overview" className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+    <section aria-label="Market overview" className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
       <MetricCard
         title="Open jobs"
         value={n(overview.open_jobs)}
@@ -31,8 +31,9 @@ export function OverviewCards({ overview }: { overview: InsightsOverview }) {
         icon={<Briefcase className="h-4 w-4" />}
       />
       <MetricCard title="Companies hiring" value={n(overview.companies_hiring)} detail="Employers with at least one open role" icon={<Building2 className="h-4 w-4" />} />
-      <MetricCard title="Remote and contract" value={`${n(overview.remote_jobs)} / ${n(overview.contract_jobs)}`} detail="Remote jobs / contract jobs" icon={<Globe className="h-4 w-4" />} />
-      <MetricCard title="Salary disclosed" value={percent(overview.salary_disclosed_share)} detail={`${n(overview.salary_disclosed_jobs)} jobs state a salary`} icon={<Wallet className="h-4 w-4" />} />
+      <MetricCard title="Remote jobs" value={n(overview.remote_jobs)} detail={`${formatPercent(overview.remote_share)} of open jobs`} icon={<Globe className="h-4 w-4" />} />
+      <MetricCard title="Contract jobs" value={n(overview.contract_jobs)} detail={`${formatPercent(overview.contract_share)} of open jobs`} icon={<FileText className="h-4 w-4" />} />
+      <MetricCard title="Salary disclosed" value={formatPercent(overview.salary_disclosed_share)} detail={`${n(overview.salary_disclosed_jobs)} jobs state a salary`} icon={<Wallet className="h-4 w-4" />} />
     </section>
   );
 }
@@ -47,15 +48,15 @@ export function MixCard({ overview }: { overview: InsightsOverview }) {
       <CardTitle>Remote and contract mix</CardTitle>
       <p className="mt-1 text-xs text-muted-foreground">Share of {n(open)} open jobs. A job can be both remote and contract.</p>
       <div className="mt-4 grid gap-6 sm:grid-cols-2">
-        <Donut label="Remote jobs" segments={[{ label: "Remote", value: remote }, { label: "Not remote", value: open - remote }]} centre={{ value: percent(open > 0 ? remote / open : 0), caption: "remote" }} />
-        <Donut label="Contract jobs" segments={[{ label: "Contract", value: contract }, { label: "Other", value: open - contract }]} centre={{ value: percent(open > 0 ? contract / open : 0), caption: "contract" }} />
+        <Donut label="Remote jobs" segments={[{ label: "Remote", value: remote }, { label: "Not remote", value: open - remote }]} centre={{ value: formatPercent(overview.remote_share), caption: "remote" }} />
+        <Donut label="Contract jobs" segments={[{ label: "Contract", value: contract }, { label: "Other", value: open - contract }]} centre={{ value: formatPercent(overview.contract_share), caption: "contract" }} />
       </div>
     </Card>
   );
 }
 
 function trendDetail(trend: TrendResponse, item: TrendResponse["items"][number]): string {
-  return trend.trend_available && item.change_pp != null ? `${percent(item.current_share)} (${item.change_pp >= 0 ? "+" : ""}${item.change_pp.toFixed(1)} pp)` : percent(item.current_share);
+  return trend.trend_available && item.change_pp != null ? `${formatPercent(item.current_share)} (${formatPointChange(item.change_pp)})` : formatPercent(item.current_share);
 }
 
 export function TrendCard({ title, trend }: { title: string; trend: TrendResponse | null }) {
@@ -73,9 +74,10 @@ export function TrendCard({ title, trend }: { title: string; trend: TrendRespons
               className="mt-4"
               label={title}
               valueLabel="Share of jobs"
+              scaleMax={100}
               items={items.map((item) => ({
                 label: item.name,
-                value: item.current_share,
+                value: boundedPercent(item.current_share),
                 detail: trendDetail(trend, item),
                 icon: trend.trend_available ? <Sparkline label={`${item.name} share, previous to current period`} values={[item.previous_share, item.current_share]} width={44} height={20} /> : undefined,
               }))}

@@ -24,7 +24,7 @@ class InsightsBase(BaseModel):
 class CountShare(BaseModel):
     name: str
     jobs: int
-    share: float
+    share: float = Field(ge=0, le=100, description="Percent of open jobs, 0..100")
 
 
 class InsightsOverview(InsightsBase):
@@ -33,10 +33,12 @@ class InsightsOverview(InsightsBase):
     open_jobs: int
     new_last_7_days: int
     remote_jobs: int
+    remote_share: float = Field(ge=0, le=100, description="Percent of open jobs that are remote, 0..100")
     contract_jobs: int
+    contract_share: float = Field(ge=0, le=100, description="Percent of open jobs that are contract, 0..100")
     companies_hiring: int
     salary_disclosed_jobs: int
-    salary_disclosed_share: float
+    salary_disclosed_share: float = Field(ge=0, le=100, description="Percent of open jobs that state a salary, 0..100")
     top_skills: list[CountShare]
     top_roles: list[CountShare]
 
@@ -45,9 +47,9 @@ class TrendItem(BaseModel):
     name: str
     current_jobs: int
     previous_jobs: int
-    current_share: float
-    previous_share: float
-    change_pp: float | None = None
+    current_share: float = Field(ge=0, le=100, description="Percent of jobs in the current window, 0..100")
+    previous_share: float = Field(ge=0, le=100, description="Percent of jobs in the previous window, 0..100")
+    change_pp: float | None = Field(default=None, ge=-100, le=100, description="Change in percentage points")
     relative_growth: float | None = None
 
 

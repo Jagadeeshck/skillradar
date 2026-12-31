@@ -89,7 +89,7 @@ class SeedResult(BaseModel):
 class SkillDemandItem(BaseModel):
     skill: str
     count: int
-    pct: float
+    pct: float = Field(ge=0, le=100, description="Percent of sampled jobs, 0..100")
     required_count: int
     core_count: int
     user_has: bool

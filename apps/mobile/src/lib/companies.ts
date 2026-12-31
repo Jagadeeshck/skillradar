@@ -1,4 +1,4 @@
-import type { CompanyListItem, CompanyReviewSummary } from "@skillradar/shared";
+import { formatFractionPercent, type CompanyListItem, CompanyReviewSummary } from "@skillradar/shared";
 export const COUNTRY_CHIPS = [
   { value: "", label: "All" },
   { value: "GB", label: "UK" },
@@ -14,7 +14,7 @@ export function companyListQuery(search: string, country: string, offset = 0): {
   return { ...(q ? { q } : {}), ...(country ? { country } : {}), limit: 30, offset };
 }
 export function remoteText(share: number): string {
-  return `${Math.round(share * 100)}% remote`;
+  return `${formatFractionPercent(share)} remote`;
 }
 export function companySubtitle(company: Pick<CompanyListItem, "open_jobs" | "remote_share" | "countries">): string {
   const jobs = `${company.open_jobs} open ${company.open_jobs === 1 ? "job" : "jobs"}`;

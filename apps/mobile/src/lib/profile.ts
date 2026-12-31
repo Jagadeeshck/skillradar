@@ -1,5 +1,5 @@
 import type { ProfileOverview } from "@skillradar/shared";
-import { fractionToPercent } from "@skillradar/shared";
+import { formatFractionPercent, fractionToPercent } from "@skillradar/shared";
 export function fitPercent(fit: number): string {
   return `${fractionToPercent(fit)}% fit`;
 }
@@ -25,5 +25,5 @@ export function agentText(agent: ProfileOverview["agent"]): string {
   return agent.enabled ? (agent.paused ? "On, paused" : "On") : "Off";
 }
 export function pathText(path: ProfileOverview["career_paths"][number]): string {
-  return `${path.name}${path.is_current ? " (your area)" : ""}: ${path.open_jobs} open, ${Math.round(path.share * 100)}% of live jobs`;
+  return `${path.name}${path.is_current ? " (your area)" : ""}: ${path.open_jobs} open, ${formatFractionPercent(path.share)} of live jobs`;
 }

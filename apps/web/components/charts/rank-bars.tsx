@@ -10,9 +10,10 @@ export type RankBarItem = {
   icon?: React.ReactNode;
 };
 
-/** Horizontal ranked bars. Bar length is the value relative to the largest value, always 0 to 100 percent of the track. */
-export function RankBars({ items, label, valueLabel = "Value", className }: { items: RankBarItem[]; label: string; valueLabel?: string; className?: string }) {
-  const max = Math.max(...items.map((item) => (Number.isFinite(item.value) ? item.value : 0)), 0);
+/** Horizontal ranked bars. Bar length is the value relative to scaleMax (or the largest value), always 0 to 100 percent of the track. */
+export function RankBars({ items, label, valueLabel = "Value", className, scaleMax }: { items: RankBarItem[]; label: string; valueLabel?: string; className?: string; scaleMax?: number }) {
+  // scaleMax fixes the full-track value (100 for percent shares) so bar length matches the printed number; otherwise the largest value fills the track.
+  const max = scaleMax ?? Math.max(...items.map((item) => (Number.isFinite(item.value) ? item.value : 0)), 0);
   const rows = items.map((item) => ({ ...item, width: max > 0 ? clampPercent((Math.max(item.value, 0) / max) * 100) : 0 }));
   return (
     <div className={className}>

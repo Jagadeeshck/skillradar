@@ -1,4 +1,4 @@
-import type { CompanyGraphCity } from "@skillradar/shared";
+import { formatFractionPercent, type CompanyGraphCity } from "@skillradar/shared";
 export const COMPANY_VIEWS = ["map", "network", "table"] as const;
 export type CompanyView = (typeof COMPANY_VIEWS)[number];
 export const PAGE_SIZE = 50;
@@ -63,5 +63,5 @@ export function cityKey(city: CompanyGraphCity): string {
   return `${city.country_code}:${city.city}`;
 }
 export function sharePercent(share: number): string {
-  return `${Math.round(share * 100)}%`;
+  return formatFractionPercent(share);
 }

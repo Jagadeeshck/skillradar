@@ -1,10 +1,10 @@
-import type { InsightJobList, InsightsOverview, SalaryResponse, TopCompaniesResponse, TrendResponse } from "@skillradar/shared";
+import { formatPercent, formatPointChange, type InsightJobList, type InsightsOverview, type SalaryResponse, type TopCompaniesResponse, type TrendResponse } from "@skillradar/shared";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { Pressable, SafeAreaView, ScrollView, Text, View } from "react-native";
 import { Button, Chip, ErrorText, Loading, styles } from "../../src/components/ui";
 import { api } from "../../src/lib/api";
-import { jobSalaryText, percentText, REGION_OPTIONS, salaryItemText } from "../../src/lib/insights";
+import { jobSalaryText, REGION_OPTIONS, salaryItemText } from "../../src/lib/insights";
 
 type MarketData = {
   overview: InsightsOverview;
@@ -69,14 +69,17 @@ export default function Market() {
             <View style={styles.card}>
               <Text style={styles.heading}>{data.overview.open_jobs} open jobs</Text>
               <Text style={styles.muted}>
-                {`${data.overview.new_last_7_days} new this week · ${data.overview.remote_jobs} remote · ${data.overview.contract_jobs} contract`}
+                {`${data.overview.new_last_7_days} new this week`}
+              </Text>
+              <Text style={styles.muted}>
+                {`Remote ${data.overview.remote_jobs} (${formatPercent(data.overview.remote_share)}) · Contract ${data.overview.contract_jobs} (${formatPercent(data.overview.contract_share)}) · Salary stated ${formatPercent(data.overview.salary_disclosed_share)}`}
               </Text>
             </View>
             <View style={styles.card}>
               <Text style={styles.heading}>Skills in demand</Text>
               <Text style={styles.muted}>{data.skills.label}</Text>
               {data.skills.items.map((item) => (
-                <Text key={item.name} style={styles.body}>{`${item.name}: ${percentText(item.current_share)}`}</Text>
+                <Text key={item.name} style={styles.body}>{`${item.name}: ${formatPercent(item.current_share)}${data.skills.trend_available && item.change_pp != null ? ` (${formatPointChange(item.change_pp)})` : ""}`}</Text>
               ))}
             </View>
             <View style={styles.card}>

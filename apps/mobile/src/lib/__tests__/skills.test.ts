@@ -12,10 +12,16 @@ describe("skills helpers", () => {
   });
 
   it("labels demand and marks skills the user has", () => {
-    expect(demandLabel(item("Python", 12, 0, true))).toBe("Python (you have this): 12 jobs, 40%");
-    expect(demandLabel(item("Spark", 4, 3))).toBe("Spark: 4 jobs, 40%");
+    expect(demandLabel(item("Python", 12, 0, true))).toBe("Python (you have this): 12 jobs, 40.0%");
+    expect(demandLabel(item("Spark", 4, 3))).toBe("Spark: 4 jobs, 40.0%");
   });
 
+  it("keeps the percent on 0..100 for 0, 1, 50, 100 and out-of-range values", () => {
+    const label = (pct: number) => demandLabel({ ...item("Go", 1, 0), pct });
+    expect([0, 1, 50, 100].map(label)).toEqual(["Go: 1 jobs, 0.0%", "Go: 1 jobs, 1.0%", "Go: 1 jobs, 50.0%", "Go: 1 jobs, 100.0%"]);
+    expect(label(1727)).toBe("Go: 1 jobs, 100.0%");
+    expect(label(-4)).toBe("Go: 1 jobs, 0.0%");
+  });
   it("marks suggestions and free or paid resources", () => {
     const base: StudyPlanItem = { skill: "Airflow", title: "Quick start", resource_id: 1, url: "https://example.com", provider: "Apache", type: "docs", level: "beginner", is_free: true, est_hours: 3, is_suggestion: false };
     expect(planItemLabel(base)).toBe("Quick start (Airflow, free, about 3 h)");

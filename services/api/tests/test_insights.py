@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import pytest
+from pydantic import ValidationError
+from app.schemas.insights import CountShare, InsightsOverview, TrendItem
 
 from app.services import insights
 from insights_helpers import TODAY, salaried, seed_job
@@ -228,3 +230,37 @@ def test_source_attribution_for_remoteok() -> None:
 
     assert source_attribution("RemoteOK") == {"text": "Jobs via Remote OK", "url": "https://remoteok.com"}
     assert source_attribution("lever") is None
+def test_overview_shares_are_percent_on_0_to_100_scale(db_session) -> None:  # type: ignore[no-untyped-def]
+    empty = insights.overview(db_session, today=TODAY)
+    assert (empty["remote_share"], empty["contract_share"], empty["salary_disclosed_share"]) == (0.0, 0.0, 0.0)
+    seed_job(db_session, skills=["Python"], work_mode="remote", employment_type="contract", **salaried(60000))
+    one = insights.overview(db_session, today=TODAY)
+    assert (one["remote_share"], one["contract_share"], one["salary_disclosed_share"]) == (100.0, 100.0, 100.0)
+    for _ in range(3):
+        seed_job(db_session)
+    quarter = insights.overview(db_session, today=TODAY)
+    assert quarter["open_jobs"] == 4
+    assert (quarter["remote_share"], quarter["contract_share"], quarter["salary_disclosed_share"]) == (25.0, 25.0, 25.0)
+    assert quarter["top_skills"][0]["share"] == 25.0
+    assert InsightsOverview.model_validate({**quarter}).remote_share == 25.0
+
+
+def test_trend_shares_and_deltas_use_one_scale() -> None:
+    result = insights.compute_trends({"Python": 50, "Go": 100, "Rust": 0}, {"Python": 100, "Go": 0}, 100, 100, 5, min_current_jobs=0)
+    by_name = {item["name"]: item for item in result["items"]}
+    assert (by_name["Go"]["current_share"], by_name["Go"]["previous_share"], by_name["Go"]["change_pp"]) == (100.0, 0.0, 100.0)
+    assert (by_name["Python"]["current_share"], by_name["Python"]["change_pp"]) == (50.0, -50.0)
+    assert by_name["Rust"]["current_share"] == 0.0
+    for item in result["items"]:
+        TrendItem.model_validate(item)
+
+
+def test_share_schemas_reject_values_outside_0_to_100() -> None:
+    base = {"name": "Go", "current_jobs": 1, "previous_jobs": 1, "previous_share": 1.0, "change_pp": 0.0}
+    TrendItem.model_validate({**base, "current_share": 0})
+    TrendItem.model_validate({**base, "current_share": 100})
+    for bad in (-0.1, 100.1, 1727.0):
+        with pytest.raises(ValidationError):
+            TrendItem.model_validate({**base, "current_share": bad})
+    with pytest.raises(ValidationError):
+        CountShare.model_validate({"name": "Go", "jobs": 1, "share": 1780.0})

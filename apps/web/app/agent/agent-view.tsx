@@ -1,5 +1,6 @@
 "use client";
 
+import { formatFractionPercent } from "@skillradar/shared";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { Card, CardTitle } from "@/components/ui/card";
@@ -18,7 +19,7 @@ import {
 import { activityText, errorMessage } from "@/lib/agent";
 
 function percent(value: number | null): string {
-  return value === null ? "not enough data" : `${Math.round(value * 100)}%`;
+  return value === null ? "not enough data" : formatFractionPercent(value);
 }
 
 export function AgentView() {

@@ -1,4 +1,4 @@
-import type { AgentApplyRoute, AgentDismissReason, AgentItemRead, AgentPreferencesRead } from "@skillradar/shared";
+import { formatFractionPercent, type AgentApplyRoute, AgentDismissReason, AgentItemRead, AgentPreferencesRead } from "@skillradar/shared";
 
 export const DISMISS_REASONS: { value: AgentDismissReason; label: string }[] = [
   { value: "not_interested", label: "Not interested" },
@@ -95,7 +95,7 @@ export function runErrorMessage(status: number | undefined): string {
 }
 
 export function percent(rate: number | null): string {
-  return rate === null ? "not enough data" : `${Math.round(rate * 100)}%`;
+  return rate === null ? "not enough data" : formatFractionPercent(rate);
 }
 
 export const NOTIFICATION_KIND_LABELS: Record<string, string> = {
