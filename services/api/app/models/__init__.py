@@ -37,6 +37,8 @@ from app.models.entities import (
     SourceProvider,
     StudyPlan,
     User,
+    WebDiscoveryLog,
+    WebDiscoverySettings,
 )
 
 __all__ = [
@@ -78,4 +80,6 @@ __all__ = [
     "SourceProvider",
     "StudyPlan",
     "User",
+    "WebDiscoveryLog",
+    "WebDiscoverySettings",
 ]

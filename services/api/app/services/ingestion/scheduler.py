@@ -82,7 +82,7 @@ def run_scheduled_ingestion(db: Session, trigger: str = "scheduled") -> dict[str
 def _run_batch(db: Session, batch_id: int) -> dict[str, Any]:
     totals = {"boards_skipped": 0, "boards_suspicious": 0, "jobs_seen": 0, "jobs_created": 0, "jobs_updated": 0, "jobs_closed": 0, "jobs_reopened": 0, "es_deleted": 0}
     seed_if_empty(db)
-    boards = db.query(CompanyBoard).filter(CompanyBoard.enabled.is_(True)).order_by(CompanyBoard.id).all()
+    boards = db.query(CompanyBoard).filter(CompanyBoard.enabled.is_(True), CompanyBoard.review_status == "approved").order_by(CompanyBoard.id).all()
     summary: dict[str, Any] = {"status": "completed", "boards": 0, "failed": 0, "disabled": 0, "jobs_found": 0, "adzuna": "skipped"}
     delay = max(0.0, float(settings.ingestion_request_delay_seconds))
     for index, board in enumerate(boards):

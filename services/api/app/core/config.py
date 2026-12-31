@@ -74,6 +74,14 @@ class Settings(BaseSettings):
     job_close_max_fraction: float = 0.4
     job_close_min_fetch_fraction: float = 0.5
     job_expire_after_days: int = 30
+    web_search_provider: str = "none"
+    web_search_searxng_url: str = ""
+    brave_search_api_key: str = ""
+    web_search_provider_allows_storage: bool = False
+    web_search_daily_budget: int = 100
+    web_search_user_daily_searches: int = 5
+    web_search_user_cooldown_seconds: int = 60
+    web_search_cache_seconds: int = 900
     min_salary_sample: int = 5
     review_min_count: int = 5
     review_max_per_day: int = 5

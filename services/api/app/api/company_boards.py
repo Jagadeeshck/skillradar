@@ -55,6 +55,8 @@ def create_company_board(payload: CompanyBoardCreate, db: Session = Depends(get_
 def update_company_board(board_id: int, payload: CompanyBoardUpdate, db: Session = Depends(get_db)) -> CompanyBoard:
     board = _get(db, board_id)
     changes = payload.model_dump(exclude_unset=True)
+    if changes.get("enabled") is True and board.review_status != "approved":
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="board_pending_review")
     for key, value in changes.items():
         setattr(board, key, value)
     if changes.get("enabled") is True:

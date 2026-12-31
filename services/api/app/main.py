@@ -28,6 +28,7 @@ from app.api.resume_tools import router as resume_tools_router
 from app.api.routes import router
 from app.api.study_plans import router as study_plans_router
 from app.api.users import router as users_router
+from app.api.web_discovery import admin_router as web_discovery_admin_router, router as web_discovery_router
 from app.core.apm import configure_elastic_apm
 from app.core.logging import ECSAccessLogMiddleware, configure_logging
 from app.core.config import settings
@@ -56,6 +57,8 @@ app.include_router(company_reviews_router)
 # job_search_router before routes.router: /jobs/search and /jobs/fit must win over /jobs/{job_id}.
 app.include_router(job_search_router)
 app.include_router(job_freshness_router)
+app.include_router(web_discovery_router)
+app.include_router(web_discovery_admin_router)
 app.include_router(profile_router)
 app.include_router(router)
 app.include_router(people_search_router)

@@ -78,3 +78,48 @@ The POC watchlist seeds major banks such as JPMorgan Chase, Bank of America, Cit
 - Retries should use bounded exponential backoff and circuit breakers.
 - Dedupe should prefer stable external IDs and fall back to content hashes.
 - Stale job closure should be conservative and source-specific to avoid incorrectly closing valid roles.
+
+## Web discovery
+
+"From the wider web" shows links found through a search API next to the local job matches. It ships **off**: nothing runs until the owner configures a provider and a job seeker turns it on in their own settings.
+
+### Mechanism
+
+- A `WebSearchProvider` (`app/services/web_discovery/provider.py`) answers `search(query, limit)` with title, URL and snippet. Providers: `none` (default), `mock` (tests), `searxng` (your own instance), `brave` (API key).
+- Only the search API is called. Result pages are never fetched or scraped. LinkedIn, Indeed, Glassdoor and Adzuna results are dropped.
+- Hits on public ATS boards (Greenhouse, Lever, Ashby, SmartRecruiters, Workable) are labelled `ats_board`. When storage is allowed they are saved as candidate boards (`origin=discovered`, `review_status=pending`, `enabled=false`). An admin approves one at `POST /admin/discovered-boards/{id}/approve`, which requires a `public` probe of the board's own API before it is enabled and ingested through the normal polite path. Scheduled ingestion and `PATCH /admin/company-boards/{id}` refuse boards that are not approved.
+- Other hits stay plain outbound links. The UI labels them "From the wider web", "Not verified by SkillRadar, no fit score", with `rel="noopener noreferrer nofollow"`.
+
+### Provider terms (checked 2027-01, Brave API terms of service, "Use Restrictions")
+
+Brave customers may not "store, cache, or create a database of Search Results ... other than transient storage" and may not use results to train or improve AI. SkillRadar therefore keeps results transient by default: `WEB_SEARCH_PROVIDER_ALLOWS_STORAGE=false` saves nothing from a result, and the per-user result cache is switched off for `brave` unless you set it to `true` (only do that if your plan grants storage rights). The request format was checked against the Brave Web Search documentation: `GET https://api.search.brave.com/res/v1/web/search`, key in the `X-Subscription-Token` header, results under `web.results` (`title`, `url`, `description`), `count` up to 20.
+
+SearXNG: run your own instance with the JSON format enabled (`search.formats` includes `json` in its `settings.yml`) and set `WEB_SEARCH_SEARXNG_URL`. Self-hosting has no per-query fee or storage restriction, but you remain bound by the terms of the engines it forwards to. Keep it private; do not expose it publicly.
+
+### Privacy
+
+- Queries use closed-vocabulary signals only: role family labels, up to 3 skill names that exist in the `skills` table, one city or country from the user's agent preferences, and a seniority word. Resume text, name, employer, email and phone never reach the query builder.
+- With "use AI" on, a local Ollama model may rephrase. The output is rejected unless every word is in the allowlist built from those signals, then passed through `redact_text`. No cloud model is used.
+- The queries are returned to the user with every search ("We searched for") and logged in `web_discovery_log` (queries and result count, not results).
+
+### Limits
+
+| Limit | Default | Setting |
+|---|---|---|
+| Searches per user per day | 5 | `WEB_SEARCH_USER_DAILY_SEARCHES` |
+| Gap between a user's searches | 60 s | `WEB_SEARCH_USER_COOLDOWN_SECONDS` |
+| Provider calls per search | 3 (one per query) | fixed |
+| Links returned | 10 | fixed |
+| Provider calls per day, all users | 100 | `WEB_SEARCH_DAILY_BUDGET` |
+| Per-user result cache | 900 s (0 for Brave without storage rights) | `WEB_SEARCH_CACHE_SECONDS` |
+| Provider timeout | 5 s, one retry on 5xx, none on 429 | fixed |
+
+Counters live in Redis. If Redis is unreachable the feature fails closed (`reason: unavailable`); local job results are unaffected. A cache hit spends no budget. Refusal reasons: `disabled`, `not_configured`, `no_profile`, `cooldown`, `user_limit`, `budget_exhausted`, `unavailable`, `provider_error`.
+
+### Owner setup
+
+1. Pick a provider. In `.env` set `WEB_SEARCH_PROVIDER=searxng` and `WEB_SEARCH_SEARXNG_URL=...`, or `WEB_SEARCH_PROVIDER=brave` and `BRAVE_SEARCH_API_KEY=...` (never paste the key into chat or commit it).
+2. Leave `WEB_SEARCH_PROVIDER_ALLOWS_STORAGE=false` unless your plan or your own SearXNG allows keeping results.
+3. Raise `WEB_SEARCH_DAILY_BUDGET` if your plan allows more than 100 calls a day.
+4. Restart the API. Each job seeker then opts in with `PUT /jobs/web-discovery/settings`; admins review candidates under `/admin/discovered-boards`.
+5. Apply migration `0020_web_discovery` with the usual `make db-migrate`.

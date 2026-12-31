@@ -5472,6 +5472,83 @@
         "title": "DataStatus",
         "type": "object"
       },
+      "DiscoveredBoardRead": {
+        "properties": {
+          "board_id": {
+            "title": "Board Id",
+            "type": "string"
+          },
+          "company_name": {
+            "title": "Company Name",
+            "type": "string"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "last_job_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Job Count"
+          },
+          "last_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Status"
+          },
+          "origin": {
+            "title": "Origin",
+            "type": "string"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "review_status": {
+            "title": "Review Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "provider",
+          "board_id",
+          "company_name",
+          "enabled",
+          "origin",
+          "review_status"
+        ],
+        "title": "DiscoveredBoardRead",
+        "type": "object"
+      },
       "ExtensionAnswer": {
         "properties": {
           "answer": {
@@ -13508,6 +13585,190 @@
         ],
         "title": "ValidationError",
         "type": "object"
+      },
+      "WebDiscoveryBudget": {
+        "properties": {
+          "global_limit": {
+            "title": "Global Limit",
+            "type": "integer"
+          },
+          "global_used": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Global Used"
+          },
+          "user_limit": {
+            "title": "User Limit",
+            "type": "integer"
+          },
+          "user_used": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Used"
+          }
+        },
+        "required": [
+          "user_limit",
+          "global_limit"
+        ],
+        "title": "WebDiscoveryBudget",
+        "type": "object"
+      },
+      "WebDiscoveryItem": {
+        "properties": {
+          "domain": {
+            "title": "Domain",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "ats_board",
+              "link"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "default": "From the wider web",
+            "title": "Label",
+            "type": "string"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider"
+          },
+          "snippet": {
+            "default": "",
+            "title": "Snippet",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "url",
+          "domain",
+          "kind"
+        ],
+        "title": "WebDiscoveryItem",
+        "type": "object"
+      },
+      "WebDiscoverySearchResponse": {
+        "properties": {
+          "budget": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WebDiscoveryBudget"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cached": {
+            "default": false,
+            "title": "Cached",
+            "type": "boolean"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/WebDiscoveryItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "provider_configured": {
+            "title": "Provider Configured",
+            "type": "boolean"
+          },
+          "queries": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Queries",
+            "type": "array"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "required": [
+          "enabled",
+          "provider_configured",
+          "queries",
+          "items"
+        ],
+        "title": "WebDiscoverySearchResponse",
+        "type": "object"
+      },
+      "WebDiscoverySettingsRead": {
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "provider_configured": {
+            "title": "Provider Configured",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled",
+          "provider_configured"
+        ],
+        "title": "WebDiscoverySettingsRead",
+        "type": "object"
+      },
+      "WebDiscoverySettingsWrite": {
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled"
+        ],
+        "title": "WebDiscoverySettingsWrite",
+        "type": "object"
       }
     },
     "securitySchemes": {
@@ -13887,6 +14148,130 @@
         "summary": "Unhide Review",
         "tags": [
           "company-reviews"
+        ]
+      }
+    },
+    "/admin/discovered-boards": {
+      "get": {
+        "operationId": "list_pending_admin_discovered_boards_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DiscoveredBoardRead"
+                  },
+                  "title": "Response List Pending Admin Discovered Boards Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Pending",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/discovered-boards/{board_id}/approve": {
+      "post": {
+        "operationId": "approve_admin_discovered_boards__board_id__approve_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "board_id",
+            "required": true,
+            "schema": {
+              "title": "Board Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiscoveredBoardRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Approve",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/discovered-boards/{board_id}/reject": {
+      "post": {
+        "operationId": "reject_admin_discovered_boards__board_id__reject_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "board_id",
+            "required": true,
+            "schema": {
+              "title": "Board Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiscoveredBoardRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reject",
+        "tags": [
+          "admin"
         ]
       }
     },
@@ -18851,6 +19236,102 @@
         "summary": "Search Jobs",
         "tags": [
           "job-search"
+        ]
+      }
+    },
+    "/jobs/web-discovery/search": {
+      "post": {
+        "operationId": "search_jobs_web_discovery_search_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebDiscoverySearchResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Search",
+        "tags": [
+          "web-discovery"
+        ]
+      }
+    },
+    "/jobs/web-discovery/settings": {
+      "get": {
+        "operationId": "get_settings_jobs_web_discovery_settings_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebDiscoverySettingsRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Settings",
+        "tags": [
+          "web-discovery"
+        ]
+      },
+      "put": {
+        "operationId": "put_settings_jobs_web_discovery_settings_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebDiscoverySettingsWrite"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebDiscoverySettingsRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Settings",
+        "tags": [
+          "web-discovery"
         ]
       }
     },

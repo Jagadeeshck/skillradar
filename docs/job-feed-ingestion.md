@@ -131,6 +131,10 @@ Each pass writes one `ingestion_batches` row: trigger (`scheduled`, `catchup`, `
 
 Migration `0019_job_freshness` also creates `ingestion_batches`.
 
+## Discovered boards
+
+Boards found through opt-in web discovery enter `company_boards` as `origin=discovered`, `review_status=pending`, disabled. Scheduled ingestion only reads boards with `review_status=approved`, so a candidate is ingested only after an admin approves it (the approval probes the board's public API first). See "Web discovery" in [job-source-strategy.md](job-source-strategy.md).
+
 ## API endpoints
 
 - `POST /ingestion/runs` starts a synchronous MVP ingestion run and returns run metadata.

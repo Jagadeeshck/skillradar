@@ -108,6 +108,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/discovered-boards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Pending */
+        get: operations["list_pending_admin_discovered_boards_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/discovered-boards/{board_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve */
+        post: operations["approve_admin_discovered_boards__board_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/discovered-boards/{board_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject */
+        post: operations["reject_admin_discovered_boards__board_id__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/ingestion/health": {
         parameters: {
             query?: never;
@@ -1398,6 +1449,41 @@ export interface paths {
         /** Search Jobs */
         get: operations["search_jobs_jobs_search_get"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/jobs/web-discovery/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Search */
+        post: operations["search_jobs_web_discovery_search_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/jobs/web-discovery/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Settings */
+        get: operations["get_settings_jobs_web_discovery_settings_get"];
+        /** Put Settings */
+        put: operations["put_settings_jobs_web_discovery_settings_put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -3837,6 +3923,29 @@ export interface components {
             last_ingested_at?: string | null;
             /** Real Jobs Count */
             real_jobs_count: number;
+        };
+        /** DiscoveredBoardRead */
+        DiscoveredBoardRead: {
+            /** Board Id */
+            board_id: string;
+            /** Company Name */
+            company_name: string;
+            /** Created At */
+            created_at?: string | null;
+            /** Enabled */
+            enabled: boolean;
+            /** Id */
+            id: number;
+            /** Last Job Count */
+            last_job_count?: number | null;
+            /** Last Status */
+            last_status?: string | null;
+            /** Origin */
+            origin: string;
+            /** Provider */
+            provider: string;
+            /** Review Status */
+            review_status: string;
         };
         /** ExtensionAnswer */
         ExtensionAnswer: {
@@ -6496,6 +6605,74 @@ export interface components {
             /** Error Type */
             type: string;
         };
+        /** WebDiscoveryBudget */
+        WebDiscoveryBudget: {
+            /** Global Limit */
+            global_limit: number;
+            /** Global Used */
+            global_used?: number | null;
+            /** User Limit */
+            user_limit: number;
+            /** User Used */
+            user_used?: number | null;
+        };
+        /** WebDiscoveryItem */
+        WebDiscoveryItem: {
+            /** Domain */
+            domain: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "ats_board" | "link";
+            /**
+             * Label
+             * @default From the wider web
+             */
+            label: string;
+            /** Provider */
+            provider?: string | null;
+            /**
+             * Snippet
+             * @default
+             */
+            snippet: string;
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+        };
+        /** WebDiscoverySearchResponse */
+        WebDiscoverySearchResponse: {
+            budget?: components["schemas"]["WebDiscoveryBudget"] | null;
+            /**
+             * Cached
+             * @default false
+             */
+            cached: boolean;
+            /** Enabled */
+            enabled: boolean;
+            /** Items */
+            items: components["schemas"]["WebDiscoveryItem"][];
+            /** Provider Configured */
+            provider_configured: boolean;
+            /** Queries */
+            queries: string[];
+            /** Reason */
+            reason?: string | null;
+        };
+        /** WebDiscoverySettingsRead */
+        WebDiscoverySettingsRead: {
+            /** Enabled */
+            enabled: boolean;
+            /** Provider Configured */
+            provider_configured: boolean;
+        };
+        /** WebDiscoverySettingsWrite */
+        WebDiscoverySettingsWrite: {
+            /** Enabled */
+            enabled: boolean;
+        };
     };
     responses: never;
     parameters: never;
@@ -6733,6 +6910,88 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ModerationReview"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_pending_admin_discovered_boards_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiscoveredBoardRead"][];
+                };
+            };
+        };
+    };
+    approve_admin_discovered_boards__board_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                board_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiscoveredBoardRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reject_admin_discovered_boards__board_id__reject_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                board_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiscoveredBoardRead"];
                 };
             };
             /** @description Validation Error */
@@ -9472,6 +9731,79 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["JobSearchResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    search_jobs_web_discovery_search_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebDiscoverySearchResponse"];
+                };
+            };
+        };
+    };
+    get_settings_jobs_web_discovery_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebDiscoverySettingsRead"];
+                };
+            };
+        };
+    };
+    put_settings_jobs_web_discovery_settings_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WebDiscoverySettingsWrite"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebDiscoverySettingsRead"];
                 };
             };
             /** @description Validation Error */
