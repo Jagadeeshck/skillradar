@@ -59,13 +59,33 @@ Text pairs must reach 4.5, focus ring and chart series 3. The test also checks e
 - No time series exists in the API, so the trend visuals are two-point previous-to-current lines and change chips. A time-series endpoint would be a separate API task.
 - System fonts and an SVG scribble instead of a webfont; no mascot, abstract radar illustrations only.
 - Light success and warning are darker (`#166534`, `#92400E`) so tinted pills pass 4.5:1.
-- `BarRow` stays as a thin token-based row for pages not yet migrated (skills, company profile).
+- `BarRow` stays as a thin token-based row only in `app/companies/[id]/profile-view.tsx`. Skills moved to `RankBars`.
 - Remote and contract are shown as two donuts because a job can be both.
 
 ## Open points
 
 - Optional: licensed display font, mascot.
-- Slice 2 and 3: migrate remaining hard-coded colours, map and graph canvases stay dark.
+- Colour migration is finished (slices 2 and 3). Map and graph canvases stay dark by design.
+- Career, Resume, Interview and Recruiter need a session, so they have no screenshots and are covered by component tests only.
+- A manual in-browser keyboard pass of the mobile drawer and theme toggle is not recorded; those rest on unit tests.
+
+## Slice status
+
+| Slice | Scope | Status |
+| --- | --- | --- |
+| 1 | Tokens, contrast, type, core components, shell | Completed |
+| 2 | Jobs, Companies, Career, Profile | Completed |
+| 3 | Remaining pages, auth, mobile | Completed |
+
+## Accessibility
+
+- Focus ring: a 2px `:focus-visible` ring on all interactive elements, using the ring token.
+- Keyboard: all controls are native buttons, links and inputs. The mobile drawer is a native `dialog` (Escape closes it, focus is trapped while open). The current nav item has `aria-current="page"`.
+- Skip link: the first focusable element jumps to the main content.
+- Reduced motion: animations and transitions are disabled under `prefers-reduced-motion: reduce`.
+- Charts: gauges, donuts and bars carry a text alternative (label and value) and never rely on colour alone.
+- Contrast: measured for text and tinted pills in both themes (see Contrast). Dark canvases are outside that scope.
+- No dependencies were added, so `make licenses` is not required.
 
 ## Slice 2 notes (Jobs, Companies, Career, Profile)
 - Hard-coded colours in these routes now use token classes (`bg-card`, `text-danger`, `bg-success/10`, `chart-1`). Fit scores use `RadialGauge` (job match, job detail) or a `Pill` plus bar (recommended companies); all go through `fractionToPercent` / `clampPercent`.
