@@ -20,8 +20,8 @@ const trend = (label: string) => ({
   region: "all",
   data_status: status,
   items: [
-    { name: "Python", current_jobs: 40, previous_jobs: 30, current_share: 0.4, previous_share: 0.33, change_pp: 7, relative_growth: 0.2 },
-    { name: "Go", current_jobs: 5, previous_jobs: 6, current_share: 0.05, previous_share: 0.07, change_pp: -2, relative_growth: -0.1 },
+    { name: "Python", current_jobs: 40, previous_jobs: 30, current_share: 40, previous_share: 33, change_pp: 7, relative_growth: 0.2 },
+    { name: "Go", current_jobs: 5, previous_jobs: 6, current_share: 5, previous_share: 7, change_pp: -2, relative_growth: -0.1 },
   ],
 });
 const job = { id: 1, title: "Synthetic Data Engineer", company: "Acme Synthetic", city: "London", country_code: "GB", work_mode: "remote", employment_type: "full_time", hot_score: 0.874, salary_min_annual: 50000, salary_max_annual: 60000, currency: "GBP", source: "demo", posted_date: "2026-01-04", skills: [] };
@@ -34,7 +34,7 @@ async function renderHome() {
 describe("Market home", () => {
   it("renders every section from synthetic data", async () => {
     data.value = {
-      overview: { open_jobs: 100, companies_hiring: 20, new_last_7_days: 9, remote_jobs: 30, contract_jobs: 10, salary_disclosed_jobs: 50, salary_disclosed_share: 0.5, top_roles: [], top_skills: [], region: "all", data_status: status },
+      overview: { open_jobs: 100, companies_hiring: 20, new_last_7_days: 9, remote_jobs: 30, remote_share: 30, contract_jobs: 10, contract_share: 10, salary_disclosed_jobs: 50, salary_disclosed_share: 50, top_roles: [], top_skills: [], region: "all", data_status: status },
       skillTrends: trend("Skills"),
       roleTrends: trend("Roles"),
       hotJobs: list,
@@ -52,8 +52,11 @@ describe("Market home", () => {
     expect(screen.getAllByText("Hot score 87").length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Not enough adverts \(1 of 5\)/).length).toBeGreaterThan(0);
     expect(screen.getByText("No contract jobs for this filter.")).toBeTruthy();
-    // shares are whole percentages within 0..100
-    expect(screen.getAllByText(/40%/).length).toBeGreaterThan(0);
+    // shares are percentages on a 0..100 scale with one decimal
+    expect(screen.getAllByText(/40\.0%/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText("50.0%").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("30.0% of open jobs").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("10.0% of open jobs").length).toBeGreaterThan(0);
     expect(document.body.textContent).not.toMatch(/\b(?:1\d\d|[2-9]\d\d)%/);
   });
 
@@ -64,7 +67,7 @@ describe("Market home", () => {
   });
 
   it("shows the no-jobs state", async () => {
-    data.value = { overview: { open_jobs: 0, companies_hiring: 0, new_last_7_days: 0, remote_jobs: 0, contract_jobs: 0, salary_disclosed_jobs: 0, salary_disclosed_share: 0, top_roles: [], top_skills: [], region: "all", data_status: { ...status, real_jobs_count: 0 } }, skillTrends: null, roleTrends: null, hotJobs: null, remoteJobs: null, contractJobs: null, salaries: null, topCompanies: null };
+    data.value = { overview: { open_jobs: 0, companies_hiring: 0, new_last_7_days: 0, remote_jobs: 0, remote_share: 0, contract_jobs: 0, contract_share: 0, salary_disclosed_jobs: 0, salary_disclosed_share: 0, top_roles: [], top_skills: [], region: "all", data_status: { ...status, real_jobs_count: 0 } }, skillTrends: null, roleTrends: null, hotJobs: null, remoteJobs: null, contractJobs: null, salaries: null, topCompanies: null };
     await renderHome();
     expect(screen.getByText("There are no real jobs for this filter yet.")).toBeTruthy();
   });

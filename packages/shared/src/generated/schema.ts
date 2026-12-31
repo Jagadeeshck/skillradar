@@ -3725,7 +3725,10 @@ export interface components {
             jobs: number;
             /** Name */
             name: string;
-            /** Share */
+            /**
+             * Share
+             * @description Percent of open jobs, 0..100
+             */
             share: number;
         };
         /** DashboardStats */
@@ -4180,6 +4183,11 @@ export interface components {
             companies_hiring: number;
             /** Contract Jobs */
             contract_jobs: number;
+            /**
+             * Contract Share
+             * @description Percent of open jobs that are contract, 0..100
+             */
+            contract_share: number;
             /** Country */
             country?: string | null;
             data_status: components["schemas"]["DataStatus"];
@@ -4191,9 +4199,17 @@ export interface components {
             region: string;
             /** Remote Jobs */
             remote_jobs: number;
+            /**
+             * Remote Share
+             * @description Percent of open jobs that are remote, 0..100
+             */
+            remote_share: number;
             /** Salary Disclosed Jobs */
             salary_disclosed_jobs: number;
-            /** Salary Disclosed Share */
+            /**
+             * Salary Disclosed Share
+             * @description Percent of open jobs that state a salary, 0..100
+             */
             salary_disclosed_share: number;
             /** Top Roles */
             top_roles: components["schemas"]["CountShare"][];
@@ -5928,7 +5944,10 @@ export interface components {
             count: number;
             /** Gap Score */
             gap_score: number;
-            /** Pct */
+            /**
+             * Pct
+             * @description Percent of sampled jobs, 0..100
+             */
             pct: number;
             /** Required Count */
             required_count: number;
@@ -6207,17 +6226,26 @@ export interface components {
         };
         /** TrendItem */
         TrendItem: {
-            /** Change Pp */
+            /**
+             * Change Pp
+             * @description Change in percentage points
+             */
             change_pp?: number | null;
             /** Current Jobs */
             current_jobs: number;
-            /** Current Share */
+            /**
+             * Current Share
+             * @description Percent of jobs in the current window, 0..100
+             */
             current_share: number;
             /** Name */
             name: string;
             /** Previous Jobs */
             previous_jobs: number;
-            /** Previous Share */
+            /**
+             * Previous Share
+             * @description Percent of jobs in the previous window, 0..100
+             */
             previous_share: number;
             /** Relative Growth */
             relative_growth?: number | null;

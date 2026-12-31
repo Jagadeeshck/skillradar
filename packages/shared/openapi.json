@@ -5196,6 +5196,9 @@
             "type": "string"
           },
           "share": {
+            "description": "Percent of open jobs, 0..100",
+            "maximum": 100.0,
+            "minimum": 0.0,
             "title": "Share",
             "type": "number"
           }
@@ -6635,6 +6638,13 @@
             "title": "Contract Jobs",
             "type": "integer"
           },
+          "contract_share": {
+            "description": "Percent of open jobs that are contract, 0..100",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Contract Share",
+            "type": "number"
+          },
           "country": {
             "anyOf": [
               {
@@ -6665,11 +6675,21 @@
             "title": "Remote Jobs",
             "type": "integer"
           },
+          "remote_share": {
+            "description": "Percent of open jobs that are remote, 0..100",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Remote Share",
+            "type": "number"
+          },
           "salary_disclosed_jobs": {
             "title": "Salary Disclosed Jobs",
             "type": "integer"
           },
           "salary_disclosed_share": {
+            "description": "Percent of open jobs that state a salary, 0..100",
+            "maximum": 100.0,
+            "minimum": 0.0,
             "title": "Salary Disclosed Share",
             "type": "number"
           },
@@ -6694,7 +6714,9 @@
           "open_jobs",
           "new_last_7_days",
           "remote_jobs",
+          "remote_share",
           "contract_jobs",
+          "contract_share",
           "companies_hiring",
           "salary_disclosed_jobs",
           "salary_disclosed_share",
@@ -12010,6 +12032,9 @@
             "type": "number"
           },
           "pct": {
+            "description": "Percent of sampled jobs, 0..100",
+            "maximum": 100.0,
+            "minimum": 0.0,
             "title": "Pct",
             "type": "number"
           },
@@ -12768,12 +12793,15 @@
           "change_pp": {
             "anyOf": [
               {
+                "maximum": 100.0,
+                "minimum": -100.0,
                 "type": "number"
               },
               {
                 "type": "null"
               }
             ],
+            "description": "Change in percentage points",
             "title": "Change Pp"
           },
           "current_jobs": {
@@ -12781,6 +12809,9 @@
             "type": "integer"
           },
           "current_share": {
+            "description": "Percent of jobs in the current window, 0..100",
+            "maximum": 100.0,
+            "minimum": 0.0,
             "title": "Current Share",
             "type": "number"
           },
@@ -12793,6 +12824,9 @@
             "type": "integer"
           },
           "previous_share": {
+            "description": "Percent of jobs in the previous window, 0..100",
+            "maximum": 100.0,
+            "minimum": 0.0,
             "title": "Previous Share",
             "type": "number"
           },

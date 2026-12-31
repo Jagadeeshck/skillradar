@@ -1,4 +1,4 @@
-import type { InsightJob, type SalaryItem } from "@skillradar/shared";
+import type { InsightJob, SalaryItem } from "@skillradar/shared";
 
 export const REGION_OPTIONS = [
   { value: "all", label: "UK and Europe" },
