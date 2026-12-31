@@ -30,7 +30,7 @@ export function FacetsPanel({ facets, onPick }: {
                 <button
                   type="button"
                   aria-label={`Exclude ${bucket.key} from ${field}`}
-                  className="px-1 text-red-600"
+                  className="px-1 text-danger"
                   onClick={() => onPick(field, bucket.key, "exclude")}
                 >
                   ×

@@ -41,7 +41,7 @@ export function TargetPicker({ value, onChange }: { value: Target; onChange: (ta
         ))}
       </div>
       {mode === "role" ? (
-        <select aria-label="Role family" className="rounded-lg border bg-white px-2 py-1" value={value.targetRole ?? ""} onChange={(event) => onChange(event.target.value ? { targetRole: event.target.value } : {})}>
+        <select aria-label="Role family" className="rounded-lg border bg-card px-2 py-1" value={value.targetRole ?? ""} onChange={(event) => onChange(event.target.value ? { targetRole: event.target.value } : {})}>
           <option value="">Choose a role family</option>
           {ROLE_FAMILIES.map((family) => <option key={family} value={family}>{family}</option>)}
         </select>
@@ -52,9 +52,9 @@ export function TargetPicker({ value, onChange }: { value: Target; onChange: (ta
             <input aria-label="Search jobs" placeholder="Search jobs by keyword" className="w-64 rounded-lg border px-2 py-1" value={keyword} onChange={(event) => setKeyword(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); void search(); } }} />
             <button type="button" className={buttonClass} disabled={searching} onClick={() => void search()}>{searching ? "Searching…" : "Search"}</button>
           </div>
-          {error ? <p className="font-medium text-red-600">{error}</p> : null}
+          {error ? <p className="font-medium text-danger">{error}</p> : null}
           {jobs.length > 0 ? (
-            <select aria-label="Target job" className="max-w-full rounded-lg border bg-white px-2 py-1" value={value.jobId ?? ""} onChange={(event) => onChange(event.target.value ? { jobId: Number(event.target.value) } : {})}>
+            <select aria-label="Target job" className="max-w-full rounded-lg border bg-card px-2 py-1" value={value.jobId ?? ""} onChange={(event) => onChange(event.target.value ? { jobId: Number(event.target.value) } : {})}>
               <option value="">Choose a job</option>
               {jobs.map((job) => <option key={job.id} value={job.id}>{job.title} · {job.company?.name ?? "Unknown company"}</option>)}
             </select>
@@ -68,7 +68,7 @@ export function VariantToggle({ value, onChange }: { value: "en-GB" | "en-US"; o
   return (
     <div className="inline-flex overflow-hidden rounded-lg border text-sm" role="group" aria-label="Spelling variant">
       {(["en-GB", "en-US"] as const).map((variant) => (
-        <button key={variant} type="button" aria-pressed={value === variant} onClick={() => onChange(variant)} className={`px-3 py-1.5 font-medium ${value === variant ? "bg-primary text-primary-foreground" : "bg-white"}`}>
+        <button key={variant} type="button" aria-pressed={value === variant} onClick={() => onChange(variant)} className={`px-3 py-1.5 font-medium ${value === variant ? "bg-primary text-primary-foreground" : "bg-card"}`}>
           {variant === "en-GB" ? "UK English" : "US English"}
         </button>
       ))}

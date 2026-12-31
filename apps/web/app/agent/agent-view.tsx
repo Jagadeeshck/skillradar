@@ -96,14 +96,14 @@ export function AgentView() {
           <Link href="/agent/settings" className="rounded-lg border px-4 py-2 text-sm font-semibold">Settings</Link>
         </div>
       </div>
-      {error ? <p className="text-sm font-medium text-red-600">{error}</p> : null}
-      {notice ? <p className="text-sm font-medium text-emerald-700">{notice}</p> : null}
+      {error ? <p className="text-sm font-medium text-danger">{error}</p> : null}
+      {notice ? <p className="text-sm font-medium text-success">{notice}</p> : null}
       {!dashboard && !error ? <p className="text-sm text-muted-foreground">Loading…</p> : null}
       {dashboard ? (
         <>
           <div className="text-sm text-muted-foreground">
-            {dashboard.paused ? <span className="font-semibold text-amber-700">Paused. </span> : null}
-            {!dashboard.enabled ? <span className="font-semibold text-amber-700">Turned off in settings. </span> : null}
+            {dashboard.paused ? <span className="font-semibold text-warning">Paused. </span> : null}
+            {!dashboard.enabled ? <span className="font-semibold text-warning">Turned off in settings. </span> : null}
             Manual runs left today: {dashboard.manual_runs_left}. Last shortlist: {dashboard.last_shortlist_on ?? "never"}.
           </div>
           <Card>

@@ -5,6 +5,7 @@ import { Link, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { SafeAreaView, ScrollView, Text, TextInput, View } from "react-native";
 import { Button, Chip, ErrorText, Field, Loading, styles } from "../../src/components/ui";
+import { usePalette } from "../../src/lib/theme";
 import {
   DISMISS_REASONS,
   ROUTE_LABELS,
@@ -20,6 +21,7 @@ import {
 import { api } from "../../src/lib/api";
 
 export default function AgentReview() {
+  const colors = usePalette();
   const { id } = useLocalSearchParams<{ id: string }>();
   const itemId = Number(id);
   const [item, setItem] = useState<AgentItemRead | null>(null);
@@ -113,9 +115,9 @@ export default function AgentReview() {
             {guardrailFlags(pack.recruiter_email?.guardrail).map((flag) => <ErrorText key={flag}>Flag: {flag}</ErrorText>)}
             <Text style={styles.heading}>Screening answers</Text>
             {(pack.screening_answers ?? []).map((a) => (
-              <View key={a.key} style={[styles.card, open.has(a.key) && { borderColor: "#f59e0b", backgroundColor: "#fffbeb" }]}>
+              <View key={a.key} style={[styles.card, open.has(a.key) && styles.attention]}>
                 <Text style={styles.label}>{a.label} (from {a.source})</Text>
-                <TextInput value={answers[a.key] ?? ""} editable={editable} multiline onChangeText={(value) => setAnswers({ ...answers, [a.key]: value })} style={styles.input} placeholder={open.has(a.key) ? "Needs your input" : undefined} placeholderTextColor="#94a3b8" />
+                <TextInput value={answers[a.key] ?? ""} editable={editable} multiline onChangeText={(value) => setAnswers({ ...answers, [a.key]: value })} style={styles.input} placeholder={open.has(a.key) ? "Needs your input" : undefined} placeholderTextColor={colors.mutedForeground} />
                 {open.has(a.key) ? <Text style={styles.error}>Needs your input. The agent does not guess facts about you.</Text> : null}
                 {guardrailFlags(a.guardrail).map((flag) => <ErrorText key={flag}>Flag: {flag}</ErrorText>)}
               </View>

@@ -4,7 +4,7 @@ import { checkAts, getResumeCompleteness, type AtsCheckResponse, type Completene
 import { buttonClass, errorMessage, primaryButtonClass, TargetPicker, type Target } from "./shared";
 const BAND_LABEL = { good: "Good", needs_work: "Needs work", at_risk: "At risk" } as const;
 const BAND_COLOUR = { good: "#15803d", needs_work: "#b45309", at_risk: "#b91c1c" } as const;
-const STATUS_CLASS = { pass: "bg-green-100 text-green-800", warn: "bg-amber-100 text-amber-800", fail: "bg-red-100 text-red-800", not_assessed: "bg-muted text-muted-foreground" } as const;
+const STATUS_CLASS = { pass: "bg-success/10 text-success", warn: "bg-warning/10 text-warning", fail: "bg-danger/10 text-danger", not_assessed: "bg-muted text-muted-foreground" } as const;
 function ScoreRing({ score, band }: { score: number; band: AtsCheckResponse["band"] }) {
   const radius = 52;
   const circumference = 2 * Math.PI * radius;
@@ -48,7 +48,7 @@ export function AtsPanel({ variant }: { variant: SpellVariant }) {
           <span className="mt-1 block text-xs text-muted-foreground">Without a file the file-level checks are not assessed.</span>
         </label>
         <button type="button" className={primaryButtonClass} disabled={loading} onClick={() => void run()}>{loading ? "Checking…" : "Run ATS check"}</button>
-        {error ? <p className="text-sm font-medium text-red-600">{error}</p> : null}
+        {error ? <p className="text-sm font-medium text-danger">{error}</p> : null}
       </div>
       {report ? (
         <section className="space-y-4">
@@ -61,7 +61,7 @@ export function AtsPanel({ variant }: { variant: SpellVariant }) {
               <p className="mt-2 max-w-xl text-xs text-muted-foreground">{report.disclaimer}</p>
             </div>
           </div>
-          {report.keyword_warning ? <p className="text-sm text-amber-800">{report.keyword_warning}</p> : null}
+          {report.keyword_warning ? <p className="text-sm text-warning">{report.keyword_warning}</p> : null}
           <ul className="space-y-2">
             {report.checks.map((check) => (
               <li key={check.id} className="rounded-lg border p-3 text-sm">
@@ -78,11 +78,11 @@ export function AtsPanel({ variant }: { variant: SpellVariant }) {
             <div className="grid gap-4 md:grid-cols-2">
               <div>
                 <h4 className="text-sm font-semibold">Matched keywords</h4>
-                <p className="mt-2 flex flex-wrap gap-2">{report.matched_keywords.length === 0 ? <span className="text-sm text-muted-foreground">None yet.</span> : report.matched_keywords.map((word) => <span key={word} className="rounded-full bg-green-100 px-2 py-0.5 text-xs">{word}</span>)}</p>
+                <p className="mt-2 flex flex-wrap gap-2">{report.matched_keywords.length === 0 ? <span className="text-sm text-muted-foreground">None yet.</span> : report.matched_keywords.map((word) => <span key={word} className="rounded-full bg-success/10 px-2 py-0.5 text-xs">{word}</span>)}</p>
               </div>
               <div>
                 <h4 className="text-sm font-semibold">Missing keywords</h4>
-                <p className="mt-2 flex flex-wrap gap-2">{report.missing_keywords.length === 0 ? <span className="text-sm text-muted-foreground">None.</span> : report.missing_keywords.map((word) => <span key={word.name} className="rounded-full bg-red-100 px-2 py-0.5 text-xs">{word.name}</span>)}</p>
+                <p className="mt-2 flex flex-wrap gap-2">{report.missing_keywords.length === 0 ? <span className="text-sm text-muted-foreground">None.</span> : report.missing_keywords.map((word) => <span key={word.name} className="rounded-full bg-danger/10 px-2 py-0.5 text-xs">{word.name}</span>)}</p>
                 <p className="mt-2 text-xs text-muted-foreground">Add a keyword only if it is true for you.</p>
               </div>
             </div>

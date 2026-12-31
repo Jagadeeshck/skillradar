@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Card, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   getInterviewPrep,
   listInterviewAttempts,
@@ -22,8 +23,8 @@ export function PrepDetail({ id, onChecklistChange }: { id: number; onChecklistC
   useEffect(() => {
     getInterviewPrep(id).then(setPrep, (err) => setError(errorMessage(err, "Could not load this preparation.")));
   }, [id]);
-  if (error) return <p className="text-sm font-medium text-red-600">{error}</p>;
-  if (!prep) return <p className="text-sm text-muted-foreground">Loading…</p>;
+  if (error) return <p className="text-sm font-medium text-danger">{error}</p>;
+  if (!prep) return <div role="status" aria-label="Loading preparation" className="space-y-3"><Skeleton className="h-24" /><Skeleton className="h-48" /></div>;
   const content = prep.content;
   async function toggle(key: string, done: boolean) {
     setError(null);
@@ -39,7 +40,7 @@ export function PrepDetail({ id, onChecklistChange }: { id: number; onChecklistC
       <h2 className="text-2xl font-bold tracking-tight">{prep.title}</h2>
       <div role="tablist" aria-label="Interview preparation sections" className="flex flex-wrap gap-2">
         {TABS.map((name) => (
-          <button key={name} type="button" role="tab" aria-selected={tab === name} onClick={() => setTab(name)} className={`rounded-lg border px-3 py-1.5 text-sm font-semibold ${tab === name ? "bg-primary text-primary-foreground" : "bg-white"}`}>
+          <button key={name} type="button" role="tab" aria-selected={tab === name} onClick={() => setTab(name)} className={`rounded-lg border px-3 py-1.5 text-sm font-semibold ${tab === name ? "bg-primary text-primary-foreground" : "bg-card"}`}>
             {name}
           </button>
         ))}
@@ -50,7 +51,7 @@ export function PrepDetail({ id, onChecklistChange }: { id: number; onChecklistC
             <CardTitle>Topics to revise, most important first</CardTitle>
             <ul className="mt-3 flex flex-wrap gap-2">
               {content.topics.map((topic) => (
-                <li key={topic.skill} className={`rounded-full px-3 py-1 text-sm font-medium ${topic.user_has ? "bg-green-100 text-green-800" : "bg-amber-100 text-amber-800"}`}>
+                <li key={topic.skill} className={`rounded-full px-3 py-1 text-sm font-medium ${topic.user_has ? "bg-success/10 text-success" : "bg-warning/10 text-warning"}`}>
                   {topic.skill} · {topic.user_has ? "on your resume" : "not on your resume"}
                 </li>
               ))}
@@ -167,7 +168,7 @@ function Practice({ prep }: { prep: InterviewPrepRead }) {
         <form onSubmit={onSubmit} className="mt-4 space-y-3">
           <label className="block text-sm">
             <span className="font-medium">Question</span>
-            <select value={questionKey} onChange={(event) => setQuestionKey(event.target.value)} className="mt-1 w-full rounded-lg border bg-white p-2">
+            <select value={questionKey} onChange={(event) => setQuestionKey(event.target.value)} className="mt-1 w-full rounded-lg border bg-card p-2">
               {questions.map((q) => <option key={q.key} value={q.key}>{q.label}</option>)}
             </select>
           </label>
@@ -177,7 +178,7 @@ function Practice({ prep }: { prep: InterviewPrepRead }) {
           </label>
           <button type="submit" disabled={busy || !answer.trim() || !questionKey} className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-60">{busy ? "Scoring…" : "Score my answer"}</button>
         </form>
-        {error ? <p className="mt-3 text-sm font-medium text-red-600">{error}</p> : null}
+        {error ? <p className="mt-3 text-sm font-medium text-danger">{error}</p> : null}
       </Card>
       {latest ? (
         <Card>
@@ -190,8 +191,8 @@ function Practice({ prep }: { prep: InterviewPrepRead }) {
             ))}
           </dl>
           <div className="mt-3 grid gap-3 md:grid-cols-2">
-            <div><h4 className="text-sm font-semibold text-green-800">Covered</h4><ul className="list-disc pl-5 text-sm">{latest.feedback.covered.length ? latest.feedback.covered.map((p) => <li key={p}>{p}</li>) : <li className="list-none text-muted-foreground">Nothing yet</li>}</ul></div>
-            <div><h4 className="text-sm font-semibold text-red-700">Missed</h4><ul className="list-disc pl-5 text-sm">{latest.feedback.missed.length ? latest.feedback.missed.map((p) => <li key={p}>{p}</li>) : <li className="list-none text-muted-foreground">Nothing missed</li>}</ul></div>
+            <div><h4 className="text-sm font-semibold text-success">Covered</h4><ul className="list-disc pl-5 text-sm">{latest.feedback.covered.length ? latest.feedback.covered.map((p) => <li key={p}>{p}</li>) : <li className="list-none text-muted-foreground">Nothing yet</li>}</ul></div>
+            <div><h4 className="text-sm font-semibold text-danger">Missed</h4><ul className="list-disc pl-5 text-sm">{latest.feedback.missed.length ? latest.feedback.missed.map((p) => <li key={p}>{p}</li>) : <li className="list-none text-muted-foreground">Nothing missed</li>}</ul></div>
           </div>
           {latest.feedback.tips.length > 0 ? (
             <div className="mt-3"><h4 className="text-sm font-semibold">Tips</h4><ul className="list-disc pl-5 text-sm">{latest.feedback.tips.map((tip) => <li key={tip}>{tip}</li>)}</ul></div>

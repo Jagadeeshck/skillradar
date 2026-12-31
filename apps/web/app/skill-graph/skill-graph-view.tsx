@@ -6,6 +6,7 @@ import { GraphSidePanel } from "@/components/graph/graph-side-panel";
 import { Card, CardTitle } from "@/components/ui/card";
 import { ApiError, ROLE_FAMILIES, getSkillNetwork, type SkillNetworkFilters, type SkillNetworkResponse } from "@/lib/api";
 import { expand, fractionToPercent, reveal, selectFocusView, showMore, subNetwork, SHOW_MORE_STEP, type GraphNode } from "@skillradar/shared";
+import { PageHeader } from "@/components/ui/page-header";
 // Cytoscape touches the DOM, so the canvas is loaded in the browser only.
 const GraphCanvas = dynamic(() => import("@/components/graph/graph-canvas"), { ssr: false, loading: () => <div className="h-[600px] rounded-xl border border-slate-700 bg-slate-900 p-6 text-sm text-slate-200">Loading graph…</div> });
 type Draft = { country: string; work_mode: string; employment_type: string; min_salary: string; min_score: string; role_family: string };
@@ -104,18 +105,15 @@ export function SkillGraphView() {
     setTab("graph");
     onSelect(hit);
   }
-  const input = "mt-1 w-full rounded-lg border bg-white p-2";
+  const input = "mt-1 w-full rounded-lg border bg-card p-2";
   function set<K extends keyof Draft>(key: K, value: Draft[K]) {
     setDraft((current) => ({ ...current, [key]: value }));
   }
-  const tabClass = (active: boolean) => `rounded-lg px-4 py-1.5 text-sm font-semibold ${active ? "bg-primary text-primary-foreground" : "border bg-white text-foreground hover:bg-muted"}`;
+  const tabClass = (active: boolean) => `rounded-lg px-4 py-1.5 text-sm font-semibold ${active ? "bg-primary text-primary-foreground" : "border bg-card text-foreground hover:bg-muted"}`;
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">Skill graph</h1>
-        <p className="mt-2 text-muted-foreground">You are in the centre with your strongest skills and your best matches around you. Click a node to select it and reveal its neighbours, use Show more to add 20 nodes, or search for a skill or job. Emerald skills you have, amber are related, rose are missing. Jobs run from indigo to cyan as the match improves.</p>
-      </div>
-      <details className="rounded-xl border bg-white p-4 shadow-sm">
+      <PageHeader title="Skill graph" description="You are in the centre with your strongest skills and your best matches around you. Click a node to select it and reveal its neighbours, use Show more to add 20 nodes, or search for a skill or job. Emerald skills you have, amber are related, rose are missing. Jobs run from indigo to cyan as the match improves." />
+      <details className="rounded-xl border bg-card p-4 shadow-sm">
         <summary className="cursor-pointer text-sm font-semibold">Filters</summary>
         <form onSubmit={(event) => { event.preventDefault(); void load(draft); }} className="mt-3 grid gap-3 md:grid-cols-3 lg:grid-cols-6">
           <label className="text-sm"><span className="font-medium">Country (ISO code)</span><input value={draft.country} onChange={(e) => set("country", e.target.value)} maxLength={2} placeholder="GB" className={input} /></label>
@@ -133,7 +131,7 @@ export function SkillGraphView() {
           </div>
         </form>
       </details>
-      {error ? <p className="text-sm font-medium text-red-700">{error}</p> : null}
+      {error ? <p className="text-sm font-medium text-danger">{error}</p> : null}
       {needsResume ? <Card><p className="text-sm">The graph is built from your resume. <Link className="font-semibold text-primary hover:underline" href="/resume">Upload a resume</Link></p></Card> : null}
       {network && visible ? (
         <>
@@ -144,8 +142,8 @@ export function SkillGraphView() {
             </div>
             <form onSubmit={onSearch} role="search" className="flex gap-2">
               <label className="sr-only" htmlFor="graph-search">Find a skill or job in the graph</label>
-              <input id="graph-search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Find a skill or job" className="w-56 rounded-lg border bg-white p-2 text-sm" />
-              <button type="submit" className="rounded-lg border bg-white px-3 py-2 text-sm font-semibold hover:bg-muted">Focus</button>
+              <input id="graph-search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Find a skill or job" className="w-56 rounded-lg border bg-card p-2 text-sm" />
+              <button type="submit" className="rounded-lg border bg-card px-3 py-2 text-sm font-semibold hover:bg-muted">Focus</button>
             </form>
           </div>
           {searchMessage ? <p className="text-sm text-muted-foreground" role="status">{searchMessage}</p> : null}
@@ -192,7 +190,7 @@ function NodeTable({ nodes, onSelect }: { nodes: GraphNode[]; onSelect: (node: G
     <Card>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <CardTitle>All {rows.length} nodes as a table</CardTitle>
-        <label className="text-sm"><span className="sr-only">Search the table</span><input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Search skills, jobs, companies" className="w-64 rounded-lg border bg-white p-2 text-sm" /></label>
+        <label className="text-sm"><span className="sr-only">Search the table</span><input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Search skills, jobs, companies" className="w-64 rounded-lg border bg-card p-2 text-sm" /></label>
       </div>
       <div className="mt-3 max-h-[560px] overflow-auto rounded-lg border">
         <table className="w-full text-sm">

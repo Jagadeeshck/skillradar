@@ -3,6 +3,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ApplicationDocuments } from "@/components/jobs/application-documents";
 import { deleteApplication, listApplications, updateApplication, type ApplicationRead, type ApplicationStatus } from "@/lib/api";
+import { PageHeader } from "@/components/ui/page-header";
+import { EmptyState } from "@/components/ui/empty-state";
 const STATUSES: ApplicationStatus[] = ["saved", "applied", "interviewing", "offer", "rejected"];
 function errorMessage(err: unknown, fallback: string): string {
   return err instanceof Error ? err.message : fallback;
@@ -56,28 +58,25 @@ export function ApplicationsView() {
   const visible = filter === "all" ? items : items.filter((item) => item.status === filter);
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">Applications</h1>
-        <p className="mt-2 text-muted-foreground">Track saved jobs and move them through your pipeline. Choose Saved to see saved jobs only.</p>
-      </div>
+      <PageHeader title="Applications" description="Track saved jobs and move them through your pipeline. Choose Saved to see saved jobs only." />
       <div className="flex flex-wrap gap-2">
         {(["all", ...STATUSES] as const).map((value) => (
           <button
             key={value}
             type="button"
             onClick={() => setFilter(value)}
-            className={`rounded-full border px-3 py-1 text-sm font-medium capitalize ${filter === value ? "bg-primary text-primary-foreground" : "bg-white"}`}
+            className={`rounded-full border px-3 py-1 text-sm font-medium capitalize ${filter === value ? "bg-primary text-primary-foreground" : "bg-card"}`}
           >
             {value}
           </button>
         ))}
       </div>
-      {error ? <p className="text-sm font-medium text-red-600">{error}</p> : null}
+      {error ? <p className="text-sm font-medium text-danger">{error}</p> : null}
       {loading ? <p className="text-sm text-muted-foreground">Loading…</p> : null}
-      {!loading && visible.length === 0 ? <p className="text-sm text-muted-foreground">Nothing here yet. Save a job from its detail page.</p> : null}
+      {!loading && visible.length === 0 ? <EmptyState title="Nothing here yet" description="Save a job from its detail page." /> : null}
       <div className="space-y-3">
         {visible.map((item) => (
-          <article key={item.id} className="rounded-xl border bg-white p-4 shadow-sm">
+          <article key={item.id} className="rounded-xl border bg-card p-4 shadow-sm">
             <div className="flex flex-col gap-2 md:flex-row md:items-start md:justify-between">
               <div>
                 <Link className="text-lg font-semibold text-primary hover:underline" href={`/jobs/${item.job_id}`}>{item.job.title}</Link>
@@ -86,13 +85,13 @@ export function ApplicationsView() {
               <div className="flex items-center gap-2">
                 <select
                   aria-label="Status"
-                  className="rounded-lg border bg-white px-2 py-1 text-sm capitalize"
+                  className="rounded-lg border bg-card px-2 py-1 text-sm capitalize"
                   value={item.status}
                   onChange={(event) => void changeStatus(item, event.target.value as ApplicationStatus)}
                 >
                   {STATUSES.map((status) => <option key={status} value={status}>{status}</option>)}
                 </select>
-                <button type="button" onClick={() => void remove(item)} className="rounded-lg border px-3 py-1 text-sm font-medium text-red-600">Delete</button>
+                <button type="button" onClick={() => void remove(item)} className="rounded-lg border px-3 py-1 text-sm font-medium text-danger">Delete</button>
               </div>
             </div>
             <textarea

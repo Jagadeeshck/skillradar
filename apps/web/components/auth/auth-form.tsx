@@ -4,12 +4,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { createApiClient, type SignupRole } from "@skillradar/shared";
+import { FormMessage } from "@/components/auth/form-message";
 import { useAuth, registrationErrorMessage } from "@/components/auth/auth-provider";
 import { BROWSER_API_URL } from "@/lib/api";
 import { getBrowserAccessToken, getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 const inputClass = "mt-1 block w-full rounded-lg border bg-background p-2 text-sm";
-const buttonClass = "w-full rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-60";
+const buttonClass = "w-full rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition hover:brightness-110 disabled:opacity-60";
 
 function safeNext(next: string | null): string | null {
   return next && next.startsWith("/") && !next.startsWith("//") ? next : null;
@@ -60,7 +61,7 @@ export function LoginForm({ next }: { next: string | null }) {
       <label className="block text-sm font-medium">Password
         <input className={inputClass} type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
       </label>
-      {error ? <p role="alert" className="text-sm font-medium text-red-600">{error}</p> : null}
+      {error ? <FormMessage kind="error">{error}</FormMessage> : null}
       <button className={buttonClass} disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
       <p className="text-sm text-muted-foreground">No account? <Link className="font-semibold text-primary hover:underline" href="/signup">Sign up</Link></p>
     </form>
@@ -140,8 +141,8 @@ export function SignupForm() {
         <input className={inputClass} type="password" required minLength={8} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
       </label>
       <RolePicker role={role} onChange={setRole} />
-      {error ? <p role="alert" className="text-sm font-medium text-red-600">{error}</p> : null}
-      {notice ? <p className="text-sm font-medium text-green-700">{notice}</p> : null}
+      {error ? <FormMessage kind="error">{error}</FormMessage> : null}
+      {notice ? <FormMessage kind="success">{notice}</FormMessage> : null}
       <button className={buttonClass} disabled={busy}>{busy ? "Creating account…" : "Sign up"}</button>
       <p className="text-sm text-muted-foreground">Already registered? <Link className="font-semibold text-primary hover:underline" href="/login">Sign in</Link></p>
     </form>
@@ -184,7 +185,7 @@ export function CompleteRegistrationForm() {
         <input className={inputClass} type="text" value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
       </label>
       <RolePicker role={role} onChange={setRole} />
-      {error ? <p role="alert" className="text-sm font-medium text-red-600">{error}</p> : null}
+      {error ? <FormMessage kind="error">{error}</FormMessage> : null}
       <button className={buttonClass} disabled={busy || loading}>{busy ? "Saving…" : "Complete registration"}</button>
     </form>
   );

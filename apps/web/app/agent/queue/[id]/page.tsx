@@ -9,7 +9,7 @@ export default function AgentReviewPage() {
   const id = Number(params.id);
   return (
     <RoleGuard role="job_seeker">
-      {Number.isInteger(id) && id > 0 ? <ReviewView id={id} /> : <p className="text-sm font-medium text-red-600">Item not found.</p>}
+      {Number.isInteger(id) && id > 0 ? <ReviewView id={id} /> : <p className="text-sm font-medium text-danger">Item not found.</p>}
     </RoleGuard>
   );
 }

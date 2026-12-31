@@ -1,18 +1,19 @@
 import type { StudyPlanItem, StudyPlanRead } from "@skillradar/shared";
 import { Card, CardTitle } from "@/components/ui/card";
+import { Pill } from "@/components/ui/pill";
 
 function ItemRow({ item }: { item: StudyPlanItem }) {
   return (
-    <li className={`rounded-lg border p-3 text-sm ${item.is_suggestion ? "border-dashed bg-amber-50" : ""}`}>
+    <li className={`rounded-lg border p-3 text-sm ${item.is_suggestion ? "border-dashed bg-warning/10" : ""}`}>
       <div className="flex flex-wrap items-center gap-2">
         {item.url && !item.is_suggestion ? (
           <a href={item.url} target="_blank" rel="noopener noreferrer" className="font-medium text-primary hover:underline">{item.title}</a>
         ) : (
           <span className="font-medium">{item.title}</span>
         )}
-        {item.is_suggestion ? <span className="rounded-full bg-amber-200 px-2 py-0.5 text-xs font-semibold text-amber-900">Suggestion, no verified link</span> : null}
-        {item.is_free === true ? <span className="rounded-full bg-green-100 px-2 py-0.5 text-xs font-semibold text-green-800">Free</span> : null}
-        {item.is_free === false ? <span className="rounded-full bg-slate-200 px-2 py-0.5 text-xs font-semibold text-slate-800">Paid</span> : null}
+        {item.is_suggestion ? <Pill tone="warning">Suggestion, no verified link</Pill> : null}
+        {item.is_free === true ? <Pill tone="success">Free</Pill> : null}
+        {item.is_free === false ? <Pill>Paid</Pill> : null}
       </div>
       <p className="mt-1 text-muted-foreground">
         {[item.skill, item.provider, item.type, item.level, item.est_hours ? `about ${item.est_hours} h` : null].filter(Boolean).join(" · ")}

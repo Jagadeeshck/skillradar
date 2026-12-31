@@ -55,7 +55,7 @@ function EditForm({ document, onSaved, onCancel }: { document: ResumeDocumentRea
       ))}
       <label className="block"><span className="font-medium">Certifications (one per line)</span><textarea className={field} rows={2} value={certifications} onChange={(event) => setCertifications(event.target.value)} /></label>
       <label className="block"><span className="font-medium">Projects (one per line)</span><textarea className={field} rows={2} value={projects} onChange={(event) => setProjects(event.target.value)} /></label>
-      {error ? <p className="font-medium text-red-600">{error}</p> : null}
+      {error ? <p className="font-medium text-danger">{error}</p> : null}
       <div className="flex gap-2">
         <button type="button" className={primaryButtonClass} disabled={saving} onClick={() => void save()}>{saving ? "Saving…" : "Save changes"}</button>
         <button type="button" className={buttonClass} onClick={onCancel}>Cancel</button>
@@ -93,7 +93,7 @@ export function VersionsPanel({ documents, onChanged }: { documents: ResumeDocum
           {!target.jobId ? <p className="text-xs text-muted-foreground">Tailoring needs a job. It only reorders your own skills.</p> : null}
         </div>
       ) : null}
-      {error ? <p className="text-sm font-medium text-red-600">{error}</p> : null}
+      {error ? <p className="text-sm font-medium text-danger">{error}</p> : null}
       <ul className="space-y-3">
         {documents.map((doc) => (
           <li key={doc.id} className="rounded-xl border p-4">
@@ -106,7 +106,7 @@ export function VersionsPanel({ documents, onChanged }: { documents: ResumeDocum
                 <button type="button" className={buttonClass} disabled={busy} onClick={() => void run(() => downloadBlob("resume", doc.id, "docx", slug(doc.title)), "Download failed.")}>Download DOCX</button>
                 <button type="button" className={buttonClass} disabled={busy} onClick={() => void run(() => downloadBlob("resume", doc.id, "pdf", slug(doc.title)), "Download failed.")}>Download PDF</button>
                 <button type="button" className={buttonClass} onClick={() => { setEditing(editing === doc.id ? null : doc.id); setFlags([]); }}>{editing === doc.id ? "Close editor" : "Edit"}</button>
-                <button type="button" className={`${buttonClass} text-red-600`} disabled={busy} onClick={() => void run(async () => { await deleteResumeDocument(doc.id); onChanged(); }, "Could not delete this version.")}>Delete</button>
+                <button type="button" className={`${buttonClass} text-danger`} disabled={busy} onClick={() => void run(async () => { await deleteResumeDocument(doc.id); onChanged(); }, "Could not delete this version.")}>Delete</button>
               </div>
             </div>
             {editing === doc.id ? (
@@ -121,7 +121,7 @@ export function VersionsPanel({ documents, onChanged }: { documents: ResumeDocum
               />
             ) : null}
             {flags.length > 0 && editing === null ? (
-              <div className="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
+              <div className="mt-3 rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm text-warning">
                 <p className="font-semibold">Check these edits</p>
                 <ul className="mt-1 list-disc pl-5">{flags.map((flag) => <li key={flag}>{flag}</li>)}</ul>
               </div>

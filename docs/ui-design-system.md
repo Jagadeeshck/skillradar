@@ -1,6 +1,6 @@
 # UI design system
 
-Status: slices 1 and 2 of 3 done (tokens, shell, Market, Dashboard, Jobs, job detail, Companies, Career, Profile). Remaining pages and mobile in slice 3.
+Status: all 3 slices done (tokens, shell, Market, Dashboard, Jobs, Companies, Career, Profile, remaining pages, mobile).
 
 ## Source of truth
 
@@ -81,10 +81,29 @@ Text pairs must reach 4.5, focus ring and chart series 3. The test also checks e
 ![Companies light](images/ui-redesign/after-companies-light.png)
 ![Companies dark](images/ui-redesign/after-companies-dark.png)
 
-## Mobile mapping (stub)
-
-Slice 3 makes `apps/mobile/src/components/ui.tsx` read `palette` from `@skillradar/shared` (light and dark via `useColorScheme`).
-
+## Slice 3 notes (remaining pages, auth, mobile)
+### Page inventory
+| Area | Routes | Treatment |
+|---|---|---|
+| Resume | `/resume` | PageHeader, token colours, EmptyState for no editable CV, Skeleton while loading |
+| Interview | `/interview` | PageHeader, EmptyState for no preparations, Skeleton in the detail view |
+| Skills | `/skills` | PageHeader, `RankBars` (replaces `BarRow` here), EmptyState for no resume, no jobs, no gaps, Skeleton |
+| Study plans | `/study-plans` | PageHeader, `Pill` for Free, Paid and Suggestion |
+| Skill graph | `/skill-graph` | PageHeader, token colours around the dark canvas |
+| Recruiter | `/recruiter/search` | PageHeader, EmptyState before and after a search, `Pill` for synthetic data |
+| Admin, agent, alerts, notifications, applications | `/ingestion`, `/agent/**`, `/alerts`, `/notifications`, `/applications` | token colours, EmptyState where a list can be empty |
+| Auth | `/login`, `/signup`, `/complete-registration` | `AuthShell` split layout with radar panel (hidden below `md`), `FormMessage` shows errors and notices with icon, text and danger/success colour |
+Error text uses `text-danger`, success `text-success`, warnings `text-warning`, tinted backgrounds `bg-danger/10` etc.
+### Allowed hard-coded colours
+Dark canvases stay dark in both themes: `company-map-gl.tsx`, `company-map.tsx`, `company-network.tsx`, `career-graph-canvas.tsx`, `components/graph/graph-canvas.tsx` (controls and legend), the dynamic-import loading placeholders in `career-view.tsx` and `skill-graph-view.tsx`, `logo-badge.tsx`, and `backdrop:bg-black/50` on the mobile drawer. No other `bg-white`, `slate`, `red`, `amber`, `green` or `indigo` classes remain in `apps/web/app` or `components`.
+## Mobile mapping
+`apps/mobile/src/lib/theme.ts` builds the StyleSheet from `palette[scheme]`, `typeScale` and `radius` in `@skillradar/shared`. `ui.tsx` exports `styles` as a proxy that resolves against the current OS scheme, so screens are unchanged. `app/_layout.tsx` follows `useColorScheme`, supplies a navigation theme from the palette and remounts on a scheme change. `app.json` `userInterfaceStyle` is now `automatic`. Colours and type sizes only; layouts are unchanged. `src/lib/__tests__/theme.test.ts` checks the palette equals the shared tokens and that text pairs reach 4.5:1 in both themes.
+### Before and after (auth)
+Before: a single narrow card, red and green text only. After: split layout below.
+![Sign in light](images/ui-redesign/after-login-light.png)
+![Sign in dark](images/ui-redesign/after-login-dark.png)
+![Sign up dark](images/ui-redesign/after-signup-dark.png)
+Resume, interview and recruiter pages sit behind sign-in and the Supabase middleware, so no screenshots were taken (no real session is available with synthetic data only); they are covered by component tests.
 ## Screenshots (synthetic data, fake API)
 
 Before (main), light:

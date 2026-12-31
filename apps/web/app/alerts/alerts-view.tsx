@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { createAlert, deleteAlert, listAlerts, runAlertsNow, updateAlert, type AlertCriteria, type JobAlertRead } from "@/lib/api";
 import { UNREAD_CHANGED_EVENT } from "@/lib/use-unread-count";
+import { EmptyState } from "@/components/ui/empty-state";
 const EMPTY_FORM = { name: "", keyword: "", skills: "", role_family: "", country: "", city: "", remote_policy: "", min_match_score: "", min_skillradar_score: "" };
 type FormState = typeof EMPTY_FORM;
 // Drops empty fields; scores are entered as percentages (0-100) and sent as the API expects.
@@ -88,8 +89,8 @@ export function AlertsView() {
         <button type="button" onClick={() => void runNow()} className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">Run now</button>
       </div>
       {status ? <p className="text-sm text-muted-foreground">{status}</p> : null}
-      {error ? <p className="text-sm font-medium text-red-600">{error}</p> : null}
-      <form onSubmit={onCreate} className="grid gap-3 rounded-xl border bg-white p-5 shadow-sm md:grid-cols-2">
+      {error ? <p className="text-sm font-medium text-danger">{error}</p> : null}
+      <form onSubmit={onCreate} className="grid gap-3 rounded-xl border bg-card p-5 shadow-sm md:grid-cols-2">
         {field("name", "Alert name", "Remote backend roles")}
         {field("keyword", "Keyword")}
         {field("skills", "Skills (comma separated, all required)", "Python, SQL")}
@@ -103,10 +104,10 @@ export function AlertsView() {
           <button className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">Create alert</button>
         </div>
       </form>
-      {alerts.length === 0 ? <p className="text-sm text-muted-foreground">No alerts yet.</p> : null}
+      {alerts.length === 0 ? <EmptyState title="No alerts yet" description="Fill in the form above to be told about new matching jobs." /> : null}
       <ul className="space-y-3">
         {alerts.map((alert) => (
-          <li key={alert.id} className="flex flex-col gap-2 rounded-xl border bg-white p-4 shadow-sm md:flex-row md:items-center md:justify-between">
+          <li key={alert.id} className="flex flex-col gap-2 rounded-xl border bg-card p-4 shadow-sm md:flex-row md:items-center md:justify-between">
             <div>
               <p className="font-semibold">{alert.name}</p>
               <p className="text-sm text-muted-foreground">{describe(alert.criteria)}</p>
@@ -115,7 +116,7 @@ export function AlertsView() {
               <label className="flex items-center gap-1 text-sm">
                 <input type="checkbox" checked={alert.is_active} onChange={() => void toggle(alert)} /> Active
               </label>
-              <button type="button" onClick={() => void remove(alert)} className="rounded-lg border px-3 py-1 text-sm font-medium text-red-600">Delete</button>
+              <button type="button" onClick={() => void remove(alert)} className="rounded-lg border px-3 py-1 text-sm font-medium text-danger">Delete</button>
             </div>
           </li>
         ))}

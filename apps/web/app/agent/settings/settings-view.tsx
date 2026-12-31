@@ -65,7 +65,7 @@ function PreferencesCard() {
     getAgentPreferences().then(fill, (err) => setError(errorMessage(err, "Could not load preferences.")));
   }, [fill]);
 
-  if (!prefs) return <Card>{error ? <p className="text-sm font-medium text-red-600">{error}</p> : <p className="text-sm text-muted-foreground">Loading…</p>}</Card>;
+  if (!prefs) return <Card>{error ? <p className="text-sm font-medium text-danger">{error}</p> : <p className="text-sm text-muted-foreground">Loading…</p>}</Card>;
 
   async function save(event: React.FormEvent) {
     event.preventDefault();
@@ -147,15 +147,15 @@ function PreferencesCard() {
             <label><span className="font-medium">Earliest start</span><input className={input} value={answers.earliest_start ?? ""} onChange={(e) => set("profile_answers", { ...answers, earliest_start: e.target.value || null })} /></label>
             <label><span className="font-medium">Salary expectation note</span><input className={input} maxLength={200} value={answers.salary_expectation_note ?? ""} onChange={(e) => set("profile_answers", { ...answers, salary_expectation_note: e.target.value || null })} /></label>
             <label><span className="font-medium">Willing to relocate</span>
-              <select className={`${input} bg-white`} value={answers.willing_to_relocate === null ? "" : String(answers.willing_to_relocate)} onChange={(e) => set("profile_answers", { ...answers, willing_to_relocate: e.target.value === "" ? null : e.target.value === "true" })}>
+              <select className={`${input} bg-card`} value={answers.willing_to_relocate === null ? "" : String(answers.willing_to_relocate)} onChange={(e) => set("profile_answers", { ...answers, willing_to_relocate: e.target.value === "" ? null : e.target.value === "true" })}>
                 <option value="">Not set</option><option value="true">Yes</option><option value="false">No</option>
               </select>
             </label>
           </div>
           <label className="block"><span className="font-medium">Links (one per line)</span><textarea className={input} rows={2} value={text.links} onChange={(e) => setText({ ...text, links: e.target.value })} /></label>
         </div>
-        {error ? <p role="alert" className="font-medium text-red-600">{error}</p> : null}
-        {message ? <p className="font-medium text-emerald-700">{message}</p> : null}
+        {error ? <p role="alert" className="font-medium text-danger">{error}</p> : null}
+        {message ? <p className="font-medium text-success">{message}</p> : null}
         <button type="submit" className="rounded-lg bg-primary px-4 py-2 font-semibold text-primary-foreground">Save preferences</button>
       </form>
     </Card>
@@ -173,7 +173,7 @@ function NotificationsCard() {
     listPushDevices().then(setDevices, () => undefined);
   }, []);
 
-  if (!settings) return <Card>{error ? <p className="text-sm font-medium text-red-600">{error}</p> : <p className="text-sm text-muted-foreground">Loading…</p>}</Card>;
+  if (!settings) return <Card>{error ? <p className="text-sm font-medium text-danger">{error}</p> : <p className="text-sm text-muted-foreground">Loading…</p>}</Card>;
 
   async function save(event: React.FormEvent) {
     event.preventDefault();
@@ -217,8 +217,8 @@ function NotificationsCard() {
           <label><span className="font-medium">Time zone</span><input className="mt-1 w-full rounded-lg border p-2" value={settings.timezone} onChange={(e) => set({ timezone: e.target.value })} /></label>
         </div>
         <p className="text-muted-foreground">Push messages created during quiet hours wait until they end. In-app notifications are not delayed.</p>
-        {error ? <p role="alert" className="font-medium text-red-600">{error}</p> : null}
-        {message ? <p className="font-medium text-emerald-700">{message}</p> : null}
+        {error ? <p role="alert" className="font-medium text-danger">{error}</p> : null}
+        {message ? <p className="font-medium text-success">{message}</p> : null}
         <button type="submit" className="rounded-lg bg-primary px-4 py-2 font-semibold text-primary-foreground">Save notification settings</button>
       </form>
       <div className="mt-6 border-t pt-4 text-sm">
@@ -228,7 +228,7 @@ function NotificationsCard() {
             {devices.map((d) => (
               <li key={d.id} className="flex items-center justify-between rounded-lg bg-muted px-3 py-2">
                 <span>{d.platform} · ending {d.token_suffix} · last seen {new Date(d.last_seen_at).toLocaleDateString()}</span>
-                <button type="button" onClick={() => void revoke(d)} className="font-semibold text-red-600">Remove</button>
+                <button type="button" onClick={() => void revoke(d)} className="font-semibold text-danger">Remove</button>
               </li>
             ))}
           </ul>
@@ -295,7 +295,7 @@ function ExtensionCard() {
             <button type="button" onClick={() => setPairing(null)} className="mt-2 rounded-lg border px-3 py-1 font-semibold">Hide code</button>
           </div>
         ) : <button type="button" onClick={() => void create()} className="rounded-lg bg-primary px-4 py-2 font-semibold text-primary-foreground">Create pairing code</button>}
-        {error ? <p role="alert" className="mt-2 font-medium text-red-600">{error}</p> : null}
+        {error ? <p role="alert" className="mt-2 font-medium text-danger">{error}</p> : null}
       </div>
       <div className="mt-4 text-sm">
         <p className="font-medium">Paired extensions</p>
@@ -304,7 +304,7 @@ function ExtensionCard() {
             {tokens.map((t) => (
               <li key={t.id} className="flex items-center justify-between rounded-lg bg-muted px-3 py-2">
                 <span>{t.name} · created {new Date(t.created_at).toLocaleDateString()} · {t.last_used_at ? `last used ${new Date(t.last_used_at).toLocaleDateString()}` : "never used"} · expires {new Date(t.expires_at).toLocaleDateString()}</span>
-                <button type="button" onClick={() => void revoke(t)} className="font-semibold text-red-600">Revoke</button>
+                <button type="button" onClick={() => void revoke(t)} className="font-semibold text-danger">Revoke</button>
               </li>
             ))}
           </ul>

@@ -5,6 +5,7 @@ import { ApiError } from "@skillradar/shared";
 import { Card, CardTitle } from "@/components/ui/card";
 import { createStudyPlan, deleteStudyPlan, listStudyPlans, type StudyPlanRead } from "@/lib/api";
 import { PlanView } from "./plan-view";
+import { PageHeader } from "@/components/ui/page-header";
 
 const ROLE_FAMILIES = ["", "AI/ML Engineering", "Data Engineering", "Search Engineering", "Platform Engineering", "Backend Engineering", "Frontend Engineering"];
 
@@ -53,10 +54,7 @@ export function StudyPlansView() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">Study plan</h1>
-        <p className="mt-2 max-w-3xl text-muted-foreground">A week by week plan to close the skill gaps in jobs that match your resume. Resources come from a checked catalog, free ones first.</p>
-      </div>
+      <PageHeader title="Study plan" description="A week by week plan to close the skill gaps in jobs that match your resume. Resources come from a checked catalog, free ones first." />
       <Card>
         <CardTitle>New plan</CardTitle>
         <form onSubmit={onCreate} className="mt-4 grid gap-3 md:grid-cols-3">
@@ -70,7 +68,7 @@ export function StudyPlansView() {
           </label>
           <label className="text-sm">
             <span className="font-medium">Target role (optional)</span>
-            <select value={role} onChange={(event) => setRole(event.target.value)} className="mt-1 w-full rounded-lg border bg-white p-2">
+            <select value={role} onChange={(event) => setRole(event.target.value)} className="mt-1 w-full rounded-lg border bg-card p-2">
               {ROLE_FAMILIES.map((family) => <option key={family} value={family}>{family || "Based on my overall gaps"}</option>)}
             </select>
           </label>
@@ -78,7 +76,7 @@ export function StudyPlansView() {
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={useAi} onChange={(event) => setUseAi(event.target.checked)} /> Let AI arrange the weeks</label>
           <button type="submit" disabled={busy} className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-60">{busy ? "Creating…" : "Create plan"}</button>
         </form>
-        {error ? <p className="mt-3 text-sm font-medium text-red-600">{error}</p> : null}
+        {error ? <p className="mt-3 text-sm font-medium text-danger">{error}</p> : null}
         {needsResume ? (
           <p className="mt-3 text-sm">We need a resume or a valid target to plan from. <Link className="font-semibold text-primary hover:underline" href="/resume">Upload a resume</Link></p>
         ) : null}
@@ -90,7 +88,7 @@ export function StudyPlansView() {
             {plans.map((plan) => (
               <li key={plan.id} className="flex items-center justify-between gap-3 rounded-lg bg-muted px-3 py-2 text-sm">
                 <button type="button" onClick={() => setSelected(plan)} className="text-left font-medium text-primary hover:underline">{plan.title}</button>
-                <button type="button" onClick={() => void onDelete(plan)} className="text-xs font-semibold text-red-600">Delete</button>
+                <button type="button" onClick={() => void onDelete(plan)} className="text-xs font-semibold text-danger">Delete</button>
               </li>
             ))}
           </ul>

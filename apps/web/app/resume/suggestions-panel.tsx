@@ -102,7 +102,7 @@ export function SuggestionsPanel({ document, onChanged }: { document: ResumeDocu
         <TargetPicker value={target} onChange={setTarget} />
         <button type="button" className={primaryButtonClass} disabled={busy} onClick={() => void generate()}>{busy ? "Working…" : "Suggest improvements"}</button>
       </div>
-      {error ? <p className="text-sm font-medium text-red-600">{error}</p> : null}
+      {error ? <p className="text-sm font-medium text-danger">{error}</p> : null}
       {loading ? <p className="text-sm text-muted-foreground">Loading…</p> : null}
       {!loading && suggestions.length === 0 ? <p className="text-sm text-muted-foreground">No suggestions yet. Choose Suggest improvements.</p> : null}
       <ul className="space-y-3">
@@ -117,16 +117,16 @@ export function SuggestionsPanel({ document, onChanged }: { document: ResumeDocu
               <div className="mt-2 grid gap-3 md:grid-cols-2">
                 <div>
                   <h4 className="text-xs font-semibold text-muted-foreground">Before</h4>
-                  <Words parts={diff.before} className="rounded bg-red-100 line-through" />
+                  <Words parts={diff.before} className="rounded bg-danger/10 line-through" />
                 </div>
                 <div>
                   <h4 className="text-xs font-semibold text-muted-foreground">After</h4>
-                  <Words parts={diff.after} className="rounded bg-green-100" />
+                  <Words parts={diff.after} className="rounded bg-success/10" />
                 </div>
               </div>
               <p className="mt-2 text-sm text-muted-foreground">Reason: {item.reason}</p>
               {item.status === "blocked" ? (
-                <p className="mt-2 text-sm font-medium text-red-700">
+                <p className="mt-2 text-sm font-medium text-danger">
                   Blocked: this wording adds something that is not in your CV ({(item.guardrail.violations ?? []).map((violation) => `${violation.kind}: ${violation.value}`).join("; ") || "unverified content"}). It cannot be accepted.
                 </p>
               ) : null}

@@ -17,6 +17,8 @@ import { FacetsPanel } from "@/components/recruiter/facets-panel";
 import { FilterGroupEditor } from "@/components/recruiter/filter-group-editor";
 import { SavedSearchesPanel } from "@/components/recruiter/saved-searches-panel";
 import { Card } from "@/components/ui/card";
+import { PageHeader } from "@/components/ui/page-header";
+import { EmptyState } from "@/components/ui/empty-state";
 import {
   createSavedSearch,
   deleteSavedSearch,
@@ -131,10 +133,7 @@ export function SearchView() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">Candidate search</h1>
-        <p className="mt-2 text-muted-foreground">Search synthetic candidate profiles with include and exclude filters. No real candidate data is used.</p>
-      </div>
+      <PageHeader title="Candidate search" description="Search synthetic candidate profiles with include and exclude filters. No real candidate data is used." />
       <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
         <div className="space-y-4">
           <Card className="space-y-3 p-4">
@@ -208,7 +207,7 @@ export function SearchView() {
                   onChange={(next) => setState({ ...state, filters: { ...state.filters, [field]: next } })}
                 />
               ))}
-              <button type="submit" disabled={loading} className="w-full rounded-md bg-primary px-3 py-2 text-sm font-medium text-white disabled:opacity-50">
+              <button type="submit" disabled={loading} className="w-full rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50">
                 {loading ? "Searching…" : "Search"}
               </button>
             </form>
@@ -216,18 +215,18 @@ export function SearchView() {
           <SavedSearchesPanel items={saved} error={savedMessage} onLoad={load} onSave={save} onDelete={remove} />
         </div>
         <div className="space-y-4">
-          {error ? <p role="alert" className="text-sm font-medium text-red-600">{error}</p> : null}
+          {error ? <p role="alert" className="text-sm font-medium text-danger">{error}</p> : null}
           {result ? (
             <p className="text-sm text-muted-foreground">
               {result.total_relation === "gte" ? "At least " : ""}
               {result.total} candidates · page {page} · {result.took_ms} ms{result.timed_out ? " · partial results (timed out)" : ""}
             </p>
           ) : (
-            <p className="text-sm text-muted-foreground">Run a search to see candidates.</p>
+            <EmptyState title="Run a search to see candidates" description="Add filters on the left, then choose Search." />
           )}
           <div className="grid gap-6 xl:grid-cols-[1fr_260px]">
             <div className="space-y-3">
-              {result && (result.hits ?? []).length === 0 ? <p className="text-sm">No candidates match these filters.</p> : null}
+              {result && (result.hits ?? []).length === 0 ? <EmptyState title="No candidates match these filters" description="Remove a filter or switch an include to a wider match." /> : null}
               {(result?.hits ?? []).map((hit) => <CandidateCard key={hit.candidate_id} hit={hit} />)}
               {result ? (
                 <div className="flex gap-2">

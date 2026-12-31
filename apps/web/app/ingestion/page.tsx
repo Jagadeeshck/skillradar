@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { RoleGuard } from "@/components/auth/role-guard";
 import { trackEvent } from "@/lib/telemetry";
 import { createIngestionRun, getIngestionRuns, type IngestionRun, type IngestionRunCreatePayload } from "@/lib/api";
+import { PageHeader } from "@/components/ui/page-header";
 
 type PocFlow = {
   key: string;
@@ -88,24 +89,19 @@ function IngestionRuns() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">Reliable ingestion demo flows</h1>
-        <p className="mt-2 max-w-3xl text-muted-foreground">
-          Trigger safe POC providers that persist, classify, deduplicate, and index jobs while emitting Elastic APM spans and business logs. LinkedIn and Indeed remain mock/approved-feed placeholders only.
-        </p>
-      </div>
+      <PageHeader title="Reliable ingestion demo flows" description="Trigger safe POC providers that persist, classify, deduplicate, and index jobs while emitting Elastic APM spans and business logs. LinkedIn and Indeed remain mock/approved-feed placeholders only." />
 
       <section className="grid gap-4 lg:grid-cols-3">
         {pocFlows.map((flow) => (
-          <div key={flow.key} className="rounded-xl border bg-white p-5 shadow-sm">
+          <div key={flow.key} className="rounded-xl border bg-card p-5 shadow-sm">
             <h2 className="text-lg font-semibold">{flow.label.replace("Run ", "")}</h2>
-            {flow.mock ? <span className="mt-1 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900">Mock (not real data)</span> : null}
+            {flow.mock ? <span className="mt-1 inline-block rounded-full bg-warning/10 px-2 py-0.5 text-xs font-semibold text-warning">Mock (not real data)</span> : null}
             <p className="mt-2 min-h-20 text-sm text-muted-foreground">{flow.description}</p>
             <button
               type="button"
               onClick={() => void runPoc(flow)}
               disabled={runningKey !== null}
-              className="mt-4 w-full rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+              className="mt-4 w-full rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-60"
             >
               {runningKey === flow.key ? "Running..." : flow.label}
             </button>
@@ -113,16 +109,16 @@ function IngestionRuns() {
         ))}
       </section>
 
-      {statusMessage && <p className="rounded-lg border bg-white px-4 py-3 text-sm text-slate-700 shadow-sm">{statusMessage}</p>}
+      {statusMessage && <p className="rounded-lg border bg-card px-4 py-3 text-sm text-foreground shadow-sm">{statusMessage}</p>}
 
-      <section className="rounded-xl border bg-white shadow-sm">
+      <section className="rounded-xl border bg-card shadow-sm">
         <div className="border-b px-5 py-4">
           <h2 className="text-lg font-semibold">Recent ingestion runs</h2>
           <p className="mt-1 text-sm text-muted-foreground">Latest status from GET /ingestion/runs.</p>
         </div>
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y text-sm">
-            <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+            <thead className="bg-muted text-left text-xs uppercase tracking-wide text-muted-foreground">
               <tr>
                 <th className="px-5 py-3">ID</th>
                 <th className="px-5 py-3">Source</th>
@@ -144,7 +140,7 @@ function IngestionRuns() {
                   <td className="px-5 py-3">{run.jobs_created}</td>
                   <td className="px-5 py-3">{run.jobs_updated}</td>
                   <td className="px-5 py-3">{run.started_at ? new Date(run.started_at).toLocaleString() : "—"}</td>
-                  <td className="max-w-xs truncate px-5 py-3 text-red-600">{run.error_message ?? "—"}</td>
+                  <td className="max-w-xs truncate px-5 py-3 text-danger">{run.error_message ?? "—"}</td>
                 </tr>
               ))}
               {runs.length === 0 && (

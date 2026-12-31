@@ -87,7 +87,7 @@ export function ResumeUpload() {
         <button className="mt-5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-60" disabled={isLoading}>
           {isLoading ? "Analysing…" : "Analyse resume"}
         </button>
-        {error ? <p className="mt-4 text-sm font-medium text-red-600">{error}</p> : null}
+        {error ? <p className="mt-4 text-sm font-medium text-danger">{error}</p> : null}
       </form>
 
       {profile ? (

@@ -6,6 +6,8 @@ import { SpellingPanel } from "./spelling-panel";
 import { SuggestionsPanel } from "./suggestions-panel";
 import { VersionsPanel } from "./versions-panel";
 import { errorMessage, primaryButtonClass, VariantToggle } from "./shared";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Skeleton } from "@/components/ui/skeleton";
 const TABS = [
   { id: "ats", label: "ATS check" },
   { id: "spelling", label: "Spelling and grammar" },
@@ -65,20 +67,21 @@ export function ResumeTools() {
       </div>
       <div role="tablist" className="flex flex-wrap gap-2 border-b pb-2">
         {TABS.map((item) => (
-          <button key={item.id} type="button" role="tab" aria-selected={tab === item.id} onClick={() => setTab(item.id)} className={`rounded-full border px-3 py-1 text-sm font-medium ${tab === item.id ? "bg-primary text-primary-foreground" : "bg-white"}`}>
+          <button key={item.id} type="button" role="tab" aria-selected={tab === item.id} onClick={() => setTab(item.id)} className={`rounded-full border px-3 py-1 text-sm font-medium ${tab === item.id ? "bg-primary text-primary-foreground" : "bg-card"}`}>
             {item.label}
           </button>
         ))}
       </div>
-      {error ? <p className="text-sm font-medium text-red-600">{error}</p> : null}
+      {error ? <p className="text-sm font-medium text-danger">{error}</p> : null}
       {tab === "ats" ? <AtsPanel variant={variant} /> : null}
       {tab === "spelling" ? <SpellingPanel variant={variant} /> : null}
-      {needsBase && loading ? <p className="text-sm text-muted-foreground">Loading…</p> : null}
+      {needsBase && loading ? <Skeleton className="h-24" /> : null}
       {needsBase && !loading && !base ? (
-        <div className="space-y-3 rounded-xl border border-dashed p-6 text-sm">
-          <p>You have no editable CV yet. Create one from your latest uploaded resume to review suggestions and download DOCX or PDF files.</p>
-          <button type="button" className={primaryButtonClass} disabled={busy} onClick={() => void createBase()}>{busy ? "Creating…" : "Create my CV"}</button>
-        </div>
+        <EmptyState
+          title="You have no editable CV yet"
+          description="Create one from your latest uploaded resume to review suggestions and download DOCX or PDF files."
+          action={<button type="button" className={primaryButtonClass} disabled={busy} onClick={() => void createBase()}>{busy ? "Creating…" : "Create my CV"}</button>}
+        />
       ) : null}
       {tab === "suggestions" && base ? <SuggestionsPanel key={base.id} document={base} onChanged={() => void reload()} /> : null}
       {tab === "versions" && base ? <VersionsPanel documents={documents} onChanged={() => void reload()} /> : null}

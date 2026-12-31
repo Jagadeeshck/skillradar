@@ -48,7 +48,7 @@ function CopyButton({ label, value }: { label: string; value: string }) {
 function Flags({ violations }: { violations: Violation[] }) {
   if (violations.length === 0) return null;
   return (
-    <p role="alert" className="mt-1 text-sm font-medium text-amber-700">
+    <p role="alert" className="mt-1 text-sm font-medium text-warning">
       Guardrail flag: {violations.map((v) => `${v.kind ?? "issue"}${v.value ? ` (${v.value})` : ""}`).join(", ")}. Check this text against your real experience before you use it.
     </p>
   );
@@ -131,7 +131,7 @@ export function ReviewView({ id }: { id: number }) {
       if (item?.pack?.resume_document_id) await downloadBlob("resume", item.pack.resume_document_id, "pdf", `cv-${item.job.id}`);
     }, "Could not download the CV.");
 
-  if (!item) return error ? <p className="text-sm font-medium text-red-600">{error}</p> : <p className="text-sm text-muted-foreground">Loading…</p>;
+  if (!item) return error ? <p className="text-sm font-medium text-danger">{error}</p> : <p className="text-sm text-muted-foreground">Loading…</p>;
 
   const pack = item.pack;
   const editable = item.status === "pending";
@@ -147,10 +147,10 @@ export function ReviewView({ id }: { id: number }) {
         <Link href="/agent" className="text-sm font-semibold text-primary hover:underline">Back to the agent</Link>
         <h1 className="mt-2 text-3xl font-bold tracking-tight">{item.job.title}</h1>
         <p className="text-muted-foreground">{item.job.company_name ?? "Unknown company"}{item.job.city ? ` · ${item.job.city}` : ""}{item.job.work_mode ? ` · ${item.job.work_mode}` : ""} · status <span className="font-semibold capitalize">{item.status}</span></p>
-        {!item.job.is_open ? <p className="mt-1 text-sm font-medium text-amber-700">This job is no longer open.</p> : null}
+        {!item.job.is_open ? <p className="mt-1 text-sm font-medium text-warning">This job is no longer open.</p> : null}
       </div>
-      {error ? <p role="alert" className="text-sm font-medium text-red-600">{error}</p> : null}
-      {notice ? <p className="text-sm font-medium text-emerald-700">{notice}</p> : null}
+      {error ? <p role="alert" className="text-sm font-medium text-danger">{error}</p> : null}
+      {notice ? <p className="text-sm font-medium text-success">{notice}</p> : null}
 
       <Card>
         <CardTitle>Why it was picked (score {item.score})</CardTitle>
@@ -175,7 +175,7 @@ export function ReviewView({ id }: { id: number }) {
                 <button type="button" disabled={busy} onClick={() => void downloadCv()} className="rounded-lg border px-3 py-1 font-semibold">Download PDF</button>
                 <Link href="/resume" className="font-semibold text-primary hover:underline">Open your CV versions</Link>
               </div>
-            ) : <p className="mt-2 text-sm text-amber-700">The tailored CV could not be built. Your base CV is unchanged.</p>}
+            ) : <p className="mt-2 text-sm text-warning">The tailored CV could not be built. Your base CV is unchanged.</p>}
           </Card>
 
           <Card>
@@ -207,11 +207,11 @@ export function ReviewView({ id }: { id: number }) {
               {(pack.screening_answers ?? []).map((a) => {
                 const missingFact = a.needs_input && (answers[a.key] ?? "") === "";
                 return (
-                  <div key={a.key} className={`rounded-lg border p-3 ${missingFact ? "border-amber-400 bg-amber-50" : ""}`}>
+                  <div key={a.key} className={`rounded-lg border p-3 ${missingFact ? "border-warning/40 bg-warning/10" : ""}`}>
                     <label className="block text-sm"><span className="font-medium">{a.label}</span> <span className="text-xs text-muted-foreground">(from {a.source})</span>
                       <textarea value={answers[a.key] ?? ""} disabled={!editable} onChange={(e) => setAnswers({ ...answers, [a.key]: e.target.value })} maxLength={2000} rows={2} className="mt-1 w-full rounded-lg border p-2 disabled:bg-muted" />
                     </label>
-                    {missingFact ? <p className="mt-1 text-sm font-medium text-amber-700">Needs your input. The agent does not guess facts about you.</p> : null}
+                    {missingFact ? <p className="mt-1 text-sm font-medium text-warning">Needs your input. The agent does not guess facts about you.</p> : null}
                     <Flags violations={violationsOf(a.guardrail)} />
                   </div>
                 );
@@ -227,7 +227,7 @@ export function ReviewView({ id }: { id: number }) {
         <div className="flex flex-wrap items-center gap-3">
           <button type="button" disabled={busy || !pack} onClick={() => void save()} className="rounded-lg border px-4 py-2 text-sm font-semibold disabled:opacity-60">Save edits</button>
           <button type="button" disabled={busy} onClick={() => void approve()} className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-60">Approve</button>
-          <button type="button" disabled={busy} onClick={() => setShowDismiss((v) => !v)} className="rounded-lg border px-4 py-2 text-sm font-semibold text-red-600">Dismiss</button>
+          <button type="button" disabled={busy} onClick={() => setShowDismiss((v) => !v)} className="rounded-lg border px-4 py-2 text-sm font-semibold text-danger">Dismiss</button>
           <p className="w-full text-xs text-muted-foreground">Approving saves the job to your applications and unlocks the apply steps. It does not send anything. Save your edits first.</p>
         </div>
       ) : null}
@@ -237,7 +237,7 @@ export function ReviewView({ id }: { id: number }) {
           <CardTitle>Why are you dismissing this job?</CardTitle>
           <div className="mt-3 grid gap-3 md:grid-cols-2">
             <label className="text-sm"><span className="font-medium">Reason</span>
-              <select value={reason} onChange={(e) => setReason(e.target.value as AgentDismiss["reason"])} className="mt-1 w-full rounded-lg border bg-white p-2">
+              <select value={reason} onChange={(e) => setReason(e.target.value as AgentDismiss["reason"])} className="mt-1 w-full rounded-lg border bg-card p-2">
                 {DISMISS_REASONS.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
               </select>
             </label>
@@ -245,7 +245,7 @@ export function ReviewView({ id }: { id: number }) {
               <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} className="mt-1 w-full rounded-lg border p-2" />
             </label>
           </div>
-          <button type="button" disabled={busy} onClick={() => void dismiss()} className="mt-3 rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">Confirm dismiss</button>
+          <button type="button" disabled={busy} onClick={() => void dismiss()} className="mt-3 rounded-lg bg-danger px-4 py-2 text-sm font-semibold text-background disabled:opacity-60">Confirm dismiss</button>
         </Card>
       ) : null}
 
@@ -273,7 +273,7 @@ export function ReviewView({ id }: { id: number }) {
             {pack?.interview_link ? <p><Link className="font-semibold text-primary hover:underline" href={pack.interview_link}>Prepare for the interview</Link></p> : null}
             {item.status === "approved" ? (
               <button type="button" disabled={busy} onClick={() => void markApplied()} className="rounded-lg border px-4 py-2 font-semibold disabled:opacity-60">I applied</button>
-            ) : <p className="font-semibold text-emerald-700">Marked as applied.</p>}
+            ) : <p className="font-semibold text-success">Marked as applied.</p>}
           </div>
         </Card>
       ) : null}

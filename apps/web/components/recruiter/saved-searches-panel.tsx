@@ -33,11 +33,11 @@ export function SavedSearchesPanel({ items, error, onLoad, onSave, onDelete }: {
           placeholder="Name this search"
           onChange={(event) => setName(event.target.value)}
         />
-        <button type="submit" className="rounded-md bg-primary px-3 py-1 text-sm font-medium text-white">
+        <button type="submit" className="rounded-md bg-primary px-3 py-1 text-sm font-medium text-primary-foreground">
           Save current
         </button>
       </form>
-      {error ? <p className="text-sm text-red-600">{error}</p> : null}
+      {error ? <p className="text-sm text-danger">{error}</p> : null}
       {items.length === 0 ? <p className="text-sm text-muted-foreground">No saved searches yet.</p> : null}
       <ul className="space-y-1">
         {items.map((item) => (
@@ -45,7 +45,7 @@ export function SavedSearchesPanel({ items, error, onLoad, onSave, onDelete }: {
             <button type="button" className="truncate text-left font-medium hover:underline" onClick={() => onLoad(item)}>
               {item.name}
             </button>
-            <button type="button" aria-label={`Delete ${item.name}`} className="text-red-600" onClick={() => onDelete(item)}>
+            <button type="button" aria-label={`Delete ${item.name}`} className="text-danger" onClick={() => onDelete(item)}>
               Delete
             </button>
           </li>

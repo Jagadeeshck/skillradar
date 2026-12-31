@@ -22,8 +22,8 @@ export function SpellingPanel({ variant }: { variant: SpellVariant }) {
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground">Checks your latest resume for spelling, UK/US variants and common grammar slips. Proper nouns and technical terms are skipped. Change the variant above.</p>
       <button type="button" className={primaryButtonClass} disabled={loading} onClick={() => void run()}>{loading ? "Checking…" : `Check spelling and grammar (${variant})`}</button>
-      {error ? <p className="text-sm font-medium text-red-600">{error}</p> : null}
-      {result && result.issue_count === 0 ? <p className="text-sm font-medium text-green-700">No issues found.</p> : null}
+      {error ? <p className="text-sm font-medium text-danger">{error}</p> : null}
+      {result && result.issue_count === 0 ? <p className="text-sm font-medium text-success">No issues found.</p> : null}
       {result && result.issue_count > 0 ? (
         <ul className="space-y-2">
           {result.issues.map((issue, index) => (

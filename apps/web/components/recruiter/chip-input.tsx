@@ -10,7 +10,7 @@ export function ChipInput({ label, terms, onAdd, onRemove, tone }: {
   tone: "include" | "exclude";
 }) {
   const [draft, setDraft] = useState("");
-  const chipClass = tone === "include" ? "bg-slate-100 text-slate-800" : "bg-red-50 text-red-700";
+  const chipClass = tone === "include" ? "bg-muted text-foreground" : "bg-danger/10 text-danger";
 
   function commit() {
     const value = draft.trim();

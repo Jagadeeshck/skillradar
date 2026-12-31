@@ -12,6 +12,8 @@ import {
   type Job,
 } from "@/lib/api";
 import { PrepDetail } from "./prep-detail";
+import { PageHeader } from "@/components/ui/page-header";
+import { EmptyState } from "@/components/ui/empty-state";
 function errorMessage(err: unknown, fallback: string): string {
   return err instanceof Error ? err.message : fallback;
 }
@@ -88,10 +90,7 @@ export function InterviewView() {
   const canCreate = jobId !== "" || role.trim() !== "";
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">Interview preparation</h1>
-        <p className="mt-2 text-muted-foreground">Topics, questions, a checklist and answer practice for a job or a role. Practice scores are keyword and structure scores, not a judgement of whether your answer is correct.</p>
-      </div>
+      <PageHeader title="Interview preparation" description="Topics, questions, a checklist and answer practice for a job or a role. Practice scores are keyword and structure scores, not a judgement of whether your answer is correct." />
       <Card>
         <CardTitle>New preparation</CardTitle>
         <form onSubmit={onCreate} className="mt-4 grid gap-3 md:grid-cols-2">
@@ -106,7 +105,7 @@ export function InterviewView() {
               <button type="button" onClick={() => void onSearch()} className="rounded-lg border px-3 py-2 text-sm font-semibold">Search</button>
             </div>
             {jobs.length > 0 ? (
-              <select aria-label="Job" value={jobId} onChange={(event) => setJobId(event.target.value)} className="mt-2 w-full rounded-lg border bg-white p-2">
+              <select aria-label="Job" value={jobId} onChange={(event) => setJobId(event.target.value)} className="mt-2 w-full rounded-lg border bg-card p-2">
                 <option value="">No specific job</option>
                 {jobs.map((job) => <option key={job.id} value={job.id}>{job.title} · {job.company?.name ?? "Unknown company"}</option>)}
               </select>
@@ -116,9 +115,10 @@ export function InterviewView() {
             <button type="submit" disabled={busy || !canCreate} className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-60">{busy ? "Creating…" : "Create preparation"}</button>
           </div>
         </form>
-        {error ? <p className="mt-3 text-sm font-medium text-red-600">{error}</p> : null}
+        {error ? <p className="mt-3 text-sm font-medium text-danger">{error}</p> : null}
         {needsResume ? <p className="mt-3 text-sm">Behavioural prompts use your own experience. <Link className="font-semibold text-primary hover:underline" href="/resume">Upload a resume</Link></p> : null}
       </Card>
+      {preps.length === 0 && !error ? <EmptyState title="No preparations yet" description="Choose a target role or job above to build your first preparation." /> : null}
       {preps.length > 0 ? (
         <Card>
           <CardTitle>Your preparations</CardTitle>
@@ -128,7 +128,7 @@ export function InterviewView() {
                 <button type="button" onClick={() => setSelectedId(prep.id)} className="text-left font-medium text-primary hover:underline">
                   {prep.title} <span className="text-xs text-muted-foreground">({prep.checklist_done}/{prep.checklist_total} done)</span>
                 </button>
-                <button type="button" onClick={() => void onDelete(prep)} className="text-xs font-semibold text-red-600">Delete</button>
+                <button type="button" onClick={() => void onDelete(prep)} className="text-xs font-semibold text-danger">Delete</button>
               </li>
             ))}
           </ul>

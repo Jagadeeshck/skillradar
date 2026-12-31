@@ -1,5 +1,6 @@
 import type { CandidateSearchHit } from "@/lib/api";
 import { Card } from "@/components/ui/card";
+import { Pill } from "@/components/ui/pill";
 
 export function CandidateCard({ hit }: { hit: CandidateSearchHit }) {
   const role = [hit.current_title, hit.current_company].filter(Boolean).join(" at ");
@@ -10,9 +11,9 @@ export function CandidateCard({ hit }: { hit: CandidateSearchHit }) {
       <div className="flex items-start justify-between gap-2">
         <div>
           <h3 className="font-semibold">{hit.display_name ?? hit.candidate_id}</h3>
-          {hit.headline ? <p className="text-sm text-slate-700">{hit.headline}</p> : null}
+          {hit.headline ? <p className="text-sm text-foreground">{hit.headline}</p> : null}
         </div>
-        <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs text-amber-700">Synthetic data</span>
+        <Pill tone="warning">Synthetic data</Pill>
       </div>
       <p className="text-sm text-muted-foreground">
         {[role, place, hit.total_years_experience != null ? `${hit.total_years_experience} yrs` : ""].filter(Boolean).join(" · ")}
@@ -20,7 +21,7 @@ export function CandidateCard({ hit }: { hit: CandidateSearchHit }) {
       {(hit.skills ?? []).length ? (
         <div className="flex flex-wrap gap-1">
           {(hit.skills ?? []).slice(0, 10).map((skill) => (
-            <span key={skill} className="rounded-full bg-slate-100 px-2 py-0.5 text-xs">
+            <span key={skill} className="rounded-full bg-muted px-2 py-0.5 text-xs">
               {skill}
             </span>
           ))}

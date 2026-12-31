@@ -3,6 +3,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { listNotifications, markAllNotificationsRead, markNotificationRead, type NotificationRead } from "@/lib/api";
 import { UNREAD_CHANGED_EVENT } from "@/lib/use-unread-count";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Skeleton } from "@/components/ui/skeleton";
 // Only same-site paths become links.
 function safeLink(link: string | null | undefined): string | null {
   return link && link.startsWith("/") && !link.startsWith("//") ? link : null;
@@ -48,12 +50,12 @@ export function NotificationsView() {
         <h1 className="text-3xl font-bold tracking-tight">Notifications</h1>
         <button type="button" onClick={() => void readAll()} className="rounded-lg border px-4 py-2 text-sm font-semibold">Mark all as read</button>
       </div>
-      {error ? <p className="text-sm font-medium text-red-600">{error}</p> : null}
-      {loading ? <p className="text-sm text-muted-foreground">Loading…</p> : null}
-      {!loading && items.length === 0 ? <p className="text-sm text-muted-foreground">No notifications yet. Create an alert to get notified about new jobs.</p> : null}
+      {error ? <p className="text-sm font-medium text-danger">{error}</p> : null}
+      {loading ? <div role="status" aria-label="Loading notifications" className="space-y-3"><Skeleton className="h-20" /><Skeleton className="h-20" /></div> : null}
+      {!loading && items.length === 0 ? <EmptyState title="No notifications yet" description="Create an alert to get notified about new jobs." /> : null}
       <ul className="space-y-3">
         {items.map((item) => (
-          <li key={item.id} className={`rounded-xl border p-4 shadow-sm ${item.read_at ? "bg-white" : "bg-blue-50"}`}>
+          <li key={item.id} className={`rounded-xl border p-4 shadow-sm ${item.read_at ? "bg-card" : "bg-primary/10"}`}>
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="font-semibold">{item.title}</p>

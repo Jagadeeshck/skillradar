@@ -56,7 +56,7 @@ function JobDetails({ node }: { node: GraphNode }) {
           </dl>
           <div className="mt-2 flex flex-wrap gap-1">
             {match.skills.map((skill) => (
-              <span key={`${skill.status}-${skill.name}`} className={`rounded-full px-2 py-0.5 text-xs font-medium ${skill.status === "matched" ? "bg-green-100 text-green-800" : skill.status === "related" ? "bg-amber-100 text-amber-800" : "bg-red-100 text-red-800"}`}>{skill.name} · {skill.status}</span>
+              <span key={`${skill.status}-${skill.name}`} className={`rounded-full px-2 py-0.5 text-xs font-medium ${skill.status === "matched" ? "bg-success/10 text-success" : skill.status === "related" ? "bg-warning/10 text-warning" : "bg-danger/10 text-danger"}`}>{skill.name} · {skill.status}</span>
             ))}
           </div>
         </div>
