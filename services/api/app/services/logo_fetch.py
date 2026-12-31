@@ -94,8 +94,10 @@ class SafeFetcher:
         min_interval: float = 1.5,
         retries: int = 2,
         backoff: float = 1.0,
+        user_agent: str = USER_AGENT,
     ) -> None:
-        self.client = client or httpx.Client(timeout=TIMEOUT_SECONDS, follow_redirects=False, headers={"User-Agent": USER_AGENT})
+        self.user_agent = user_agent
+        self.client = client or httpx.Client(timeout=TIMEOUT_SECONDS, follow_redirects=False, headers={"User-Agent": user_agent})
         self.resolver = resolver
         self.sleep = sleep
         self.clock = clock
@@ -144,7 +146,7 @@ class SafeFetcher:
         for attempt in range(self.retries + 1):
             self._throttle(host)
             try:
-                with self.client.stream("GET", url, headers={"User-Agent": USER_AGENT, "Accept": accept}) as response:
+                with self.client.stream("GET", url, headers={"User-Agent": self.user_agent, "Accept": accept}) as response:
                     status = response.status_code
                     if status in (301, 302, 303, 307, 308):
                         location = response.headers.get("location")
@@ -197,7 +199,7 @@ class SafeFetcher:
                 parser.parse(fetched.body.decode("utf-8", errors="replace").splitlines())
             self._robots[origin] = parser
         parser = self._robots[origin]
-        return parser is not None and parser.can_fetch(USER_AGENT, url)
+        return parser is not None and parser.can_fetch(self.user_agent, url)
 
 
 def _is_ip_literal(host: str) -> bool:

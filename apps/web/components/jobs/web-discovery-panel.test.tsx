@@ -36,8 +36,10 @@ describe("WebDiscoveryPanel", () => {
     expect(screen.getByText("example.com")).toBeTruthy();
   });
   it.each([
-    ["not_configured", /not set up/],
+    ["not_configured", /Web discovery is not set up yet: add a search API key in \.env/],
     ["budget_exhausted", /budget is used up/],
+    ["monthly_budget_exhausted", /monthly web search budget/],
+    ["provider_backoff", /asked us to slow down/],
     ["no_profile", /Upload a resume/],
   ])("explains %s", async (reason, text) => {
     api.getWebDiscoverySettings.mockResolvedValue({ enabled: true, provider_configured: true });

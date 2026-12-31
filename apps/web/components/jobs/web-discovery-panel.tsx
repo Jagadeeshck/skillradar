@@ -7,11 +7,13 @@ import { Pill } from "@/components/ui/pill";
 import { searchWebDiscovery, setWebDiscoveryEnabled, getWebDiscoverySettings, type WebDiscoverySearchResponse } from "@/lib/api";
 const REASON_TEXT: Record<string, string> = {
   disabled: "Web search is off.",
-  not_configured: "Web search is not set up on this server yet. Ask the administrator to choose a search provider.",
+  not_configured: "Web discovery is not set up yet: add a search API key in .env",
   no_profile: "Upload a resume first. Searches are built from your roles, skills and preferred places.",
   cooldown: "Please wait a minute before searching again.",
   user_limit: "You have used today's web searches. Try again tomorrow.",
   budget_exhausted: "The shared daily web search budget is used up. Local results are not affected. Try again tomorrow.",
+  monthly_budget_exhausted: "The shared monthly web search budget is used up. Local results are not affected. Try again next month.",
+  provider_backoff: "The search provider asked us to slow down. Try again in a few minutes. Local results are not affected.",
   unavailable: "Web search is temporarily unavailable. Local results are not affected.",
   provider_error: "The search provider did not answer. Local results are not affected.",
 };

@@ -12,7 +12,7 @@ from app.core.config import settings
 from app.models import CompanyBoard, User, WebDiscoveryLog
 from app.services.cache import get_redis_client
 from app.services.ingestion.providers._http_ats import BOARD_ID_RE
-from app.services.web_discovery.provider import ProviderError, WebHit, WebSearchProvider, cache_seconds
+from app.services.web_discovery.provider import ProviderError, ProviderRateLimited, WebHit, WebSearchProvider, cache_seconds, is_metered
 logger = logging.getLogger(__name__)
 LABEL = "From the wider web"
 MAX_ITEMS = 10
@@ -24,10 +24,13 @@ ATS_HOSTS = {
     "jobs.lever.co": "lever",
     "jobs.ashbyhq.com": "ashby",
     "jobs.smartrecruiters.com": "smartrecruiters",
+    "careers.smartrecruiters.com": "smartrecruiters",
     "apply.workable.com": "workable",
 }
 NOT_SLUGS = {"embed", "api", "v1", "jobs", "j", "oauth", "static"}
 KEY_TTL = 48 * 3600
+MONTH_TTL = 35 * 24 * 3600
+DEFAULT_BACKOFF_SECONDS = 60
 class BudgetUnavailable(Exception):
     pass
 def _host(url: str) -> str:
@@ -83,7 +86,7 @@ def _day() -> str:
     return datetime.now(timezone.utc).strftime("%Y%m%d")
 def _keys(user_id: str) -> dict[str, str]:
     day = _day()
-    return {"user": f"skillradar:webdisc:{day}:user:{user_id}", "global": f"skillradar:webdisc:{day}:global", "cooldown": f"skillradar:webdisc:cooldown:{user_id}"}
+    return {"user": f"skillradar:webdisc:{day}:user:{user_id}", "global": f"skillradar:webdisc:{day}:global", "month": f"skillradar:webdisc:{day[:6]}:month", "backoff": "skillradar:webdisc:backoff", "cooldown": f"skillradar:webdisc:cooldown:{user_id}"}
 def budget_snapshot(user_id: str) -> dict[str, int | None]:
     limits = {"user_limit": settings.web_search_user_daily_searches, "global_limit": settings.web_search_daily_budget}
     try:
@@ -117,11 +120,19 @@ def _require_redis() -> None:
         get_redis_client().ping()
     except Exception:
         raise BudgetUnavailable from None
-def reserve(user_id: str, calls: int) -> str | None:
+def set_backoff(seconds: int | None) -> None:
+    """Pause all provider calls after a 429."""
+    try:
+        get_redis_client().set(_keys("-")["backoff"], "1", ex=seconds or DEFAULT_BACKOFF_SECONDS)
+    except Exception:
+        logger.warning("web discovery backoff write failed")
+def reserve(user_id: str, calls: int, provider: str = "mock") -> str | None:
     """Reserve cooldown, one user search and `calls` provider calls. Returns a refusal reason or None. Raises BudgetUnavailable."""
     try:
         client = get_redis_client()
         keys = _keys(user_id)
+        if client.get(keys["backoff"]):
+            return "provider_backoff"
         if settings.web_search_user_cooldown_seconds > 0 and not client.set(keys["cooldown"], "1", nx=True, ex=settings.web_search_user_cooldown_seconds):
             return "cooldown"
         if int(client.incr(keys["user"])) == 1:
@@ -130,6 +141,8 @@ def reserve(user_id: str, calls: int) -> str | None:
             client.decr(keys["user"])
             client.delete(keys["cooldown"])
             return "user_limit"
+        if not is_metered(provider):
+            return None
         used = int(client.incrby(keys["global"], calls))
         if used == calls:
             client.expire(keys["global"], KEY_TTL)
@@ -138,6 +151,17 @@ def reserve(user_id: str, calls: int) -> str | None:
             client.decr(keys["user"])
             client.delete(keys["cooldown"])
             return "budget_exhausted"
+        if provider != "brave":
+            return None
+        month_used = int(client.incrby(keys["month"], calls))
+        if month_used == calls:
+            client.expire(keys["month"], MONTH_TTL)
+        if month_used > settings.web_search_monthly_budget:
+            client.decrby(keys["month"], calls)
+            client.decrby(keys["global"], calls)
+            client.decr(keys["user"])
+            client.delete(keys["cooldown"])
+            return "monthly_budget_exhausted"
         return None
     except Exception:
         raise BudgetUnavailable from None
@@ -151,21 +175,28 @@ def run_search(db: Session, user: User, provider: WebSearchProvider, queries: li
     cached = read_cache(user.id, queries)
     if cached is not None:
         return SearchOutcome(cached, None, True)
-    refusal = reserve(user.id, len(queries))
+    if getattr(provider, "uses_db", False):
+        provider.db = db  # type: ignore[attr-defined]
+    refusal = reserve(user.id, len(queries), provider.name)
     if refusal:
         return SearchOutcome([], refusal)
     hits: list[WebHit] = []
     failed = 0
+    limited = False
     for query in queries:
         try:
             hits.extend(provider.search(query, MAX_ITEMS))
         except ProviderError as exc:
             failed += 1
             logger.warning("web discovery provider failed: %s", exc)
+            if isinstance(exc, ProviderRateLimited):
+                set_backoff(exc.retry_after)
+                limited = True
+                break
     items = filter_hits(hits)
     db.add(WebDiscoveryLog(user_id=user.id, provider=provider.name, queries=queries, result_count=len(items)))
     db.commit()
-    if failed == len(queries):
+    if failed == len(queries) or (limited and not hits):
         return SearchOutcome([], "provider_error")
     register_candidates(db, items)
     write_cache(user.id, queries, items)

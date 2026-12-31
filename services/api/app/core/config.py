@@ -79,11 +79,16 @@ class Settings(BaseSettings):
     job_close_max_fraction: float = 0.4
     job_close_min_fetch_fraction: float = 0.5
     job_expire_after_days: int = 30
-    web_search_provider: str = "none"
+    web_search_provider: str = Field(default="own", validation_alias=AliasChoices("WEB_DISCOVERY_PROVIDER", "WEB_SEARCH_PROVIDER"))
     web_search_searxng_url: str = ""
+    web_search_searxng_dev_enabled: bool = False
     brave_search_api_key: str = ""
     web_search_provider_allows_storage: bool = False
     web_search_daily_budget: int = 100
+    web_search_monthly_budget: int = 1000
+    own_discovery_max_companies: int = 50
+    own_discovery_max_probes: int = 50
+    own_discovery_common_crawl_per_host: int = 200
     web_search_user_daily_searches: int = 5
     web_search_user_cooldown_seconds: int = 60
     web_search_cache_seconds: int = 900

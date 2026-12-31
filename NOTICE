@@ -27,6 +27,14 @@ services, which are governed by their own terms:
   OpenStreetMap data, used for the Companies map under their attribution terms:
   (c) OpenFreeMap (c) OpenMapTiles (c) OpenStreetMap contributors.
 
+- Optional web discovery integrations, used only when the owner configures them:
+  Brave Search API (Brave Software, Inc.), governed by the Brave Search API
+  Terms of Use; and, for local development only, SearXNG (AGPL-3.0), started
+  by reference from the official searxng/searxng image under a non-default
+  Compose profile and not distributed with SkillRadar.
+- Board discovery reads, by reference and without redistribution, the Common
+  Crawl index (Common Crawl Foundation, Terms of Use) and, optionally, Wikidata
+  structured data (CC0).
 Company logos shown on the Companies tab are fetched from each company's own
 website, are trademarks of their owners, and are used only to identify companies
 that are hiring. SkillRadar does not imply endorsement. To request removal of a

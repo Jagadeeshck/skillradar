@@ -199,3 +199,22 @@ def test_storage_off_stores_nothing_on_creates_pending(client, provider, redis, 
     assert [(b.provider, b.board_id, b.enabled, b.origin, b.review_status) for b in boards] == [("greenhouse", "acme", False, "discovered", "pending"), ("lever", "globex", False, "discovered", "pending")]
     client.post("/jobs/web-discovery/search")
     assert db_session.query(CompanyBoard).count() == 2
+def test_monthly_budget_blocks_and_rolls_back(client, provider, redis, seeker, db_session, monkeypatch) -> None:
+    monkeypatch.setattr(settings, "web_search_monthly_budget", 2)
+    monkeypatch.setattr(settings, "web_search_user_cooldown_seconds", 0)
+    assert discovery.reserve(seeker.id, 2, "brave") is None
+    assert discovery.reserve(seeker.id, 1, "brave") == "monthly_budget_exhausted"
+    keys = discovery._keys(seeker.id)
+    assert int(redis.data[keys["month"]]) == 2 and int(redis.data[keys["global"]]) == 2 and int(redis.data[keys["user"]]) == 1
+    assert discovery.reserve(seeker.id, 5, "own") is None  # own discovery is free: no global or monthly budget
+    assert int(redis.data[keys["global"]]) == 2 and int(redis.data[keys["month"]]) == 2
+def test_429_sets_backoff_and_blocks_next_search(client, redis, seeker, db_session, monkeypatch) -> None:
+    from app.services.web_discovery.provider import ProviderRateLimited
+    class Limited:
+        name = "brave"
+        def search(self, query, limit):
+            raise ProviderRateLimited(30)
+    monkeypatch.setattr(settings, "web_search_user_cooldown_seconds", 0)
+    out = discovery.run_search(db_session, seeker, Limited(), ["a jobs", "b jobs"])
+    assert out.reason == "provider_error" and discovery._keys(seeker.id)["backoff"] in redis.data
+    assert discovery.reserve(seeker.id, 1) == "provider_backoff"

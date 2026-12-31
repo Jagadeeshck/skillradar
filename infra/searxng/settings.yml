@@ -1,0 +1,19 @@
+# DEV ONLY SearXNG settings for SkillRadar web discovery. Never use in production or the commercial product.
+# SearXNG forwards each query to upstream engines whose terms may forbid automated use.
+# Only the two engines below are enabled. Add more only after reading their terms.
+use_default_settings:
+  engines:
+    keep_only:
+      - duckduckgo
+      - mojeek
+general:
+  instance_name: "SkillRadar dev search"
+  enable_metrics: false
+search:
+  safe_search: 0
+  formats:
+    - json
+server:
+  limiter: false
+  public_instance: false
+  image_proxy: false
