@@ -20,11 +20,17 @@ def make_job(db, title="Backend Engineer", skills=(), company="Acme", **fields):
     return job
 
 
-def make_resume(db, user, skills=("Python",), target_roles=("Backend Engineering",), seniority="Senior"):  # type: ignore[no-untyped-def]
+def synthetic_resume_text(skills=("Python",), title="Senior Backend Engineer", start="Jan 2019") -> str:
+    """A small synthetic resume with one dated role that mentions every skill, so the context ranker sees work history."""
+    bullets = "\n".join(f"- Built and ran production services with {skill} for the platform team." for skill in skills)
+    return f"Experience\n{title}\nAcme Systems\n{start} - Present\n{bullets}\nSkills\n{', '.join(skills)}\n"
+
+
+def make_resume(db, user, skills=("Python",), target_roles=("Backend Engineering",), seniority="Senior", text=None):  # type: ignore[no-untyped-def]
     profile = ResumeProfile(
         owner_user_id=user.id,
         original_filename="resume.txt",
-        extracted_text="synthetic resume text",
+        extracted_text=text if text is not None else synthetic_resume_text(skills),
         extracted_skills=list(skills),
         target_roles=list(target_roles),
         seniority=seniority,

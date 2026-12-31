@@ -4683,11 +4683,24 @@ export interface components {
         JobFitItem: {
             /** Adjacent To */
             adjacent_to?: string | null;
+            /**
+             * Components
+             * @description Score parts on 0..1: family, must_have, seniority, depth, domain, preferences
+             */
+            components?: {
+                [key: string]: number;
+            };
             /** Fit */
             fit: number;
             /** Is Adjacent */
             is_adjacent: boolean;
             job: components["schemas"]["JobRead"];
+            /**
+             * Level
+             * @default good
+             * @enum {string}
+             */
+            level: "strong" | "good" | "stretch";
             /** Locations */
             locations?: components["schemas"]["JobLocation"][];
             /**
@@ -4702,8 +4715,16 @@ export interface components {
              * @enum {string}
              */
             salary_status: "stated" | "not_stated";
-            /** Why */
+            /**
+             * Why
+             * @description Facts from your work history that support the fit
+             */
             why: string[];
+            /**
+             * Why Not
+             * @description Facts that lower the fit: missing must-haves, level gap, different role family
+             */
+            why_not?: string[];
         };
         /** JobFitResponse */
         JobFitResponse: {
@@ -4715,6 +4736,11 @@ export interface components {
             /** Items */
             items: components["schemas"]["JobFitItem"][];
             /**
+             * Message
+             * @description Shown when fewer than five jobs fit well; the list is never padded
+             */
+            message?: string | null;
+            /**
              * Mode
              * @enum {string}
              */
@@ -4723,6 +4749,12 @@ export interface components {
             needs_resume: boolean;
             /** Reason */
             reason?: string | null;
+            /**
+             * Strong Count
+             * @description Jobs returned with a fit of 70% or more
+             * @default 0
+             */
+            strong_count: number;
         };
         /** JobFreshnessResponse */
         JobFreshnessResponse: {

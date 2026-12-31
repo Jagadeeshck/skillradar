@@ -77,6 +77,9 @@ def test_fit_happy_path_and_limit(raw_client, make_user, auth_headers, db_sessio
     body = raw_client.get("/jobs/fit", headers=headers).json()
     assert body["needs_resume"] is False and body["mode"] == "keyword"
     assert body["items"][0]["job"]["title"] == "Backend Engineer" and body["items"][0]["missing"] == ["Go"]
+    item = body["items"][0]
+    assert item["why_not"] == ["Missing must-have: Go"] and item["level"] in {"strong", "good", "stretch"} and set(item["components"]) >= {"family", "must_have"}
+    assert body["strong_count"] in range(0, 2) and (body["message"] is None or body["message"].startswith("Few strong matches"))
     assert raw_client.get("/jobs/fit", params={"limit": 31}, headers=headers).status_code == 422
 def test_search_reports_salary_status_relaxation_and_include_demo(raw_client, db_session, es):
     paid = make_job(db_session, title="Platform Engineer", company="A", salary_max_annual=90000, work_mode="onsite", city="Berlin")
@@ -101,7 +104,7 @@ def test_fit_is_real_only_by_default_and_accepts_include_demo(raw_client, make_u
     user = make_user("job_seeker")
     make_resume(db_session, user, skills=("Python",))
     live = make_job(db_session, title="Backend Engineer", skills=[("Python", True, True)])
-    demo = make_job(db_session, title="SignalWorks Engineer", company="SignalWorks", source="manual", skills=[("Python", True, True)])
+    demo = make_job(db_session, title="SignalWorks Backend Engineer", company="SignalWorks", source="manual", skills=[("Python", True, True)])
     headers = auth_headers(user)
     body = raw_client.get("/jobs/fit", headers=headers).json()
     assert [i["job"]["id"] for i in body["items"]] == [live.id] and body["include_demo"] is False

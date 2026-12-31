@@ -273,9 +273,20 @@ def score_recommendation(
     target_roles: list[str],
     seniority: str | None,
     embedder: Embedder | None = None,
+    scorer: Any = None,
 ) -> dict[str, Any]:
-    """Shape used by POST /recommendations/jobs."""
+    """Shape used by POST /recommendations/jobs. With a context_ranker.ResumeScorer, match_score is the context fit (no floor)."""
     explanation = explain_match(job, resume_skills, target_roles, seniority, embedder)
+    if scorer is not None:
+        context = scorer.score(job)
+        notes = [*context.why_fits[:2], *context.why_not[:1]]
+        return {
+            "job": job,
+            "match_score": context.fit,
+            "match_summary": "; ".join(notes)[:500] if notes else explanation["summary"],
+            "missing_skills": context.missing,
+            "recommended_actions": _build_recommended_actions(context.missing, explanation["role_score"], explanation["seniority_score"]),
+        }
     return {
         "job": job,
         "match_score": explanation["score"],

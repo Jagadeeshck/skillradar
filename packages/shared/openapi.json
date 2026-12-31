@@ -7824,6 +7824,14 @@
             ],
             "title": "Adjacent To"
           },
+          "components": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "description": "Score parts on 0..1: family, must_have, seniority, depth, domain, preferences",
+            "title": "Components",
+            "type": "object"
+          },
           "fit": {
             "maximum": 1.0,
             "minimum": 0.0,
@@ -7836,6 +7844,16 @@
           },
           "job": {
             "$ref": "#/components/schemas/JobRead"
+          },
+          "level": {
+            "default": "good",
+            "enum": [
+              "strong",
+              "good",
+              "stretch"
+            ],
+            "title": "Level",
+            "type": "string"
           },
           "locations": {
             "items": {
@@ -7869,10 +7887,19 @@
             "type": "string"
           },
           "why": {
+            "description": "Facts from your work history that support the fit",
             "items": {
               "type": "string"
             },
             "title": "Why",
+            "type": "array"
+          },
+          "why_not": {
+            "description": "Facts that lower the fit: missing must-haves, level gap, different role family",
+            "items": {
+              "type": "string"
+            },
+            "title": "Why Not",
             "type": "array"
           }
         },
@@ -7902,6 +7929,18 @@
             "title": "Items",
             "type": "array"
           },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Shown when fewer than five jobs fit well; the list is never padded",
+            "title": "Message"
+          },
           "mode": {
             "enum": [
               "hybrid",
@@ -7924,6 +7963,12 @@
               }
             ],
             "title": "Reason"
+          },
+          "strong_count": {
+            "default": 0,
+            "description": "Jobs returned with a fit of 70% or more",
+            "title": "Strong Count",
+            "type": "integer"
           }
         },
         "required": [

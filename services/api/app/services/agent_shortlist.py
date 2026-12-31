@@ -33,12 +33,14 @@ from app.services.agent_pack import build_pack
 from app.services.apm_observability import capture_observed_span, stable_hash
 from app.services.job_origin import LIVE_SOURCES
 from app.services.notify import create_notification
-from app.services.matching import SENIORITY_RANK, _infer_seniority_rank, explain_match, get_embedder
+from app.services.career_preferences import list_preferences
+from app.services.context_ranker import ResumeScorer
+from app.services.matching import SENIORITY_RANK, _infer_seniority_rank, get_embedder
 
 logger = logging.getLogger("skillradar.agent_shortlist")
 
 LOOKBACK_DAYS = 21
-MIN_MATCH = 0.35
+MIN_MATCH = 0.50  # same bar as GET /jobs/fit (MIN_SHOW): the context score has no floor, and keyword-only overlap is capped at 0.40
 MAX_PER_COMPANY = 2
 ROLE_FAMILY_SHARE = 0.6
 RUN_AFTER_HOUR = 7
@@ -323,7 +325,7 @@ def _candidate_jobs(db: Session, user_id: str, today: date) -> list[Job]:
 
 
 def _score_candidates(db: Session, jobs: list[Job], prefs: AgentPreferences, profile: ResumeProfile, today: date) -> list[Candidate]:
-    embedder = get_embedder()
+    scorer = ResumeScorer(profile, prefs, list_preferences(db, prefs.user_id), get_embedder(), today)
     includes = _norm(prefs.include_companies)
     stats_cache: dict[tuple[str | None, str | None], list[dict[str, Any]]] = {}
     candidates: list[Candidate] = []
@@ -331,8 +333,8 @@ def _score_candidates(db: Session, jobs: list[Job], prefs: AgentPreferences, pro
         company = job.company.name if job.company else None
         if drop_reason(job, prefs, company) is not None:
             continue
-        match = explain_match(job, profile.extracted_skills or [], profile.target_roles or [], profile.seniority, embedder)
-        if match["score"] < MIN_MATCH:
+        match = scorer.score(job)
+        if match.fit < MIN_MATCH:
             continue
         stats: dict[str, Any] | None = None
         if job_midpoint(job) is not None and job.currency and job.role_family:
@@ -342,19 +344,19 @@ def _score_candidates(db: Session, jobs: list[Job], prefs: AgentPreferences, pro
             stats = next((i for i in stats_cache[cache_key] if i["currency"] == job.currency), None)
         age = (today - job_event_date(job, today)).days
         components = {
-            "match": match["score"],
+            "match": match.fit,
             "salary_fit": salary_fit(job, stats),
             "work_fit": work_fit(job, prefs),
             "freshness": round(freshness(age), 4),
             "preferred_company": 1.0 if company and company.strip().lower() in includes else 0.0,
         }
         score = compute_score(components["match"], components["salary_fit"], components["work_fit"], components["freshness"], components["preferred_company"])
-        matched = sorted(s["name"] for s in match["skills"] if s["status"] == "matched")
+        matched = sorted(match.matched)
         explanation = {
             "score": score,
             "components": components,
             "matched_skills": matched,
-            "missing_skills": match["missing_skills"],
+            "missing_skills": match.missing,
             "salary": salary_label(job),
             "work_mode": job.work_mode or "unknown",
             "visa": visa_label(prefs),

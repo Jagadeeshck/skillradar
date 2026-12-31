@@ -93,7 +93,7 @@ Client: `packages/shared/src/career-graph.ts` has a deterministic `columnLayout`
 
 ### 3.6 Company fit and honest thin data
 
-Company fit for a (role, location) pair = mean of the three best job fits (integers 0..100) among that company's open live jobs in the family and location, where a job fit is `to_percent(calibrate_fit(explain_match(job, resume skills, target roles, seniority), None, False))` (the same calibration as `/jobs/fit`, no new formula). It does not touch `company_profiles.recommended_companies` or its display, which another change is fixing.
+Company fit for a (role, location) pair = mean of the three best job fits (integers 0..100) among that company's open live jobs in the family and location, where a job fit is `to_percent(context score)` from `context_ranker.ResumeScorer` (the same scorer as `/jobs/fit`, recommended companies, the job brief and the agent shortlist; see [`matching-quality.md`](matching-quality.md)). Matched and missing skills on a job leaf are must-have evidence from the resume's work history.
 Thin data rules:
 
 - Fewer than 3 open jobs for a company in that selection: tag "Few open roles". Zero jobs: no node. Nothing pads the list with fake companies.
@@ -211,16 +211,16 @@ Not touched. Shared types are regenerated so `pnpm -r typecheck` covers mobile. 
 | role | profile, role and up to 6 locations | locations |
 | role and location | the chain and up to 8 companies | companies |
 | role, location and company | the chain and up to 10 jobs | jobs |
-At most 27 nodes are drawn. Location keys are `remote` (work mode remote), `city:<city_key>`, `country:<CC>` when a job has no city, and `other`. A location with fewer than 3 open jobs merges into "Other locations", which is always last. A location with a job in one of your preferred countries (or work modes) is flagged and sorted first, then by open jobs. Company fit is the mean of the three best job fits, each `to_percent(calibrate_fit(explain_match(...)))`, so every fit is an integer from 0 to 100 and is `null` without a resume (the web shows "No fit yet", never 0%). A company with fewer than 3 open jobs in the selection is flagged "Few open roles"; nothing pads the list. Job fits use the newest 300 jobs of the selection. Hidden roles are rejected (422) and left out of every list; pinned roles always show.
+At most 27 nodes are drawn. Location keys are `remote` (work mode remote), `city:<city_key>`, `country:<CC>` when a job has no city, and `other`. A location with fewer than 3 open jobs merges into "Other locations", which is always last. A location with a job in one of your preferred countries (or work modes) is flagged and sorted first, then by open jobs. Company fit is the mean of the three best job fits, each `to_percent(context score)`, so every fit is an integer from 0 to 100 and is `null` without a resume (the web shows "No fit yet", never 0%). A company with fewer than 3 open jobs in the selection is flagged "Few open roles"; nothing pads the list. Job fits use the newest 300 jobs of the selection. Hidden roles are rejected (422) and left out of every list; pinned roles always show.
 Errors: 422 for an unknown role, a hidden role, a location the role does not have, or a location or company id without its parent; 404 for a company with no open roles in the selection. A family with no open jobs returns `empty.code = no_open_roles` with an `alert` suggestion (`keyword` from the family's first job title pattern). The web "Alert me" button posts that to `POST /job-alerts`. With no resume and no pins `empty.code = no_roles` and the page links to `/resume`.
 Layout (`packages/shared/src/career-graph.ts`): `columnLayout` puts profile, role, location, company and job in five columns, spaces the nodes of a column evenly and puts the best fit nearest the middle. It is deterministic for the same input in any order. `recentre` and `select` drop later selections. The canvas (`apps/web/components/career/career-graph-canvas.tsx`) uses the existing `cytoscape` dependency on the same dark panel as the skill graph. Job nodes link to `/jobs/{id}`.
-Privacy: the graph reads only the resume skills, target roles and seniority for fits. Logs carry the hashed user id, level and counts, not titles or text.
+Privacy: fits read the resume's work history in memory (dated roles, skills, titles); nothing is stored or logged. Logs carry the hashed user id, level and counts, not titles or text.
 
 ## 11. As built: the job page application kit (slice 3)
 `GET /career/jobs/{job_id}/brief` (job seeker only, 404 for a missing job) feeds a "For you" panel and an Application kit on `/jobs/[id]` (`components/jobs/application-kit.tsx`). Anonymous visitors and other roles see nothing extra.
 
 The brief returns:
-- `fit`: whole percent 0..100, or null without a resume. It uses the same formula as the graph (`calibrate_fit` with no similarity, then `to_percent`), so the number on a graph job leaf equals the number on its page.
+- `fit`: whole percent 0..100, or null without a resume. It uses the same scorer as the graph (the context ranker, then `to_percent`), so the number on a graph job leaf equals the number on its page.
 - `why` (matched skills), `missing` (skills the resume does not show) and `revise` (the first three missing skills, used as the interview revision list).
 - `roles`: the role families the job belongs to, with your score and tier. Hidden roles are left out.
 - `company`: name, link to `/companies/{id}`, open jobs, benefits found in its ads, and the review count. When reviews are thin the response says so in `note`.

@@ -52,7 +52,10 @@ class JobSearchResponse(BaseModel):
 class JobFitItem(BaseModel):
     job: JobRead
     fit: float = Field(ge=0, le=1)
-    why: list[str]
+    why: list[str] = Field(description="Facts from your work history that support the fit")
+    why_not: list[str] = Field(default_factory=list, description="Facts that lower the fit: missing must-haves, level gap, different role family")
+    components: dict[str, float] = Field(default_factory=dict, description="Score parts on 0..1: family, must_have, seniority, depth, domain, preferences")
+    level: Literal["strong", "good", "stretch"] = "good"
     missing: list[str]
     is_adjacent: bool
     adjacent_to: str | None = None
@@ -66,4 +69,6 @@ class JobFitResponse(BaseModel):
     reason: str | None = None
     needs_resume: bool
     include_demo: bool = False
+    strong_count: int = Field(default=0, description="Jobs returned with a fit of 70% or more")
+    message: str | None = Field(default=None, description="Shown when fewer than five jobs fit well; the list is never padded")
     items: list[JobFitItem]

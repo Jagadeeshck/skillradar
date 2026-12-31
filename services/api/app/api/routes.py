@@ -17,7 +17,7 @@ from fastapi.security import HTTPAuthorizationCredentials
 from app.core.auth import _bearer, get_claims, get_current_user, require_role, require_user
 from app.core.config import settings
 from app.db.session import get_db
-from app.models import Company, IngestionRun, Job, JobRecommendation, JobSkill, JobSource, ResumeProfile, Skill, User
+from app.models import AgentPreferences, Company, IngestionRun, Job, JobRecommendation, JobSkill, JobSource, ResumeProfile, Skill, User
 from app.schemas import (
     CompanyRead,
     DashboardStats,
@@ -38,6 +38,8 @@ from app.services.cache import redis_get_demo_key, redis_ping, redis_set_demo_ke
 from app.services.classifier import classify_job
 from app.services.companies import get_or_create_company
 from app.services.job_origin import data_origin
+from app.services.career_preferences import list_preferences
+from app.services.context_ranker import ResumeScorer
 from app.services.matching import get_embedder, score_recommendation
 from app.services.job_classification import apply_classification
 from app.services.resume_parser import ResumeTooLargeError, extract_resume_text, get_resume_parser
@@ -559,7 +561,9 @@ def recommend_jobs(payload: JobRecommendationRequest, db: Session = Depends(get_
 
     with capture_observed_span("recommendation.score_jobs", "skillradar.recommendation", {"skillradar.resume_profile_id_hash": stable_hash(profile.id), "skillradar.resume_skills_count": len(resume_skills), "skillradar.candidate_jobs_count": len(jobs)}):
         embedder = get_embedder()
-        scored = [score_recommendation(job, resume_skills, target_roles, seniority, embedder) for job in jobs]
+        prefs = db.query(AgentPreferences).filter(AgentPreferences.user_id == user.id).first()
+        scorer = ResumeScorer(profile, prefs, list_preferences(db, user.id), embedder)
+        scored = [score_recommendation(job, resume_skills, target_roles, seniority, embedder, scorer) for job in jobs]
         ranked = sorted(scored, key=lambda item: item["match_score"], reverse=True)[: payload.limit]
 
     with capture_observed_span("recommendation.persist_results", "skillradar.recommendation", {"skillradar.resume_profile_id_hash": stable_hash(profile.id)}):

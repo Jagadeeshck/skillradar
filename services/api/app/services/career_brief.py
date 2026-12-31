@@ -1,6 +1,6 @@
 """Job brief for the signed-in seeker: fit and why, role families, company summary and the caller's own artefact ids.
-Same fit formula as the career graph (calibrate_fit with no similarity, then to_percent) so the numbers match.
-No resume text is read here and nothing is logged; the caller owns the privacy rules for the response."""
+Same fit as the career graph (the context ranker, then to_percent) so the numbers match.
+Resume work history is read in memory only and nothing is logged; the caller owns the privacy rules for the response."""
 from __future__ import annotations
 from typing import Any
 from sqlalchemy import func, select
@@ -10,10 +10,9 @@ from app.services import reviews
 from app.services.benefits import extract_benefits
 from app.services.career_roles import build_career_roles
 from app.services.career_taxonomy import Taxonomy
-from app.services.fit_scale import to_percent
 from app.services.job_role_index import JobRoleIndex
-from app.services.matching import explain_match
-from app.services.semantic_profile import build_semantic_profile, calibrate_fit
+from app.services.context_ranker import ResumeScorer
+from app.services.matching import get_embedder
 MAX_WHY = 5
 MAX_MISSING = 5
 MAX_REVISE = 3
@@ -61,11 +60,10 @@ def build_brief(
     why: list[str] = []
     missing: list[str] = []
     if resume is not None:
-        profile = build_semantic_profile(resume, prefs)
-        explanation = explain_match(job, profile["skills"], list(resume.target_roles or []), resume.seniority)
-        fit = to_percent(calibrate_fit(explanation, None, False))
-        why = sorted(s["name"] for s in explanation["skills"] if s["status"] == "matched")[:MAX_WHY]
-        missing = list(explanation["missing_skills"])[:MAX_MISSING]
+        score = ResumeScorer(resume, prefs, states, get_embedder()).score(job)
+        fit = score.percent
+        why = sorted(score.matched)[:MAX_WHY]
+        missing = [*score.missing, *score.missing_nice][:MAX_MISSING]
     families = next((j.families for j in index.jobs if j.id == job.id), ())
     roles: list[dict[str, Any]] = []
     if families:

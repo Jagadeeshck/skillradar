@@ -324,6 +324,16 @@ def test_low_match_jobs_are_dropped(db_session, make_user):
     assert run(db_session, user).created == 0
 
 
+def test_keyword_overlap_in_another_discipline_is_not_shortlisted(db_session, make_user):
+    user = seeker(db_session, make_user)  # a senior backend engineer who lists Python and Docker
+    make_job(db_session, title="Sales Executive", source="greenhouse", first_seen_at=NOW, role_family="Sales", seniority="Senior", skills=(("Python", True, True), ("Docker", True, True)))
+    good = live_job(db_session, title="Backend Engineer", company="Good")
+    run(db_session, user)
+    items = db_session.query(AgentShortlistItem).filter(AgentShortlistItem.user_id == user.id).all()
+    assert [item.job_id for item in items] == [good.id]
+    assert 0.5 <= items[0].explanation["components"]["match"] <= 1.0
+
+
 def test_no_resume_skips_without_error(db_session, make_user):
     user = make_user("job_seeker")
     live_job(db_session)

@@ -18,10 +18,23 @@ from app.services.fit_scale import to_percent
 from app.services.matching_eval import K, bad_rate_at_k, precision_at_k
 from app.services.search_eval import ndcg_at_k
 from app.services.semantic_profile import FitItem, fit_jobs
-_WHY_CODES = (("Matches your skills", "skills"), ("adjacent", "adjacent_role"), ("is one of your domains", "domain"), ("Seniority fits", "seniority_fit"), ("Close in meaning", "semantic"))
 def reason_codes(item: FitItem) -> list[str]:
-    codes = [code for text in item.why for prefix, code in _WHY_CODES if prefix in text]
-    codes.append(f"retrieved_by_{item.match_type}")
+    """Short codes from the score parts only (no resume text, no skill names)."""
+    c = item.components
+    codes = []
+    if c.get("family", 0) >= 0.85:
+        codes.append("role_family")
+    elif c.get("family", 0) >= 0.5:
+        codes.append("adjacent_role")
+    if c.get("must_have", 0) >= 0.8:
+        codes.append("must_haves")
+    elif c.get("must_have", 0) >= 0.5:
+        codes.append("some_must_haves")
+    if c.get("seniority", 0) >= 1.0:
+        codes.append("seniority_fit")
+    if c.get("domain", 0) >= 1.0:
+        codes.append("domain")
+    codes += [f"level_{item.level}", f"retrieved_by_{item.match_type}"]
     return list(dict.fromkeys(codes))
 def build_rows(db: Session, email: str, limit: int, es: Any = None, embedder: Any = None) -> list[dict[str, Any]]:
     """Ranked rows for the user with this email. Raises LookupError when the user or a resume is missing (the message never contains the email)."""

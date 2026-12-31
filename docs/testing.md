@@ -243,7 +243,7 @@ Expected events use `event.dataset=skillradar.business` and include safe actions
 ## Hybrid search tests and evaluation
 The backend tests for hybrid search use a fake Elasticsearch client that records requests (`tests/search_helpers.py`) and a deterministic embedder, so they need neither Elasticsearch nor a model: `tests/test_hybrid_search.py`, `test_semantic_profile.py`, `test_job_search_api.py`, `test_reindex_jobs.py`, `test_search_eval.py`. Print the relevance table with `cd services/api && python -m app.scripts.eval_search` (concept embedder) or `... eval_search --model` (needs `requirements-ai.txt`). After a reindex, check `curl -s http://localhost:9201/_alias/jobs`. See [`semantic-search.md`](semantic-search.md).
 
-Resume-to-job ranking quality is measured offline on synthetic resumes and jobs: `cd services/api && python -m app.scripts.eval_matching --ranker legacy` (tests: `test_matching_eval.py`, `test_fit_report.py`; fixtures in `tests/fixtures/matching/`). The owner-run `python -m app.scripts.fit_report` checks the ranking against your own labels. See [`matching-quality.md`](matching-quality.md).
+Resume-to-job ranking quality is measured offline on synthetic resumes and jobs: `cd services/api && python -m app.scripts.eval_matching --ranker legacy` or `--ranker context` (tests: `test_matching_eval.py` with the context-versus-legacy thresholds, `test_experience_profile.py`, `test_job_understanding.py`, `test_context_ranker.py`, `test_fit_report.py`; fixtures in `tests/fixtures/matching/`). The owner-run `python -m app.scripts.fit_report` checks the ranking against your own labels. See [`matching-quality.md`](matching-quality.md).
 ## Check the job search index
 
 After seeding jobs, verify Elasticsearch directly:

@@ -27,7 +27,7 @@ Pause stops the daily run, nudges and manual runs without losing settings.
 ## Ranking and diversity
 Candidates are open jobs from the live sources first seen or posted in the last 21 days, which you have not been shown before (a dismissed job is never shown again), whose duplicate key is not already shortlisted or tracked, and which are not in your tracker beyond `saved`. Unknown job fields (country, city, work mode, type, seniority) keep the job eligible; only known mismatches remove it.
 Score (0 to 100, one decimal, deterministic): `100 * (0.70 * match + 0.10 * salary_fit + 0.10 * work_fit + 0.05 * freshness + 0.05 * preferred_company)`.
-- `match` is the existing CV-to-job match score (`/jobs/{id}/match`). A match below 0.35 drops the job.
+- `match` is the context fit (`context_ranker`, the same score as `/jobs/fit`: work history, level, must-have evidence). A match below 0.50 drops the job.
 - `salary_fit` is 0.5 when unknown; otherwise the job midpoint against the role and country salary statistics (1.0 at or above p75, 0.75 at or above median, 0.4 at or above p25, else 0.1; 0.5 when the sample is too small).
 - `work_fit` is 1.0 for an exact work-mode and country match, 0.6 for a partial one.
 - `freshness` is `max(0, 1 - age_days / 21)`. `preferred_company` is 1.0 for a company you prefer.

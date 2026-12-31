@@ -124,6 +124,68 @@ python -m app.scripts.fit_report --email you@example.com --limit 30 --labels-in 
 
 Add `--hybrid` to rank the way the API does (Elasticsearch kNN plus the embedding model; read only). The score line gives P@10, strict P@10, nDCG@10 and bad-in-top-10 over the labelled rows that are in the current list; unlabelled rows are counted and skipped. Keep the CSV out of the repository. Compare the numbers before and after a ranking change with the same label file.
 
-## 6. After
+## 6. After (FEAT-002: context-aware ranker)
 
-Filled in by the ranking changes that follow (context-aware fit, role and level gating). Use the same fixtures, `eval_matching --ranker context`, and add the table and the 22-query numbers here.
+The ranking now reads the resume's work history and the job's structure instead of overlapping keywords. Code: `experience_profile.py` (dated roles, years per skill with recency, role families, level, domains), `job_understanding.py` (families, level, must-have vs nice-to-have, years asked), `context_ranker.py` (the scorer). No LLM and no embedding model are needed; an embedder only adds a 0.5 "related skill" evidence level. Same fixtures, `python -m app.scripts.eval_matching --ranker context`.
+
+### Scoring parts
+
+| Part | Weight | Value 0..1 |
+|---|---|---|
+| Role family | 0.30 | your primary family 1.0; a secondary family with its own evidence 0.85; an adjacent family (`adjacent_from`) 0.55; none 0.0; no family evidence on the resume 0.30 |
+| Must-have coverage | 0.30 | each must-have counts 1.0 x evidence, each nice-to-have 0.2 x evidence. Evidence: 1.0 with 2 or more recency-weighted years in your roles (or the years the job asks for), 0.6 to 1.0 with some role evidence, 0.6 listed in the skills block only, 0.5 related through an embedder, 0 otherwise |
+| Seniority | 0.20 | same level 1.0, job one level below you 0.75, one above 0.7, two or more 0.25, manager against individual contributor 0.2, level unknown 0.6 (you) or 0.7 (job) |
+| Experience depth | 0.08 | your years in the job's families and skills against the years the job asks for (or a default by level) |
+| Domain | 0.07 | 1.0 when a job domain appears in your recent roles, 0.2 when not, 0.5 when the job names none |
+| Preferences | 0.05 | `work_fit` and `salary_fit` from the agent shortlist, soft only, never a filter |
+
+Recency weight of a role: 1.0 within two years of today, then a half-life of four years, never below 0.25.
+
+### Caps and calibration
+
+| Rule | Effect |
+|---|---|
+| Job family differs and shares no family with you (keyword-only overlap) | fit at most 0.40 |
+| Seniority gap of two levels or more | at most 0.50 |
+| Adjacent family only, fewer than half of the must-haves evidenced, or no family evidence or no dated roles on the resume | at most 0.65 |
+| Manager against individual contributor | at most 0.69 |
+| Every family of the job hidden by you | multiplied by 0.4 and flagged |
+| A family pinned by you | plus 0.05 |
+| Not eligible for 90+ (needs a family match, level within one, at least 80% must-have coverage, no cap, a dated resume) | at most 0.89 |
+| Eligible | at most 0.97; exactly 1.0 only with every must-have fully evidenced, same level and primary family, raw score of 0.95 or more |
+
+There is no floor. `GET /jobs/fit` drops everything under 50% and returns `strong_count` (70% or more) and a `message` when fewer than five jobs are strong. Levels: strong 70+, stretch 50 to 69 when the role family or level is a step away, otherwise good.
+
+Deviations from the first sketch, made after measuring: a secondary family with its own evidence scores 0.85 (not 0.55) so an Elasticsearch engineer still sees observability and SIEM roles as good matches; the adjacent-only, weak-coverage and track caps were added because the four listed caps alone left a sales engineer at 87% and an IC developer at 76% "strong" for a manager; ties on a capped fit are broken by the uncapped score.
+
+### Result (k=10, 8 resumes, 184 jobs)
+
+| Ranker | P@10 | strict P@10 | nDCG@10 | bad-in-top-10 |
+|---|---|---|---|---|
+| legacy keyword (before) | 0.66 | 0.53 | 0.615 | 0.34 |
+| **context keyword (after)** | **0.95** | **0.81** | **0.888** | **0.05** |
+| legacy hybrid, concept embedder (before) | 0.61 | 0.53 | 0.603 | 0.39 |
+| **context hybrid, concept embedder (after)** | **0.93** | **0.79** | **0.872** | **0.08** |
+
+Context keyword per resume:
+
+```
+resume                                   P@10  strict   nDCG    bad
+data-engineer                            1.00    0.80  0.949   0.00
+elasticsearch-engineer-old-frontend      1.00    1.00  1.000   0.00
+elasticsearch-search-engineer            1.00    0.80  0.880   0.00
+frontend-developer                       1.00    0.90  0.956   0.00
+junior-career-changer                    1.00    1.00  1.000   0.00
+observability-sre                        0.90    0.90  0.931   0.10
+senior-engineering-manager               0.80    0.40  0.614   0.20
+tool-lister-support-qa                   0.90    0.70  0.778   0.10
+MACRO                                    0.95    0.81  0.888   0.05
+```
+
+Targets: bad-in-top-10 at least halved (0.34 to 0.05, 0.39 to 0.08) and P@10 up at least 0.15 (+0.29 and +0.32). Beyond the top 10, at 70% and above 4 of 96 returned jobs (summed over the 8 resumes) are labelled irrelevant, at 90% and above 2 of 52, at 50% and above 148 of 449 (the 50 to 69 band is the stretch band). The manager resume is the weakest (labels count senior IC roles as relevant for a manager; the ranker keeps them at 69% or less as stretch). The hybrid variant is slightly worse than keyword because the toy concept embedder marks unrelated skills as "related"; measure with `--model` in the Docker image before trusting that leg. Not run on this machine (torch 2.2.2 is incompatible with transformers 5).
+
+These fixtures were written by the same people who wrote the ranker, so the numbers show the direction, not the real-world level. Check with your own labels (section 5).
+
+### 22-query search evaluation after the change
+
+`hybrid_search.py` is untouched. `python -m app.scripts.eval_search` (concept embedder): keyword nDCG 0.581, recall 0.424; hybrid nDCG 0.906, recall 0.758. Identical to the baseline above, no regression.

@@ -13,22 +13,33 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
-from sqlalchemy import func
+from sqlalchemy import func, or_
 from sqlalchemy.orm import Session
 
 from app.ai.embeddings import build_profile_text
 from app.models import AgentPreferences, Job, JobSkill, ResumeProfile, Skill, User
 from app.services.apm_observability import capture_observed_span
+from app.services.career_preferences import list_preferences
+from app.services.career_taxonomy import load_taxonomy
 from app.services.classifier import SKILL_CATALOG
+from app.services.context_ranker import RelatedSkills, score_job_for_resume
+from app.services.experience_profile import ExperienceProfile, build_experience_profile
+from app.services.fit_scale import to_percent
 from app.services.hybrid_search import Embedder, hit_ids, hit_scores, hydrate, real_only, rrf_fuse
 from app.services.job_groups import group_duplicates
-from app.services.matching import explain_match
+from app.services.job_understanding import build_job_profile
+from app.services.matching import explain_match, get_embedder
 
 logger = logging.getLogger(__name__)
 
 ADJACENCY_FILE = Path(__file__).resolve().parent.parent / "data" / "role_adjacency.json"
 ADJACENT_BOOST = 0.08
 CANDIDATE_POOL = 100
+CONTEXT_POOL = 200  # per retrieval leg for the context scorer; the old pool stays for the legacy baseline
+MIN_SHOW = 50  # percent: jobs scoring below this are not returned
+STRONG_FIT = 70  # percent
+FEW_STRONG = 5
+MIN_CORE_OVERLAP = 2  # SQL fallback: a job without a role-family title needs this many shared skills
 # Fit calibration: blend rule-based explanation score with semantic similarity, then compress into [FIT_FLOOR, FIT_CAP].
 # 1.0 is reserved for full coverage (every core/required skill matched and seniority fits).
 EXPLANATION_WEIGHT = 0.75
@@ -66,6 +77,10 @@ class FitItem:
     match_type: str
     similarity: float | None = None
     locations: list[dict[str, Any]] = field(default_factory=list)
+    why_not: list[str] = field(default_factory=list)
+    components: dict[str, float] = field(default_factory=dict)
+    level: str = "good"
+    raw: float = 0.0
 
 
 @dataclass
@@ -74,6 +89,8 @@ class FitResult:
     reason: str | None
     needs_resume: bool
     items: list[FitItem] = field(default_factory=list)
+    strong_count: int = 0
+    message: str | None = None
 
 
 @lru_cache(maxsize=1)
@@ -134,23 +151,7 @@ def adjacency(profile: dict[str, Any], job: Job) -> tuple[bool, str | None]:
     return False, None
 
 
-def _why(profile: dict[str, Any], job: Job, explanation: dict[str, Any], adjacent_to: str | None, legs: set[str]) -> list[str]:
-    matched = [s["name"] for s in explanation["skills"] if s["status"] == "matched"]
-    why: list[str] = []
-    if matched:
-        why.append("Matches your skills: " + ", ".join(matched[:5]) + ".")
-    if adjacent_to:
-        why.append(f"adjacent: {adjacent_to}. The role is close to your background.")
-    elif job.role_family and job.role_family in profile["domains"]:
-        why.append(f"{job.role_family} is one of your domains.")
-    if explanation["seniority_score"] >= 0.75 and profile["seniority"]:
-        why.append(f"Seniority fits ({profile['seniority']}).")
-    if "semantic" in legs:
-        why.append("Close in meaning to your overall profile.")
-    return why or ["Related to your profile."]
-
-
-def _skill_overlaphit_ids(db: Session, skills: list[str], limit: int, include_demo: bool = False) -> list[int]:
+def _skill_overlaphit_ids(db: Session, skills: list[str], limit: int, include_demo: bool = False, min_hits: int = 1) -> list[int]:
     if not skills:
         return []
     lowered = [skill.lower() for skill in skills]
@@ -163,6 +164,7 @@ def _skill_overlaphit_ids(db: Session, skills: list[str], limit: int, include_de
     rows = (
         real_only(stmt, include_demo)
         .group_by(JobSkill.job_id)
+        .having(func.count(JobSkill.id) >= min_hits)
         .order_by(func.count(JobSkill.id).desc(), JobSkill.job_id.desc())
         .limit(limit)
         .all()
@@ -170,10 +172,37 @@ def _skill_overlaphit_ids(db: Session, skills: list[str], limit: int, include_de
     return [row.job_id for row in rows]
 
 
-def _lexical_request(profile: dict[str, Any], window: int) -> dict[str, Any]:
-    should: list[dict[str, Any]] = [{"term": {"skills": {"value": skill, "case_insensitive": True}}} for skill in profile["skills"]]
-    should += [{"match": {"title": {"query": title, "boost": 2.0}}} for title in profile["titles"]]
+def _family_patterns(exp: ExperienceProfile) -> list[str]:
+    """Job title phrases of the candidate's primary and secondary role families."""
+    taxonomy = load_taxonomy()
+    out: list[str] = []
+    for family_id in exp.families():
+        family = taxonomy.get(family_id)
+        for pattern in (family.job_title_patterns if family else ()):
+            if pattern not in out:
+                out.append(pattern)
+    return out
+
+
+def _context_lexical_request(exp: ExperienceProfile, window: int) -> dict[str, Any] | None:
+    """Lexical leg: core terms of the candidate's main family that her roles evidence, and that family's job titles. Never any-skill OR."""
+    taxonomy = load_taxonomy()
+    should: list[dict[str, Any]] = []
+    primary = taxonomy.get(exp.primary_family) if exp.primary_family else None
+    core_names = [t.name for t in primary.core_terms] if primary else []
+    evidenced = [name for name in core_names if name in exp.skills] or [name for name in exp.skills if not primary][:8]
+    should += [{"term": {"skills": {"value": name, "case_insensitive": True}}} for name in evidenced]
+    should += [{"match_phrase": {"title": {"query": pattern, "boost": 2.0}}} for pattern in _family_patterns(exp)]
+    if not should:
+        return None
     return {"query": {"bool": {"should": should, "minimum_should_match": 1}}, "size": window, "_source": False}
+
+
+def _family_title_ids(db: Session, patterns: list[str], limit: int, include_demo: bool = False) -> list[int]:
+    if not patterns:
+        return []
+    stmt = db.query(Job.id).filter(func.lower(Job.status) == "open", or_(*[Job.title.ilike(f"%{p}%") for p in patterns]))
+    return [row.id for row in real_only(stmt, include_demo).order_by(Job.id.desc()).limit(limit).all()]
 
 
 def calibrate_fit(explanation: dict[str, Any], similarity: float | None, adjacent: bool) -> float:
@@ -202,8 +231,16 @@ def _recency(job: Job) -> float:
     if created is None:
         return 0.0
     return (created if created.tzinfo else created.replace(tzinfo=UTC)).timestamp()
+def _few_strong_message(strong: int) -> str | None:
+    if strong >= FEW_STRONG:
+        return None
+    noun = "job fits" if strong == 1 else "jobs fit"
+    return f"Few strong matches: only {strong} {noun} your experience well right now"
+
+
 def fit_jobs(db: Session, user: User, limit: int = 20, es: Any = None, embedder: Embedder | None = None, include_demo: bool = False) -> FitResult:
-    """Jobs that fit the caller's own latest resume. Reads only that user's rows. Real jobs only unless include_demo."""
+    """Jobs that fit the caller's own latest resume, scored by the context ranker (work history, level, must-haves).
+    Reads only that user's rows. Real jobs only unless include_demo. Jobs under MIN_SHOW percent are dropped, never padded in."""
     resume = (
         db.query(ResumeProfile)
         .filter(ResumeProfile.owner_user_id == user.id)
@@ -214,6 +251,8 @@ def fit_jobs(db: Session, user: User, limit: int = 20, es: Any = None, embedder:
         return FitResult("keyword", "needs_resume", True)
     prefs = db.query(AgentPreferences).filter(AgentPreferences.user_id == user.id).first()
     profile = build_semantic_profile(resume, prefs)
+    experience = build_experience_profile(resume)  # in memory only, never stored or logged
+    states = list_preferences(db, user.id)
     rankings: dict[str, list[int]] = {}
     similarity: dict[int, float] = {}
     mode, reason = "keyword", None
@@ -222,11 +261,12 @@ def fit_jobs(db: Session, user: User, limit: int = 20, es: Any = None, embedder:
             try:
                 index = es.read_index()
                 vector = embedder.embed([profile["text"]])[0]
-                knn = {"field": "embedding", "query_vector": list(vector), "k": CANDIDATE_POOL, "num_candidates": CANDIDATE_POOL * 3}
-                knn_response = es.client.search(index=index, knn=knn, size=CANDIDATE_POOL, _source=False)
+                knn = {"field": "embedding", "query_vector": list(vector), "k": CONTEXT_POOL, "num_candidates": CONTEXT_POOL * 3}
+                knn_response = es.client.search(index=index, knn=knn, size=CONTEXT_POOL, _source=False)
                 semantic = hit_ids(knn_response)
                 similarity = {job_id: 2 * score - 1 for job_id, score in hit_scores(knn_response).items()}  # ES kNN score is (1 + cosine) / 2
-                lexical = hit_ids(es.client.search(index=index, **_lexical_request(profile, CANDIDATE_POOL)))
+                request = _context_lexical_request(experience, CONTEXT_POOL)
+                lexical = hit_ids(es.client.search(index=index, **request)) if request else []
                 if semantic:
                     rankings = {"semantic": semantic, "keyword": lexical}
                     mode = "hybrid"
@@ -238,21 +278,32 @@ def fit_jobs(db: Session, user: User, limit: int = 20, es: Any = None, embedder:
         elif embedder is None:
             reason = "semantic_unavailable"
         if mode == "keyword":
-            rankings = {"keyword": _skill_overlaphit_ids(db, profile["skills"], CANDIDATE_POOL, include_demo)}
+            by_title = _family_title_ids(db, _family_patterns(experience), CONTEXT_POOL, include_demo)
+            overlap = _skill_overlaphit_ids(db, profile["skills"], CONTEXT_POOL, include_demo, MIN_CORE_OVERLAP)
+            rankings = {"keyword": list(dict.fromkeys([*by_title, *overlap]))}
         fused = rrf_fuse(rankings)
         jobs = hydrate(db, [item for item, _, _ in fused], include_demo)
+        taxonomy = load_taxonomy()
+        related = RelatedSkills(get_embedder(), experience.listed | frozenset(experience.skills))
         items: list[FitItem] = []
         for job_id, _, legs in fused:
             job = jobs.get(job_id)
             if job is None:
                 continue
-            fit, explanation, adjacent, adjacent_to = score_job_fit(profile, resume, job, similarity.get(job_id))
+            score = score_job_for_resume(experience, build_job_profile(job, taxonomy), prefs, states, related, taxonomy)
+            if score.percent < MIN_SHOW:
+                continue
+            adjacent, adjacent_to = adjacency(profile, job)
             kind = "both" if legs == {"semantic", "keyword"} else "semantic" if legs == {"semantic"} else "keyword"
-            items.append(FitItem(job, fit, _why(profile, job, explanation, adjacent_to, legs), explanation["missing_skills"], adjacent, adjacent_to, kind, similarity.get(job_id)))
-        items.sort(key=lambda item: (-item.fit, -(item.similarity if item.similarity is not None else -1.0), -_recency(item.job), item.job.id))
+            items.append(FitItem(
+                job, score.fit, score.why_fits or ["Related to your profile."], score.missing, adjacent, adjacent_to, kind, similarity.get(job_id),
+                why_not=score.why_not, components=score.components, level=score.level, raw=score.raw,
+            ))
+        items.sort(key=lambda item: (-item.fit, -item.raw, -_recency(item.job), item.job.id))
         grouped = group_duplicates(items)
         for item, locations in grouped:
             item.locations = locations
         items = [item for item, _ in grouped]
-    logger.info("job fit", extra={"ecs": {"event": {"action": "job_fit"}, "skillradar": {"search_mode": mode, "search_results": len(items)}}})
-    return FitResult(mode, reason, False, items[:limit])
+    strong = sum(1 for item in items if to_percent(item.fit) >= STRONG_FIT)
+    logger.info("job fit", extra={"ecs": {"event": {"action": "job_fit"}, "skillradar": {"search_mode": mode, "search_results": len(items), "strong_matches": strong}}})
+    return FitResult(mode, reason, False, items[:limit], strong, _few_strong_message(strong))

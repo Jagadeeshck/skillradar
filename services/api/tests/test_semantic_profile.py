@@ -8,7 +8,8 @@ from seeker_helpers import make_job, make_resume
 from app.ai.embeddings import HashingFakeEmbeddings, build_job_embedding_text
 from app.models import AgentPreferences
 from app.services.search import job_to_document
-from app.services.semantic_profile import build_semantic_profile, fit_jobs
+from app.services.fit_scale import to_percent
+from app.services.semantic_profile import MIN_SHOW, build_semantic_profile, fit_jobs
 
 
 def _resume(db, user, **kw):
@@ -46,7 +47,8 @@ def test_fit_keyword_fallback_scores_missing_and_adjacency(db_session, make_user
     item = result.items[0]
     assert item.is_adjacent and item.adjacent_to == "Site Reliability Engineer"
     assert item.missing == ["Docker"]
-    assert any(line.startswith("adjacent:") for line in item.why)
+    assert "Missing must-have: Docker" in item.why_not
+    assert item.level in {"strong", "good", "stretch"} and set(item.components) == {"family", "must_have", "seniority", "depth", "domain", "preferences"}
     assert 0 <= item.fit <= 1
 
 
@@ -120,12 +122,30 @@ def test_fit_scores_spread_and_only_full_coverage_reaches_one(db_session, make_u
     full = make_job(db_session, title="Backend Engineer", company="A", skills=[("Python", True, True), ("Kubernetes", True, True)])
     half = make_job(db_session, title="Backend Engineer II", company="B", skills=[("Python", True, True), ("Go", True, True)])
     weak = make_job(db_session, title="Backend Engineer III", company="C", skills=[("Rust", True, True), ("Go", True, True), ("Python", False, False)])
-    items = fit_jobs(db_session, user, 10).items
-    by_id = {item.job.id: item.fit for item in items}
-    assert [item.job.id for item in items][:2] == [full.id, half.id]
-    assert by_id[full.id] == 1.0 and by_id[half.id] < FIT_CAP and by_id[weak.id] < by_id[half.id]
-    assert len(set(by_id.values())) == 3
-def test_ties_break_by_similarity_then_recency_then_id(db_session, make_user):
+    result = fit_jobs(db_session, user, 10)
+    by_id = {item.job.id: item.fit for item in result.items}
+    assert [item.job.id for item in result.items][0] == full.id
+    assert by_id[full.id] == 1.0 and by_id[half.id] < 0.97
+    assert weak.id not in by_id or by_id[weak.id] < by_id[half.id]  # below 50% is dropped, never padded in
+    assert all(to_percent(fit) >= MIN_SHOW for fit in by_id.values())
+def test_unrelated_jobs_are_dropped_not_padded_and_message_explains(db_session, make_user):
+    user = make_user("job_seeker")
+    make_resume(db_session, user, skills=("Python", "Kubernetes"))
+    good = make_job(db_session, title="Backend Engineer", company="A", skills=[("Python", True, True), ("Kubernetes", True, True)])
+    make_job(db_session, title="Pastry Chef", company="B", skills=[("Python", True, True), ("Kubernetes", True, True)], role_family="Hospitality")
+    make_job(db_session, title="Sales Executive", company="C", skills=[("Python", False, False), ("Kubernetes", False, False)], role_family="Sales")
+    result = fit_jobs(db_session, user, 10)
+    assert [item.job.id for item in result.items] == [good.id]
+    assert result.strong_count == 1 and result.message == "Few strong matches: only 1 job fits your experience well right now"
+    assert result.items[0].level == "strong" and result.items[0].why
+def test_no_message_when_five_or_more_strong_matches(db_session, make_user):
+    user = make_user("job_seeker")
+    make_resume(db_session, user, skills=("Python", "Kubernetes"))
+    for index in range(5):
+        make_job(db_session, title="Backend Engineer", company=f"Co{index}", skills=[("Python", True, True), ("Kubernetes", True, True)])
+    result = fit_jobs(db_session, user, 10)
+    assert result.strong_count == 5 and result.message is None
+def test_ties_break_by_recency_then_id(db_session, make_user):
     user = make_user("job_seeker")
     make_resume(db_session, user, skills=("Python",))
     same = dict(skills=[("Python", True, True), ("Go", True, True)])
@@ -137,14 +157,20 @@ def test_ties_break_by_similarity_then_recency_then_id(db_session, make_user):
     es = FakeES(bm25=[], knn=[old.id, new.id, close.id, twin.id])
     es.knn_scores = {close.id: 0.9, old.id: 0.7, new.id: 0.7, twin.id: 0.7}
     result = fit_jobs(db_session, user, 10, make_indexer(es, embedder), embedder)
-    # close has the best similarity; old, new and twin tie on similarity: the newer posts first, equal dates fall back to id
-    assert [item.job.id for item in result.items][0] == close.id
-    assert [item.job.id for item in result.items] == [close.id, new.id, twin.id, old.id]
-    assert fit_jobs(db_session, user, 10, make_indexer(es, embedder), embedder).items[1].job.id == new.id  # deterministic
+    # equal fits: the newer post first, equal dates fall back to id
+    assert [item.job.id for item in result.items] == [new.id, twin.id, close.id, old.id]
+    assert [item.job.id for item in fit_jobs(db_session, user, 10, make_indexer(es, embedder), embedder).items] == [new.id, twin.id, close.id, old.id]
+def test_fit_works_with_no_embedder_and_no_llm_for_a_resume_without_dated_roles(db_session, make_user):
+    user = make_user("job_seeker")
+    make_resume(db_session, user, skills=("Python", "Kubernetes"), text="Skills: Python, Kubernetes")
+    make_job(db_session, title="Backend Engineer", company="A", skills=[("Python", True, True), ("Kubernetes", True, True)])
+    result = fit_jobs(db_session, user, 10)
+    assert result.mode == "keyword" and all(item.fit <= 0.65 for item in result.items)  # never invents experience: capped, with a reason
+    assert all(any("dated" in line for line in item.why_not) for item in result.items)
 def test_fit_excludes_demo_origin_jobs_unless_include_demo(db_session, make_user):
     user = make_user("job_seeker")
     make_resume(db_session, user, skills=("Python",))
     live = make_job(db_session, title="Live Backend", company="L", skills=[("Python", True, True)])
-    demo = make_job(db_session, title="SignalWorks Backend", company="SignalWorks", source="manual", skills=[("Python", True, True)])
+    demo = make_job(db_session, title="SignalWorks Backend Engineer", company="SignalWorks", source="manual", skills=[("Python", True, True)])
     assert [i.job.id for i in fit_jobs(db_session, user, 10).items] == [live.id]
     assert {i.job.id for i in fit_jobs(db_session, user, 10, include_demo=True).items} == {live.id, demo.id}

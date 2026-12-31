@@ -8,7 +8,7 @@ SECRET_EMAIL = "owner.marker@example.test"
 def _setup(db, make_user):  # type: ignore[no-untyped-def]
     user = make_user("job_seeker", email=SECRET_EMAIL)
     resume = make_resume(db, user, skills=("Python", "Kafka", "SQL"), target_roles=("Data Engineering",), seniority="Senior")
-    resume.extracted_text = SECRET_TEXT
+    resume.extracted_text = SECRET_TEXT + "\nExperience\nSenior Data Engineer\nInitech\nJan 2019 - Present\n- Built Python and Kafka pipelines.\n"
     resume.titles = ["Senior Data Engineer"]
     db.commit()
     for index in range(12):
@@ -21,7 +21,7 @@ def test_report_rows_have_integer_percent_and_reason_codes(db_session, make_user
     for row in rows:
         assert isinstance(row["fit"], int) and 0 <= row["fit"] <= 100
         assert set(row) == {"job_id", "title", "company", "fit", "role_family", "seniority", "reasons"}
-        assert "skills" in row["reasons"] and any(code.startswith("retrieved_by_") for code in row["reasons"])
+        assert {"role_family", "must_haves"} <= set(row["reasons"]) and any(code.startswith("retrieved_by_") for code in row["reasons"])
 def test_main_prints_no_resume_text_email_or_skill_list(db_session, make_user, monkeypatch, capsys, tmp_path):
     _setup(db_session, make_user)
     _, session_factory = _db_engine_and_sessionmaker()

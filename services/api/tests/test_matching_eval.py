@@ -2,12 +2,14 @@ from __future__ import annotations
 import re
 from seeker_helpers import make_job, make_resume
 from app.models import ResumeProfile
+from app.services.context_ranker import context_rank
+from app.services.fit_scale import to_percent
 from app.services.legacy_ranker import legacy_rank
 from app.services.matching_eval import FIXTURE_DIR, bad_rate_at_k, build_jobs, build_resume, evaluate_ranker, format_table, load_fixtures, precision_at_k
 from app.services.resume_parser import extract_years_experience
 from app.services.resume_structure import parse_resume_structure
 from app.services.search_eval import ConceptEmbedder
-from app.services.semantic_profile import fit_jobs
+from app.services.semantic_profile import build_semantic_profile, score_job_fit
 from app.services.career_taxonomy import load_taxonomy
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
 PHONE = re.compile(r"\+?\d[\d\s().-]{7,}\d")
@@ -70,14 +72,32 @@ def test_legacy_baseline_is_deterministic_and_shows_the_problem():
     assert hybrid["macro"]["bad_rate"] > 0.2
     assert all(0.35 <= entry["fit"] <= 1.0 for row in first["rows"] for entry in row["top"])
     assert "MACRO" in format_table(first, "legacy keyword")
-def test_legacy_rank_scores_a_job_exactly_like_fit_jobs(db_session, make_user):
+def test_context_ranker_beats_the_legacy_baseline_by_the_agreed_margins():
+    legacy = evaluate_ranker(lambda resume, jobs: legacy_rank(resume, jobs, None))["macro"]
+    for name, embedder, floor, ceiling in (("keyword", None, 0.90, 0.10), ("hybrid", ConceptEmbedder(), 0.88, 0.13)):
+        result = evaluate_ranker(lambda resume, jobs, e=embedder: context_rank(resume, jobs, e))
+        macro = result["macro"]
+        assert macro["precision"] >= legacy["precision"] + 0.15, name  # measured 0.95 / 0.93 against legacy 0.66
+        assert macro["precision"] >= floor and macro["bad_rate"] <= ceiling and macro["bad_rate"] <= legacy["bad_rate"] / 2, name
+        worst = {row["resume"]: row["bad_rate"] for row in result["rows"]}
+        assert worst["elasticsearch-search-engineer"] <= 0.2 and worst["observability-sre"] <= 0.2 and worst["junior-career-changer"] <= 0.2, name
+        assert worst["senior-engineering-manager"] <= 0.4 and worst["tool-lister-support-qa"] <= 0.2, name
+        assert all(isinstance(to_percent(entry["fit"]), int) for row in result["rows"] for entry in row["top"])
+def test_context_ranker_is_deterministic_and_has_no_floor():
+    first = evaluate_ranker(lambda resume, jobs: context_rank(resume, jobs, None))
+    second = evaluate_ranker(lambda resume, jobs: context_rank(resume, jobs, None))
+    assert [r["top"] for r in first["rows"]] == [r["top"] for r in second["rows"]]
+    data = load_fixtures()
+    jobs = build_jobs(data.job_rows)
+    fits = [fit for _, fit in context_rank(build_resume(data.resume_texts["frontend-developer"]), jobs)]
+    assert min(fits) < 0.35  # the legacy ranking never went below 0.35
+def test_legacy_rank_scores_a_job_exactly_like_score_job_fit(db_session, make_user):
     user = make_user("job_seeker")
     make_resume(db_session, user, skills=("Python", "Kafka"), target_roles=("Data Engineering",), seniority="Senior")
     job = make_job(db_session, "Senior Data Engineer", skills=[("Python", True, True), ("Kafka", True, False), ("Airflow", False, False)], role_family="Data Engineering")
-    production = fit_jobs(db_session, user).items[0]
     resume = db_session.query(ResumeProfile).first()
     ranked = legacy_rank(resume, [job])
-    assert ranked[0][0].id == production.job.id and ranked[0][1] == production.fit
+    assert ranked[0][0].id == job.id and ranked[0][1] == score_job_fit(build_semantic_profile(resume), resume, job, None)[0]
 def test_build_jobs_creates_transient_objects_only():
     jobs = build_jobs(load_fixtures().job_rows[:5])
     assert all(job.id and job.skills and job.company.name for job in jobs)

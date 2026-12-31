@@ -1,6 +1,6 @@
 """Staged career graph: profile > role family > location > company > job, built from open live jobs.
 Stateless: the caller passes the selection. No padding: thin stages are flagged or shown as empty states.
-Resume text is not read here; only the resume's skills, target roles and seniority feed the job fits."""
+Job fits come from the context ranker, which reads the resume's work history in memory only (nothing is stored or logged)."""
 from __future__ import annotations
 from collections import Counter
 from typing import Any
@@ -11,8 +11,8 @@ from app.services.career_taxonomy import Family, Taxonomy
 from app.services.company_profiles import city_key
 from app.services.fit_scale import to_percent
 from app.services.job_role_index import IndexedJob, JobRoleIndex
-from app.services.matching import explain_match
-from app.services.semantic_profile import build_semantic_profile, calibrate_fit
+from app.services.context_ranker import ResumeScorer
+from app.services.matching import get_embedder
 ROLE_NODE_CAP = 6
 LOCATION_NODE_CAP = 6
 COMPANY_NODE_CAP = 8
@@ -68,23 +68,19 @@ def _jobs_in(jobs: list[IndexedJob], location: str, countries: set[str], modes: 
     if location not in groups:
         raise GraphSelectionError(422, "Unknown location for this role")
     return groups[location]["jobs"]
-def _fits(db: Session, resume: ResumeProfile | None, prefs: AgentPreferences | None, jobs: list[IndexedJob]) -> tuple[dict[int, dict[str, Any]], dict[int, Job]]:
-    """Per job: fit integer 0..100 (calibrate_fit then to_percent, like /jobs/fit), matched and missing skills."""
+def _fits(db: Session, resume: ResumeProfile | None, prefs: AgentPreferences | None, states: dict[str, str], jobs: list[IndexedJob]) -> tuple[dict[int, dict[str, Any]], dict[int, Job]]:
+    """Per job: fit integer 0..100 (context score then to_percent, like /jobs/fit), matched and missing must-have skills."""
     ids = [j.id for j in sorted(jobs, key=lambda j: -j.id)[:CANDIDATE_JOB_CAP]]
     rows = db.query(Job).options(selectinload(Job.skills).joinedload(JobSkill.skill), joinedload(Job.company)).filter(Job.id.in_(ids)).all() if ids else []
     by_id = {job.id: job for job in rows}
     out: dict[int, dict[str, Any]] = {}
-    profile = build_semantic_profile(resume, prefs) if resume is not None else None
+    scorer = ResumeScorer(resume, prefs, states, get_embedder()) if resume is not None else None
     for job in rows:
-        if profile is None:
+        if scorer is None:
             out[job.id] = {"fit": None, "matched": [], "missing": []}
             continue
-        explanation = explain_match(job, profile["skills"], list(resume.target_roles or []), resume.seniority)  # type: ignore[union-attr]
-        out[job.id] = {
-            "fit": to_percent(calibrate_fit(explanation, None, False)),
-            "matched": sorted(s["name"] for s in explanation["skills"] if s["status"] == "matched")[:5],
-            "missing": explanation["missing_skills"][:5],
-        }
+        score = scorer.score(job)
+        out[job.id] = {"fit": score.percent, "matched": sorted(score.matched)[:5], "missing": [*score.missing, *score.missing_nice][:5]}
     return out, by_id
 def _company_rows(jobs: list[IndexedJob], fits: dict[int, dict[str, Any]], companies: dict[int, Company]) -> list[dict[str, Any]]:
     per: dict[int, list[IndexedJob]] = {}
@@ -172,7 +168,7 @@ def build_graph(
     crumbs.append({"level": "location", "id": location, "label": loc_row["label"]})
     chain.append(loc_row)
     edges.append({"source": role_node["id"], "target": location})
-    fits, loaded = _fits(db, resume, prefs, location_jobs)
+    fits, loaded = _fits(db, resume, prefs, states, location_jobs)
     companies = {j.company_id: j.company for j in loaded.values() if j.company_id is not None and j.company is not None}
     if company_id is None:
         rows = _company_rows(location_jobs, fits, companies)

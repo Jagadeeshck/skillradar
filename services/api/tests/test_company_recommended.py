@@ -24,6 +24,7 @@ def test_ranks_by_fit_with_reasons_and_benefits(raw_client, make_user, auth_head
     assert [item["name"] for item in body["items"]] == ["Strong Fit", "Weak Fit"]
     best = body["items"][0]
     assert best["fit_score"] > body["items"][1]["fit_score"]
+    assert all(item["fit_score"] == int(item["fit_score"]) and 0 <= item["fit_score"] <= 100 for item in body["items"])
     assert best["benefits_count"] == 2 and best["review_data"] == "none" and best["review_rating"] is None
     assert any("Python" in reason for reason in best["reasons"])
     assert any("pension" in reason for reason in best["reasons"])

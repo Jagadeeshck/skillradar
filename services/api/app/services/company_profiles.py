@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import json
-import math
 import unicodedata
 from collections import defaultdict
 from datetime import UTC, datetime, timedelta
@@ -20,7 +19,10 @@ from app.services import reviews
 from app.services.benefits import extract_benefits
 from app.services.insights import _has_salary
 from app.services.job_origin import LIVE_SOURCES
-from app.services.matching import explain_match, get_embedder
+from app.services.career_preferences import list_preferences
+from app.services.context_ranker import ResumeScorer
+from app.services.fit_scale import to_percent
+from app.services.matching import get_embedder
 
 MAX_LIMIT = 100
 GRAPH_COMPANY_CAP = 300
@@ -269,10 +271,8 @@ def company_profile(db: Session, company: Company) -> dict[str, Any]:
 
 
 def fit_percent(fraction: float) -> float:
-    """Match score on a 0..1 scale to a whole-number percentage clamped to 0..100 (halves round up, like the web UI)."""
-    if not isinstance(fraction, (int, float)) or not math.isfinite(fraction):
-        return 0.0
-    return float(min(100, max(0, math.floor(fraction * 100 + 0.5))))
+    """Match score on a 0..1 scale to a whole-number percentage clamped to 0..100 (see fit_scale.to_percent)."""
+    return float(to_percent(fraction if isinstance(fraction, (int, float)) else None))
 
 
 def recommended_companies(db: Session, user: User, limit: int = 10) -> dict[str, Any]:
@@ -293,15 +293,14 @@ def recommended_companies(db: Session, user: User, limit: int = 10) -> dict[str,
         .unique()
         .all()
     )
-    embedder = get_embedder()
+    scorer = ResumeScorer(profile, prefs, list_preferences(db, user.id), get_embedder())
     per_company: dict[int, dict[str, Any]] = {}
     for job in jobs:
-        explanation = explain_match(job, profile.extracted_skills or [], profile.target_roles or [], profile.seniority, embedder)
+        score = scorer.score(job)
         entry = per_company.setdefault(job.company_id, {"company": job.company, "scores": [], "best": (-1.0, []), "descriptions": [], "pref_hit": False})
-        entry["scores"].append(explanation["score"])
-        matched = [s["name"] for s in explanation["skills"] if s["status"] == "matched"]
-        if explanation["score"] > entry["best"][0]:
-            entry["best"] = (explanation["score"], matched)
+        entry["scores"].append(score.fit)
+        if score.fit > entry["best"][0]:
+            entry["best"] = (score.fit, [s for s in score.matched_must if s in scorer.profile.skills or s in scorer.profile.listed])
         entry["descriptions"].append(job.description)
         if (countries and job.country_code and job.country_code.upper() in countries) or (modes and job.work_mode in modes):
             entry["pref_hit"] = True
