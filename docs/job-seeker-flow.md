@@ -59,3 +59,9 @@ The SkillRadar Agent adds a daily shortlist, approval queue and apply packs on t
 Every query filters on the caller's `user_id`. The shared client and routers are covered by 401, 403, 404 cross-user and happy-path tests (`tests/test_applications.py`, `test_job_alerts.py`, `test_notifications.py`, `test_match_api.py`). Logs hold hashed ids, counts and error class names only.
 ## Not verified locally
 The Compose `worker` with beat, embeddings mode with a real sentence-transformers model, and browser or device UI. See [`testing.md`](testing.md).
+
+## Job freshness and wider web search (UI)
+- Jobs and Market show an "Updated N h ago" badge from `GET /jobs/freshness`; the hover text lists each provider as fresh, stale or failing. Job rows and the job page show "Last verified" from `last_seen_at`.
+- Saved, applied and agent-queue jobs that closed stay visible with a "Closed" chip and date. Apply links are disabled for them.
+- Jobs page, job seekers only: "Also search the wider web" is off by default. When on, "From the wider web" lists the exact searches ("We searched for:") and links marked "Not verified by SkillRadar, no fit score". Only role names, generic skills, city or country and seniority are sent, never resume text. Local results render first and do not depend on it.
+- Admin `/ingestion`: Ingestion health (batches, per-board state, open and closed counts, index mismatch, catch-up) and Discovered boards (approve or reject).

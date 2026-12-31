@@ -70,6 +70,11 @@ import {
   type JobMatchResponse,
   type NotificationRead,
   type IngestionRunRead,
+  type IngestionHealthResponse,
+  type JobFreshnessResponse,
+  type DiscoveredBoardRead,
+  type WebDiscoverySearchResponse,
+  type WebDiscoverySettingsRead,
   type JobRead,
   type JobRecommendationRead,
   type JobRecommendationResponse as SharedJobRecommendationResponse,
@@ -306,6 +311,37 @@ export function createIngestionRun(payload: IngestionRunCreatePayload): Promise<
   return browserClient.createIngestionRun(payload);
 }
 
+// Freshness (public). An unreachable API returns null so pages simply omit the badge.
+export async function getJobFreshness(): Promise<JobFreshnessResponse | null> {
+  try {
+    const response = await fetch(`${SERVER_API_URL}/jobs/freshness`, { next: { revalidate: 60 } });
+    return response.ok ? ((await response.json()) as JobFreshnessResponse) : null;
+  } catch {
+    return null;
+  }
+}
+export function getIngestionHealth(): Promise<IngestionHealthResponse> {
+  return browserClient.getIngestionHealth();
+}
+export function listDiscoveredBoards(): Promise<DiscoveredBoardRead[]> {
+  return browserClient.listDiscoveredBoards();
+}
+export function approveDiscoveredBoard(id: number): Promise<DiscoveredBoardRead> {
+  return browserClient.approveDiscoveredBoard(id);
+}
+export function rejectDiscoveredBoard(id: number): Promise<DiscoveredBoardRead> {
+  return browserClient.rejectDiscoveredBoard(id);
+}
+export function getWebDiscoverySettings(): Promise<WebDiscoverySettingsRead> {
+  return browserClient.getWebDiscoverySettings();
+}
+export function setWebDiscoveryEnabled(enabled: boolean): Promise<WebDiscoverySettingsRead> {
+  return browserClient.setWebDiscoveryEnabled(enabled);
+}
+export function searchWebDiscovery(): Promise<WebDiscoverySearchResponse> {
+  return browserClient.searchWebDiscovery();
+}
+export type { DiscoveredBoardRead, IngestionHealthResponse, JobFreshnessResponse, WebDiscoverySearchResponse, WebDiscoverySettingsRead };
 export type { AlertCriteria, ApplicationDetail, ApplicationRead, ApplicationStatus, JobAlertRead, JobMatchResponse, NotificationRead };
 export function getJobMatch(jobId: number | string): Promise<JobMatchResponse> {
   return browserClient.getJobMatch(jobId);

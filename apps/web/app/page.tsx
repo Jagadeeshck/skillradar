@@ -4,13 +4,15 @@ import { FilterBar } from "@/components/insights/filter-bar";
 import { ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Hero, Scribble } from "@/components/ui/hero";
-import { getMarketInsights } from "@/lib/api";
+import { getJobFreshness, getMarketInsights } from "@/lib/api";
+import { FreshnessBadge } from "@/components/freshness/freshness-badge";
 import { parseInsightFilters } from "@/lib/insights";
 
 // Public market insights. Data is fetched on the server with a five minute revalidate (see lib/api.ts).
 export default async function Home({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const filters = parseInsightFilters(await searchParams);
   const data = await getMarketInsights(filters);
+  const freshness = await getJobFreshness();
   const status = data.overview?.data_status ?? data.hotJobs?.data_status;
   const noJobs = data.overview !== null && data.overview.data_status.real_jobs_count === 0;
   const allFailed = Object.values(data).every((value) => value === null);
@@ -43,6 +45,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
           </dl>
         ) : null}
       </Hero>
+      <FreshnessBadge freshness={freshness} />
       <FilterBar region={filters.region} country={filters.country} />
       {allFailed ? (
         <EmptyState title="Market data is unavailable right now." description="Try again in a few minutes." />

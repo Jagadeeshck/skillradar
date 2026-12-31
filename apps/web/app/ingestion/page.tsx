@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { RoleGuard } from "@/components/auth/role-guard";
 import { trackEvent } from "@/lib/telemetry";
 import { createIngestionRun, getIngestionRuns, type IngestionRun, type IngestionRunCreatePayload } from "@/lib/api";
+import { DiscoveredBoardsSection, IngestionHealthSection } from "@/components/ingestion/health-section";
 import { PageHeader } from "@/components/ui/page-header";
 
 type PocFlow = {
@@ -91,6 +92,8 @@ function IngestionRuns() {
     <div className="space-y-6">
       <PageHeader title="Reliable ingestion demo flows" description="Trigger safe POC providers that persist, classify, deduplicate, and index jobs while emitting Elastic APM spans and business logs. LinkedIn and Indeed remain mock/approved-feed placeholders only." />
 
+      <IngestionHealthSection />
+      <DiscoveredBoardsSection />
       <section className="grid gap-4 lg:grid-cols-3">
         {pocFlows.map((flow) => (
           <div key={flow.key} className="rounded-xl border bg-card p-5 shadow-sm">

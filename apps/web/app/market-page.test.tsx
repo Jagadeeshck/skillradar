@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 const data = vi.hoisted(() => ({ value: null as unknown }));
 vi.mock("next/link", () => ({ default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => <a href={href} {...rest}>{children}</a> }));
-vi.mock("@/lib/api", () => ({ getMarketInsights: async () => data.value }));
+vi.mock("@/lib/api", () => ({ getMarketInsights: async () => data.value, getJobFreshness: async () => null }));
 
 import Home from "@/app/page";
 

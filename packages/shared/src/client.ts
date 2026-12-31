@@ -31,7 +31,12 @@ import type {
   CandidateSearchResponse,
   CompletenessResponse,
   DashboardStats,
+  DiscoveredBoardRead,
+  IngestionHealthResponse,
   IngestionRunCreate,
+  JobFreshnessResponse,
+  WebDiscoverySearchResponse,
+  WebDiscoverySettingsRead,
   InsightJobList,
   InsightsOverview,
   IngestionRunRead,
@@ -280,6 +285,38 @@ export function createApiClient(options: ApiClientOptions) {
     /** Admin only. */
     createIngestionRun(payload: IngestionRunCreate): Promise<IngestionRunRead> {
       return request<IngestionRunRead>("/ingestion/runs", jsonBody(payload));
+    },
+    /** Public. */
+    getJobFreshness(): Promise<JobFreshnessResponse> {
+      return request<JobFreshnessResponse>("/jobs/freshness");
+    },
+    /** Admin only. */
+    getIngestionHealth(): Promise<IngestionHealthResponse> {
+      return request<IngestionHealthResponse>("/admin/ingestion/health");
+    },
+    /** Admin only. Boards found by web discovery that wait for review. */
+    listDiscoveredBoards(): Promise<DiscoveredBoardRead[]> {
+      return request<DiscoveredBoardRead[]>("/admin/discovered-boards");
+    },
+    /** Admin only. 409 when the board is not publicly reachable. */
+    approveDiscoveredBoard(id: number): Promise<DiscoveredBoardRead> {
+      return request<DiscoveredBoardRead>(`/admin/discovered-boards/${id}/approve`, { method: "POST" });
+    },
+    /** Admin only. */
+    rejectDiscoveredBoard(id: number): Promise<DiscoveredBoardRead> {
+      return request<DiscoveredBoardRead>(`/admin/discovered-boards/${id}/reject`, { method: "POST" });
+    },
+    /** Job seeker only. Default off. */
+    getWebDiscoverySettings(): Promise<WebDiscoverySettingsRead> {
+      return request<WebDiscoverySettingsRead>("/jobs/web-discovery/settings");
+    },
+    /** Job seeker only. */
+    setWebDiscoveryEnabled(enabled: boolean): Promise<WebDiscoverySettingsRead> {
+      return request<WebDiscoverySettingsRead>("/jobs/web-discovery/settings", jsonBody({ enabled }, "PUT"));
+    },
+    /** Job seeker only. Refused with reason "disabled" until the user opts in. */
+    searchWebDiscovery(): Promise<WebDiscoverySearchResponse> {
+      return request<WebDiscoverySearchResponse>("/jobs/web-discovery/search", { method: "POST" });
     },
     /** Admin only. */
     seedJobs(): Promise<JobRead[]> {

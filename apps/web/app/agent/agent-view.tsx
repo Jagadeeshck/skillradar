@@ -2,6 +2,7 @@
 
 import { formatFractionPercent } from "@skillradar/shared";
 import Link from "next/link";
+import { ClosedChip } from "@/components/freshness/closed-chip";
 import { useCallback, useEffect, useState } from "react";
 import { Card, CardTitle } from "@/components/ui/card";
 import {
@@ -119,6 +120,7 @@ export function AgentView() {
                       <div>
                         <Link href={`/agent/queue/${item.id}`} className="text-lg font-semibold text-primary hover:underline">{item.job.title}</Link>
                         <p className="text-sm text-muted-foreground">{item.job.company_name ?? "Unknown company"}{item.job.city ? ` · ${item.job.city}` : ""}{item.job.work_mode ? ` · ${item.job.work_mode}` : ""}</p>
+                        {!item.job.is_open ? <ClosedChip closedAt={item.job.closed_at} /> : null}
                         {typeof item.explanation.why === "string" ? <p className="mt-1 text-sm">{item.explanation.why}</p> : null}
                       </div>
                       <div className="flex items-center gap-3">

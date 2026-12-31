@@ -11,6 +11,7 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Pill } from "@/components/ui/pill";
+import { VerifiedAt } from "@/components/freshness/verified-at";
 import { MockBadge } from "@/components/jobs/mock-badge";
 import { salaryRangeText } from "@/lib/insights";
 
@@ -126,6 +127,7 @@ export function JobsTable({ jobs, searchParams, search = null }: { jobs: Job[]; 
                     {[job.work_mode && job.work_mode !== "unknown" ? job.work_mode : (job.remote_policy ?? "Policy not listed"), job.region ? job.region.toUpperCase() : null].filter(Boolean).join(" · ")}
                   </div>
                   <MockBadge origin={job.data_origin} />
+                  <div><VerifiedAt lastSeenAt={job.last_seen_at} /></div>
                   {matchTypes.get(job.id) === "semantic" || matchTypes.get(job.id) === "both" ? (
                     <Pill tone="accent" className="mt-1 font-normal">semantic match</Pill>
                   ) : null}

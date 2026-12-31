@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { ClosedChip } from "@/components/freshness/closed-chip";
 import { ApplicationDocuments } from "@/components/jobs/application-documents";
 import { deleteApplication, listApplications, updateApplication, type ApplicationRead, type ApplicationStatus } from "@/lib/api";
 import { PageHeader } from "@/components/ui/page-header";
@@ -81,6 +82,7 @@ export function ApplicationsView() {
               <div>
                 <Link className="text-lg font-semibold text-primary hover:underline" href={`/jobs/${item.job_id}`}>{item.job.title}</Link>
                 <p className="text-sm text-muted-foreground">{item.job.company_name ?? "Unknown company"}</p>
+                {item.job.status === "closed" ? <ClosedChip closedAt={item.job.closed_at} /> : null}
               </div>
               <div className="flex items-center gap-2">
                 <select

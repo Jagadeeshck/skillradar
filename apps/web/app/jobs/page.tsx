@@ -1,6 +1,8 @@
 import { JobsTable } from "@/components/jobs/jobs-table";
 import { PageHeader } from "@/components/ui/page-header";
-import { getJobSearch, getJobs } from "@/lib/api";
+import { getJobFreshness, getJobSearch, getJobs } from "@/lib/api";
+import { FreshnessBadge } from "@/components/freshness/freshness-badge";
+import { WebDiscoveryPanel } from "@/components/jobs/web-discovery-panel";
 export const dynamic = "force-dynamic";
 export default async function JobsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const resolvedSearchParams = await searchParams;
@@ -11,10 +13,13 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
   const includeDemo = (Array.isArray(rawDemo) ? rawDemo[0] : rawDemo) === "true";
   const search = q ? await getJobSearch(q, 50, includeDemo) : null;
   const jobs = search ? search.items.map((hit) => hit.job) : await getJobs(resolvedSearchParams);
+  const freshness = await getJobFreshness();
   return (
     <div className="space-y-6">
       <PageHeader eyebrow="Find work" title="Jobs" description="Describe the job you want in your own words, or filter classified roles by skills, location, role family, and SkillRadar score." />
+      <FreshnessBadge freshness={freshness} />
       <JobsTable jobs={jobs} searchParams={resolvedSearchParams} search={search} />
+      <WebDiscoveryPanel />
     </div>
   );
 }

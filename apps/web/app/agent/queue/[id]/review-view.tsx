@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ClosedChip } from "@/components/freshness/closed-chip";
 import { useCallback, useEffect, useState } from "react";
 import { Card, CardTitle } from "@/components/ui/card";
 import {
@@ -147,7 +148,7 @@ export function ReviewView({ id }: { id: number }) {
         <Link href="/agent" className="text-sm font-semibold text-primary hover:underline">Back to the agent</Link>
         <h1 className="mt-2 text-3xl font-bold tracking-tight">{item.job.title}</h1>
         <p className="text-muted-foreground">{item.job.company_name ?? "Unknown company"}{item.job.city ? ` · ${item.job.city}` : ""}{item.job.work_mode ? ` · ${item.job.work_mode}` : ""} · status <span className="font-semibold capitalize">{item.status}</span></p>
-        {!item.job.is_open ? <p className="mt-1 text-sm font-medium text-warning">This job is no longer open.</p> : null}
+        {!item.job.is_open ? <p className="mt-1 flex items-center gap-2 text-sm font-medium text-warning"><ClosedChip closedAt={item.job.closed_at} /> This job is no longer open. The apply link is disabled.</p> : null}
       </div>
       {error ? <p role="alert" className="text-sm font-medium text-danger">{error}</p> : null}
       {notice ? <p className="text-sm font-medium text-success">{notice}</p> : null}
@@ -253,9 +254,9 @@ export function ReviewView({ id }: { id: number }) {
         <Card>
           <CardTitle>Apply: {ROUTE_LABELS[item.ats.route]}</CardTitle>
           <div className="mt-3 space-y-3 text-sm">
-            {applyUrl ? (
+            {applyUrl && item.job.is_open ? (
               <p><a href={applyUrl} target="_blank" rel="noopener noreferrer" className="rounded-lg bg-primary px-4 py-2 font-semibold text-primary-foreground">Open the apply page</a></p>
-            ) : <p className="text-muted-foreground">This job has no apply link. Use the copy buttons below and apply through the employer.</p>}
+            ) : item.job.is_open ? <p className="text-muted-foreground">This job has no apply link. Use the copy buttons below and apply through the employer.</p> : <p className="text-muted-foreground">This job has closed, so there is nothing to apply to.</p>}
             {item.ats.route === "extension" ? (
               <ol className="list-decimal space-y-1 pl-5 text-muted-foreground">
                 <li>Pair the SkillRadar extension in <Link className="font-semibold text-primary hover:underline" href="/agent/settings">agent settings</Link> (one time).</li>

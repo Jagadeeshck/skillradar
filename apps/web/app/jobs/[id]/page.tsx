@@ -13,6 +13,8 @@ import { Card, CardTitle } from "@/components/ui/card";
 import { MockBadge } from "@/components/jobs/mock-badge";
 import { salaryRangeText, titleCase } from "@/lib/insights";
 import { getJob } from "@/lib/api";
+import { ClosedChip } from "@/components/freshness/closed-chip";
+import { VerifiedAt } from "@/components/freshness/verified-at";
 import { attributionRel } from "@/lib/attribution";
 
 export const dynamic = "force-dynamic";
@@ -35,6 +37,10 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
         </p>
         <h1 className="mt-2 text-3xl font-bold tracking-tight">{job.title}</h1>
         <MockBadge origin={job.data_origin} />
+        <p className="mt-1 flex flex-wrap items-center gap-2">
+          {job.status === "closed" ? <ClosedChip closedAt={job.closed_at} /> : null}
+          <VerifiedAt lastSeenAt={job.last_seen_at} />
+        </p>
         <p className="mt-2 text-muted-foreground">
           {[job.city, job.country].filter(Boolean).join(", ") || "Location not listed"} · {job.remote_policy ?? "Remote policy not listed"}
         </p>
@@ -54,7 +60,9 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
         </Card>
         <Card>
           <CardTitle>Apply URL</CardTitle>
-          {job.apply_url ? (
+          {job.status === "closed" ? (
+            <p className="mt-3 text-sm text-muted-foreground">This job has closed, so applying is disabled.</p>
+          ) : job.apply_url ? (
             <ApplyLink href={job.apply_url} jobId={job.id} />
           ) : (
             <p className="mt-3 text-sm text-muted-foreground">No apply URL provided.</p>
