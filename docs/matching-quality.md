@@ -189,3 +189,33 @@ These fixtures were written by the same people who wrote the ranker, so the numb
 ### 22-query search evaluation after the change
 
 `hybrid_search.py` is untouched. `python -m app.scripts.eval_search` (concept embedder): keyword nDCG 0.581, recall 0.424; hybrid nDCG 0.906, recall 0.758. Identical to the baseline above, no regression.
+## 7. Local reranker (FEAT-003, off by default)
+An optional cross-encoder rereads the top of the fit list. It is behind `RERANKER_ENABLED` (default `false`) and the shipped default stays off, because on the evaluation set it does not improve the ranking enough to justify its cost.
+### Decision
+| | |
+|---|---|
+| Model | `cross-encoder/ms-marco-MiniLM-L-6-v2` through `sentence_transformers.CrossEncoder` (`max_length=256`) |
+| Size | 22.7M parameters, 90.9 MB safetensors (Hugging Face API `safetensors.totalFileSize`) |
+| Licence | Apache-2.0, read from the model card `license` field on 2026 (listed in `NOTICE`) |
+| New dependency | none: `sentence-transformers` is already in `requirements-ai.txt` |
+| Image impact | none at build time. The model downloads on first use into `HF_HOME=/models` (the `hf_models` volume, as for `bge-small`), about 91 MB more in that volume. `api.Dockerfile` and the pgvector and Elasticsearch setup are unchanged |
+| Rejected | `BAAI/bge-reranker-base`, `bge-reranker-large`, `bge-reranker-v2-m3`: 278M to 568M parameters and 1 to 2 GB, too heavy for the image and for first-search latency on a CPU-only Docker host |
+Settings: `RERANKER_ENABLED=false`, `RERANKER_MODEL`, `RERANKER_TOP_N=30`, `RERANKER_WEIGHT=0.2`, `RERANKER_TIMEOUT_SECONDS=3`.
+### How it works
+- After context scoring, `fit_jobs` takes the top N, builds a query from the resume (role family, level, the top 8 skills with years, up to 3 recent role titles; no name, email, employer or free text) and a document per job (title, role family, must-have skills, first 600 characters of the description), and scores the pairs. Scores that are not already 0..1 go through a sigmoid.
+- Blend: `fit = 0.8 * context + 0.2 * reranker`. A job with a cap is never lifted above its context fit, no job goes above its own ceiling (0.89 not eligible for 90+, 0.97 eligible), and a job shown at 50% or more stays at 50% or more. Fit stays an integer 0..100 through `to_percent`.
+- Fallback: with the setting off, `sentence-transformers` missing, a model that fails to load (only the exception type is logged), a timeout, an exception or a wrong-length answer, the context scores are returned unchanged and `reranked` is `false` in `GET /jobs/fit`. With the reranker off the output equals the FEAT-002 output.
+- Warm-up: when enabled, `main.py` startup loads the reranker and the embedder in a daemon thread, so startup is not blocked.
+### Numbers (real model, same 8 resumes and 184 jobs)
+Measured in a scratch `python:3.12-slim` linux/amd64 container (CPU torch, sentence-transformers 6.3.0, 10 vCPUs on an x86_64 Mac), because torch 2.2.2 on the Mac itself cannot load the model. `python -m app.scripts.eval_matching --ranker context --rerank --model`:
+| Ranker (k=10) | P@10 | strict P@10 | nDCG@10 | bad-in-top-10 |
+|---|---|---|---|---|
+| context keyword (FEAT-002) | 0.95 | 0.81 | 0.888 | 0.05 |
+| context hybrid, bge-small | 0.95 | 0.81 | 0.888 | 0.05 |
+| context + rerank (weight 0.2, top 30), keyword | 0.95 | 0.81 | 0.893 | 0.05 |
+| context + rerank (weight 0.2, top 30), hybrid | 0.95 | 0.81 | 0.893 | 0.05 |
+| context + rerank, weight 0.4 | 0.95 | 0.81 | 0.892 | 0.05 |
+| context + rerank, weight 0.6 | 0.95 | 0.81 | 0.892 | 0.05 |
+The reranker moves nDCG@10 by +0.005 and nothing else. That is inside what 8 resumes written by the ranker's authors can resolve, so it is not evidence of a gain; the weight sweep is flat. Without `--model`, `--rerank` uses a deterministic lexical stand-in (nDCG 0.938) that only validates the pipeline.
+CPU latency for one batch of 30 pairs (256 tokens max), median of 10 runs after a warm-up call: 1715 ms with 10 torch threads, 863 ms with 4, 2824 ms with 1; model load 9 s. This is far above the 20 to 60 ms first estimate. `/jobs/fit` is not cached, so enabling the reranker adds about one second to each call on this hardware and can hit the 3 s timeout on a busy host. The numbers come from Docker on a Mac, so a native Linux CPU may be faster.
+Decision: keep `RERANKER_ENABLED=false`. Turn it on only after a run on your own labels (section 5) shows a gain and the latency is acceptable. A cache of reranker scores per resume and job, or ONNX/quantised weights, are the next steps if it is worth enabling.

@@ -41,6 +41,11 @@ class Settings(BaseSettings):
     ai_timeout_seconds: float = 60.0
     ai_embedding_model: str = "BAAI/bge-small-en-v1.5"
     match_use_embeddings: bool = False
+    reranker_enabled: bool = False
+    reranker_model: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+    reranker_top_n: int = 30
+    reranker_weight: float = 0.2
+    reranker_timeout_seconds: float = 3.0
     search_hybrid_enabled: bool = True
     search_embedding_dim: int = 384
     search_rrf_k: int = 20

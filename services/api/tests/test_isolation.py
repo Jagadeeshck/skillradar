@@ -122,7 +122,7 @@ def test_job_fit_uses_only_the_callers_resume(raw_client, make_user, auth_header
     make_resume(db_session, owner, skills=("Python",))
     make_job(db_session, title="Backend Engineer", skills=[("Python", True, True)])
     assert len(raw_client.get("/jobs/fit", headers=auth_headers(owner)).json()["items"]) == 1
-    assert raw_client.get("/jobs/fit", headers=auth_headers(other)).json() == {"mode": "keyword", "reason": "needs_resume", "needs_resume": True, "include_demo": False, "strong_count": 0, "message": None, "items": []}
+    assert raw_client.get("/jobs/fit", headers=auth_headers(other)).json() == {"mode": "keyword", "reason": "needs_resume", "needs_resume": True, "include_demo": False, "strong_count": 0, "message": None, "reranked": False, "items": []}
 def test_profile_overview_uses_only_the_callers_rows(raw_client, make_user, auth_headers, db_session):
     from app.services import profile_overview
     from seeker_helpers import make_resume

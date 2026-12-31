@@ -1,4 +1,5 @@
 import logging
+import threading
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -97,3 +98,7 @@ def bootstrap_local_services() -> None:
         upgrade_or_adopt(engine)
     JobSearchIndexer().ensure_index()
     CandidateSearchService().ensure_index()
+
+    if settings.reranker_enabled:
+        from app.services.reranker import warm_up
+        threading.Thread(target=warm_up, name="reranker-warm-up", daemon=True).start()

@@ -83,6 +83,7 @@ def job_fit(
         "include_demo": include_demo,
         "strong_count": result.strong_count,
         "message": result.message,
+        "reranked": result.reranked,
         "items": [
             {"job": item.job, "fit": item.fit, "why": item.why, "why_not": item.why_not, "components": item.components, "level": item.level, "missing": item.missing, "is_adjacent": item.is_adjacent, "adjacent_to": item.adjacent_to, "match_type": item.match_type, "salary_status": salary_status(item.job), "locations": item.locations}
             for item in result.items

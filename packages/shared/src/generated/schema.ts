@@ -4750,6 +4750,12 @@ export interface components {
             /** Reason */
             reason?: string | null;
             /**
+             * Reranked
+             * @description True when the local reranker adjusted the order of the top results
+             * @default false
+             */
+            reranked: boolean;
+            /**
              * Strong Count
              * @description Jobs returned with a fit of 70% or more
              * @default 0

@@ -71,4 +71,5 @@ class JobFitResponse(BaseModel):
     include_demo: bool = False
     strong_count: int = Field(default=0, description="Jobs returned with a fit of 70% or more")
     message: str | None = Field(default=None, description="Shown when fewer than five jobs fit well; the list is never padded")
+    reranked: bool = Field(default=False, description="True when the local reranker adjusted the order of the top results")
     items: list[JobFitItem]

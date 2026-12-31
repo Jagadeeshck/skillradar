@@ -13,6 +13,13 @@ services, which are governed by their own terms:
   hosted service.
 - Ollama and the local language and embedding models it runs. Each model is
   governed by its own model license.
+- Machine learning models that SkillRadar downloads at first use through
+  sentence-transformers when the optional AI extra is installed. They are not
+  bundled in this repository or the image build:
+  BAAI/bge-small-en-v1.5 (embeddings) and, only when RERANKER_ENABLED is set,
+  cross-encoder/ms-marco-MiniLM-L-6-v2 (local reranker, about 22.7M parameters,
+  91 MB). The reranker model is licensed under the Apache License 2.0 (model
+  card license field, verified): https://huggingface.co/cross-encoder/ms-marco-MiniLM-L-6-v2
 - Job data providers and public applicant tracking system job boards (for
   example Adzuna, Greenhouse, Lever, Ashby, SmartRecruiters and Workable).
   Job data remains subject to each provider's terms of use.

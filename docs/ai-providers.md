@@ -8,6 +8,7 @@ Resume parsing is local-first. Rules extract skills, titles, seniority, years of
 | LLM (Ollama) | `qwen2.5:7b-instruct` | about 8 GB free (4.7 GB download, q4) | Strong at JSON output |
 | Low-RAM LLM | `llama3.2:3b` | about 4 GB | Set `OLLAMA_MODEL=llama3.2:3b` |
 | Embeddings (optional) | `BAAI/bge-small-en-v1.5`, 384 dimensions | under 1 GB | Via sentence-transformers |
+| Reranker (optional, off) | `cross-encoder/ms-marco-MiniLM-L-6-v2`, Apache-2.0 | about 0.5 GB with torch, 91 MB model | Via sentence-transformers; `RERANKER_ENABLED=true`, see docs/matching-quality.md section 7 |
 | Cloud fallback (optional) | `gemini-2.0-flash` | none | Off by default |
 Model tags are settings, not pinned products. Tag availability could not be checked offline when this was written.
 ## Ollama setup
@@ -63,3 +64,6 @@ Not removed:
 The agent builds application packs in rules mode. A pack calls a model only when you opt in for that request, and then it follows the same rules as the table above. Logs and APM spans carry hashed ids, counts and exception class names, never prompt text. If this is not acceptable, keep `AI_FALLBACK_PROVIDER=none`.
 ## Optional embeddings extra
 `services/api/requirements-ai.txt` pins `sentence-transformers`. It is not installed in CI or the default Docker image, is not wired into routes yet, and its torch wheels on Python 3.15 are unverified. Install it in a separate virtual environment: `pip install -r services/api/requirements-ai.txt`.
+
+## Optional local reranker
+The fit list can be reranked locally with a small cross-encoder (`RERANKER_ENABLED`, default off). It reads the same privacy-safe profile summary as the embeddings (role family, level, skills with years, recent role titles; no name, email or employer) and is downloaded on first use into `HF_HOME`. Without sentence-transformers or when the model cannot load, the context scores are used unchanged. Decision, latency and evaluation: docs/matching-quality.md section 7.

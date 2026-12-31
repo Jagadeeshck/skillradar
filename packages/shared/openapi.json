@@ -7964,6 +7964,12 @@
             ],
             "title": "Reason"
           },
+          "reranked": {
+            "default": false,
+            "description": "True when the local reranker adjusted the order of the top results",
+            "title": "Reranked",
+            "type": "boolean"
+          },
           "strong_count": {
             "default": 0,
             "description": "Jobs returned with a fit of 70% or more",

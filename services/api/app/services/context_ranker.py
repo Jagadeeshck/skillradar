@@ -53,6 +53,7 @@ class ContextScore:
     caps: list[str] = field(default_factory=list)
     hidden: bool = False
     pinned: bool = False
+    ceiling: float = 1.0  # highest fit this job may reach; a reranker blend never goes above it
 
     @property
     def percent(self) -> int:
@@ -254,7 +255,7 @@ def score_job_for_resume(
         level = "stretch"
     matched = [s for s in (*job.must, *job.nice) if evidence[s] > 0]
     missing = [s for s in job.must if evidence[s] == 0]
-    result = ContextScore(fit, round(raw, 4), components, level, matched=matched, matched_must=[s for s in job.must if evidence[s] > 0], missing=missing, missing_nice=[s for s in job.nice if evidence[s] == 0], caps=caps, hidden=hidden, pinned=pinned)
+    result = ContextScore(fit, round(raw, 4), components, level, matched=matched, matched_must=[s for s in job.must if evidence[s] > 0], missing=missing, missing_nice=[s for s in job.nice if evidence[s] == 0], caps=caps, hidden=hidden, pinned=pinned, ceiling=1.0 if full else ceiling)
     _explain(result, profile, job, taxonomy, evidence, gap, own_years, required_years, fam)
     return result
 
