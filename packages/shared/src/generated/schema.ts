@@ -229,6 +229,26 @@ export interface paths {
         patch: operations["update_resource_admin_learning_resources__resource_id__patch"];
         trace?: never;
     };
+    "/admin/matching/feedback-export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Matching Feedback Export
+         * @description Aggregated job-fit votes for offline tuning: no user ids, emails or job text, cells under three users suppressed.
+         */
+        get: operations["matching_feedback_export_admin_matching_feedback_export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/users/{user_id}/role": {
         parameters: {
             query?: never;
@@ -1422,6 +1442,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/jobs/fit-feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Fit Feedback */
+        get: operations["list_fit_feedback_jobs_fit_feedback_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/jobs/freshness": {
         parameters: {
             query?: never;
@@ -1520,6 +1557,24 @@ export interface paths {
         /** Classify Existing Job */
         post: operations["classify_existing_job_jobs__job_id__classify_post"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/jobs/{job_id}/fit-feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Fit Feedback */
+        put: operations["put_fit_feedback_jobs__job_id__fit_feedback_put"];
+        post?: never;
+        /** Delete Fit Feedback */
+        delete: operations["delete_fit_feedback_jobs__job_id__fit_feedback_delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -4100,6 +4155,61 @@ export interface components {
             count: number;
             /** Key */
             key: string;
+        };
+        /** FeedbackExport */
+        FeedbackExport: {
+            /** Items */
+            items: components["schemas"]["FeedbackExportCell"][];
+            /** K Anonymity */
+            k_anonymity: number;
+            /** Suppressed Cells */
+            suppressed_cells: number;
+        };
+        /** FeedbackExportCell */
+        FeedbackExportCell: {
+            /** Reason */
+            reason: string;
+            /** Role Family */
+            role_family: string;
+            /** Seniority */
+            seniority: string;
+            /**
+             * Verdict
+             * @enum {string}
+             */
+            verdict: "good" | "bad";
+            /** Votes */
+            votes: number;
+        };
+        /** FitFeedbackItem */
+        FitFeedbackItem: {
+            /** Job Id */
+            job_id: number;
+            /** Reason */
+            reason?: ("wrong_seniority" | "wrong_domain" | "wrong_skills" | "wrong_location" | "other") | null;
+            /**
+             * Verdict
+             * @enum {string}
+             */
+            verdict: "good" | "bad";
+        };
+        /** FitFeedbackList */
+        FitFeedbackList: {
+            /** Items */
+            items: components["schemas"]["FitFeedbackItem"][];
+        };
+        /** FitFeedbackWrite */
+        FitFeedbackWrite: {
+            /**
+             * Reason
+             * @description Why the job is not a fit; ignored for a good verdict
+             */
+            reason?: ("wrong_seniority" | "wrong_domain" | "wrong_skills" | "wrong_location" | "other") | null;
+            /**
+             * Verdict
+             * @enum {string}
+             */
+            verdict: "good" | "bad";
         };
         /** GeoRadiusFilter */
         GeoRadiusFilter: {
@@ -7211,6 +7321,26 @@ export interface operations {
             };
         };
     };
+    matching_feedback_export_admin_matching_feedback_export_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeedbackExport"];
+                };
+            };
+        };
+    };
     set_user_role_admin_users__user_id__role_post: {
         parameters: {
             query?: never;
@@ -9720,6 +9850,26 @@ export interface operations {
             };
         };
     };
+    list_fit_feedback_jobs_fit_feedback_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FitFeedbackList"];
+                };
+            };
+        };
+    };
     get_job_freshness_jobs_freshness_get: {
         parameters: {
             query?: never;
@@ -9905,6 +10055,70 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["JobClassificationResponse"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_fit_feedback_jobs__job_id__fit_feedback_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FitFeedbackWrite"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FitFeedbackItem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_fit_feedback_jobs__job_id__fit_feedback_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

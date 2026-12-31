@@ -9,6 +9,8 @@ from app.core.auth import require_role
 from app.db.session import get_db
 from app.models import User
 from app.schemas import RoleUpdate, UserRead
+from app.schemas.job_feedback import FeedbackExport
+from app.services.job_feedback import feedback_aggregate
 from app.services.apm_observability import stable_hash
 
 logger = logging.getLogger(__name__)
@@ -36,3 +38,7 @@ def set_user_role(
         extra={"ecs": {"event.action": "admin.role_change", "skillradar.target_hash": stable_hash(user_id), "skillradar.role": payload.role, "skillradar.admin_hash": stable_hash(admin.id)}},
     )
     return target
+@router.get("/matching/feedback-export", response_model=FeedbackExport)
+def matching_feedback_export(db: Session = Depends(get_db)) -> dict:
+    """Aggregated job-fit votes for offline tuning: no user ids, emails or job text, cells under three users suppressed."""
+    return feedback_aggregate(db)

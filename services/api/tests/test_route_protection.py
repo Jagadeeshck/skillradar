@@ -24,6 +24,7 @@ ADMIN_ROUTES = [
     ("GET", "/admin/company-reviews"),
     ("POST", "/admin/company-reviews/1/hide"),
     ("POST", "/admin/company-reviews/1/unhide"),
+    ("GET", "/admin/matching/feedback-export"),
 ]
 PUBLIC_ROUTES = ["/health", "/jobs", "/jobs/count", "/jobs/search", "/companies", "/companies/graph", "/dashboard/stats"]
 
@@ -114,6 +115,9 @@ SEEKER_ROUTES = [
     ("DELETE", "/agent/extension/tokens/1"),
     ("GET", "/companies/recommended"),
     ("GET", "/jobs/fit"),
+    ("GET", "/jobs/fit-feedback"),
+    ("PUT", "/jobs/1/fit-feedback"),
+    ("DELETE", "/jobs/1/fit-feedback"),
     ("GET", "/profile/overview"),
     ("GET", "/career/roles"),
     ("PUT", "/career/roles/search-engineer/preference"),

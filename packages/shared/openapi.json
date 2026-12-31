@@ -5986,6 +5986,161 @@
         "title": "FacetBucket",
         "type": "object"
       },
+      "FeedbackExport": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/FeedbackExportCell"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "k_anonymity": {
+            "title": "K Anonymity",
+            "type": "integer"
+          },
+          "suppressed_cells": {
+            "title": "Suppressed Cells",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "k_anonymity",
+          "suppressed_cells",
+          "items"
+        ],
+        "title": "FeedbackExport",
+        "type": "object"
+      },
+      "FeedbackExportCell": {
+        "properties": {
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "role_family": {
+            "title": "Role Family",
+            "type": "string"
+          },
+          "seniority": {
+            "title": "Seniority",
+            "type": "string"
+          },
+          "verdict": {
+            "enum": [
+              "good",
+              "bad"
+            ],
+            "title": "Verdict",
+            "type": "string"
+          },
+          "votes": {
+            "title": "Votes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "verdict",
+          "reason",
+          "role_family",
+          "seniority",
+          "votes"
+        ],
+        "title": "FeedbackExportCell",
+        "type": "object"
+      },
+      "FitFeedbackItem": {
+        "properties": {
+          "job_id": {
+            "title": "Job Id",
+            "type": "integer"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "wrong_seniority",
+                  "wrong_domain",
+                  "wrong_skills",
+                  "wrong_location",
+                  "other"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "verdict": {
+            "enum": [
+              "good",
+              "bad"
+            ],
+            "title": "Verdict",
+            "type": "string"
+          }
+        },
+        "required": [
+          "job_id",
+          "verdict"
+        ],
+        "title": "FitFeedbackItem",
+        "type": "object"
+      },
+      "FitFeedbackList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/FitFeedbackItem"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "FitFeedbackList",
+        "type": "object"
+      },
+      "FitFeedbackWrite": {
+        "properties": {
+          "reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "wrong_seniority",
+                  "wrong_domain",
+                  "wrong_skills",
+                  "wrong_location",
+                  "other"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why the job is not a fit; ignored for a good verdict",
+            "title": "Reason"
+          },
+          "verdict": {
+            "enum": [
+              "good",
+              "bad"
+            ],
+            "title": "Verdict",
+            "type": "string"
+          }
+        },
+        "required": [
+          "verdict"
+        ],
+        "title": "FitFeedbackWrite",
+        "type": "object"
+      },
       "GeoRadiusFilter": {
         "properties": {
           "latitude": {
@@ -14575,6 +14730,33 @@
         ]
       }
     },
+    "/admin/matching/feedback-export": {
+      "get": {
+        "description": "Aggregated job-fit votes for offline tuning: no user ids, emails or job text, cells under three users suppressed.",
+        "operationId": "matching_feedback_export_admin_matching_feedback_export_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackExport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Matching Feedback Export",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/admin/users/{user_id}/role": {
       "post": {
         "operationId": "set_user_role_admin_users__user_id__role_post",
@@ -19116,6 +19298,32 @@
         ]
       }
     },
+    "/jobs/fit-feedback": {
+      "get": {
+        "operationId": "list_fit_feedback_jobs_fit_feedback_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FitFeedbackList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Fit Feedback",
+        "tags": [
+          "job-feedback"
+        ]
+      }
+    },
     "/jobs/freshness": {
       "get": {
         "operationId": "get_job_freshness_jobs_freshness_get",
@@ -19467,6 +19675,101 @@
           }
         ],
         "summary": "Classify Existing Job"
+      }
+    },
+    "/jobs/{job_id}/fit-feedback": {
+      "delete": {
+        "operationId": "delete_fit_feedback_jobs__job_id__fit_feedback_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "title": "Job Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Fit Feedback",
+        "tags": [
+          "job-feedback"
+        ]
+      },
+      "put": {
+        "operationId": "put_fit_feedback_jobs__job_id__fit_feedback_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "title": "Job Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FitFeedbackWrite"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FitFeedbackItem"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Fit Feedback",
+        "tags": [
+          "job-feedback"
+        ]
       }
     },
     "/jobs/{job_id}/match": {

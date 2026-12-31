@@ -54,6 +54,7 @@ class ContextScore:
     hidden: bool = False
     pinned: bool = False
     ceiling: float = 1.0  # highest fit this job may reach; a reranker blend never goes above it
+    excluded: bool = False  # the user marked this job as not a fit; callers drop it
 
     @property
     def percent(self) -> int:
@@ -205,6 +206,7 @@ def score_job_for_resume(
     states: dict[str, str] | None = None,
     related: RelatedSkills | None = None,
     taxonomy: Taxonomy | None = None,
+    feedback: Any = None,
 ) -> ContextScore:
     taxonomy = taxonomy or load_taxonomy()
     states = states or {}
@@ -257,6 +259,8 @@ def score_job_for_resume(
     missing = [s for s in job.must if evidence[s] == 0]
     result = ContextScore(fit, round(raw, 4), components, level, matched=matched, matched_must=[s for s in job.must if evidence[s] > 0], missing=missing, missing_nice=[s for s in job.nice if evidence[s] == 0], caps=caps, hidden=hidden, pinned=pinned, ceiling=1.0 if full else ceiling)
     _explain(result, profile, job, taxonomy, evidence, gap, own_years, required_years, fam)
+    if feedback is not None:
+        feedback.apply(result, job)  # this user's own good / not-a-fit votes (job_feedback.FeedbackSignal)
     return result
 
 
@@ -322,13 +326,15 @@ class ResumeScorer:
         states: dict[str, str] | None = None,
         embedder: Embedder | None = None,
         today: date | None = None,
+        feedback: Any = None,
     ) -> None:
         self.profile = build_experience_profile(resume, today)
         self.prefs, self.states, self.taxonomy = prefs, states or {}, load_taxonomy()
+        self.feedback = feedback.bind(self.profile, self.taxonomy) if feedback is not None else None
         self.related = RelatedSkills(embedder, self.profile.listed | frozenset(self.profile.skills))
 
     def score(self, job: Job) -> ContextScore:
-        return score_job_for_resume(self.profile, build_job_profile(job, self.taxonomy), self.prefs, self.states, self.related, self.taxonomy)
+        return score_job_for_resume(self.profile, build_job_profile(job, self.taxonomy), self.prefs, self.states, self.related, self.taxonomy, self.feedback)
 
 
 def rank_jobs(

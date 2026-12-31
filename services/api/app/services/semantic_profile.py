@@ -26,6 +26,7 @@ from app.services.context_ranker import RelatedSkills, score_job_for_resume
 from app.services.experience_profile import ExperienceProfile, build_experience_profile
 from app.services.fit_scale import to_percent
 from app.services.hybrid_search import Embedder, hit_ids, hit_scores, hydrate, real_only, rrf_fuse
+from app.services.job_feedback import load_signal
 from app.services.job_groups import group_duplicates
 from app.services.job_understanding import build_job_profile
 from app.services.matching import explain_match, get_embedder
@@ -277,6 +278,9 @@ def fit_jobs(db: Session, user: User, limit: int = 20, es: Any = None, embedder:
     profile = build_semantic_profile(resume, prefs)
     experience = build_experience_profile(resume)  # in memory only, never stored or logged
     states = list_preferences(db, user.id)
+    feedback = load_signal(db, user.id)
+    if feedback is not None:
+        feedback.bind(experience)
     rankings: dict[str, list[int]] = {}
     similarity: dict[int, float] = {}
     mode, reason = "keyword", None
@@ -317,8 +321,8 @@ def fit_jobs(db: Session, user: User, limit: int = 20, es: Any = None, embedder:
                 continue
             job_profile = build_job_profile(job, taxonomy)
             job_profiles[job_id] = job_profile
-            score = score_job_for_resume(experience, job_profile, prefs, states, related, taxonomy)
-            if score.percent < MIN_SHOW:
+            score = score_job_for_resume(experience, job_profile, prefs, states, related, taxonomy, feedback)
+            if score.excluded or score.percent < MIN_SHOW:
                 continue
             adjacent, adjacent_to = adjacency(profile, job)
             kind = "both" if legs == {"semantic", "keyword"} else "semantic" if legs == {"semantic"} else "keyword"

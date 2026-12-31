@@ -7,11 +7,12 @@ import { Button, ButtonLink, buttonVariants } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CareerList, FitText, Flags } from "@/components/career/career-list";
-import { createAlert, getCareerGraph, type CareerGraphNode, type CareerGraphResponse } from "@/lib/api";
+import { FitFeedback } from "@/components/jobs/fit-feedback";
+import { createAlert, getCareerGraph, getJobFitFeedback, type CareerGraphNode, type CareerGraphResponse, type FitFeedbackItem } from "@/lib/api";
 const CareerGraphCanvas = dynamic(() => import("@/components/career/career-graph-canvas"), { ssr: false, loading: () => <div className="h-[600px] rounded-xl border border-slate-700 bg-slate-900 p-6 text-sm text-slate-200">Loading graph…</div> });
 const buttonClass = `${buttonVariants({ variant: "secondary" })} min-h-8 px-2.5 py-1 text-xs`;
 const NEXT_STEP: Record<string, string> = { role: "Choose a role family to see where it is hiring.", location: "Choose a location to see companies with open roles.", company: "Choose a company to see its open jobs.", job: "Open a job to see the details and prepare your application." };
-function SidePanel({ node, canChoose, onChoose, onRecentre }: { node: CareerGraphNode | null; canChoose: boolean; onChoose: (node: CareerGraphNode) => void; onRecentre: (node: CareerGraphNode) => void }) {
+function SidePanel({ node, canChoose, onChoose, onRecentre, feedback = {} }: { node: CareerGraphNode | null; canChoose: boolean; onChoose: (node: CareerGraphNode) => void; onRecentre: (node: CareerGraphNode) => void; feedback?: Record<string, FitFeedbackItem> }) {
   if (!node) return <Card aria-label="Details"><CardTitle>Details</CardTitle><p className="mt-3 text-sm text-muted-foreground">Select a node to see why it fits and what is missing.</p></Card>;
   return (
     <Card aria-label="Details">
@@ -22,6 +23,7 @@ function SidePanel({ node, canChoose, onChoose, onRecentre }: { node: CareerGrap
       {node.detail ? <p className="mt-1 text-sm text-muted-foreground">{node.detail}</p> : null}
       {node.why ? <p className="mt-2 text-sm">{node.why}</p> : null}
       {node.missing.length > 0 ? <p className="mt-2 text-sm"><span className="font-medium">Missing: </span>{node.missing.join(", ")}.</p> : null}
+      {node.kind === "job" && node.fit != null ? <div className="mt-3"><FitFeedback key={node.id} jobId={Number(node.id)} initial={feedback[node.id] ?? null} /></div> : null}
       <div className="mt-3 flex flex-wrap gap-2">
         {node.kind === "job" && node.href ? <Link className={buttonClass} href={node.href}>Open job</Link> : null}
         {node.kind === "company" && node.href ? <Link className={buttonClass} href={node.href}>Company profile</Link> : null}
@@ -65,6 +67,12 @@ export function CareerView() {
   const [error, setError] = useState<string | null>(null);
   const [view, setView] = useState<"graph" | "list">("graph");
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<Record<string, FitFeedbackItem>>({});
+  const atJobs = graph?.level === "job";
+  useEffect(() => {
+    if (!atJobs) return;
+    getJobFitFeedback().then((list) => setFeedback(Object.fromEntries(list.items.map((item) => [String(item.job_id), item]))), () => undefined);
+  }, [atJobs]);
   const query = JSON.stringify(selectionQuery(selection));
   useEffect(() => {
     let alive = true;
@@ -127,9 +135,9 @@ export function CareerView() {
       <EmptyState key={graph.empty?.code ?? "none"} graph={graph} />
       <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
         <div>
-          {view === "graph" ? <CareerGraphCanvas graph={graph} selectedId={selectedId} onSelect={onNodeSelect} /> : <CareerList rows={graph.rows} canChoose={level !== null} onChoose={choose} />}
+          {view === "graph" ? <CareerGraphCanvas graph={graph} selectedId={selectedId} onSelect={onNodeSelect} /> : <CareerList rows={graph.rows} canChoose={level !== null} onChoose={choose} feedback={feedback} />}
         </div>
-        <SidePanel node={chosen} canChoose={canChoose} onChoose={choose} onRecentre={(node) => setSelection((current) => (node.kind === "profile" ? EMPTY_SELECTION : recentre({ ...current, ...selectionFromResponse(graph) }, node.kind as "role" | "location" | "company")))} />
+        <SidePanel node={chosen} canChoose={canChoose} onChoose={choose} feedback={feedback} onRecentre={(node) => setSelection((current) => (node.kind === "profile" ? EMPTY_SELECTION : recentre({ ...current, ...selectionFromResponse(graph) }, node.kind as "role" | "location" | "company")))} />
       </div>
     </div>
   );

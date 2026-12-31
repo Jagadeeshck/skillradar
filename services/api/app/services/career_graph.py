@@ -12,6 +12,7 @@ from app.services.company_profiles import city_key
 from app.services.fit_scale import to_percent
 from app.services.job_role_index import IndexedJob, JobRoleIndex
 from app.services.context_ranker import ResumeScorer
+from app.services.job_feedback import load_signal
 from app.services.matching import get_embedder
 ROLE_NODE_CAP = 6
 LOCATION_NODE_CAP = 6
@@ -74,12 +75,15 @@ def _fits(db: Session, resume: ResumeProfile | None, prefs: AgentPreferences | N
     rows = db.query(Job).options(selectinload(Job.skills).joinedload(JobSkill.skill), joinedload(Job.company)).filter(Job.id.in_(ids)).all() if ids else []
     by_id = {job.id: job for job in rows}
     out: dict[int, dict[str, Any]] = {}
-    scorer = ResumeScorer(resume, prefs, states, get_embedder()) if resume is not None else None
+    scorer = ResumeScorer(resume, prefs, states, get_embedder(), feedback=load_signal(db, resume.owner_user_id) if resume.owner_user_id else None) if resume is not None else None
     for job in rows:
         if scorer is None:
             out[job.id] = {"fit": None, "matched": [], "missing": []}
             continue
         score = scorer.score(job)
+        if score.excluded:  # the user marked this job as not a fit: no row, no weight in the company fit
+            out[job.id] = {"fit": None, "matched": [], "missing": [], "excluded": True}
+            continue
         out[job.id] = {"fit": score.percent, "matched": sorted(score.matched)[:5], "missing": [*score.missing, *score.missing_nice][:5]}
     return out, by_id
 def _company_rows(jobs: list[IndexedJob], fits: dict[int, dict[str, Any]], companies: dict[int, Company]) -> list[dict[str, Any]]:
@@ -102,6 +106,8 @@ def _job_rows(jobs: list[IndexedJob], fits: dict[int, dict[str, Any]]) -> list[d
     rows = []
     for job in jobs:
         info = fits.get(job.id, {"fit": None, "matched": [], "missing": []})
+        if info.get("excluded"):
+            continue
         place = ", ".join(p for p in ((job.city or "").split(",")[0].strip(), job.country_code, job.work_mode) if p)
         why = None
         if info["fit"] is None:

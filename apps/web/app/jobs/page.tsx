@@ -3,6 +3,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { getJobFreshness, getJobSearch, getJobs } from "@/lib/api";
 import { FreshnessBadge } from "@/components/freshness/freshness-badge";
 import { WebDiscoveryPanel } from "@/components/jobs/web-discovery-panel";
+import { FitJobs } from "@/components/jobs/fit-jobs";
 export const dynamic = "force-dynamic";
 export default async function JobsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const resolvedSearchParams = await searchParams;
@@ -18,6 +19,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
     <div className="space-y-6">
       <PageHeader eyebrow="Find work" title="Jobs" description="Describe the job you want in your own words, or filter classified roles by skills, location, role family, and SkillRadar score." />
       <FreshnessBadge freshness={freshness} />
+      <FitJobs />
       <JobsTable jobs={jobs} searchParams={resolvedSearchParams} search={search} />
       <WebDiscoveryPanel />
     </div>

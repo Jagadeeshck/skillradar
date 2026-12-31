@@ -21,6 +21,7 @@ from app.services.insights import _has_salary
 from app.services.job_origin import LIVE_SOURCES
 from app.services.career_preferences import list_preferences
 from app.services.context_ranker import ResumeScorer
+from app.services.job_feedback import load_signal
 from app.services.fit_scale import to_percent
 from app.services.matching import get_embedder
 
@@ -293,10 +294,12 @@ def recommended_companies(db: Session, user: User, limit: int = 10) -> dict[str,
         .unique()
         .all()
     )
-    scorer = ResumeScorer(profile, prefs, list_preferences(db, user.id), get_embedder())
+    scorer = ResumeScorer(profile, prefs, list_preferences(db, user.id), get_embedder(), feedback=load_signal(db, user.id))
     per_company: dict[int, dict[str, Any]] = {}
     for job in jobs:
         score = scorer.score(job)
+        if score.excluded:
+            continue
         entry = per_company.setdefault(job.company_id, {"company": job.company, "scores": [], "best": (-1.0, []), "descriptions": [], "pref_hit": False})
         entry["scores"].append(score.fit)
         if score.fit > entry["best"][0]:

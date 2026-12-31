@@ -16,6 +16,7 @@ from app.api.career import router as career_router
 from app.api.graph import router as graph_router
 from app.api.insights import router as insights_router
 from app.api.interview import router as interview_router
+from app.api.job_feedback import router as job_feedback_router
 from app.api.job_search import router as job_search_router
 from app.api.job_freshness import router as job_freshness_router
 from app.api.job_seeker import alerts_router, applications_router, match_router, notifications_router
@@ -56,6 +57,7 @@ app.add_middleware(
 app.include_router(companies_router)
 app.include_router(company_reviews_router)
 # job_search_router before routes.router: /jobs/search and /jobs/fit must win over /jobs/{job_id}.
+app.include_router(job_feedback_router)
 app.include_router(job_search_router)
 app.include_router(job_freshness_router)
 app.include_router(web_discovery_router)

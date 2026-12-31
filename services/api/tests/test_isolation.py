@@ -162,3 +162,15 @@ def test_career_job_brief_never_shows_another_users_artefacts(raw_client, make_u
     db_session.commit()
     assert raw_client.get(f"/career/jobs/{job.id}/brief", headers=auth_headers(owner)).json()["artefacts"]["application_status"] == "applied"
     assert raw_client.get(f"/career/jobs/{job.id}/brief", headers=auth_headers(other)).json()["artefacts"]["application_id"] is None
+def test_fit_feedback_is_private_and_changes_only_the_owners_fit(raw_client, make_user, auth_headers, db_session):
+    from seeker_helpers import make_job, make_resume
+    owner, other = make_user("job_seeker"), make_user("job_seeker")
+    for user in (owner, other):
+        make_resume(db_session, user, skills=("Python",))
+    job = make_job(db_session, title="Senior Backend Engineer", skills=[("Python", True, True)])
+    assert raw_client.put(f"/jobs/{job.id}/fit-feedback", json={"verdict": "bad", "reason": "other"}, headers=auth_headers(owner)).status_code == 200
+    assert raw_client.get("/jobs/fit-feedback", headers=auth_headers(other)).json() == {"items": []}
+    assert raw_client.delete(f"/jobs/{job.id}/fit-feedback", headers=auth_headers(other)).status_code == 404
+    assert raw_client.get("/jobs/fit", headers=auth_headers(owner)).json()["items"] == []
+    assert len(raw_client.get("/jobs/fit", headers=auth_headers(other)).json()["items"]) == 1
+

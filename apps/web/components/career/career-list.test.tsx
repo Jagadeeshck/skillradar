@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+vi.mock("@/lib/api", () => ({ putJobFitFeedback: vi.fn(async () => ({})), deleteJobFitFeedback: vi.fn() }));
 import { CareerList } from "@/components/career/career-list";
 import type { CareerGraphNode } from "@/lib/api";
 
@@ -26,5 +27,10 @@ describe("CareerList", () => {
     expect(onChoose).toHaveBeenCalledOnce();
     rerender(<CareerList rows={[row({ kind: "job", id: "9", label: "Search Engineer", href: "/jobs/9" })]} canChoose={false} onChoose={onChoose} />);
     expect(screen.getByRole("link", { name: "Open job" }).getAttribute("href")).toBe("/jobs/9");
+  });
+  it("shows fit feedback controls on job rows with a fit, starting from an earlier vote", () => {
+    render(<CareerList rows={[row({ kind: "job", id: "9", label: "Search Engineer", href: "/jobs/9" }), row({ kind: "job", id: "10", label: "Data Engineer", fit: 55 })]} canChoose={false} onChoose={() => undefined} feedback={{ "10": { job_id: 10, verdict: "good", reason: null } }} />);
+    expect(screen.getByRole("button", { name: "Not a fit" })).toBeTruthy();
+    expect(screen.getByText("Marked good fit")).toBeTruthy();
   });
 });

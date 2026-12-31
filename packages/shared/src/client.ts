@@ -6,6 +6,9 @@ import type {
   CareerRolesResponse,
   ProfileOverview,
   JobFitResponse,
+  FitFeedbackItem,
+  FitFeedbackList,
+  FitFeedbackWrite,
   JobSearchResponse,
   AgentActivityRead,
   AgentDashboard,
@@ -245,6 +248,18 @@ export function createApiClient(options: ApiClientOptions) {
     /** Job seeker only. needs_resume is true (and items empty) until the user has analysed a resume. */
     getJobFit(limit?: number): Promise<JobFitResponse> {
       return request<JobFitResponse>(`/jobs/fit${queryString({ limit })}`);
+    },
+    /** Job seeker only. Good fit or not a fit (with a reason) on one job; replaces an earlier vote. 404 for an unknown job. */
+    putJobFitFeedback(jobId: number, payload: FitFeedbackWrite): Promise<FitFeedbackItem> {
+      return request<FitFeedbackItem>(`/jobs/${jobId}/fit-feedback`, jsonBody(payload, "PUT"));
+    },
+    /** Job seeker only. Undo: removes the caller's vote. 404 when there is none. */
+    deleteJobFitFeedback(jobId: number): Promise<void> {
+      return request<void>(`/jobs/${jobId}/fit-feedback`, { method: "DELETE" });
+    },
+    /** Job seeker only. The caller's own votes. */
+    getJobFitFeedback(): Promise<FitFeedbackList> {
+      return request<FitFeedbackList>("/jobs/fit-feedback");
     },
     /** Job seeker only. Without a resume the response has onboarding true and resume null. refresh skips the 60-second server cache. */
     getProfileOverview(refresh = false): Promise<ProfileOverview> {

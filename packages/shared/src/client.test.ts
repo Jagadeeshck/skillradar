@@ -326,6 +326,17 @@ describe("createApiClient", () => {
     expect(calls[1][0]).toBe("http://api/jobs/fit?limit=5");
     expect(new Headers(calls[1][1].headers).get("Authorization")).toBe("Bearer secret-token");
   });
+  it("puts, deletes and lists job fit feedback with the bearer token", async () => {
+    const fetchMock = vi.fn(async (_url: string, init?: RequestInit) => (init?.method === "DELETE" ? new Response(null, { status: 204 }) : jsonResponse({ items: [] })));
+    const client = createApiClient({ baseUrl: "http://api", getAccessToken: () => "tok", fetch: fetchMock });
+    await client.putJobFitFeedback(7, { verdict: "bad", reason: "wrong_seniority" });
+    await expect(client.deleteJobFitFeedback(7)).resolves.toBeUndefined();
+    await client.getJobFitFeedback();
+    const calls = (fetchMock.mock.calls as unknown as [string, RequestInit][]).map(([url, init]) => ({ line: `${init?.method ?? "GET"} ${url}`, body: init?.body, auth: new Headers(init?.headers).get("Authorization") }));
+    expect(calls.map((c) => c.line)).toEqual(["PUT http://api/jobs/7/fit-feedback", "DELETE http://api/jobs/7/fit-feedback", "GET http://api/jobs/fit-feedback"]);
+    expect(calls[0].body).toBe(JSON.stringify({ verdict: "bad", reason: "wrong_seniority" }));
+    expect(calls.every((c) => c.auth === "Bearer tok")).toBe(true);
+  });
   it("loads the profile overview with the bearer token and an optional refresh", async () => {
     const fetchMock = vi.fn(async () => jsonResponse({ onboarding: true, resume: null }));
     const client = createApiClient({ baseUrl: "http://api", getAccessToken: () => "secret-token", fetch: fetchMock });

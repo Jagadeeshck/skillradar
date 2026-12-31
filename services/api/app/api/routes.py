@@ -40,6 +40,7 @@ from app.services.companies import get_or_create_company
 from app.services.job_origin import data_origin
 from app.services.career_preferences import list_preferences
 from app.services.context_ranker import ResumeScorer
+from app.services.job_feedback import bad_job_ids, load_signal
 from app.services.matching import get_embedder, score_recommendation
 from app.services.job_classification import apply_classification
 from app.services.resume_parser import ResumeTooLargeError, extract_resume_text, get_resume_parser
@@ -562,8 +563,9 @@ def recommend_jobs(payload: JobRecommendationRequest, db: Session = Depends(get_
     with capture_observed_span("recommendation.score_jobs", "skillradar.recommendation", {"skillradar.resume_profile_id_hash": stable_hash(profile.id), "skillradar.resume_skills_count": len(resume_skills), "skillradar.candidate_jobs_count": len(jobs)}):
         embedder = get_embedder()
         prefs = db.query(AgentPreferences).filter(AgentPreferences.user_id == user.id).first()
-        scorer = ResumeScorer(profile, prefs, list_preferences(db, user.id), embedder)
-        scored = [score_recommendation(job, resume_skills, target_roles, seniority, embedder, scorer) for job in jobs]
+        scorer = ResumeScorer(profile, prefs, list_preferences(db, user.id), embedder, feedback=load_signal(db, user.id))
+        rejected = bad_job_ids(db, user.id)
+        scored = [score_recommendation(job, resume_skills, target_roles, seniority, embedder, scorer) for job in jobs if job.id not in rejected]
         ranked = sorted(scored, key=lambda item: item["match_score"], reverse=True)[: payload.limit]
 
     with capture_observed_span("recommendation.persist_results", "skillradar.recommendation", {"skillradar.resume_profile_id_hash": stable_hash(profile.id)}):

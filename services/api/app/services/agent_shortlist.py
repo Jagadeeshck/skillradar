@@ -35,6 +35,7 @@ from app.services.job_origin import LIVE_SOURCES
 from app.services.notify import create_notification
 from app.services.career_preferences import list_preferences
 from app.services.context_ranker import ResumeScorer
+from app.services.job_feedback import load_signal
 from app.services.matching import SENIORITY_RANK, _infer_seniority_rank, get_embedder
 
 logger = logging.getLogger("skillradar.agent_shortlist")
@@ -325,7 +326,7 @@ def _candidate_jobs(db: Session, user_id: str, today: date) -> list[Job]:
 
 
 def _score_candidates(db: Session, jobs: list[Job], prefs: AgentPreferences, profile: ResumeProfile, today: date) -> list[Candidate]:
-    scorer = ResumeScorer(profile, prefs, list_preferences(db, prefs.user_id), get_embedder(), today)
+    scorer = ResumeScorer(profile, prefs, list_preferences(db, prefs.user_id), get_embedder(), today, load_signal(db, prefs.user_id))
     includes = _norm(prefs.include_companies)
     stats_cache: dict[tuple[str | None, str | None], list[dict[str, Any]]] = {}
     candidates: list[Candidate] = []
@@ -334,7 +335,7 @@ def _score_candidates(db: Session, jobs: list[Job], prefs: AgentPreferences, pro
         if drop_reason(job, prefs, company) is not None:
             continue
         match = scorer.score(job)
-        if match.fit < MIN_MATCH:
+        if match.excluded or match.fit < MIN_MATCH:
             continue
         stats: dict[str, Any] | None = None
         if job_midpoint(job) is not None and job.currency and job.role_family:

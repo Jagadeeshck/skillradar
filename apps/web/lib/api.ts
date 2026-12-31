@@ -1,6 +1,11 @@
 import {
   createApiClient,
   type JobSearchResponse,
+  type JobFitResponse,
+  type JobFitItem,
+  type FitFeedbackItem,
+  type FitFeedbackList,
+  type FitFeedbackWrite,
   type AgentActivityRead,
   type AgentDashboard,
   type AgentDismiss,
@@ -195,6 +200,19 @@ export function getProfileOverview(refresh = false): Promise<ProfileOverview> {
   return browserClient.getProfileOverview(refresh);
 }
 export type { ProfileOverview };
+export function getJobFit(limit = 20): Promise<JobFitResponse> {
+  return browserClient.getJobFit(limit);
+}
+export function putJobFitFeedback(jobId: number, payload: FitFeedbackWrite): Promise<FitFeedbackItem> {
+  return browserClient.putJobFitFeedback(jobId, payload);
+}
+export function deleteJobFitFeedback(jobId: number): Promise<void> {
+  return browserClient.deleteJobFitFeedback(jobId);
+}
+export function getJobFitFeedback(): Promise<FitFeedbackList> {
+  return browserClient.getJobFitFeedback();
+}
+export type { JobFitResponse, JobFitItem, FitFeedbackItem };
 export function getCareerRoles(refresh = false): Promise<CareerRolesResponse> {
   return browserClient.getCareerRoles(refresh);
 }

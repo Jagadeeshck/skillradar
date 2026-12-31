@@ -667,3 +667,21 @@ class WebDiscoveryLog(Base):
     queries: Mapped[list[str]] = mapped_column(JSONB, nullable=False, default=list, server_default=text("'[]'::jsonb"))
     result_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now(), index=True)
+class JobFitFeedback(TimestampMixin, Base):
+    """One job seeker's verdict on how well a job fits. Holds job attributes only, never resume content."""
+    __tablename__ = "job_fit_feedback"
+    __table_args__ = (
+        UniqueConstraint("user_id", "job_id", name="uq_job_fit_feedback_user_job"),
+        CheckConstraint("verdict in ('good', 'bad')", name="ck_job_fit_feedback_verdict"),
+        CheckConstraint(
+            "reason is null or reason in ('wrong_seniority', 'wrong_domain', 'wrong_skills', 'wrong_location', 'other')",
+            name="ck_job_fit_feedback_reason",
+        ),
+    )
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), nullable=False, index=True)
+    job_id: Mapped[int] = mapped_column(ForeignKey("jobs.id"), nullable=False)
+    verdict: Mapped[str] = mapped_column(String(10), nullable=False)
+    reason: Mapped[str | None] = mapped_column(String(30))
+    job_role_family: Mapped[str | None] = mapped_column(String(60))
+    job_seniority: Mapped[str | None] = mapped_column(String(30))

@@ -219,3 +219,69 @@ Measured in a scratch `python:3.12-slim` linux/amd64 container (CPU torch, sente
 The reranker moves nDCG@10 by +0.005 and nothing else. That is inside what 8 resumes written by the ranker's authors can resolve, so it is not evidence of a gain; the weight sweep is flat. Without `--model`, `--rerank` uses a deterministic lexical stand-in (nDCG 0.938) that only validates the pipeline.
 CPU latency for one batch of 30 pairs (256 tokens max), median of 10 runs after a warm-up call: 1715 ms with 10 torch threads, 863 ms with 4, 2824 ms with 1; model load 9 s. This is far above the 20 to 60 ms first estimate. `/jobs/fit` is not cached, so enabling the reranker adds about one second to each call on this hardware and can hit the 3 s timeout on a busy host. The numbers come from Docker on a Mac, so a native Linux CPU may be faster.
 Decision: keep `RERANKER_ENABLED=false`. Turn it on only after a run on your own labels (section 5) shows a gain and the latency is acceptable. A cache of reranker scores per resume and job, or ONNX/quantised weights, are the next steps if it is worth enabling.
+## 8. Feedback loop (FEAT-004)
+Job cards on `/jobs` ("Jobs that fit your resume") and job rows and job nodes in the career graph have **Good fit** and **Not a fit** buttons. Not a fit opens a reason picker: wrong seniority, wrong domain, wrong skills, wrong location, other. The choice shows at once, is rolled back with a message if the save fails, and can be undone.
+### Storage and API
+- Table `job_fit_feedback` (migration `0021_job_fit_feedback`, after `0020_web_discovery`): `user_id`, `job_id`, `verdict` (`good` or `bad`), `reason` (null for good), `job_role_family` and `job_seniority` snapshots of the job, timestamps, one row per user and job. Job attributes only, never resume content.
+- `PUT /jobs/{job_id}/fit-feedback` (upsert, 404 for an unknown job), `DELETE /jobs/{job_id}/fit-feedback` (undo, 404 when there is no vote), `GET /jobs/fit-feedback` (the caller's own votes). Job seeker role only; nobody can read or delete another user's votes.
+### Effect on that user's ranking (`app/services/job_feedback.py`)
+| Vote | Effect |
+|---|---|
+| Not a fit (any reason) | the job is removed for that user from `/jobs/fit`, career graph job rows (and the company fit there), recommended companies, the agent shortlist and `POST /recommendations/jobs` |
+| Wrong seniority, 2 or more votes | other jobs at the same level and track in a shared role family: fit x 0.8 for the second vote, x 0.8 again for each further vote |
+| Wrong domain, 2 or more votes | other jobs in a shared role family (and a shared domain tag when the voted job has one): same factor |
+| Wrong skills, 2 or more votes | jobs where at least half the must-haves are skills the voted job asked for and your resume did not evidence: same factor |
+| All three together | the product of the factors never goes under 0.6 (cumulative cap) |
+| Wrong location | jobs in the same country (and city when known): fit minus 0.05, the weight of the soft preferences part; never a filter |
+| Good fit | jobs in a shared role family at the same level: plus 0.05, never above the job's ceiling, never for a capped job, never pushing a job under 50% into the list |
+Every effect adds a line to `why_not` (for example "You marked 2 similar jobs as wrong seniority", "You marked a similar job as wrong location") or to `why` ("You marked a similar job as a good fit"). With no votes, scores are exactly the FEAT-003 scores (`tests/test_feedback_ranking.py`). Votes on jobs that have since closed still count as signal; closed jobs themselves never appear (every ranking surface filters `status = 'open'`).
+### Export for tuning
+`GET /admin/matching/feedback-export` (admin only) and `python -m app.scripts.export_matching_feedback [--format json|csv]` return counts by verdict x reason x role family x seniority. A cell with fewer than 3 distinct users is dropped and counted in `suppressed_cells`. No user ids, emails, resume text or job text leave the database.
+## 9. Summary: before and after
+| Ranker (k=10, 8 resumes, 184 jobs) | P@10 | strict P@10 | nDCG@10 | bad-in-top-10 |
+|---|---|---|---|---|
+| legacy keyword (before) | 0.66 | 0.53 | 0.615 | 0.34 |
+| context keyword (after, shipped default) | 0.95 | 0.81 | 0.888 | 0.05 |
+| legacy hybrid, concept embedder (before) | 0.61 | 0.53 | 0.603 | 0.39 |
+| context hybrid, concept embedder (after) | 0.93 | 0.79 | 0.872 | 0.08 |
+| context + real reranker (off by default) | 0.95 | 0.81 | 0.893 | 0.05 |
+Per resume, before (section 4) and after (context keyword):
+| resume | P@10 before | after | bad before | after |
+|---|---|---|---|---|
+| data-engineer | 0.50 | 1.00 | 0.50 | 0.00 |
+| elasticsearch-engineer-old-frontend | 0.40 | 1.00 | 0.60 | 0.00 |
+| elasticsearch-search-engineer | 0.90 | 1.00 | 0.10 | 0.00 |
+| frontend-developer | 1.00 | 1.00 | 0.00 | 0.00 |
+| junior-career-changer | 0.50 | 1.00 | 0.50 | 0.00 |
+| observability-sre | 1.00 | 0.90 | 0.00 | 0.10 |
+| senior-engineering-manager | 0.90 | 0.80 | 0.10 | 0.20 |
+| tool-lister-support-qa | 0.10 | 0.90 | 0.90 | 0.10 |
+Two resumes lose a little: the observability SRE (one solutions-engineer job enters the top 10) and the engineering manager (senior IC roles are held at 69% or less as stretch, while the labels count some as relevant).
+Top-10 job families, after (context keyword; before is in section 4):
+| resume [expected family] | top 10 by job family |
+| --- | --- |
+| data-engineer [data-engineer] | data-engineer 10 |
+| elasticsearch-engineer-old-frontend [search-engineer] | search-engineer 9, ai-search-engineer 1 |
+| elasticsearch-search-engineer [search-engineer] | search-engineer 6, observability-engineer 2, siem-engineer 2 |
+| frontend-developer [frontend-engineer] | frontend-engineer 10 |
+| junior-career-changer [backend-engineer] | backend-engineer 10 |
+| observability-sre [observability-engineer] | observability-engineer 6, platform-sre 3, solutions-engineer 1 |
+| senior-engineering-manager [backend-engineer] | backend-engineer 10 |
+| tool-lister-support-qa [solutions-engineer] | solutions-engineer 6, observability-engineer 2, qa-test 2 |
+22-query search set (`python -m app.scripts.eval_search`, concept embedder): keyword nDCG@10 0.581, recall@10 0.424; hybrid nDCG@10 0.906, recall@10 0.758. Same as the baseline, no regression; `hybrid_search.py` was not changed.
+### Scoring formula
+`raw = 0.30 family + 0.30 must-have coverage + 0.20 seniority + 0.08 depth + 0.07 domain + 0.05 preferences`, then the caps in section 6, then hidden (x0.4) or pinned (+0.05) role families, then this user's feedback (section 8), then the optional reranker blend (section 7). Fit % = `to_percent(fit)`, an integer 0..100.
+### What 90% means
+90% or more needs a job in your primary or an evidenced secondary family, a level within one step, at least 80% of the must-haves evidenced in your roles, no cap and a resume with dated roles. Anything else stops at 89%. 100% needs every must-have fully evidenced, the same level and your primary family. 70% and above is "strong", 50 to 69 "good" or "stretch", under 50 is not shown. When fewer than five jobs reach 70%, `/jobs/fit` and the web page say "Few strong matches" instead of padding the list.
+### Privacy
+Resumes are read in memory to build the experience profile; nothing derived from them is stored, logged or sent anywhere. Feedback rows hold the job id, the verdict, the reason and two job attributes. The export is aggregated with k=3 suppression. The fixtures are synthetic; no real resume was read, printed or copied for this work.
+### Owner decisions
+- The reranker stays off (`RERANKER_ENABLED=false`) until a run on your own labels shows a gain at acceptable latency.
+- Agent shortlist minimum match raised from 0.35 to 0.50, the same bar as `/jobs/fit`.
+- Thresholds for feedback (2 votes, x0.8, floor 0.6, +0.05) are first guesses; tune them with the export once there are real votes.
+### Not verified
+- The owner's real resume and real labels (run section 5 yourself).
+- `--model` numbers for the embedding model on this Mac (torch 2.2.2); the reranker numbers come from a scratch linux/amd64 container.
+- Browser rendering of the new cards and controls (component tests, typecheck, lint and `next build` only).
+- The API Docker image build, and fit retrieval against a real Elasticsearch with kNN.
+- The migration was applied only to a scratch database, never to the real one.
