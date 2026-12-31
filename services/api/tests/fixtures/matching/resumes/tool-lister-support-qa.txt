@@ -1,0 +1,31 @@
+Rhiannon Coyle
+Cardiff, United Kingdom
+
+Summary
+Technical support analyst and manual tester who works with many tools day to day and is moving toward support engineering.
+
+Experience
+Technical Support Analyst
+Brightdesk Software
+Mar 2022 - Present
+- Answer customer tickets, reproduce reported issues and write clear steps for developers.
+- Use Kibana to look up customer log entries and Postman to check API responses.
+- Maintain the help centre articles and train new support staff.
+- Escalate bugs and verify fixes before release.
+
+QA Test Analyst
+Lumen Games
+Jan 2019 - Feb 2022
+- Ran manual regression test plans and logged defects in Jira.
+- Wrote simple test cases and checked builds on mobile devices.
+
+Customer Service Advisor
+Highmoor Retail
+Jun 2016 - Dec 2018
+- Handled phone and chat enquiries for an online shop.
+
+Education
+HND Business and IT, Glenmoor College, 2016
+
+Skills
+Python, SQL, Docker, Kubernetes, AWS, Azure, GCP, Terraform, Kafka, Spark, Elasticsearch, Kibana, Splunk, Grafana, Prometheus, CI/CD, JavaScript, React, Jira, Postman

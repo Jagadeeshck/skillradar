@@ -1,0 +1,32 @@
+Daniel Okafor-Bell
+Birmingham, United Kingdom
+
+Summary
+Former secondary school teacher who completed a software bootcamp and is looking for a first junior backend role.
+
+Experience
+Junior Software Developer
+Tidewater Apps
+Jan 2025 - Present
+- Built REST endpoints in Python and FastAPI for an internal scheduling tool.
+- Wrote unit tests and fixed bugs reported by support, reviewed by a senior engineer.
+- Learned PostgreSQL and added three database migrations.
+
+Software Engineering Bootcamp Student
+Northgate Code School
+Sep 2024 - Dec 2024
+- Completed a 12 week full-time bootcamp covering Python, JavaScript, SQL and Git.
+- Built a team project with a React front end and a Flask API.
+
+Secondary School Teacher
+Ravenscar Academy
+Sep 2016 - Aug 2024
+- Taught mathematics and computing to classes of 30 and led the computing club.
+- Built a grade tracking spreadsheet that the department still uses.
+
+Education
+PGCE Mathematics, University of Ashgrove, 2016
+BSc Mathematics, University of Fairhaven, 2015
+
+Skills
+Python, FastAPI, SQL, PostgreSQL, JavaScript, React, Git

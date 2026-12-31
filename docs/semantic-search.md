@@ -99,3 +99,5 @@ Not verified: the API-level before and after (`/jobs/search`, `/jobs/fit` as the
 See also: [`company-profiles.md`](company-profiles.md) for company data and reviews, and [`job-seeker-flow.md`](job-seeker-flow.md) for the generated profile that uses `fit_jobs`.
 
 After `make up`, the demo job seeker (`demo.seeker@example.com`) has a synthetic resume and agent preferences, so `GET /jobs/fit`, `GET /profile/overview` and the skill graph return data without uploading a resume. The synthetic resume is created only when the account has none.
+
+Resume fit quality (precision@10, nDCG@10, bad-in-top-10) and its measured baseline: [`matching-quality.md`](matching-quality.md).

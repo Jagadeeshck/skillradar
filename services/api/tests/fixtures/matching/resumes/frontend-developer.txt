@@ -1,0 +1,26 @@
+Sofia Reinhardt
+Edinburgh, United Kingdom
+
+Summary
+Frontend developer who builds accessible React and TypeScript interfaces for product teams.
+
+Experience
+Frontend Developer
+Fieldstone Travel
+Feb 2021 - Present
+- Built the booking flow in React, Next.js and TypeScript used by 400,000 customers a month.
+- Introduced a component library and Storybook, and raised accessibility compliance to WCAG 2.1 AA.
+- Cut bundle size by 35% through code splitting and lazy loading.
+- Wrote Jest and Cypress tests and paired with designers on every release.
+
+Junior Web Developer
+Pixelmill Agency
+Jun 2018 - Jan 2021
+- Delivered 25 client sites with JavaScript, CSS and a headless CMS.
+- Moved the agency from jQuery to React.
+
+Education
+BA Interaction Design, Glenmoor College, 2018
+
+Skills
+React, TypeScript, JavaScript, Next.js, CSS, HTML, Jest, Cypress, Node.js, GraphQL, Docker

@@ -1,0 +1,32 @@
+Priya Valdane
+Bristol, United Kingdom
+
+Summary
+Site reliability engineer focused on observability, incident response and Kubernetes platforms.
+
+Experience
+Senior Site Reliability Engineer
+Harbourline Payments
+Jan 2020 - Present
+- Introduced OpenTelemetry tracing across 80 services and cut mean time to detect incidents from 25 to 6 minutes.
+- Run the Prometheus and Grafana stack and define SLOs and error budgets with product teams.
+- Operate Kubernetes clusters on AWS with Terraform and run the on-call rotation.
+- Led post-incident reviews and wrote runbooks used by three teams.
+
+Site Reliability Engineer
+Meridian Logistics
+Jul 2016 - Dec 2019
+- Moved monitoring from Nagios to Datadog and wrote alerting rules.
+- Automated deployments with Jenkins and later GitHub Actions CI/CD.
+- Managed ELK log pipelines with Elasticsearch, Logstash and Kibana.
+
+Systems Administrator
+Kestrel Hosting
+Aug 2013 - Jun 2016
+- Maintained Linux servers and Docker hosts for 200 customers.
+
+Education
+BEng Electronic Engineering, Westmere University, 2013
+
+Skills
+Kubernetes, Terraform, AWS, Prometheus, Grafana, OpenTelemetry, Datadog, Docker, CI/CD, Elasticsearch, Kibana, Logstash, Python, Go

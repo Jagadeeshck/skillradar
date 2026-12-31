@@ -190,6 +190,11 @@ def calibrate_fit(explanation: dict[str, Any], similarity: float | None, adjacen
     if needed and all(s["status"] == "matched" for s in needed) and explanation["seniority_score"] >= 0.75:
         return round(min(1.0, fit + FULL_COVERAGE_BONUS), 4)
     return round(min(fit, FIT_CAP), 4)
+def score_job_fit(profile: dict[str, Any], resume: ResumeProfile, job: Job, similarity: float | None) -> tuple[float, dict[str, Any], bool, str | None]:
+    """The production per-job scoring step: (fit in [FIT_FLOOR, 1.0], explanation, is_adjacent, adjacent_to). Shared with legacy_ranker."""
+    explanation = explain_match(job, profile["skills"], list(resume.target_roles or []), resume.seniority)
+    adjacent, adjacent_to = adjacency(profile, job)
+    return calibrate_fit(explanation, similarity, adjacent), explanation, adjacent, adjacent_to
 def _recency(job: Job) -> float:
     if job.posted_date:
         return datetime.combine(job.posted_date, time.min, tzinfo=UTC).timestamp()
@@ -241,9 +246,7 @@ def fit_jobs(db: Session, user: User, limit: int = 20, es: Any = None, embedder:
             job = jobs.get(job_id)
             if job is None:
                 continue
-            explanation = explain_match(job, profile["skills"], list(resume.target_roles or []), resume.seniority)
-            adjacent, adjacent_to = adjacency(profile, job)
-            fit = calibrate_fit(explanation, similarity.get(job_id), adjacent)
+            fit, explanation, adjacent, adjacent_to = score_job_fit(profile, resume, job, similarity.get(job_id))
             kind = "both" if legs == {"semantic", "keyword"} else "semantic" if legs == {"semantic"} else "keyword"
             items.append(FitItem(job, fit, _why(profile, job, explanation, adjacent_to, legs), explanation["missing_skills"], adjacent, adjacent_to, kind, similarity.get(job_id)))
         items.sort(key=lambda item: (-item.fit, -(item.similarity if item.similarity is not None else -1.0), -_recency(item.job), item.job.id))

@@ -1,0 +1,31 @@
+Helena Strand
+London, United Kingdom
+
+Summary
+Engineering manager with fifteen years in software, leading teams of up to twelve engineers on backend platforms and data products.
+
+Experience
+Engineering Manager
+Calder Financial Services
+Jan 2019 - Present
+- Lead three teams (twelve engineers) delivering payments APIs and a Kafka based event platform.
+- Own hiring, career development and quarterly planning, and grew the group from five to twelve engineers.
+- Reduced production incidents by 40% by introducing on-call standards and release reviews.
+- Partner with product and finance leaders on roadmap and budget.
+
+Tech Lead
+Calder Financial Services
+Mar 2015 - Dec 2018
+- Led the move from a monolith to Java microservices on AWS.
+- Set coding standards and ran architecture reviews.
+
+Senior Software Engineer
+Fenwick Systems
+Jun 2010 - Feb 2015
+- Built Java and PostgreSQL services for retail clients.
+
+Education
+MEng Software Engineering, Westmere University, 2010
+
+Skills
+Java, Python, AWS, Kafka, PostgreSQL, Kubernetes, CI/CD, team leadership, hiring, roadmap planning

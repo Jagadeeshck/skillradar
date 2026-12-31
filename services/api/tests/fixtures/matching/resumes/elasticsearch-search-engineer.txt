@@ -1,0 +1,33 @@
+Jordan Ellery
+Manchester, United Kingdom
+
+Summary
+Senior search and observability engineer with nine years of Elasticsearch experience. Designs relevance tuning, log analytics and security detection pipelines on the Elastic Stack.
+
+Experience
+Senior Elasticsearch Engineer
+Northwind Retail Ltd
+Mar 2021 - Present
+- Own the product search cluster (Elasticsearch, 40 nodes) and tune relevance with analyzers, synonyms and learning to rank, lifting search conversion by 12%.
+- Built a hybrid keyword and vector search prototype with embeddings and reranking for catalogue discovery.
+- Run the observability platform: Kibana dashboards, APM and Logstash pipelines for 60 services.
+- Wrote SIEM detection rules in Elastic Security and tuned alert noise for the security operations team.
+
+Search Engineer
+Brightwave Media
+Jun 2018 - Feb 2021
+- Migrated site search from Solr to Elasticsearch and reduced p95 query latency from 900 ms to 180 ms.
+- Built Logstash and Kafka ingestion for 2 TB of daily logs and built Kibana monitoring views.
+- Mentored two junior engineers on query DSL and index mappings.
+
+Backend Developer
+Cobalt Software
+Sep 2016 - May 2018
+- Built Python and Java services that fed documents into Elasticsearch.
+- Added CI/CD pipelines and Docker images for the search team.
+
+Education
+BSc Computer Science, University of Fairhaven, 2016
+
+Skills
+Elasticsearch, Kibana, Logstash, OpenSearch, Python, Kafka, Docker, Kubernetes, SIEM, OpenTelemetry, Prometheus, Grafana, SQL

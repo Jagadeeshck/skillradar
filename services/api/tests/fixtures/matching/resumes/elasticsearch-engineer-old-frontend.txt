@@ -1,0 +1,31 @@
+Tomasz Wrenfield
+Glasgow, United Kingdom
+
+Summary
+Senior Elasticsearch engineer. Began as a frontend developer and moved into search and data platforms more than six years ago.
+
+Experience
+Senior Elasticsearch Engineer
+Quillon Data
+Oct 2019 - Present
+- Run production Elasticsearch clusters and design index mappings and analyzers for customer search.
+- Tuned relevance with query DSL, boosting and rescoring and measured it with offline judgement lists.
+- Built Logstash and Kibana observability dashboards for the platform team.
+- Added vector search with embeddings and a hybrid ranking prototype.
+
+Search Developer
+Halden Marketplace
+Jan 2017 - Sep 2019
+- Introduced Elasticsearch for listing search and moved ingestion to Kafka.
+- Wrote Python indexing services and Docker deployments.
+
+Frontend Developer
+Pixelmill Agency
+Jun 2013 - Dec 2016
+- Built React and JavaScript interfaces and CSS layouts for retail clients.
+
+Education
+BSc Computer Science, University of Fairhaven, 2013
+
+Skills
+Elasticsearch, Kibana, Logstash, Python, Kafka, Docker, React, JavaScript, TypeScript, CSS

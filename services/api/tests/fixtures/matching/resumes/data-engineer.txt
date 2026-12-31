@@ -1,0 +1,31 @@
+Marcus Thornbury
+Leeds, United Kingdom
+
+Summary
+Data engineer who builds batch and streaming pipelines and the warehouse models on top of them.
+
+Experience
+Data Engineer
+Lattice Energy
+Apr 2020 - Present
+- Built Kafka and Spark streaming pipelines that process 300 million meter readings a day.
+- Orchestrate 120 Airflow DAGs and model the warehouse with dbt on Databricks.
+- Cut nightly batch time from six hours to ninety minutes by repartitioning Spark jobs.
+- Own data quality checks and the on-call for the ingestion platform.
+
+Junior Data Engineer
+Orchard Insurance
+Aug 2017 - Mar 2020
+- Wrote Python and SQL ETL jobs loading PostgreSQL and the reporting warehouse.
+- Moved cron scripts to Airflow and added data validation tests.
+
+Data Analyst
+Orchard Insurance
+Sep 2015 - Jul 2017
+- Produced weekly SQL reports and dashboards for the claims team.
+
+Education
+BSc Mathematics, University of Ashgrove, 2015
+
+Skills
+Python, SQL, PostgreSQL, Spark, Kafka, Airflow, dbt, Databricks, AWS, Docker, Elasticsearch
