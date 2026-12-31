@@ -1,12 +1,12 @@
 """Resume management: label, primary flag, update time and file facts on resume profiles
-Revision ID: 0019_resume_management
-Revises: 0018_career_role_preferences
+Revision ID: 0021_resume_management
+Revises: 0020_web_discovery
 Create Date: 2026-12-31
 """
 from collections.abc import Sequence
 from alembic import op
-revision: str = "0019_resume_management"
-down_revision: str | None = "0018_career_role_preferences"
+revision: str = "0021_resume_management"
+down_revision: str | None = "0020_web_discovery"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 def upgrade() -> None:

@@ -168,11 +168,11 @@ def test_create_all_database_stamped_at_0013_upgrades(scratch_engine: Callable[[
     assert _version(engine) == HEAD
     with engine.connect() as conn:
         assert _compare(conn) == []
-def test_0019_marks_each_users_newest_resume_primary(scratch_engine: Callable[[], Engine]) -> None:
+def test_0021_marks_each_users_newest_resume_primary(scratch_engine: Callable[[], Engine]) -> None:
     from app.db.migrate import _alembic_config
     engine = scratch_engine()
     with engine.begin() as conn:
-        command.upgrade(_alembic_config(conn), "0018_career_role_preferences")
+        command.upgrade(_alembic_config(conn), "0020_web_discovery")
         for uid in ("u1", "u2"):
             conn.execute(text("insert into users (id, email, role) values (:id, :email, 'job_seeker')"), {"id": uid, "email": f"{uid}@example.test"})
         for uid, stamp in (("u1", "2026-01-01"), ("u1", "2026-02-01"), ("u2", "2026-03-01")):
@@ -186,12 +186,12 @@ def test_0019_marks_each_users_newest_resume_primary(scratch_engine: Callable[[]
     assert {"label", "is_primary", "updated_at", "file_checks"} <= _columns(engine, "resume_profiles")
     with engine.connect() as conn:
         assert _compare(conn) == []
-def test_0019_is_idempotent_on_a_create_all_database_stamped_at_0018(scratch_engine: Callable[[], Engine]) -> None:
+def test_0021_is_idempotent_on_a_create_all_database_stamped_at_0020(scratch_engine: Callable[[], Engine]) -> None:
     from app.db.migrate import _alembic_config
     engine = scratch_engine()
     Base.metadata.create_all(bind=engine)
     with engine.begin() as conn:
-        command.stamp(_alembic_config(conn), "0018_career_role_preferences")
+        command.stamp(_alembic_config(conn), "0020_web_discovery")
     assert upgrade_or_adopt(engine) == MIGRATED
     assert _version(engine) == HEAD
     with engine.connect() as conn:
