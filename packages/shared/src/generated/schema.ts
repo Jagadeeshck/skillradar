@@ -4093,10 +4093,20 @@ export interface components {
         ExtensionAnswer: {
             /** Answer */
             answer: string;
+            /**
+             * Approved
+             * @default false
+             */
+            approved: boolean;
             /** Key */
             key: string;
             /** Label */
             label: string;
+            /**
+             * Suggested
+             * @default false
+             */
+            suggested: boolean;
         };
         /** ExtensionApplied */
         ExtensionApplied: {
@@ -6511,10 +6521,19 @@ export interface components {
             /** Answer */
             answer?: string | null;
             /**
+             * Approved
+             * @default false
+             */
+            approved: boolean;
+            /**
              * Edited
              * @default false
              */
             edited: boolean;
+            /** Evidence */
+            evidence?: {
+                [key: string]: string;
+            }[];
             /** Guardrail */
             guardrail?: {
                 [key: string]: unknown;
@@ -6523,6 +6542,8 @@ export interface components {
             key: string;
             /** Label */
             label: string;
+            /** Missing */
+            missing?: string[];
             /**
              * Needs Input
              * @default false
@@ -6533,11 +6554,18 @@ export interface components {
              * @enum {string}
              */
             source: "cv" | "profile" | "preferences" | "job";
+            /**
+             * Suggested
+             * @default false
+             */
+            suggested: boolean;
         };
         /** ScreeningAnswerPatch */
         ScreeningAnswerPatch: {
             /** Answer */
-            answer: string;
+            answer?: string | null;
+            /** Approve */
+            approve?: boolean | null;
             /** Key */
             key: string;
         };

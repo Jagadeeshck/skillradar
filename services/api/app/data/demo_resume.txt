@@ -1,5 +1,6 @@
 Alex Example (synthetic demo profile)
 alex.example@example.com | 000 0000 0000 | London, United Kingdom
+linkedin.com/in/alex-example-demo | github.com/alex-example-demo | https://alex-example.example.test
 This is a synthetic resume generated for SkillRadar local demos. It describes no real person or employer.
 
 Summary

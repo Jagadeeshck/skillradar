@@ -9,6 +9,11 @@ import { normalise } from "./sensitive";
 
 const HIGHLIGHT = "2px solid #0ea5e9";
 
+/** True when the pack holds a suggested answer for `key` that the user has not approved or edited yet. */
+export function awaitingApproval(key: string, pack: FillPack): boolean {
+  const answer = pack.answers.find((a) => a.key === key);
+  return Boolean(answer?.suggested && !answer.approved && answer.answer?.trim());
+}
 export function valueFor(key: string, pack: FillPack): string | null {
   const p = pack.profile;
   const links = p.links ?? [];
@@ -141,6 +146,10 @@ export function fillForm(doc: Document, mapping: AtsMapping, pack: FillPack): Fi
       } else report.needs_input.push({ key: field.key, reason: "attach_manually" });
       continue;
     }
+    if (awaitingApproval(field.key, pack)) {
+      report.needs_input.push({ key: field.key, reason: "awaiting_approval" });
+      continue;
+    }
     const value = valueFor(field.key, pack);
     if (value === null) {
       report.needs_input.push({ key: field.key, reason: "no_value_in_pack" });
@@ -153,7 +162,7 @@ export function fillForm(doc: Document, mapping: AtsMapping, pack: FillPack): Fi
     } else report.skipped.push({ key: field.key, reason: outcome });
   }
   for (const field of unresolved) {
-    if (field.kind === "file" ? pack.cv : valueFor(field.key, pack)) report.skipped.push({ key: field.key, reason: "not_found" });
+    if (field.kind === "file" ? pack.cv : valueFor(field.key, pack) && !awaitingApproval(field.key, pack)) report.skipped.push({ key: field.key, reason: "not_found" });
   }
   return report;
 }

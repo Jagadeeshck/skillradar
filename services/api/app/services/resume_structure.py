@@ -2,6 +2,7 @@
 from __future__ import annotations
 import re
 from typing import Any
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 from app.services.resume_parser import DATE_RANGE_PATTERN, EDUCATION_PATTERN, TITLE_PATTERN, extract_education
 HEADING_SYNONYMS: dict[str, tuple[str, ...]] = {
     "summary": ("summary", "profile", "personal profile", "professional profile", "professional summary", "personal statement", "career summary", "career objective", "objective", "about me", "executive summary"),
@@ -19,6 +20,29 @@ LINK_PATTERN = re.compile(r"(?:https?://|www\.)\S+|(?:linkedin\.com|github\.com|
 LOCATION_PATTERN = re.compile(r"^[A-Z][A-Za-z.'-]+(?: [A-Z][A-Za-z.'-]+)*,\s*[A-Z][A-Za-z.'-]+(?: [A-Z][A-Za-z.'-]+)*$")
 BULLET_PATTERN = re.compile(r"^\s*(?:[-*•·▪◦●■–—]|\d{1,2}[.)])\s+")
 MAX_LINES = 3000
+TRACKING_PARAMS = frozenset({"fbclid", "gclid", "mc_cid", "mc_eid", "igshid", "si", "ref", "ref_src", "trk", "trkinfo", "originalsubdomain"})
+def normalise_link(raw: str) -> str | None:
+    """Trim punctuation and drop tracking parameters. Never fetches anything; None when it is not a web address."""
+    text = raw.strip().rstrip(".,;)")
+    if not text:
+        return None
+    parts = urlsplit(text if "://" in text else f"https://{text}")
+    if not parts.netloc or "." not in parts.netloc:
+        return None
+    kept = [(k, v) for k, v in parse_qsl(parts.query, keep_blank_values=True) if not (k.lower().startswith("utm_") or k.lower() in TRACKING_PARAMS)]
+    rebuilt = urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(kept), parts.fragment))
+    return rebuilt if "://" in text else rebuilt.split("://", 1)[1]
+
+
+def link_kind(url: str) -> str:
+    """linkedin, github, other (GitLab, Bitbucket) or portfolio, decided by host only."""
+    host = (urlsplit(url if "://" in url else f"https://{url}").hostname or "").lower()
+    for domain, kind in (("linkedin.com", "linkedin"), ("github.com", "github"), ("gitlab.com", "other"), ("bitbucket.org", "other")):
+        if host == domain or host.endswith("." + domain):
+            return kind
+    return "portfolio"
+
+
 def heading_section(line: str) -> str | None:
     cleaned = re.sub(r"[:\s]+$", "", line.strip()).lower().replace("&", "and")
     cleaned = re.sub(r"\s+", " ", cleaned)
@@ -74,7 +98,7 @@ def _strip_bullet(line: str) -> str:
 def _parse_contact(header: list[str], full_text: str) -> dict[str, Any]:
     head_text = "\n".join(header[:12]) or "\n".join(full_text.split("\n")[:12])
     email = EMAIL_PATTERN.search(head_text) or EMAIL_PATTERN.search(full_text)
-    links = [m.group(0).rstrip(".,;)") for m in LINK_PATTERN.finditer(head_text)]
+    links = [link for link in (normalise_link(m.group(0)) for m in LINK_PATTERN.finditer(head_text)) if link]
     phone = None
     for match in PHONE_PATTERN.finditer(EMAIL_PATTERN.sub(" ", LINK_PATTERN.sub(" ", head_text))):
         digits = re.sub(r"\D", "", match.group(0))

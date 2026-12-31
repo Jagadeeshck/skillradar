@@ -11,10 +11,10 @@ import logging
 from datetime import UTC, datetime
 from typing import Any
 
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from app.ai.factory import get_fallback_provider, get_llm_provider
-from app.models import AgentApplyPack, AgentPreferences, AgentShortlistItem, Job, ResumeDocument, User
+from app.models import AgentApplyPack, AgentPreferences, AgentShortlistItem, Job, JobSkill, ResumeDocument, User
 from app.services.apm_observability import stable_hash
 from app.services.guardrail import build_source_facts, check_generated, content_text_items, known_company_names
 from app.services.letters import LetterGuardrailError, generate_letter
@@ -55,7 +55,7 @@ def screening_context(content: dict[str, Any], job: Job, prefs: AgentPreferences
 
 
 def summarise_guardrail(blocked: list[str], answers: list[dict[str, Any]]) -> dict[str, Any]:
-    missing = [f"screening:{a['key']}" for a in answers if a.get("needs_input")]
+    missing = [f"screening:{a['key']}" for a in answers if a.get("needs_input") or (a.get("suggested") and not a.get("approved"))]
     return {"ok": not blocked, "blocked": list(blocked), "needs_input": [*blocked, *missing]}
 
 
@@ -86,8 +86,13 @@ def build_pack(
     *,
     use_ai: bool = False,
     existing: AgentApplyPack | None = None,
+    keep_suggested: bool = True,
 ) -> AgentApplyPack:
-    """Create or rebuild the pack for `item`. Does not commit."""
+    """Create or rebuild the pack for `item`. Does not commit.
+
+    Answers the user edited or approved are kept. `keep_suggested` is false after the active resume changed, so a
+    suggestion drafted from the old resume is redrafted and must be approved again.
+    """
     source = load_source_content(db, user)
     content = source[0] if source else {}
     known = known_company_names(db)
@@ -112,7 +117,7 @@ def build_pack(
 
     answers = draft_answers(screening_context(content, job, prefs), known)
     if existing is not None:
-        kept = {a["key"]: a for a in existing.screening_answers or [] if a.get("edited")}
+        kept = {a["key"]: a for a in existing.screening_answers or [] if a.get("edited") and (keep_suggested or not a.get("suggested"))}
         answers = [kept.get(a["key"], a) for a in answers]
     blocked.extend(f"screening:{a['key']}" for a in answers if a["guardrail"].get("checked") and not a["guardrail"].get("ok", True))
 
@@ -148,5 +153,30 @@ def build_pack(
     return pack
 
 
+def rebuild_open_packs(db: Session, user: User) -> int:
+    """Rebuild the packs of pending and approved items from the active resume. Returns how many were rebuilt.
+
+    Called after the active resume changed. Applied, dismissed and expired items are left alone, and no tracker row is
+    created or changed. A pack that fails to rebuild keeps its previous state. Commits.
+    """
+    from app.services.agent_queue import ACTIVE_STATUSES  # local import: agent_queue imports this module
+    from app.services.agent_shortlist import get_or_create_preferences
+
+    items = db.query(AgentShortlistItem).filter(AgentShortlistItem.user_id == user.id, AgentShortlistItem.status.in_(ACTIVE_STATUSES)).all()
+    prefs = get_or_create_preferences(db, user.id)
+    rebuilt = 0
+    for item in items:
+        if item.pack is None:
+            continue
+        try:
+            with db.begin_nested():
+                job = db.query(Job).options(selectinload(Job.skills).selectinload(JobSkill.skill), selectinload(Job.company)).filter(Job.id == item.job_id).one()
+                build_pack(db, user, item, job, prefs, existing=item.pack, keep_suggested=False)
+            rebuilt += 1
+        except Exception as exc:  # noqa: BLE001  (one bad pack must not block the resume change)
+            logger.warning("agent pack rebuild failed", extra={"ecs": {"event.action": "agent_pack.rebuild_failed", "skillradar.item_hash": stable_hash(item.id), "error.type": type(exc).__name__}})
+    db.commit()
+    logger.info("agent packs rebuilt", extra={"ecs": {"event.action": "agent_pack.rebuilt_open", "skillradar.user_hash": stable_hash(user.id), "skillradar.rebuilt_count": rebuilt}})
+    return rebuilt
 def mark_edited(pack: AgentApplyPack) -> None:
     pack.edited_at = datetime.now(UTC)

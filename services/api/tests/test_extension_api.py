@@ -209,7 +209,9 @@ def test_approved_pack_payload(world):
     assert pack["job"]["title"] == "Backend Engineer" and pack["job"]["company"] == "Acme"
     assert pack["cv"] == {"available": True, "filename": f"skillradar-cv-{item}.pdf", "formats": ["pdf", "docx"]}
     assert isinstance(pack["cover_letter"], str) and pack["cover_letter"]
-    assert pack["answers"] and all(set(a) == {"key", "label", "answer"} and a["answer"] for a in pack["answers"])
+    assert pack["answers"] and all(set(a) == {"key", "label", "answer", "suggested", "approved"} and a["answer"] for a in pack["answers"])
+    why = next((a for a in pack["answers"] if a["key"] == "why_this_role"), None)
+    assert why is None or (why["suggested"] is True and why["approved"] is False)  # a draft stays unapproved until the user approves it
     assert "token" not in str(pack).lower()
 
 

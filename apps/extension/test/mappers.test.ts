@@ -195,6 +195,19 @@ describe("resolver rules", () => {
     expect(report.skipped).toContainEqual({ key: "first_name", reason: "not_found" });
   });
 
+  it("does not type a suggested answer until it is approved, then fills it", () => {
+    document.body.innerHTML = `<label>Why do you want to work here? <textarea id="w"></textarea></label>`;
+    const area = document.getElementById("w") as HTMLTextAreaElement;
+    const draft = { key: "why_this_role", label: "Why this role", answer: "I am interested in the role.", suggested: true, approved: false };
+    const withAnswer = (answer: typeof draft): typeof PACK => ({ ...PACK, answers: [...PACK.answers.filter((a) => a.key !== "why_this_role"), answer] });
+    const why = validateMapping({ ats: "generic", version: 1, hosts: [], fields: [{ key: "why_this_role", kind: "textarea", selectors: [], labels: ["why do you want"], names: [] }] });
+    const report = fillFixtureWith(why, withAnswer(draft));
+    expect(area.value).toBe("");
+    expect(report.needs_input).toContainEqual({ key: "why_this_role", reason: "awaiting_approval" });
+    expect(report.filled.map((f) => f.key)).not.toContain("why_this_role");
+    fillFixtureWith(why, withAnswer({ ...draft, approved: true }));
+    expect(area.value).toBe("I am interested in the role.");
+  });
   it("sets values through the native setter and dispatches input then change", () => {
     document.body.innerHTML = `<label>First name <input id="a"></label>`;
     const input = document.getElementById("a") as HTMLInputElement;

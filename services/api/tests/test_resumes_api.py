@@ -172,9 +172,10 @@ def test_delete_removes_the_resume_and_everything_derived(raw_client, make_user,
     assert db_session.query(JobRecommendation).filter(JobRecommendation.resume_profile_id == first_id).count() == 0
     assert db_session.get(ResumeDocument, kept_id) is not None
     cleared = db_session.get(AgentApplyPack, pack_id)
-    assert cleared.resume_document_id is None and cleared.cover_letter["body"] == "" and cleared.recruiter_email["body"] == ""
-    assert cleared.screening_answers[0]["answer"] is None and cleared.screening_answers[0]["needs_input"] is True
-    assert "cv" in cleared.guardrail["needs_input"] and "Alex" not in str(cleared.__dict__)
+    # the open pack is redrafted from the resume that became active, so nothing of the deleted one remains
+    assert cleared.resume_document_id not in (base_id, tailored_id)
+    assert not any(a["edited"] for a in cleared.screening_answers) and "Dear Hiring Team, I am Alex Example." not in str(cleared.cover_letter)
+    assert next(a for a in cleared.screening_answers if a["key"] == "current_employer")["answer"] == "Acme Synthetic Ltd"  # from the kept base CV
     assert db_session.get(ResumeProfile, second.id).is_primary is True
     assert user.id in invalidated
     items = raw_client.get("/resumes", headers=headers).json()["items"]

@@ -166,9 +166,18 @@ def edit_pack(db: Session, user: User, item: AgentShortlistItem, payload: AgentP
             if patch.key not in known_keys or patch.key not in by_key:
                 raise HTTPException(status_code=422, detail="Unknown screening question")
             answer = by_key[patch.key]
-            text = " ".join(patch.answer.split())
+            if patch.answer is None:
+                if not patch.approve:
+                    raise HTTPException(status_code=422, detail="Send an answer or approve the existing one")
+                if not str(answer.get("answer") or "").strip():
+                    raise HTTPException(status_code=422, detail="There is no answer to approve")
+                text = str(answer["answer"])
+            else:
+                text = " ".join(patch.answer.split())
             answer.update(answer=text or None, needs_input=not text, edited=bool(text))
-            if text and answer["source"] == "job":
+            if answer.get("suggested"):
+                answer["approved"] = bool(text)  # saving or approving a suggested answer is the user's decision
+            if text and answer["source"] == "job" and patch.answer is not None:
                 answer["guardrail"] = check_answer(text, screening_context(content, job, get_or_create_preferences(db, user.id)), known)
                 flags.extend({"part": f"screening:{patch.key}", "kind": v["kind"], "value": v["value"]} for v in answer["guardrail"]["violations"])
             if f"screening:{patch.key}" in blocked and text:

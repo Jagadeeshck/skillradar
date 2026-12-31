@@ -166,7 +166,7 @@ def get_pack(item_id: int, db: Session = Depends(get_db), user: User = Depends(r
     item = _approved_item(db, user, item_id)
     pack = item.pack
     answers = [
-        {"key": a["key"], "label": a.get("label") or a["key"], "answer": str(a["answer"])}
+        {"key": a["key"], "label": a.get("label") or a["key"], "answer": str(a["answer"]), "suggested": bool(a.get("suggested")), "approved": bool(a.get("approved"))}
         for a in (pack.screening_answers if pack else []) or []
         if a.get("answer") and not a.get("needs_input")
     ]

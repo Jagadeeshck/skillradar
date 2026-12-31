@@ -48,6 +48,8 @@ class ExtensionAnswer(BaseModel):
     key: str
     label: str
     answer: str
+    suggested: bool = False  # a draft the user has not approved yet: the extension must not fill it
+    approved: bool = False
 class ExtensionCv(BaseModel):
     available: bool
     filename: str | None = None

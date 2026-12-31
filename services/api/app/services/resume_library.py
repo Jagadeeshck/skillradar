@@ -116,6 +116,15 @@ def create_from_upload(db: Session, user: User, analysis: ResumeAnalysis, file_c
     return profile
 
 
+def _rebuild_packs(db: Session, user: User) -> None:
+    """Redraft the open agent packs from the active resume. A failure here never undoes the resume change."""
+    from app.services.agent_pack import rebuild_open_packs  # local import: agent_pack reads the active resume from this module
+
+    try:
+        rebuild_open_packs(db, user)
+    except Exception as exc:  # noqa: BLE001
+        db.rollback()
+        logger.warning("pack rebuild after resume change failed", extra={"ecs": {"event.action": "resume.pack_rebuild_failed", "skillradar.user_hash": stable_hash(user.id), "error.type": type(exc).__name__}})
 def set_primary(db: Session, user: User, profile: ResumeProfile) -> ResumeProfile:
     """Make `profile` the one every feature reads."""
     if not profile.is_primary or any(p.is_primary and p.id != profile.id for p in list_resumes(db, user)):
@@ -125,6 +134,7 @@ def set_primary(db: Session, user: User, profile: ResumeProfile) -> ResumeProfil
         db.refresh(profile)
         _invalidate(user.id)
         _log("resume.primary_set", user, profile)
+        _rebuild_packs(db, user)
     return profile
 
 
@@ -200,6 +210,7 @@ def replace(db: Session, user: User, profile: ResumeProfile, analysis: ResumeAna
     db.refresh(profile)
     _invalidate(user.id)
     _log("resume.replaced", user, profile, **{f"skillradar.dropped_{k}": v for k, v in counts.items()})
+    _rebuild_packs(db, user)
     return profile
 
 
@@ -210,6 +221,7 @@ def reparse(db: Session, user: User, profile: ResumeProfile, analysis: ResumeAna
     db.refresh(profile)
     _invalidate(user.id)
     _log("resume.reparsed", user, profile, **{"skillradar.skills_count": len(profile.extracted_skills or [])})
+    _rebuild_packs(db, user)
     return profile
 
 
@@ -230,6 +242,7 @@ def delete_resume(db: Session, user: User, profile: ResumeProfile) -> None:
             promoted = True
     db.commit()
     _invalidate(user.id)
+    _rebuild_packs(db, user)
     logger.info(
         "resume library",
         extra={

@@ -5585,6 +5585,11 @@
             "title": "Answer",
             "type": "string"
           },
+          "approved": {
+            "default": false,
+            "title": "Approved",
+            "type": "boolean"
+          },
           "key": {
             "title": "Key",
             "type": "string"
@@ -5592,6 +5597,11 @@
           "label": {
             "title": "Label",
             "type": "string"
+          },
+          "suggested": {
+            "default": false,
+            "title": "Suggested",
+            "type": "boolean"
           }
         },
         "required": [
@@ -12982,10 +12992,25 @@
             ],
             "title": "Answer"
           },
+          "approved": {
+            "default": false,
+            "title": "Approved",
+            "type": "boolean"
+          },
           "edited": {
             "default": false,
             "title": "Edited",
             "type": "boolean"
+          },
+          "evidence": {
+            "items": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "title": "Evidence",
+            "type": "array"
           },
           "guardrail": {
             "additionalProperties": true,
@@ -12999,6 +13024,13 @@
           "label": {
             "title": "Label",
             "type": "string"
+          },
+          "missing": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing",
+            "type": "array"
           },
           "needs_input": {
             "default": false,
@@ -13014,6 +13046,11 @@
             ],
             "title": "Source",
             "type": "string"
+          },
+          "suggested": {
+            "default": false,
+            "title": "Suggested",
+            "type": "boolean"
           }
         },
         "required": [
@@ -13027,9 +13064,27 @@
       "ScreeningAnswerPatch": {
         "properties": {
           "answer": {
-            "maxLength": 2000,
-            "title": "Answer",
-            "type": "string"
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer"
+          },
+          "approve": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approve"
           },
           "key": {
             "maxLength": 60,
@@ -13039,8 +13094,7 @@
           }
         },
         "required": [
-          "key",
-          "answer"
+          "key"
         ],
         "title": "ScreeningAnswerPatch",
         "type": "object"

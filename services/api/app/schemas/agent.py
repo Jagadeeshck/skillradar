@@ -219,6 +219,10 @@ class ScreeningAnswer(BaseModel):
     source: Literal["cv", "profile", "preferences", "job"]
     guardrail: dict[str, Any] = Field(default_factory=dict)
     edited: bool = False
+    evidence: list[dict[str, str]] = Field(default_factory=list)
+    missing: list[str] = Field(default_factory=list)
+    suggested: bool = False
+    approved: bool = False
 
 
 class AgentPackRead(BaseModel):
@@ -261,7 +265,8 @@ class PackLetterPatch(BaseModel):
 
 class ScreeningAnswerPatch(BaseModel):
     key: str = Field(min_length=1, max_length=60)
-    answer: str = Field(max_length=2000)
+    answer: str | None = Field(default=None, max_length=2000)
+    approve: bool | None = None  # approve the stored text as it is (needs no answer)
 
 
 class AgentPackPatch(BaseModel):

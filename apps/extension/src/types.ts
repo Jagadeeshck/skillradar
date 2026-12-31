@@ -30,7 +30,8 @@ export interface FillPack {
     country?: string | null;
     links?: string[];
   };
-  answers: { key: string; label: string; answer: string }[];
+  /** `suggested` answers are drafts: they are only filled once `approved` is true. */
+  answers: { key: string; label: string; answer: string; suggested?: boolean; approved?: boolean }[];
   cover_letter: string;
   cv: { filename: string; mime: string; base64: string } | null;
 }
