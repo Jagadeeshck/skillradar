@@ -72,6 +72,20 @@ Elasticsearch is the only vector database. PostgreSQL holds relational data only
 | [`roadmap.md`](roadmap.md) | Phases, planned work and the researched free feeds. |
 | [`phase-7-plan.md`](phase-7-plan.md), [`phase-7-1-owner-steps.md`](phase-7-1-owner-steps.md) | The draft Phase 7 plan and the steps the owner runs. |
 
+## Diagram images
+Every diagram is written as Mermaid in [`architecture.md`](architecture.md) and renders on GitHub. All 44 Mermaid blocks in the root README and `docs/` were checked with mermaid-cli (`@mermaid-js/mermaid-cli`, installed in a scratch directory outside the repository) and all render without errors. SVG exports of the main job diagrams are in `docs/diagrams/`:
+
+| Image | Diagram |
+|---|---|
+| [`job-data-flow.svg`](diagrams/job-data-flow.svg) | Sources to search (architecture section 5.1) |
+| [`ingestion-run.svg`](diagrams/ingestion-run.svg) | Ingestion run with reconcile (section 5.2) |
+| [`job-state.svg`](diagrams/job-state.svg) | Job state (section 5.4) |
+| [`web-discovery-search.svg`](diagrams/web-discovery-search.svg) | Search with web discovery on (section 14.3) |
+| [`board-state.svg`](diagrams/board-state.svg) | Board state (section 14.5) |
+| [`planned-on-demand-discovery-NOT-IMPLEMENTED.svg`](diagrams/planned-on-demand-discovery-NOT-IMPLEMENTED.svg) | Planned, not implemented (section 15) |
+
+![Job data flow](diagrams/job-data-flow.svg)
+
 ## Checking the documentation
 
 Run `bash scripts/check-doc-links.sh` from the repository root. It checks relative links, images and anchors, and CI runs it on pull requests and on pushes to `main`.
