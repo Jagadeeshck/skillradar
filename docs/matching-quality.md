@@ -198,7 +198,7 @@ An optional cross-encoder rereads the top of the fit list. It is behind `RERANKE
 | Size | 22.7M parameters, 90.9 MB safetensors (Hugging Face API `safetensors.totalFileSize`) |
 | Licence | Apache-2.0, read from the model card `license` field on 2026 (listed in `NOTICE`) |
 | New dependency | none: `sentence-transformers` is already in `requirements-ai.txt` |
-| Image impact | none at build time. The model downloads on first use into `HF_HOME=/models` (the `hf_models` volume, as for `bge-small`), about 91 MB more in that volume. `api.Dockerfile` and the pgvector and Elasticsearch setup are unchanged |
+| Image impact | none at build time. The model downloads on first use into `HF_HOME=/models` (the `hf_models` volume, as for `bge-small`), about 91 MB more in that volume. `api.Dockerfile` and the Elasticsearch vector setup are unchanged |
 | Rejected | `BAAI/bge-reranker-base`, `bge-reranker-large`, `bge-reranker-v2-m3`: 278M to 568M parameters and 1 to 2 GB, too heavy for the image and for first-search latency on a CPU-only Docker host |
 Settings: `RERANKER_ENABLED=false`, `RERANKER_MODEL`, `RERANKER_TOP_N=30`, `RERANKER_WEIGHT=0.2`, `RERANKER_TIMEOUT_SECONDS=3`.
 ### How it works

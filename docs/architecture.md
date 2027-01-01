@@ -1,60 +1,610 @@
-# Architecture Overview
+# Architecture
 
-SkillRadar is an initial monorepo with separate frontend, API, ingestion, and classifier workspaces. It defines two bounded search domains: job intelligence and recruiter people intelligence.
+This page describes how SkillRadar is built today, with logical and technical diagrams. Every diagram shows what exists in the code on `main`, except the sections marked **PLANNED (NOT IMPLEMENTED)**, which are ideas for a later phase and must not be read as features.
 
-## Components
+Contents:
 
-- **Web app**: Next.js, TypeScript, Tailwind CSS, shadcn/ui-style component structure, TanStack Table-ready jobs layout, and Recharts-ready dashboard sections.
-- **API service**: FastAPI app exposing health, jobs, companies, resume analysis, recommendations, ingestion runs, and recruiter people-search contracts.
-- **Database**: PostgreSQL with SQLAlchemy models and Alembic migration scaffolding.
-- **Queue/cache**: Redis-ready configuration for Celery workers.
-- **Job search**: Elasticsearch `jobs-v2` (BM25 fields plus a 384-dim vector) behind the `jobs` read alias, best-effort indexing for created or updated jobs, and `GET /jobs/search` and `GET /jobs/fit` that fuse BM25 and kNN with client-side RRF. `jobs-v1` is the legacy index. See [`semantic-search.md`](semantic-search.md).
-- **People search**: Separate Elasticsearch `candidate-profiles-v1` projection behind the `candidate-profiles` alias, recruiter Boolean query builder, facets, geo/range filters, hybrid vector input, and `search_after` pagination.
-- **Ingestion**: In-process FastAPI service package for terms-compliant Greenhouse and Lever public ATS feeds, plus optional respectful RemoteOK public API ingestion. Legacy parser scaffolding remains in `services/ingestion` for future extraction if ingestion later becomes its own service.
-- **Market insights**: public, rate-limited `GET /insights/*` routes aggregate real jobs in PostgreSQL, cached in Redis by data version (see [`market-insights.md`](market-insights.md)). The web home page and the mobile Market tab read them.
-- **Skill development**: learning resource catalog, skill demand from resume matches, and study plans with a rules planner and an optional AI arranger (see [`skill-development.md`](skill-development.md)).
-- **Resume tools** (Phase 4): `/resume/ats-check`, `/resume/spellcheck`, `/resume/completeness`, `/resume-documents/*` (CV versions, suggestions, tailoring, DOCX and PDF downloads) and `/applications/{id}/documents/*` plus `/application-documents/*` (cover letters and recruiter emails). Tables `resume_documents`, `rewrite_suggestions` (migration 0008) and `application_documents` (0009). Generated text passes the no-invention guardrail. See [`resume-tools.md`](resume-tools.md).
-- **Interview preparation** (Phase 4): `/interview-preps/*`, tables `interview_preps` and `interview_attempts` (migration 0009), question bank `app/data/interview_bank.json`. See [`interview-prep.md`](interview-prep.md).
-- **Skill network graph** (Phase 4): `GET /graph/skill-network`, computed per request from the latest resume and candidate jobs, nothing stored. See [`skill-graph.md`](skill-graph.md).
-- **SkillRadar Agent** (Phase 5): `/agent/*` (preferences, daily shortlist, approval queue, apply packs, dashboard, outcome statistics), `/push/devices` and `/notification-settings` (Expo push), and `/extension/*` (limited-token routes for the Chrome extension in `apps/extension`). Tables `agent_*`, `push_*`, `notification_settings`, `extension_*` (migrations 0010 to 0012). Celery beat runs the shortlist, nudges, push delivery and receipt checks. There is no ATS API submission: the user applies on the employer's page. See [`skillradar-agent.md`](skillradar-agent.md) and [`browser-extension.md`](browser-extension.md).
-- **Scheduled ingestion**: a Celery beat entry runs the company board registry (Greenhouse, Lever, Ashby, SmartRecruiters, Workable) and Adzuna when configured, then bumps the insights data version.
-- **Classifier**: Rule-based skill and role-family classifier plus placeholders for LLM classification and job matching.
+1. [System context and deployment](#1-system-context-and-deployment)
+2. [Backend layers](#2-backend-layers)
+3. [Authentication and roles](#3-authentication-and-roles)
+4. [Data model (ER diagram) and migrations](#4-data-model-er-diagram-and-migrations)
 
-## Job intelligence data flow
+Later sections (ingestion, search, scoring, notifications, Elasticsearch, Celery, CI, web discovery, planned discovery) follow in the same file.
 
-1. A user or operator starts `POST /ingestion/runs` with a supported source and source config.
-2. The source connector fetches a public ATS/API JSON feed with timeouts and maps postings into normalized jobs.
-3. The ingestion service normalizes salary, employment type, work mode and region, deduplicates by `(source, external_job_id)`, content hash and a cross-source `dedup_key`, upserts companies/jobs, and updates first/last seen timestamps.
-4. The existing classifier extracts skill signals, evidence snippets, role family, and SkillRadar score, then persists `Skill` and `JobSkill` rows.
-5. Elasticsearch indexing runs best-effort for created or updated jobs; failures do not fail ingestion.
-6. The web dashboard shows ingestion runs, jobs, filters, company intelligence, resume upload, and recommendations.
+## Vector store: one only
 
-## People intelligence target flow
+**Elasticsearch 9.x is the only vector database in SkillRadar.** The index `jobs-v2` holds a `dense_vector` field named `embedding` (384 dimensions, cosine similarity, indexed for kNN) filled from the local `BAAI/bge-small-en-v1.5` sentence-transformers model. **PostgreSQL holds relational data only and has no pgvector extension**: no table or column in the models or in migrations 0001 to 0022 stores a vector. Keyword (BM25) and kNN run as two separate Elasticsearch queries and are fused client-side in `services/api/app/services/hybrid_search.py`, because the RRF retriever is not part of the Basic licence tier. `make reindex-jobs` rebuilds `jobs-v2` from PostgreSQL and swaps the `jobs` alias.
 
-1. A licensed, consented, or customer-provided profile lands in versioned object storage.
-2. A canonical profile service records source, tenant, consent/retention state, and a monotonic profile version.
-3. Normalization resolves company, title, skill, location, industry, education, and certification entities.
-4. Asynchronous enrichment creates summaries, classifications, confidence/provenance fields, and versioned embeddings.
-5. Idempotent bulk workers create a denormalized candidate search projection and propagate updates and deletions.
-6. `POST /people-search/query` applies server-side authorization, hard recruiter filters, lexical/vector retrieval, facets, and deterministic pagination.
-7. Search and relevance telemetry feed benchmark and judgement-set workflows without logging raw resumes or unnecessary PII.
+## 1. System context and deployment
 
-## Current local Phase 0 flow
+### 1.1 Logical view
 
-The repository currently implements the search-serving foundation rather than the complete target ingestion flow:
+```mermaid
+flowchart LR
+    subgraph Clients
+        WEB["Web app<br/>Next.js 16, React 19"]
+        MOB["Mobile app<br/>Expo, React Native"]
+        EXT["Browser extension<br/>Chrome, esbuild bundle"]
+    end
+    SHARED["packages/shared<br/>typed API client generated from openapi.json"]
+    subgraph Backend["Backend (services/api)"]
+        API["FastAPI service"]
+        WORKER["Celery worker + beat"]
+    end
+    subgraph Stores
+        PG[("PostgreSQL<br/>relational data only")]
+        ES[("Elasticsearch 9.x<br/>BM25 + the only vector store")]
+        REDIS[("Redis<br/>Celery broker, caches, locks, budgets")]
+    end
+    SUPA["Supabase Auth<br/>sign-in, JWT"]
+    ATS["Public ATS job APIs<br/>Greenhouse, Lever, Ashby,<br/>SmartRecruiters, Workable"]
+    EXPO["Expo push service"]
+    AI["Optional AI providers<br/>Ollama or Gemini"]
 
-1. FastAPI startup creates `candidate-profiles-v1` and the `candidate-profiles` alias on a best-effort basis.
-2. `GET /people-search/capabilities` exposes the supported search contract and current production-status boundary.
-3. `POST /people-search/query` validates recruiter filters and constructs Elasticsearch lexical, geo, range, facet, and optional vector requests.
-4. Hybrid searches use a separate filtered facet request so approximate kNN retrieval does not distort facet counts.
-5. `scripts/start-people-search-poc.sh` loads synthetic candidate projections directly into the local physical index and verifies search through the API alias.
-
-Run the local flow with:
-
-```bash
-make people-search-poc
+    WEB --> SHARED
+    MOB --> SHARED
+    SHARED -->|"Bearer JWT"| API
+    EXT -->|"skx_ scoped token"| API
+    WEB -->|"sign-in"| SUPA
+    MOB -->|"sign-in"| SUPA
+    API -->|"verify JWKS"| SUPA
+    API --> PG
+    API --> ES
+    API --> REDIS
+    API -.-> AI
+    WORKER --> PG
+    WORKER --> ES
+    WORKER --> REDIS
+    WORKER --> ATS
+    WORKER --> EXPO
 ```
 
-See [`people-search-poc-start.md`](people-search-poc-start.md) for the executable POC guide and [`people-search-platform.md`](people-search-platform.md) for the target 200-million-profile architecture.
+Notes that the diagram cannot carry:
 
-Production ingestion, authorization, deletion propagation, labelled relevance evaluation, embedding generation, high availability, and capacity validation remain explicit roadmap work.
+- The web app also talks to the API from the server side through `API_INTERNAL_URL` (`http://api:8000` inside Compose). Its `proxy.ts` refreshes the Supabase session and redirects unauthenticated visitors of protected paths to `/login`.
+- `packages/shared` holds the client (`src/client.ts`), types generated by `openapi-typescript` from `packages/shared/openapi.json`, and shared graph and percentage helpers. CI fails when the committed generated types drift from the API (see [section 13](#13-ci-pipeline)).
+- AI providers are optional and gated by settings (`app/ai/`: Ollama, Gemini, a factory, a redaction helper and the embedding wrapper).
+
+### 1.2 Deployment view (Docker Compose)
+
+```mermaid
+flowchart TB
+    subgraph Host["Developer machine"]
+        SUPACLI["Supabase CLI stack<br/>API :54321 (outside Compose)"]
+        OLLAMA["Ollama :11434<br/>optional, outside Compose"]
+        subgraph Compose["docker-compose.yml"]
+            web["web<br/>:3000"]
+            api["api<br/>:8000"]
+            worker["worker<br/>celery worker --beat"]
+            postgres[("postgres 19-alpine<br/>:5432, volume postgres_data")]
+            redis[("redis 8-alpine<br/>:6379")]
+            es[("elasticsearch 9.6.0<br/>:9201, volume elasticsearch_data")]
+            searxng["searxng<br/>profile searxng-dev, dev only<br/>127.0.0.1:8888, not started by default"]
+            models[/"volume hf_models<br/>/models, shared by api and worker"/]
+        end
+    end
+    web --> api
+    api --> postgres
+    api --> redis
+    api --> es
+    worker --> postgres
+    worker --> redis
+    api -.-> models
+    worker -.-> models
+    api -->|"host.docker.internal"| SUPACLI
+    api -.->|"host.docker.internal"| OLLAMA
+    web -->|"host.docker.internal"| SUPACLI
+```
+
+Facts taken from `docker-compose.yml`:
+
+- `api` and `worker` are built from the same image (`infra/docker/api.Dockerfile`). The worker command is `celery -A app.workers.celery_app worker --beat --loglevel=INFO`, so one process runs both the worker and the beat scheduler.
+- Elasticsearch runs single-node with security disabled (local only), HTTP on port 9201 and a 512 MB heap. `api` and `web` also join the external Docker network `dataobs-poc` for observability.
+- `searxng` only starts with `--profile searxng-dev`. It is development only and the API refuses it when `APP_ENV=production` (see [section 14](#14-web-discovery-providers)).
+- Supabase Auth and Ollama run on the host, not in Compose, and are reached through `host.docker.internal`.
+
+## 2. Backend layers
+
+```mermaid
+flowchart TB
+    subgraph Entry["Entry points"]
+        MAIN["app/main.py<br/>FastAPI app, CORS, ECS access log,<br/>APM, startup bootstrap"]
+        CELERY["app/workers/celery_app.py<br/>tasks.py"]
+        CLI["app/scripts/*<br/>python -m app.scripts.x"]
+    end
+    subgraph Http["HTTP layer: app/api"]
+        ROUTERS["Routers<br/>jobs, job_search, resumes, profile,<br/>career, graph, agent, push, extension,<br/>companies, insights, admin, web_discovery ..."]
+        DEPS["Dependencies: app/core<br/>auth.py require_role, extension_auth.py,<br/>rate_limit.py, config.py"]
+    end
+    SCHEMAS["app/schemas<br/>Pydantic request and response models"]
+    subgraph Svc["Service layer: app/services"]
+        SVC["Domain services<br/>search, hybrid_search, matching,<br/>resume_scoring, career_graph, agent_*,<br/>push, job_alerts, ..."]
+        ING["services/ingestion<br/>providers, scheduler, service"]
+        WD["services/web_discovery<br/>provider, discovery, own_discovery"]
+        AIL["app/ai<br/>embeddings, Ollama, Gemini, redact"]
+    end
+    subgraph Data["Data layer"]
+        MODELS["app/models/entities.py<br/>SQLAlchemy 2 models, 39 tables"]
+        DB["app/db<br/>session, migrate, schema_wait"]
+        ALEMBIC["alembic/versions<br/>0001 to 0022"]
+    end
+    PG[("PostgreSQL")]
+    ES[("Elasticsearch")]
+    REDIS[("Redis")]
+
+    MAIN --> ROUTERS
+    ROUTERS --> DEPS
+    ROUTERS --> SCHEMAS
+    ROUTERS --> SVC
+    CELERY --> SVC
+    CELERY --> ING
+    CLI --> SVC
+    CLI --> WD
+    SVC --> MODELS
+    SVC --> AIL
+    ING --> MODELS
+    WD --> MODELS
+    MODELS --> DB
+    DB --> PG
+    ALEMBIC --> PG
+    SVC --> ES
+    ING --> ES
+    SVC --> REDIS
+    WD --> REDIS
+    DEPS --> REDIS
+```
+
+Start-up sequence (`app/main.py`, event `startup`):
+
+1. Warn when `APP_ENV` is unset (the default `local` then applies).
+2. When `DB_AUTO_MIGRATE` is on, `upgrade_or_adopt(engine)` brings PostgreSQL to the Alembic head. It handles three states: an empty database (upgrade), a database with `alembic_version` (upgrade) and a database built earlier by `create_all` (additive drift is repaired, then stamped at head; non-additive drift is refused).
+3. `JobSearchIndexer().ensure_index()` creates `jobs-v2` if it is missing and, on a fresh install with no `jobs-v1`, points the `jobs` alias at it. `CandidateSearchService().ensure_index()` creates the recruiter index.
+4. Background threads warm the resume-scoring models, and the reranker when `RERANKER_ENABLED` is true.
+
+The Celery worker never migrates. It waits for the API to reach the schema head (see [section 5](#5-ingestion-pipeline)).
+
+## 3. Authentication and roles
+
+```mermaid
+flowchart LR
+    U["User"] -->|"email + password"| SA["Supabase Auth"]
+    SA -->|"access token (JWT)"| U
+    U -->|"Authorization: Bearer"| G["get_claims<br/>decode_token"]
+    G -->|"JWKS URL set: ES256, RS256, EdDSA<br/>else HS256 with secret<br/>exp and sub required, aud checked,<br/>iss checked if configured,<br/>alg none rejected"| CU["get_current_user<br/>loads users row by sub"]
+    CU -->|"no row"| R403["403 registration_required"]
+    CU --> RR["require_role(...)"]
+    RR -->|"role not allowed"| I403["403 insufficient_role"]
+    RR --> H["Route handler"]
+```
+
+- The role is never read from the token. It lives in `users.role` (`job_seeker`, `recruiter` or `admin`) and is set by `POST /me`, which accepts only `job_seeker` or `recruiter`. Recruiter self-signup is gated by `ALLOW_RECRUITER_SELF_SIGNUP` (default `false`). `admin` is granted by an existing admin or `make grant-role`.
+- The browser extension uses a different credential. The token `skx_...` is random, shown once, stored as a SHA-256 hash in `extension_tokens`, expires after 30 days and only works on `/extension` routes. It is checked by `require_extension_auth`, which also requires the user to be a `job_seeker`. JWTs are not accepted there, and extension tokens are not accepted on JWT routes.
+- Other users' rows return 404 rather than 403, so identifiers cannot be probed.
+- Details, route table and demo accounts: [`auth-and-roles.md`](auth-and-roles.md).
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant X as Extension
+    participant W as Web or mobile (signed in)
+    participant A as API
+    participant D as PostgreSQL
+    W->>A: POST /agent/extension/pairing-codes (JWT, job_seeker)
+    A->>D: insert extension_pairings (code_hash, expires_at)
+    A-->>W: short one-time code
+    W-->>X: user types the code
+    X->>A: POST /extension/pair (rate-limited on failures)
+    A->>D: mark used_at, insert extension_tokens (token_hash)
+    A-->>X: skx_ token (shown once)
+    X->>A: /extension routes with Bearer skx_ token
+    A->>D: find token_hash, not revoked, not expired
+    A-->>X: scoped data
+```
+
+The two tables are `extension_pairings` and `extension_tokens`. See [`browser-extension.md`](browser-extension.md) for the route names.
+
+## 4. Data model (ER diagram) and migrations
+
+The diagram is drawn from `services/api/app/models/entities.py` and cross-checked against `create_table` calls in migrations 0001 to 0022: both list the same 39 tables. Only the most useful columns are shown. `users.id` is a 36-character string (the Supabase user UUID). Every relationship below is a real foreign key.
+
+### 4.1 Jobs, companies and ingestion
+
+```mermaid
+erDiagram
+    companies ||--o{ jobs : "company_id"
+    companies ||--o| company_logos : "company_id"
+    jobs ||--o{ job_skills : "job_id"
+    skills ||--o{ job_skills : "skill_id"
+
+    companies {
+        int id PK
+        string name UK
+        string website
+        string normalized_name
+        string origin
+        jsonb facts
+        string logo_status
+    }
+    company_logos {
+        int company_id PK, FK
+        bytes data
+        string content_type
+        string source_url
+    }
+    jobs {
+        int id PK
+        int company_id FK
+        string source
+        string external_job_id
+        string title
+        string board_key
+        string status
+        int missed_runs
+        datetime closed_at
+        string closed_reason
+        string role_family
+        string country_code
+        string work_mode
+        string dedup_key
+        jsonb duplicate_sources
+        datetime first_seen_at
+        datetime last_seen_at
+    }
+    skills {
+        int id PK
+        string name
+        string category
+    }
+    job_skills {
+        int id PK
+        int job_id FK
+        int skill_id FK
+        float confidence
+        boolean is_required
+        boolean is_core
+    }
+    company_boards {
+        int id PK
+        string provider
+        string board_id
+        string company_name
+        boolean enabled
+        string origin
+        string review_status
+        string last_status
+        int consecutive_failures
+        datetime last_complete_at
+    }
+    ingestion_batches {
+        int id PK
+        string trigger
+        string status
+        int boards_total
+        int jobs_closed
+        int es_deleted
+    }
+    ingestion_runs {
+        int id PK
+        string source
+        string board_key
+        string status
+        int jobs_found
+        int jobs_closed
+        int jobs_reopened
+        boolean complete
+        string skipped_reason
+    }
+    job_sources {
+        int id PK
+        string name UK
+        string provider
+        boolean enabled
+        string compliance_status
+    }
+    learning_resources {
+        int id PK
+        string skill_name
+        string url
+        boolean link_ok
+    }
+```
+
+`company_boards`, `ingestion_batches`, `ingestion_runs`, `job_sources` and `learning_resources` have no foreign keys. A job links to its board by the text key `board_key` (`provider:board_id`), and a run links to a board the same way. `company_boards` carries a unique constraint on `(provider, board_id)`.
+
+### 4.2 Users, resumes, applications and documents
+
+```mermaid
+erDiagram
+    users ||--o{ resume_profiles : "owner_user_id"
+    users ||--o{ study_plans : "user_id"
+    users ||--o{ job_applications : "user_id"
+    users ||--o{ job_alerts : "user_id"
+    users ||--o{ saved_searches : "user_id"
+    users ||--o{ job_fit_feedback : "user_id"
+    users ||--o{ career_role_preferences : "user_id"
+    users ||--o{ interview_preps : "user_id"
+    resume_profiles ||--o{ job_recommendations : "resume_profile_id"
+    resume_profiles ||--o{ resume_documents : "resume_profile_id"
+    resume_documents ||--o{ rewrite_suggestions : "document_id"
+    jobs ||--o{ job_recommendations : "job_id"
+    jobs ||--o{ job_applications : "job_id"
+    jobs ||--o{ job_fit_feedback : "job_id"
+    jobs ||--o{ interview_preps : "job_id"
+    jobs ||--o{ resume_documents : "target_job_id"
+    job_applications ||--o{ application_events : "application_id"
+    job_applications ||--o{ application_documents : "application_id"
+    job_applications ||--o{ interview_preps : "application_id"
+    interview_preps ||--o{ interview_attempts : "prep_id"
+
+    users {
+        string id PK
+        string email
+        string role
+        string display_name
+    }
+    resume_profiles {
+        int id PK
+        string owner_user_id FK
+        string label
+        boolean is_primary
+        jsonb extracted_skills
+        jsonb target_roles
+        float years_experience
+        string parser
+        jsonb file_checks
+        datetime updated_at
+    }
+    job_recommendations {
+        int id PK
+        int resume_profile_id FK
+        int job_id FK
+        float match_score
+        jsonb missing_skills
+    }
+    resume_documents {
+        int id PK
+        string user_id FK
+        int resume_profile_id FK
+        int target_job_id FK
+        string kind
+        string variant
+        jsonb content
+    }
+    rewrite_suggestions {
+        int id PK
+        int document_id FK
+        string user_id FK
+        string status
+        string guardrail
+    }
+    job_applications {
+        int id PK
+        string user_id FK
+        int job_id FK
+        string status
+        datetime applied_at
+    }
+    application_events {
+        int id PK
+        int application_id FK
+        string from_status
+        string to_status
+    }
+    application_documents {
+        int id PK
+        int application_id FK
+        string user_id FK
+        string kind
+    }
+    job_alerts {
+        int id PK
+        string user_id FK
+        jsonb criteria
+        boolean is_active
+    }
+    saved_searches {
+        int id PK
+        string user_id FK
+        string name
+        jsonb request
+    }
+    job_fit_feedback {
+        int id PK
+        string user_id FK
+        int job_id FK
+        string verdict
+    }
+    career_role_preferences {
+        int id PK
+        string user_id FK
+        string role_id
+        string state
+    }
+    study_plans {
+        int id PK
+        string user_id FK
+        string title
+        jsonb plan
+    }
+    interview_preps {
+        int id PK
+        string user_id FK
+        int job_id FK
+        int application_id FK
+    }
+    interview_attempts {
+        int id PK
+        int prep_id FK
+        string user_id FK
+        float score
+    }
+```
+
+Constraints worth knowing: one application per `(user_id, job_id)`, one application document per `(application_id, kind)`, one fit-feedback row per `(user_id, job_id)`, one role preference per `(user_id, role_id)` and a unique saved-search name per user. `resume_profiles.owner_user_id` is nullable because resumes created before authentication existed have no owner. Those rows are unreachable through the API. `resume_documents.target_job_id` and the `job_id` and `application_id` columns of `interview_preps` are set to NULL when the parent row is deleted.
+
+### 4.3 Agent, notifications, push, extension, reviews and web discovery
+
+```mermaid
+erDiagram
+    users ||--o| agent_preferences : "user_id"
+    users ||--o{ agent_shortlist_items : "user_id"
+    users ||--o{ agent_activity : "user_id"
+    users ||--o{ agent_apply_packs : "user_id"
+    users ||--o{ notifications : "user_id"
+    users ||--o| notification_settings : "user_id"
+    users ||--o{ push_devices : "user_id"
+    users ||--o{ push_outbox : "user_id"
+    users ||--o{ extension_pairings : "user_id"
+    users ||--o{ extension_tokens : "user_id"
+    users ||--o{ company_reviews : "user_id"
+    users ||--o{ company_review_reports : "reporter_user_id"
+    users ||--o| web_discovery_settings : "user_id"
+    users ||--o{ web_discovery_log : "user_id"
+    jobs ||--o{ agent_shortlist_items : "job_id"
+    jobs ||--o{ notifications : "job_id"
+    agent_shortlist_items ||--o| agent_apply_packs : "item_id"
+    agent_shortlist_items ||--o{ agent_activity : "item_id"
+    resume_documents ||--o{ agent_apply_packs : "resume_document_id"
+    job_alerts ||--o{ notifications : "alert_id"
+    notifications ||--o{ push_outbox : "notification_id"
+    push_devices ||--o{ push_outbox : "device_id"
+    companies ||--o{ company_reviews : "company_id"
+    company_reviews ||--o{ company_review_reports : "review_id"
+
+    agent_preferences {
+        int id PK
+        string user_id FK
+        boolean enabled
+        boolean paused
+        int shortlist_size
+        boolean use_ai
+    }
+    agent_shortlist_items {
+        int id PK
+        string user_id FK
+        int job_id FK
+        date run_date
+        int rank
+        int score
+        string status
+    }
+    agent_apply_packs {
+        int id PK
+        int item_id FK
+        string user_id FK
+        int resume_document_id FK
+        string guardrail
+    }
+    agent_activity {
+        int id PK
+        string user_id FK
+        int item_id FK
+        string kind
+    }
+    notifications {
+        int id PK
+        string user_id FK
+        int job_id FK
+        int alert_id FK
+        string kind
+        string dedupe_key
+        datetime read_at
+    }
+    notification_settings {
+        int id PK
+        string user_id FK
+        boolean push_enabled
+        boolean in_app_enabled
+        time quiet_start
+        time quiet_end
+    }
+    push_devices {
+        int id PK
+        string user_id FK
+        string expo_token
+        string platform
+        datetime disabled_at
+    }
+    push_outbox {
+        int id PK
+        string user_id FK
+        int notification_id FK
+        int device_id FK
+        string status
+        int attempts
+        datetime next_attempt_at
+        string ticket_id
+    }
+    extension_pairings {
+        int id PK
+        string user_id FK
+        string code_hash
+        datetime expires_at
+        datetime used_at
+    }
+    extension_tokens {
+        int id PK
+        string user_id FK
+        string token_hash
+        datetime expires_at
+        datetime revoked_at
+    }
+    company_reviews {
+        int id PK
+        int company_id FK
+        string user_id FK
+        int period_year
+        string status
+        int report_count
+    }
+    company_review_reports {
+        int id PK
+        int review_id FK
+        string reporter_user_id FK
+        string reason
+    }
+    web_discovery_settings {
+        int id PK
+        string user_id FK
+        boolean enabled
+    }
+    web_discovery_log {
+        int id PK
+        string user_id FK
+        string provider
+        int result_count
+    }
+```
+
+`agent_preferences`, `notification_settings` and `web_discovery_settings` are one row per user (unique `user_id`). `agent_shortlist_items` is unique per `(user_id, job_id)`. `notifications` is unique per `(user_id, alert_id, job_id)`, which is what makes alert evaluation idempotent. `company_reviews` is unique per `(company_id, user_id, period_year)`. Deleted reviews keep a minimal marker row (migrations 0015 and 0016).
+
+### 4.4 Migration history
+
+`alembic_version` ends at **`0022_resume_management`**, the current head. The revision identifiers of 0009 and 0014 are shortened in code (`0009_app_documents_interview`, `0014_schema_baseline_alignment`).
+
+| Revision | What it adds |
+|---|---|
+| 0001 initial schema | `companies`, `skills`, `jobs`, `resume_profiles`, `ingestion_runs`, `job_skills`, `job_recommendations` |
+| 0002 job sources | `job_sources` |
+| 0003 users and roles | `users`; `resume_profiles` gains `owner_user_id`, `years_experience`, `education`, `titles`, `parser` |
+| 0004 job seeker flow | `job_applications`, `application_events`, `job_alerts`, `notifications` |
+| 0005 saved searches | `saved_searches` |
+| 0006 market jobs | `company_boards`; `jobs` gains country, region, work mode, annual salary and dedup columns |
+| 0007 skill development | `learning_resources`, `study_plans` |
+| 0008 resume tools | `resume_documents`, `rewrite_suggestions` |
+| 0009 application documents and interview | `application_documents`, `interview_preps`, `interview_attempts` |
+| 0010 agent core | `agent_preferences`, `agent_shortlist_items`, `agent_apply_packs`, `agent_activity` |
+| 0011 notifications and push | `notification_settings`, `push_devices`, `push_outbox`; `notifications` gains `dedupe_key` and `link` |
+| 0012 extension auth | `extension_pairings`, `extension_tokens` |
+| 0013 companies and reviews | `company_reviews`, `company_review_reports`; `companies` gains `normalized_name`, `origin`, `facts` |
+| 0014 schema baseline alignment | Idempotent alignment of indexes, NOT NULL columns and unique indexes with the models |
+| 0015 review tombstone | Soft delete status and `moderation_cleared_at` on reviews |
+| 0016 review tombstone marker | Deleted reviews keep only a minimal marker (ratings and relationship become nullable) |
+| 0017 company logos | `company_logos`; logo columns on `companies` |
+| 0018 career role preferences | `career_role_preferences` |
+| 0019 job freshness | `ingestion_batches`; closed-state and reconcile columns on `jobs`, `ingestion_runs`, `company_boards` |
+| 0020 web discovery | `web_discovery_settings`, `web_discovery_log` |
+| 0021 job fit feedback | `job_fit_feedback` |
+| 0022 resume management | `resume_profiles` gains `label`, `is_primary`, `updated_at`, `file_checks`; the newest resume of each user becomes primary |
+
+The latest changes (resume list performance fix, worker catch-up waiting for the schema head, web discovery providers) added no migration. CI runs the chain up, down to `0003_users_and_roles` and up again.
