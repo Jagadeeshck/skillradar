@@ -1016,8 +1016,8 @@ sequenceDiagram
     loop each user, own transaction
         S->>S: due? after 07:00 in the user's timezone and not yet run today
         S->>P: expire pending or approved items older than 30 days whose job is closed
-        S->>P: candidate jobs: open, live sources, last 21 days, not seen or applied before
-        S->>S: score = 0.70 match + 0.10 salary + 0.10 work mode + 0.05 freshness + 0.05 preferred company<br/>drop below 0.50 match, sponsorship blocked, avoided companies
+        S->>P: candidate jobs: open, live sources, event date in the last 21 days (max 500),<br/>minus jobs already shortlisted, applied, dismissed or duplicates of them
+        S->>S: hard filters: avoided company, country, city, work mode, employment type,<br/>role, seniority, salary floor, visa sponsorship<br/>score = 0.70 match + 0.10 salary + 0.10 work mode + 0.05 freshness + 0.05 preferred company<br/>match below 0.50 is dropped
         S->>S: pick_diverse: up to shortlist_size, max 2 per company, spread over role families
         loop each chosen job
             S->>P: insert agent_shortlist_items status=pending
@@ -1032,7 +1032,7 @@ sequenceDiagram
 - A shortlisted job becomes a tracked application only when the user approves it. `run_for_user` never writes `job_applications`. A manual run (`POST /agent/shortlist/run`) is also available and counted per day.
 - Every generated text passes a no-invention guardrail (`services/guardrail.py`): names, numbers, dates, companies and technical terms must come from the user's own CV content. A blocked part is left empty and flagged `needs_input`, and the pack's `guardrail` summary lists what is blocked.
 - Screening answers come from a fixed question bank (`app/data/screening_questions.json`). Sensitive questions are never answered automatically (`never_answer_keys`). Answers the user edited are kept when the pack is rebuilt.
-- AI phrasing is used only when the user's agent preference `use_ai` is on and a provider is configured. Otherwise templates are used (`mode = rules`).
+- Scheduled packs always use templates (`mode = rules`). AI phrasing happens only when the user regenerates a pack with `use_ai` and the agent preference `use_ai` is on and a provider is configured.
 - When the active resume changes (set primary, replace, reparse, delete), open packs are redrafted and the CV-derived parts of affected packs are cleared so stale text cannot be used.
 
 ### 9.2 Queue item state
