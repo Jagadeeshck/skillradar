@@ -15,7 +15,7 @@ This guide shows how to use SkillRadar as a job seeker on the web app and the ph
 - Pages that need you to be signed in redirect to `/login` first and return you afterwards. `/jobs`, `/companies` and the market page (`/`) are public.
 ## Finding your way around
 The web sidebar for a job seeker has: Career, Market, Dashboard, Jobs, Companies, Resume, Skills, Study plan, Skill graph, Interview, Agent, Applications, Alerts, Notifications and Profile.
-The phone app has nine tabs: Market, Jobs, Skills, Resume, Applications, Agent, Alerts and Profile (recruiters and admins see fewer). Companies, CV versions, interview preparation, agent review and agent settings open as screens on top of the tabs. The phone app has no Career, Dashboard, Study plan, Skill graph or Notifications page; the Alerts tab lists both your alerts and your notifications.
+The phone app shows eight tabs to a job seeker: Market, Jobs, Skills, Resume, Applications, Agent, Alerts and Profile (recruiters and admins see fewer). Companies, CV versions, interview preparation, agent review and agent settings open as screens on top of the tabs. The phone app has no Career, Dashboard, Study plan, Skill graph or Notifications page; the Alerts tab lists both your alerts and your notifications.
 ## Step 1: add your resume
 Everything personal in SkillRadar (fit scores, the agent, tailored CVs) starts from your resume.
 1. Open **Profile** (web) and find **Your resumes**, or open the **Resume** tab on the phone.
@@ -144,5 +144,5 @@ On a developer's own machine, `make up` creates three demo accounts so each role
 - Setup details: [`auth-and-roles.md`](auth-and-roles.md) and [`build-guide.md`](build-guide.md).
 ## Limits to keep in mind
 - Jobs come from the boards SkillRadar has approved. A job posted only on LinkedIn or Indeed will not appear, because those sites are not scraped.
-- A "Planned, not built" idea is on the roadmap: searching for new boards automatically when a search finds few matches. It does not exist today.
+- A "Planned, not built" idea is described in [`architecture.md`](architecture.md) as not implemented: searching for new boards automatically when a search finds few matches. It does not exist today.
 - Scores and fit percentages are estimates from our own rules. They do not predict an employer's decision.
