@@ -1278,4 +1278,168 @@ flowchart TB
     WK["Weekly and manual: link-check.yml"] --> L1["verify learning resource URLs"] --> L2["verify company boards"]
 ```
 
-Things the pipeline does not do: it does not start Docker Compose, Elasticsearch or Redis, and the end-to-end smoke tests in `docs/testing.md` are run by hand. Backend tests therefore run against PostgreSQL only, and Elasticsearch and Redis behaviour is tested with fakes and stubs. Python 3.15 is used for the API.
+Things the pipeline does not do: it does not start Docker Compose, Elasticsearch or Redis, and the end-to-end smoke tests in `docs/testing.md` are run by hand. Backend tests therefore run against PostgreSQL only. The test set-up makes Redis unavailable and keeps search routes off a real Elasticsearch, so they use the PostgreSQL fallback or stubs. Python 3.15 is used for the API.
+
+## 14. Web discovery providers
+
+Web discovery answers one question for a job seeker who opts in: "which company careers pages might hold more roles for me?". It shows links, labelled "From the wider web". It does not create jobs. Jobs only enter SkillRadar through ingestion of approved boards (see [section 5](#5-ingestion-pipeline)). Result pages are never fetched, and LinkedIn, Indeed, Glassdoor and Adzuna links are filtered out.
+
+### 14.1 Providers
+
+The provider is chosen with `WEB_DISCOVERY_PROVIDER` (the older name `WEB_SEARCH_PROVIDER` also works). The default is `own`.
+
+| Provider | Cost and key | Where a search goes | Stored? |
+|---|---|---|---|
+| `own` (default) | Free, no key | Reads only SkillRadar's own `company_boards` table. Nothing leaves SkillRadar. | Nothing new. It lists boards that already exist in our database. |
+| `brave` (optional) | Key in `.env` (`BRAVE_SEARCH_API_KEY`), never in code. $5 of free credit a month, about 1,000 requests, then paid | Brave Search API, over HTTPS, with closed-vocabulary queries | **No.** Results are shown transiently. No candidate boards and no result cache, because Brave's terms forbid storing results (`WEB_SEARCH_PROVIDER_ALLOWS_STORAGE=false`). |
+| `searxng` (dev only) | Free, self-hosted | A local SearXNG container that forwards to upstream engines | Not for production. Needs `WEB_SEARCH_SEARXNG_DEV_ENABLED=true`, the Compose profile `searxng-dev`, and is refused when `APP_ENV` is `production` or `prod`. |
+| `mock` | Free | Fixed fixtures, no network | Tests and local demos |
+| `none` | | Feature off | |
+
+A user must opt in (`PUT /jobs/web-discovery/settings`, stored in `web_discovery_settings`, default off). The panel shows the queries that were sent. Every search writes an audit row to `web_discovery_log` (provider, queries, result count). The log holds the queries, not the results.
+
+### 14.2 Data flow
+
+```mermaid
+flowchart TB
+    subgraph User["Job seeker"]
+        OPT["Opt in (default off)"]
+        PANEL["Web discovery panel on /jobs"]
+    end
+    subgraph API["API: POST /jobs/web-discovery/search"]
+        GATE{"Opted in?<br/>provider configured?<br/>resume signals?"}
+        Q["build_queries<br/>up to 3 queries from role labels, skills known to<br/>our skills table, one place, seniority.<br/>No resume text, names or employers.<br/>Optional LLM rephrase only if use_ai is on<br/>and every word is in the allow-list.<br/>redact_text on the result"]
+        RUN["run_search<br/>cache, budgets, provider call"]
+        FILT["filter_hits<br/>drop linkedin, indeed, glassdoor, adzuna,<br/>classify ATS board links, keep 10"]
+    end
+    subgraph Providers
+        OWN["own: SELECT company_boards<br/>origin=discovered, not rejected,<br/>last_status=public"]
+        BRAVE["brave: HTTPS request<br/>with the key from .env"]
+        SX["searxng: dev only"]
+    end
+    subgraph Redis["Redis guards (fail closed)"]
+        CD["cooldown 60 s per user"]
+        UD["5 searches a day per user"]
+        GD["100 provider calls a day<br/>(third-party providers only)"]
+        MB["1,000 a month (brave only)"]
+        BO["backoff after a 429"]
+        CA["15 min result cache<br/>off for brave without storage rights"]
+    end
+    LOG[("web_discovery_log<br/>provider, queries, count")]
+    OPT --> PANEL --> GATE
+    GATE -->|"no"| REASON["reason: disabled, not_configured or no_profile"]
+    GATE -->|"yes"| Q --> RUN
+    RUN --> CD --> UD --> GD --> MB
+    RUN --> BO
+    RUN --> OWN & BRAVE & SX
+    OWN --> FILT
+    BRAVE --> FILT
+    SX --> FILT
+    FILT --> LOG
+    FILT -->|"transient display"| PANEL
+    FILT -.->|"only if the provider terms allow storage<br/>(not own, not brave)"| REG[("company_boards<br/>pending, disabled")]
+    RUN --> CA
+```
+
+If Redis is unreachable the search is refused (`reason: unavailable`) rather than run without limits.
+
+### 14.3 Sequence: a job seeker's search with web discovery on
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant U as Job seeker
+    participant W as Web app (jobs page)
+    participant A as API
+    participant R as Redis
+    participant P as PostgreSQL
+    participant B as Brave Search API
+
+    U->>W: run a normal job search
+    W->>A: GET /jobs/search
+    A-->>W: jobs from Elasticsearch and PostgreSQL (see section 6)
+    U->>W: press the web discovery search (already opted in)
+    W->>A: POST /jobs/web-discovery/search
+    A->>P: opted in? resume signals
+    A->>A: build_queries (closed vocabulary, redacted)
+    A->>R: read cache for (user, queries)
+    alt provider = own
+        A->>R: cooldown and per-user daily limit (no global budget)
+        A->>P: read validated discovered boards matching the words
+        P-->>A: board rows
+        Note over A,P: nothing leaves SkillRadar
+    else provider = brave
+        A->>R: cooldown, per-user, global and monthly budgets (fail closed)
+        A->>B: one request per query (5 s timeout, 1 retry on 5xx)
+        B-->>A: web results
+        Note over A,B: results are not cached and not stored,<br/>candidate boards are not registered
+    end
+    A->>A: filter: blocked domains, classify ATS links, max 10
+    A->>P: insert web_discovery_log (provider, queries, count)
+    A-->>W: items labelled From the wider web, queries, budget
+    W-->>U: links shown for this visit only
+```
+
+### 14.4 Own board discovery (`discover_boards`)
+
+This is a command, not a service. It is run by hand and never scheduled automatically.
+
+```mermaid
+flowchart TB
+    CMD["python -m app.scripts.discover_boards<br/>--dry-run, --no-homepages, --common-crawl N,<br/>--guess, --wikidata N, --max-companies, --max-probes"]
+    S1["Seeds: registry (39 boards with websites)<br/>+ companies table<br/>+ optional Wikidata (CC0)"]
+    S2["Company homepage and up to 2 careers pages<br/>robots.txt obeyed, SkillRadar-ingest/1.0,<br/>SSRF guard, 512 KB cap, 1.5 s per host"]
+    S3["Optional Common Crawl CDX index<br/>public ATS hosts, 7 requests a run"]
+    S4["Optional slug guesses<br/>up to 3 per name against the 5 ATS endpoints"]
+    CAND["Candidates (provider, board_id, provenance)"]
+    EX{"Already in company_boards?"}
+    PR{"One public-API probe<br/>HTTP 200 and at least 1 job<br/>max 50 probes"}
+    SAVE["INSERT company_boards<br/>origin=discovered, review_status=pending,<br/>enabled=false, provenance in notes<br/>(skipped with --dry-run)"]
+    CMD --> S1 --> S2
+    S1 --> S4
+    CMD --> S3
+    S2 --> CAND
+    S3 --> CAND
+    S4 --> CAND
+    CAND --> EX
+    EX -->|"yes"| SKIP["skipped"]
+    EX -->|"no"| PR
+    PR -->|"not public"| DROP["discarded"]
+    PR -->|"public"| SAVE
+```
+
+### 14.5 Board state
+
+```mermaid
+stateDiagram-v2
+    [*] --> Candidate: found from a seed, homepage,<br/>Common Crawl or slug guess
+    Candidate --> Discarded: probe fails or board empty
+    Candidate --> PendingReview: probe passes<br/>(origin=discovered, review_status=pending, enabled=false)
+    PendingReview --> Approved: admin approve<br/>(probe repeated, 409 if not public)
+    PendingReview --> Rejected: admin reject
+    Approved --> Ingested: scheduler picks it up<br/>(enabled and approved)
+    Ingested --> Ingested: each pass, failures reset on success
+    Ingested --> AutoDisabled: 5 failed passes in a row<br/>(enabled=false)
+    AutoDisabled --> Ingested: admin re-enables<br/>(failure counter reset)
+    Rejected --> [*]
+    Discarded --> [*]
+
+    [*] --> Approved: registry boards (39), seeded approved and enabled
+```
+
+Approve and reject are `POST /admin/discovered-boards/{id}/approve` and `/reject`. The pending list is `GET /admin/discovered-boards`. An admin can also add, edit, verify and delete boards at `/admin/company-boards`. The job states that follow ingestion (open, missed runs, closed, reopened) are in [section 5.4](#54-job-state).
+
+### 14.6 What becomes a record in our database, and what does not
+
+| Item | Stored? | Detail |
+|---|---|---|
+| Brave results (titles, URLs, snippets) | **Never** | Shown transiently. Not cached, and no board identifier taken from a Brave URL is saved. |
+| Brave queries | Yes, in `web_discovery_log` | Closed-vocabulary search words, so the user can see what was sent. |
+| `own` search results | No new rows | The list is read from boards we already hold. |
+| Boards found by `discover_boards` | Yes, after a probe | Saved disabled and pending. They become ingestible only after an admin approves. |
+| Jobs of an approved discovered board | Yes | They follow normal ingestion: classification, indexing, reconcile, closing and reopening. |
+| Jobs seen only on the open web | No | SkillRadar does not scrape result pages or job pages. |
+
+### 14.7 Source adapters researched but not built
+
+Himalayas, Remotive, Reed.co.uk, Arbeitnow, Jobicy, RemoteOK, The Muse, Working Nomads and EURES were researched as free feeds. **None is implemented.** The verified terms are in [`job-source-strategy.md`](job-source-strategy.md).
