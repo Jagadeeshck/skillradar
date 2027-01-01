@@ -74,4 +74,4 @@ Elasticsearch is the only vector database. PostgreSQL holds relational data only
 
 ## Checking the documentation
 
-Run `bash scripts/check-doc-links.sh` from the repository root. It checks relative links, images and anchors, and CI runs it on every push.
+Run `bash scripts/check-doc-links.sh` from the repository root. It checks relative links, images and anchors, and CI runs it on pull requests and on pushes to `main`.
