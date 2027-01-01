@@ -1,171 +1,283 @@
 # SkillRadar
 
-SkillRadar is an AI-powered career and talent intelligence platform for technology professionals and recruiting teams. It helps users upload a resume, extract skills and experience, scan terms-compliant job sources, classify jobs by skill relevance, discover high-fit roles, and build toward recruiter-grade candidate search.
+SkillRadar is an AI-assisted career and talent intelligence platform for technology professionals and recruiting teams. A job seeker uploads a resume, SkillRadar extracts skills and experience, scans terms-compliant job sources, and ranks jobs by explainable fit. Recruiters get a structured people-search foundation. SkillRadar is not limited to one technology: the skill taxonomy covers Java, Go, Kubernetes, DevOps, SRE, MLOps, data engineering, cloud, security, observability, Elasticsearch, Kafka and more.
 
-The MVP is intentionally broad: it is not limited to Elasticsearch. SkillRadar is designed to support Java, Go, Kubernetes, DevOps, SRE, MLOps, data engineering, cloud, security, observability, Elasticsearch, OpenSearch, Kafka, Snowflake, Databricks, and future domains.
+> Status: local development and friends-beta preparation. It is not deployed to production. Recruiter search runs on synthetic candidate data only.
 
-## Why SkillRadar exists
+## Features
 
-Job search is noisy. Search portals often optimize for keywords rather than actual fit, and candidates spend time reading roles that do not match their skills, seniority, or goals. Recruiters also need a structured, explainable way to find people using skills, companies, titles, location, experience, education, and semantic similarity. SkillRadar creates a shared career-intelligence layer for both problems.
+- **Resume analysis and management:** skills, seniority, target roles, titles, experience and education. Rules first, optional local LLM (Ollama), optional cloud fallback with redaction. Several resumes per user, with scores cached by content hash. See [`docs/ai-providers.md`](docs/ai-providers.md) and [`docs/resume-tools.md`](docs/resume-tools.md).
+- **Job ingestion:** public ATS boards (Greenhouse, Lever, Ashby, SmartRecruiters, Workable) from a 39-company registry plus admin-approved discovered boards. Scheduled runs, catch-up on worker start, deduplication, skill classification, and closing of jobs that disappear. See [`docs/job-feed-ingestion.md`](docs/job-feed-ingestion.md) and [`docs/job-source-strategy.md`](docs/job-source-strategy.md).
+- **Web discovery (opt-in per user):** finds more company boards. The default provider `own` reads only our own database. See [Job data flow](#job-data-flow-sources-discovery-and-ingestion).
+- **Hybrid job search and fit:** natural-language search that fuses BM25 and vector kNN from Elasticsearch, plus a resume-aware `/jobs/fit` with explanations. See [`docs/semantic-search.md`](docs/semantic-search.md).
+- **Job seeker flow:** match scores with a missing-skill action plan, application tracker, job alerts (Celery beat), in-app notifications, generated profile, skill network graph and career graph. See [`docs/job-seeker-flow.md`](docs/job-seeker-flow.md), [`docs/skill-graph.md`](docs/skill-graph.md) and [`docs/career-graph.md`](docs/career-graph.md).
+- **Resume tools and interview prep:** ATS readiness check, UK and US spelling, guarded rewrites, tailored CVs (DOCX and PDF), cover letters, interview questions and STAR prompts. Nothing invents facts. See [`docs/resume-tools.md`](docs/resume-tools.md) and [`docs/interview-prep.md`](docs/interview-prep.md).
+- **Companies and market insights:** company pages built from ingested jobs, first-party anonymous reviews, public market insights and skill development plans. See [`docs/company-profiles.md`](docs/company-profiles.md), [`docs/market-insights.md`](docs/market-insights.md) and [`docs/skill-development.md`](docs/skill-development.md).
+- **SkillRadar Agent and Chrome extension:** daily shortlist, application packs and an approval queue. The extension fills forms and you submit them yourself. Nothing is applied for you. See [`docs/skillradar-agent.md`](docs/skillradar-agent.md) and [`docs/browser-extension.md`](docs/browser-extension.md).
+- **Recruiter people search (POC):** a separate candidate index with include/exclude filters, facets, geo filtering and `search_after` pagination, on synthetic data. See [`docs/recruiter-search.md`](docs/recruiter-search.md) and [`docs/people-search-poc-start.md`](docs/people-search-poc-start.md).
+- **Auth and roles:** Supabase Auth with `job_seeker`, `recruiter` and `admin` roles. See [`docs/auth-and-roles.md`](docs/auth-and-roles.md).
+- **Clients:** Next.js web app, Expo (React Native) mobile app, Chrome extension.
 
-## MVP features
+## Tech stack
 
-- Resume analysis for skills, seniority, target roles, titles, years of experience and education: rules first, optional local LLM (Ollama), optional cloud fallback. See [`docs/ai-providers.md`](docs/ai-providers.md).
-- Sign-in with Supabase Auth and job seeker / recruiter / admin roles. See [`docs/auth-and-roles.md`](docs/auth-and-roles.md).
-- Expo (React Native) mobile app in `apps/mobile`.
-- Public ATS job-feed ingestion for Greenhouse and Lever, optional respectful RemoteOK public API ingestion, run status tracking, classification, and best-effort Elasticsearch indexing.
-- Rule-based classifier for skill signals and role families.
-- FastAPI backend with jobs, companies, resume analysis, recommendations, SQLAlchemy models, Pydantic schemas, and Alembic migrations.
-- Next.js dashboard with shadcn/ui-style components, Tailwind CSS, a jobs table layout ready for TanStack Table, and dashboard cards ready for Recharts visualizations.
-- PostgreSQL, Redis, and Elasticsearch local development services through Docker Compose.
-- Job seeker flow (Phase 2): explainable match scores with a missing-skill action plan, an application tracker with status history, job alerts evaluated by a Celery beat worker, and in-app notifications on web and mobile. See [`docs/job-seeker-flow.md`](docs/job-seeker-flow.md).
-- Recruiter search UI (Phase 2): web search builder with include/exclude facets, pagination and saved searches, plus a read-only mobile search tab. See [`docs/recruiter-search.md`](docs/recruiter-search.md).
-- Admin role (Phase 2): ingestion, seeding, source and APM routes require `admin`; roles are granted with `make grant-role`.
-- Resume tools (Phase 4): ATS readiness check with our own heuristic score, UK and US spelling and grammar checks, guarded rewrite suggestions, tailored CV versions with DOCX and PDF download, and cover letters and recruiter emails per application that never invent facts. See [`docs/resume-tools.md`](docs/resume-tools.md).
-- Interview preparation (Phase 4): questions per job or role, STAR prompts mapped to your CV, a company summary from our own data and a practice rubric. See [`docs/interview-prep.md`](docs/interview-prep.md).
-- Hybrid job search (Phase 6): natural-language search that parses filters and fuses BM25 with vector search, plus a resume-aware `/jobs/fit`. Keyword-only when the optional embedding model is not installed. After upgrading run `make reindex-jobs`. See [`docs/semantic-search.md`](docs/semantic-search.md).
-- Generated profile (Phase 6): the Profile page and mobile tab are built from your resume analysis, recommended jobs, skill gaps with free resources, career paths, salary against market and a next-steps checklist (`GET /profile/overview`). See [`docs/job-seeker-flow.md`](docs/job-seeker-flow.md).
-- Design system (visual redesign, slice 1): tokens, light/dark theme, charts and primitives. See [`docs/ui-design-system.md`](docs/ui-design-system.md).
-- Skill network graph (Phase 4): you, your skills and the best-matching jobs as a graph on web and mobile, with missing skills ranked by the jobs they unlock. See [`docs/skill-graph.md`](docs/skill-graph.md).
-- Recruiter people-search API foundation with a dedicated candidate index, include/exclude Boolean filters, facets, geo/range filtering, hybrid vector input, and `search_after` pagination.
-- A repeatable local people-search POC using synthetic candidate records and recruiter-style verification queries.
+Versions come from `package.json`, `requirements.txt`, `docker-compose.yml`, the Dockerfiles and the `Makefile`.
+
+| Layer | Technology | Version |
+|---|---|---|
+| Web | Next.js, React, TypeScript, Tailwind CSS | `^16.5.3`, 19.3.0, `^6.0.3`, `^4.3.5` |
+| Web UI libraries | TanStack Table, Recharts, MapLibre GL, Supabase JS | `^9.3.8`, `^3.11.3`, 6.23.1, 2.121.0 |
+| Mobile | Expo, React Native, React | `~58.1.5`, 0.88.2, 19.3.0 |
+| Shared client | `openapi-typescript` generated API client in `packages/shared` | `^7.13.0` |
+| Workspace | pnpm workspaces, Node.js | 12.31.0, 24 or later (web image `node:26-alpine`) |
+| API | Python (image `python:3.15-slim`), FastAPI, Uvicorn, Pydantic | 3.15, 0.168.5, 0.58.0, 2.14.4 |
+| Data access | SQLAlchemy, Alembic, psycopg | 2.1.10, 1.20.1, 3.3.11 |
+| Background work | Celery with beat, Redis client | 5.7.0, 8.2.1 |
+| Relational database | PostgreSQL (`postgres:19-alpine`). Relational data only, **no pgvector** | 19 |
+| Cache and broker | Redis (`redis:8-alpine`) | 8 |
+| Search and **only vector database** | Elasticsearch (`elasticsearch:9.6.0`, Python client 9.6.2). Index `jobs-v2`, alias `jobs`, dense vector field `embedding` | 9.6.0 |
+| Embeddings | `BAAI/bge-small-en-v1.5` via `sentence-transformers` (optional extra, runs locally) | 6.3.0 |
+| Auth | Supabase Auth (local Supabase CLI, JWT verified with PyJWT) | CLI 3.8.0 (`npx supabase@3.8.0`), PyJWT 2.15.1 |
+| Local LLM (optional) | Ollama on the host, default model `qwen2.5:7b-instruct` | n/a |
+| Cloud fallback (optional) | Gemini, off unless configured, redacted text only | default model `gemini-2.0-flash` |
+| Documents | pypdf, python-docx, fpdf2, pyspellchecker, Pillow | 7.4.2, 1.2.0, 2.9.0, 0.9.1, 13.0.0 |
+| Observability | Elastic APM agent (`elastic-apm`), sent to the separate `dataobs-poc` stack | 6.26.3 |
+| Containers | Docker Compose: `api`, `worker`, `web`, `postgres`, `redis`, `elasticsearch`, optional `searxng` (dev profile) | n/a |
+
+Everything runs free locally. SkillRadar has no funding, so free options come first.
 
 ## Architecture
 
-```text
-apps/web                 Next.js, TypeScript, Tailwind frontend
-apps/mobile              Expo (React Native) app
-services/api             FastAPI API, SQLAlchemy models, Pydantic schemas, Alembic
-services/ingestion       Legacy parser scaffolding for future extraction
-services/classifier      Rule-based classifier and future LLM/matching interfaces
-packages/shared          Generated TypeScript API client and types (web and mobile)
-supabase                 Local Supabase CLI config
-infra/docker             Local Dockerfiles
-docs                     Product, architecture, observability, POC, and scale notes
+### High-level logical view
+
+Who uses SkillRadar, which domain areas the API hosts, and where data lives.
+
+```mermaid
+flowchart LR
+    subgraph Users
+        JS[Job seeker]
+        RC[Recruiter]
+        AD[Admin]
+    end
+    subgraph Clients
+        WEB[Next.js web app]
+        MOB[Expo mobile app]
+        EXT[Chrome extension]
+    end
+    subgraph API[FastAPI API]
+        AUTH[Auth and roles]
+        RES[Resume analysis and tools]
+        JOBS[Job search, fit and matching]
+        SEEK[Tracker, alerts and agent]
+        COMP[Companies, insights and reviews]
+        PPL[People search POC]
+        ADM[Admin: sources, boards, ingestion health]
+    end
+    subgraph Background[Celery worker with beat]
+        ING[Scheduled ingestion and reconcile]
+        ALERT[Job alerts, shortlist, nudges, push]
+    end
+    subgraph Stores
+        PG[(PostgreSQL: relational data)]
+        ES[(Elasticsearch: text and vector search)]
+        RD[(Redis: broker, cache, budgets)]
+    end
+    subgraph AI[AI layer]
+        RULES[Rules and classifier]
+        EMB[Local bge-small embeddings]
+        OLL[Ollama, optional]
+        GEM[Gemini fallback, optional]
+    end
+    SUP[Supabase Auth]
+    SRC[Public ATS boards]
+    JS --> WEB
+    JS --> MOB
+    JS --> EXT
+    RC --> WEB
+    AD --> WEB
+    WEB --> API
+    MOB --> API
+    EXT --> API
+    WEB -. sign-in .-> SUP
+    MOB -. sign-in .-> SUP
+    AUTH -. verifies JWT .-> SUP
+    API --> PG
+    API --> ES
+    API --> RD
+    RES --> RULES
+    RES --> OLL
+    RES -. redacted, low confidence only .-> GEM
+    JOBS --> EMB
+    Background --> PG
+    Background --> ES
+    Background --> RD
+    ING --> SRC
 ```
 
-The API stores structured job, company, skill, resume, recommendation, and ingestion run records in PostgreSQL. Ingestion runs can fetch public ATS feeds, normalize jobs, apply the existing classifier, and best-effort index into Elasticsearch. Redis is the Celery broker: the `worker` service (`celery ... worker --beat`) evaluates job alerts every `JOB_ALERTS_INTERVAL_MINUTES`.
+### High-level technical and deployment view
 
-People search is a separate bounded search domain. The local API exposes `POST /people-search/query` and creates a versioned `candidate-profiles-v1` index behind the `candidate-profiles` alias. See:
+Local Docker Compose stack. Supabase and Ollama run on the host and are reached through `host.docker.internal`.
 
-- [`docs/people-search-platform.md`](docs/people-search-platform.md) for the proposed 200-million-profile architecture, benchmark programme, privacy controls, and phased delivery plan;
-- [`docs/people-search-poc-start.md`](docs/people-search-poc-start.md) for the current local Phase 0 POC startup and validation guide.
+```mermaid
+flowchart TB
+    Browser[Browser or Expo app] -->|3000| WEB
+    Browser -->|8000| API
+    subgraph Compose[Docker Compose project]
+        WEB[web: Next.js, port 3000]
+        API[api: FastAPI, port 8000]
+        WRK[worker: Celery worker and beat]
+        PG[(postgres 19, host port 5432 by default)]
+        RD[(redis 8, port 6379)]
+        ES[(elasticsearch 9.6, port 9201)]
+        SX[searxng: dev profile only, 127.0.0.1:8888]
+        HF[(volume hf_models)]
+        PGV[(volume postgres_data)]
+        ESV[(volume elasticsearch_data)]
+    end
+    subgraph Host[Developer machine]
+        SUP[Supabase CLI stack, port 54321]
+        OLL[Ollama, port 11434]
+    end
+    APM[External dataobs-poc network: Elastic APM]
+    WEB -->|API_INTERNAL_URL| API
+    API --> PG
+    API --> RD
+    API --> ES
+    WRK --> PG
+    WRK --> RD
+    WRK --> ES
+    API -->|host.docker.internal| SUP
+    API -->|host.docker.internal| OLL
+    WEB -->|host.docker.internal| SUP
+    API --- APM
+    WEB --- APM
+    API --- HF
+    WRK --- HF
+    PG --- PGV
+    ES --- ESV
+    API -. only with searxng-dev profile .-> SX
+```
 
-## Local development
+### Job data flow: sources, discovery and ingestion
 
-1. Copy environment defaults:
+This is the compact version. The full set (search sequence, board and job state diagrams, ingestion run sequence) belongs in [`docs/architecture.md`](docs/architecture.md).
 
-   ```bash
-   cp .env.example .env
-   ```
+```mermaid
+flowchart TB
+    subgraph Discovery[Board discovery, run by hand: python -m app.scripts.discover_boards]
+        SEED[Seeds: registry, companies table, optional Wikidata, career pages with robots.txt, optional Common Crawl, optional name guesses]
+        PROBE[One public API probe per candidate]
+        CAND[company_boards row: origin discovered, review pending, disabled]
+        APPR{Admin approves?}
+    end
+    REG[Registry: 39 verified company boards]
+    subgraph UserSearch[Optional web discovery for one user: opt-in, default off]
+        OWN[Provider own: reads validated boards from our database]
+        BRAVE[Provider brave, optional: transient display only, never stored]
+        DEV[Provider searxng, dev only, refused in production]
+    end
+    subgraph Ingest[Ingestion: Celery worker, scheduled plus catch-up on start]
+        FETCH[Fetch board via ATS provider]
+        PARSE[Parse and normalise]
+        DEDUPE[Deduplicate]
+        CLASS[Classify skills and role family]
+        COMPANY[Companies and logos]
+        REC[Reconcile: missed runs, close after grace period, mass-close guard]
+    end
+    PG[(PostgreSQL)]
+    ES[(Elasticsearch jobs-v2 with embeddings, alias jobs)]
+    UI[Job search, fit, alerts and admin ingestion health]
+    SEED --> PROBE --> CAND --> APPR
+    APPR -- yes, enabled --> FETCH
+    APPR -- no --> REJ[Rejected, never ingested]
+    REG --> FETCH
+    FETCH --> PARSE --> DEDUPE --> CLASS --> COMPANY --> PG
+    PG --> ES
+    DEDUPE --> REC
+    REC --> PG
+    REC -. closed jobs removed .-> ES
+    ES --> UI
+    PG --> UI
+    CAND -. read by .-> OWN
+    OWN --> UI
+    BRAVE --> UI
+    DEV --> UI
+```
 
-2. Start the local stack:
+What becomes a record and what does not:
 
-   ```bash
-   make dev
-   ```
+- Jobs from approved boards are stored in PostgreSQL and indexed in Elasticsearch through the normal pipeline.
+- Discovered boards are stored only after our own probe validates them, and stay disabled until an admin approves them.
+- Brave results are never stored, because Brave's terms forbid it (`web_search_provider_allows_storage` defaults to `false`). They are shown to the user for that request only.
+- A web discovery search never fetches a result page. With the `own` provider it sends nothing to a third party.
+- Not scraped: LinkedIn, Indeed and Glassdoor. Adzuna is disabled until keys are added and its terms are read.
 
+Provider selection uses `WEB_DISCOVERY_PROVIDER` (alias `WEB_SEARCH_PROVIDER`), default `own`. Details, and the researched free job feeds that are not built, are in [`docs/job-source-strategy.md`](docs/job-source-strategy.md).
+
+## Repository layout
+
+```text
+apps/web                 Next.js, TypeScript, Tailwind web app
+apps/mobile              Expo (React Native) app
+apps/extension           Chrome extension (form filling, the user submits)
+services/api             FastAPI API, SQLAlchemy models, Alembic migrations, Celery tasks
+services/ingestion       Legacy parser scaffolding (the running API uses services/api/app/services/ingestion)
+services/classifier      Legacy classifier scaffolding (the running API uses services/api/app/services/classifier.py)
+packages/shared          Generated TypeScript API client and types (web and mobile)
+supabase                 Local Supabase CLI config
+infra/docker             Dockerfiles (api, web) and dev-only SearXNG settings
+scripts                  Spin-up, reset, smoke tests, licence generation, doc link check
+docs                     Product, architecture and feature documentation
+```
+
+## Quick start
+
+1. Copy the environment defaults: `cp .env.example .env`
+2. Start everything with demo logins: `make up`
 3. Open the apps:
-
    - Web: <http://localhost:3000>
    - API health: <http://localhost:8000/health>
    - API docs: <http://localhost:8000/docs>
 
-## One-command spin-up with demo logins
-```bash
-make up
-```
-`make up` builds and starts the stack, migrates the database, starts local Supabase when it is not already running, creates three **local-only demo logins**, seeds reference data and sample jobs, loads four synthetic recruiter-search candidates, starts one real job-feed ingestion run in the background and runs smoke checks. It is safe to run again, and it works after every volume and image has been removed.
+`make up` builds and starts the stack, migrates the database, starts local Supabase when it is not already running, creates three **local-only demo logins**, seeds reference data and sample jobs, loads four synthetic recruiter-search candidates, starts one real job-feed ingestion run in the background and runs smoke checks. It is safe to run again.
 
-| Role | Email | Password |
-|---|---|---|
-| Admin | `demo.admin@example.com` | `DemoPass123!` (`DEMO_USER_PASSWORD` in `.env`) |
-| Job seeker | `demo.seeker@example.com` | same |
-| Recruiter | `demo.recruiter@example.com` | same |
+| Role | Email |
+|---|---|
+| Admin | `demo.admin@example.com` |
+| Job seeker | `demo.seeker@example.com` |
+| Recruiter | `demo.recruiter@example.com` |
 
-These credentials are for local demos only. The bootstrap refuses to run unless `APP_ENV=local` and the Supabase URL is a local host, and it never changes an existing account's password. The demo seeker gets a synthetic resume and agent preferences so the profile, fit and graph pages have data. The first real ingestion run takes several minutes; jobs appear while it runs (`docker compose exec api tail -f /tmp/ingestion-first-run.log`).
+The password is `DEMO_USER_PASSWORD` (default in `.env.example`). These logins are for local demos only: the bootstrap refuses to run unless `APP_ENV=local` and the Supabase URL is a local host, and it never changes an existing account's password. The first real ingestion run takes several minutes, and jobs appear while it runs. Details: [`docs/local-demo.md`](docs/local-demo.md) and [`docs/auth-and-roles.md`](docs/auth-and-roles.md#demo-accounts).
 
-`make reset-demo` deletes the project's containers and volumes after you type the project name (`RESET_SUPABASE=yes` also removes Supabase data). `make bootstrap-demo` re-runs only the demo user step. Details: [`docs/local-demo.md`](docs/local-demo.md) and [`docs/auth-and-roles.md`](docs/auth-and-roles.md#demo-accounts).
-## Choose a local demo workflow
-
-### Job intelligence demo
-
-Start the stack, seed sample jobs, and verify the existing job-search and dashboard workflow:
+Useful commands (run `make help` for the full list):
 
 ```bash
-make demo
-```
-
-See [`docs/local-demo.md`](docs/local-demo.md) for resume analysis, job recommendations, dashboard checks, and observability options.
-
-### Recruiter people-search POC
-
-Start the stack, create the candidate index and alias, load four synthetic candidate profiles, and verify recruiter search and facets:
-
-```bash
-make people-search-poc
-```
-
-See [`docs/people-search-poc-start.md`](docs/people-search-poc-start.md) for exact filter, geo-radius, pagination, troubleshooting, and POC acceptance checks.
-
-The local POC validates the Phase 0 API and mapping foundation only. It does not claim production readiness, 200-million-profile capacity, licensed profile ingestion, tenant isolation, or proven semantic relevance.
-
-Useful commands:
-
-```bash
-make api               # Run FastAPI locally
-make web               # Run Next.js locally
-make mobile            # Start the Expo dev server
-make supabase-up       # Start local Supabase (auth)
-make ollama-pull       # Pull the local LLM
-make gen-api           # Regenerate the shared API client
-make up                # Full spin-up with demo admin, job seeker and recruiter logins
+make dev               # Start the Compose stack
+make down              # Stop Docker Compose
 make reset-demo        # Delete containers and volumes (asks you to type the project name)
 make bootstrap-demo    # Create or repair the local demo logins
 make demo              # Start and verify the job-intelligence demo
 make people-search-poc # Start and verify the recruiter people-search POC
-make down              # Stop Docker Compose
+make seed-boards       # Load the company board registry
+make reindex-jobs      # Rebuild jobs-v2 with embeddings and swap the jobs alias
+make db-migrate        # Apply Alembic migrations
+make supabase-up       # Start local Supabase (auth)
+make ollama-pull       # Pull the local LLM
+make gen-api           # Regenerate the shared API client
 make test              # Run backend tests
-make licenses          # Regenerate THIRD_PARTY_LICENSES.md (needs pnpm install first)
 make licenses-check    # Fail if THIRD_PARTY_LICENSES.md is out of date
-pnpm brand:sync         # Regenerate PNG and ICO brand files from brand/*.svg
 ```
 
-## Phase 2 settings
-New variables in `.env.example`: `ALLOW_RECRUITER_SELF_SIGNUP` (default `false`), `NEXT_PUBLIC_ALLOW_RECRUITER_SIGNUP` and `EXPO_PUBLIC_ALLOW_RECRUITER_SIGNUP` (must match it), `MATCH_USE_EMBEDDINGS` (default `false`) and `JOB_ALERTS_INTERVAL_MINUTES` (default `15`). Grant a role to a registered user with `make grant-role USER_ID=<uuid> ROLE=<job_seeker|recruiter|admin>`.
-## Phase 3 settings
-Phase 3 adds real UK and Europe job sources, public market insights and skill development. New variables in `.env.example` (all documented there): `INGESTION_USER_AGENT`, `INGESTION_REQUEST_DELAY_SECONDS`, `INGESTION_REGIONS` (default `uk,eu`), `JOB_STALE_AFTER_DAYS` (14), `INGESTION_SCHEDULE_ENABLED` and `INGESTION_INTERVAL_MINUTES` (360, minimum 15), `ADZUNA_APP_ID`, `ADZUNA_APP_KEY`, `ADZUNA_COUNTRIES`, `ADZUNA_MAX_PAGES`, `ADZUNA_CATEGORY`, `MIN_SALARY_SAMPLE` (5), `PUBLIC_RATE_LIMIT_PER_MINUTE` (120) and `TRUST_PROXY_HEADERS` (false). Adzuna stays off until you add keys, and you must read its terms first (see `docs/job-source-strategy.md`). Load the company board registry with `make seed-boards` and the learning catalog with `make seed-resources`. The home page `/` is now a public market insights page. Jobs from mock providers show a "Mock data" badge and are never counted in insights.
-## Phase 4 settings
-Phase 4 adds no new environment variables. The new database tables come from migrations `0008_resume_tools` and `0009_app_documents_interview`; run `python -m alembic upgrade head` from `services/api` to apply them. Resume text is never logged or sent to a cloud model without redaction, and SkillRadar sends no email.
-## Phase 5 settings
-Phase 5 adds the SkillRadar Agent: a daily shortlist, application packs, an approval queue, push notifications and a Chrome extension that fills forms you then submit yourself. Nothing is applied for you. New variables in `.env.example`, none required: `AGENT_SHORTLIST_INTERVAL_MINUTES` (60), `AGENT_MAX_MANUAL_RUNS_PER_DAY` (3), `AGENT_NUDGE_INTERVAL_MINUTES` (60), `PUSH_ENABLED` (true), `EXPO_PUSH_URL`, `EXPO_ACCESS_TOKEN` and `EXPO_PUBLIC_EAS_PROJECT_ID`. Run `python -m alembic upgrade head` from `services/api` to apply migrations `0010` to `0012`. See [`docs/skillradar-agent.md`](docs/skillradar-agent.md) and [`docs/browser-extension.md`](docs/browser-extension.md).
-## Phase 6 settings
-Phase 6 reworks the Companies tab so it is built from the jobs in the database instead of a fixed list. Migration `0013_companies_reviews` adds company identity columns and the first-party review tables; it is applied automatically when the API starts (or run `make db-migrate`; set `DB_AUTO_MIGRATE=false` to turn the startup step off), then run `make backfill-companies` (dry-run) and `make backfill-companies ARGS=--apply` once to normalize existing rows and merge duplicates. New variables in `.env.example`, none required: `REVIEW_MIN_COUNT` (5), `REVIEW_MAX_PER_DAY` (5), `REVIEW_MAX_REPORTS_PER_DAY` (20) `REVIEW_REPORTER_MIN_AGE_DAYS` (7) and `COMPANIES_HOUSE_API_KEY` (empty disables the lookup). Deleting a review is a soft delete (migration `0015_review_tombstone`) so the one-per-year rule and the daily cap survive; only reports from accounts at least that many days old can move a review to `pending` for admin moderation. The extension's Disconnect now revokes its token on the server (`POST /extension/revoke`), and the profile always returns a salary state and falls back to target-role skills for "skills to build". The Companies page has a dark logo map (MapLibre on OpenFreeMap tiles, with an SVG fallback), a skill network and a table, all with company logo badges (cached from each company's own website, `make backfill-logos`, migration `0017_company_logos`; see `docs/company-profiles.md`), plus a profile page per company. Employee reviews are first-party and anonymous; nothing is scraped from Glassdoor, Indeed or LinkedIn.
+## Documentation
 
-## Documentation map
-- [`docs/semantic-search.md`](docs/semantic-search.md): hybrid search design, ES licence finding, reindex runbook, privacy, evaluation.
-- [`docs/job-seeker-flow.md`](docs/job-seeker-flow.md): match, applications, alerts, search and fit, and the generated profile.
-- [`docs/company-profiles.md`](docs/company-profiles.md): company list and profile derivation, benefits, HR open data, anonymous reviews, moderation, backfill.
-- [`docs/resume-tools.md`](docs/resume-tools.md): ATS check weights, spelling engine, rewrite flow, guardrail, downloads, privacy.
-- [`docs/interview-prep.md`](docs/interview-prep.md): question sources, STAR mapping, practice rubric, AI fallback.
-- [`docs/skill-graph.md`](docs/skill-graph.md): graph nodes, statuses, caps, filters, libraries.
-- [`docs/career-graph.md`](docs/career-graph.md): role-family assessment from your resume, tiers, evidence, gaps, and the planned career graph and job page kit.
-
-- [`docs/architecture.md`](docs/architecture.md): current system boundaries and data flows.
-- [`docs/local-demo.md`](docs/local-demo.md): local job demo and high-level POC choices.
-- [`docs/people-search-poc-start.md`](docs/people-search-poc-start.md): hands-on recruiter-search POC guide.
-- [`docs/people-search-platform.md`](docs/people-search-platform.md): target production architecture and scale roadmap.
-- [`docs/auth-and-roles.md`](docs/auth-and-roles.md): Supabase auth, roles, isolation, route protection, known gaps.
-- [`docs/ai-providers.md`](docs/ai-providers.md): local models, fallback, redaction, degradation.
-- [`docs/market-insights.md`](docs/market-insights.md): public insights definitions, salary rules, cache TTLs, rate limits, regions.
-- [`docs/skill-development.md`](docs/skill-development.md): skill demand, learning catalog, study plan modes and AI fallback.
-- [`docs/skillradar-agent.md`](docs/skillradar-agent.md): agent flow, ranking, packs, approval, submission routes and sources, nudges, push, privacy.
-- [`docs/browser-extension.md`](docs/browser-extension.md): extension permissions, pairing, loading it unpacked.
-- [`docs/job-seeker-flow.md`](docs/job-seeker-flow.md): match scoring, tracker, alerts, notifications.
-- [`docs/recruiter-search.md`](docs/recruiter-search.md): recruiter search UI, filters, saved searches.
-- [`docs/web-auth.md`](docs/web-auth.md): web sign-in behaviour.
-- [`docs/testing.md`](docs/testing.md): backend, frontend, smoke, Elasticsearch, and people-search checks.
-- [`docs/demo-checklist.md`](docs/demo-checklist.md): safe demo capture checklist.
+- System and running it: [`docs/architecture.md`](docs/architecture.md), [`docs/local-demo.md`](docs/local-demo.md), [`docs/testing.md`](docs/testing.md).
+- Search and matching: [`docs/semantic-search.md`](docs/semantic-search.md), [`docs/matching-quality.md`](docs/matching-quality.md).
+- Job sources: [`docs/job-feed-ingestion.md`](docs/job-feed-ingestion.md), [`docs/job-source-strategy.md`](docs/job-source-strategy.md).
+- Job seeker features: [`docs/job-seeker-flow.md`](docs/job-seeker-flow.md), [`docs/resume-tools.md`](docs/resume-tools.md), [`docs/interview-prep.md`](docs/interview-prep.md), [`docs/skill-graph.md`](docs/skill-graph.md), [`docs/career-graph.md`](docs/career-graph.md), [`docs/skill-development.md`](docs/skill-development.md), [`docs/skillradar-agent.md`](docs/skillradar-agent.md), [`docs/browser-extension.md`](docs/browser-extension.md).
+- Companies and insights: [`docs/company-profiles.md`](docs/company-profiles.md), [`docs/market-insights.md`](docs/market-insights.md).
+- Recruiters: [`docs/recruiter-search.md`](docs/recruiter-search.md), [`docs/people-search-poc-start.md`](docs/people-search-poc-start.md), [`docs/people-search-platform.md`](docs/people-search-platform.md).
+- Platform: [`docs/auth-and-roles.md`](docs/auth-and-roles.md), [`docs/web-auth.md`](docs/web-auth.md), [`docs/ai-providers.md`](docs/ai-providers.md), [`docs/ui-design-system.md`](docs/ui-design-system.md).
+- Product and plans: [`docs/product-vision.md`](docs/product-vision.md), [`docs/phase-7-plan.md`](docs/phase-7-plan.md), [`docs/phase-7-1-owner-steps.md`](docs/phase-7-1-owner-steps.md), [`docs/demo-checklist.md`](docs/demo-checklist.md).
+- Observability: [`docs/elastic-observability-pack.md`](docs/elastic-observability-pack.md), [`docs/observability-full-coverage.md`](docs/observability-full-coverage.md).
 
 ## Version exceptions
 
@@ -195,18 +307,6 @@ Resumes and candidate profiles are sensitive personal data. This local MVP store
 
 AI parsing is local-first: resumes go to a local Ollama model (`AI_LLM_PROVIDER=ollama`). The optional Gemini fallback (`AI_FALLBACK_PROVIDER=gemini`) runs only when local confidence is below `AI_CONFIDENCE_THRESHOLD` and receives text with emails, phones, URLs and address lines removed. Logs record only provider names and error classes. Embeddings (optional extra) use skills, titles and seniority only, never raw resume text. Auth tokens and resume text never appear in logs, and development and tests use synthetic resumes only. Each resume is visible only to its owner. Application tracker notes, job alerts, notifications and saved searches are user data, visible only to their owner (another user's id returns 404), and are never written to logs, which hold hashed ids, counts and error class names only. Recruiter search uses synthetic candidate data only. Known gaps (no tenant model, no audit log, no recruiter vetting; rate limiting exists only on the public insights routes) are listed in `docs/auth-and-roles.md`.
 
-## Roadmap
-
-- Add asynchronous ingestion queues, source-specific rate limits, and production-grade migrations.
-- Expand terms-compliant sources through licensed APIs such as TheirStack/Coresignal and other paid feeds.
-- Build skill market radar dashboards and rate trends.
-- Deepen Elasticsearch job faceting and ranking.
-- Build canonical candidate ingestion, taxonomy normalization, bulk indexing, and deletion propagation.
-- Add autocomplete dictionaries for the recruiter search builder.
-- Benchmark candidate search at 1M, 5M, 25M, 100M, and 200M document stages before selecting production capacity.
-- Add resume document extraction and structured profile enrichment.
-- Add analytics dashboards for skill demand, hiring velocity, and company trends.
-- Add tenant isolation, recruiter vetting, and secure user data handling before production profile ingestion (basic authentication and the admin role are done).
 ## License
 SkillRadar is proprietary software owned by KJC InfoTech Limited. It is **not open source**.
 No license to use, copy, modify or distribute it is granted without prior written permission.
