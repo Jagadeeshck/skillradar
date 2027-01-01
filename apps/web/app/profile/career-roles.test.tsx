@@ -2,7 +2,8 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { CareerRoleItem, CareerRolesResponse } from "@/lib/api";
-import { CareerRolesView } from "./career-roles";
+import * as api from "@/lib/api";
+import { CareerRoles, CareerRolesView } from "./career-roles";
 vi.mock("next/link", () => ({ default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => <a href={href} {...rest}>{children}</a> }));
 vi.mock("@/lib/api", () => ({ getCareerRoles: vi.fn(), setCareerRolePreference: vi.fn() }));
 afterEach(cleanup);
@@ -42,5 +43,12 @@ describe("CareerRolesView", () => {
     expect(onChange).toHaveBeenCalledWith("search-engineer", "hidden");
     fireEvent.click(screen.getByText("Undo"));
     expect(onChange).toHaveBeenCalledWith("siem-engineer", "none");
+  });
+  it("shows an error with Retry instead of an endless skeleton when the roles cannot be loaded", async () => {
+    vi.mocked(api.getCareerRoles).mockRejectedValueOnce(new Error("timed out")).mockResolvedValueOnce(response({ items: [item({})] }));
+    render(<CareerRoles />);
+    expect((await screen.findByRole("alert")).textContent).toMatch(/could not be loaded/);
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    expect(await screen.findByText("Strong match")).toBeTruthy();
   });
 });

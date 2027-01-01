@@ -5,6 +5,7 @@ Issues carry offsets and short words only; callers must never log the text.
 from __future__ import annotations
 import json
 import re
+import time
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
@@ -13,6 +14,10 @@ from app.services.classifier import SKILL_CATALOG
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 VARIANTS = ("en-GB", "en-US")
 MAX_ISSUES = 200
+# pyspellchecker's candidates() searches edit distance 2 and takes 2 to 8 s for a word that is not in its list. A resume
+# has dozens of such words (names, jargon), so suggestions are limited by count and by a time budget per call.
+MAX_SUGGESTIONS = 15
+SUGGEST_BUDGET_SECONDS = 1.5
 @dataclass
 class SpellIssue:
     kind: str  # spelling | variant | grammar
@@ -113,12 +118,23 @@ def _line_is_title_case(line: str) -> bool:
     return len(words) >= 1 and sum(1 for w in words if w[0].isupper()) / len(words) >= 0.6
 def _line_start(text: str, offset: int) -> int:
     return text.rfind("\n", 0, offset) + 1
-def check_text(text: str, variant: str = "en-GB", extra_terms: Iterable[str] = (), structure: dict[str, Any] | None = None) -> list[SpellIssue]:
+class _SuggestBudget:
+    """How many suggestions may still be computed in one check_text call, and until when."""
+    def __init__(self, enabled: bool) -> None:
+        self.left = MAX_SUGGESTIONS if enabled else 0
+        self.deadline = time.monotonic() + SUGGEST_BUDGET_SECONDS
+    def take(self) -> bool:
+        if self.left <= 0 or time.monotonic() >= self.deadline:
+            return False
+        self.left -= 1
+        return True
+def check_text(text: str, variant: str = "en-GB", extra_terms: Iterable[str] = (), structure: dict[str, Any] | None = None, suggest: bool = True) -> list[SpellIssue]:
+    """Spelling, variant, grammar and tense issues. `suggest=False` skips spelling suggestions (scoring only counts issues)."""
     if variant not in VARIANTS:
         raise ValueError("variant must be en-GB or en-US")
     issues: list[SpellIssue] = []
     try:
-        issues.extend(_spelling_issues(text, variant, extra_terms))
+        issues.extend(_spelling_issues(text, variant, extra_terms, _SuggestBudget(suggest)))
         issues.extend(_grammar_issues(text))
         if structure:
             issues.extend(_tense_issues(text, structure))
@@ -126,7 +142,7 @@ def check_text(text: str, variant: str = "en-GB", extra_terms: Iterable[str] = (
         pass
     issues.sort(key=lambda i: (i.offset, i.kind))
     return issues[:MAX_ISSUES]
-def _spelling_issues(text: str, variant: str, extra_terms: Iterable[str]) -> list[SpellIssue]:
+def _spelling_issues(text: str, variant: str, extra_terms: Iterable[str], budget: _SuggestBudget) -> list[SpellIssue]:
     speller = _speller()
     whitelist = set(_static_whitelist())
     for term in extra_terms:
@@ -152,11 +168,11 @@ def _spelling_issues(text: str, variant: str, extra_terms: Iterable[str]) -> lis
             cursor += len(part) + 1
             if len(parts) > 1 and (len(part) <= 3 or part.lower() in _PREFIXES):
                 continue
-            issue = _check_word(part, part_offset, variant, whitelist, speller, at_start and part is parts[0], text, line_start)
+            issue = _check_word(part, part_offset, variant, whitelist, speller, at_start and part is parts[0], text, line_start, budget)
             if issue:
                 issues.append(issue)
     return issues
-def _check_word(word: str, offset: int, variant: str, whitelist: set[str], speller, at_start: bool, text: str, line_start: int) -> SpellIssue | None:  # type: ignore[no-untyped-def]
+def _check_word(word: str, offset: int, variant: str, whitelist: set[str], speller, at_start: bool, text: str, line_start: int, budget: _SuggestBudget) -> SpellIssue | None:  # type: ignore[no-untyped-def]
     word = re.sub(r"['’]s$", "", word)
     if len(word) < 3 or not word.isalpha():
         return None
@@ -183,7 +199,7 @@ def _check_word(word: str, offset: int, variant: str, whitelist: set[str], spell
         line_end = text.find("\n", line_start)
         if _line_is_title_case(text[line_start : line_end if line_end != -1 else len(text)]):
             return None
-    suggestions = _suggest(lowered, speller)
+    suggestions = _suggest(lowered, speller) if budget.take() else []
     return SpellIssue("spelling", offset, len(word), word, [_match_case(word, s) for s in suggestions], f"'{word}' may be misspelt.")
 def _suggest(word: str, speller) -> list[str]:  # type: ignore[no-untyped-def]
     candidates = speller.candidates(word) or set()

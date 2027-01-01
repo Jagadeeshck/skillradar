@@ -103,6 +103,8 @@ def bootstrap_local_services() -> None:
     JobSearchIndexer().ensure_index()
     CandidateSearchService().ensure_index()
 
+    from app.services.resume_scoring import warm_up_models
+    threading.Thread(target=warm_up_models, name="resume-scoring-warm-up", daemon=True).start()
     if settings.reranker_enabled:
         from app.services.reranker import warm_up
         threading.Thread(target=warm_up, name="reranker-warm-up", daemon=True).start()

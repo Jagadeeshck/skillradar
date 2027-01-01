@@ -3,10 +3,11 @@ from __future__ import annotations
 import math
 import re
 from collections import defaultdict
+from functools import lru_cache
 from typing import Any
 from sqlalchemy import select
-from sqlalchemy.orm import Session, selectinload
-from app.models import Job, JobSkill
+from sqlalchemy.orm import Session
+from app.models import Job, JobSkill, Skill
 from app.services.classifier import SKILL_CATALOG, match_skill
 from app.services.job_origin import LIVE_SOURCES
 from app.services.matching import _skill_weight
@@ -57,20 +58,22 @@ def target_from_job(job: Job) -> dict[str, Any]:
     keywords = [{"name": name, "weight": weight} for name, weight in sorted(weights.items(), key=lambda kv: (-kv[1], kv[0]))]
     return {"kind": "job", "label": job.title, "keywords": keywords}
 def target_from_role(db: Session, role: str) -> dict[str, Any]:
-    jobs = (
-        db.query(Job)
-        .options(selectinload(Job.skills).selectinload(JobSkill.skill))
+    # Column rows, not Job entities: a role family can have thousands of open jobs and only the skill names and flags are used.
+    rows = (
+        db.query(JobSkill.job_id, Skill.name, JobSkill.is_core, JobSkill.is_required)
+        .join(Job, Job.id == JobSkill.job_id)
+        .join(Skill, Skill.id == JobSkill.skill_id)
         .filter(Job.role_family == role, Job.status == "open", Job.source.in_(sorted(LIVE_SOURCES)))
+        .order_by(JobSkill.job_id, JobSkill.id)
         .all()
     )
     totals: dict[str, int] = defaultdict(int)
-    for job in jobs:
-        seen: set[str] = set()
-        for row in job.skills or []:
-            if row.skill is None or row.skill.name in seen:
-                continue
-            seen.add(row.skill.name)
-            totals[row.skill.name] += _skill_weight(bool(row.is_core), bool(row.is_required))
+    seen: set[tuple[int, str]] = set()
+    for job_id, name, is_core, is_required in rows:
+        if (job_id, name) in seen:
+            continue
+        seen.add((job_id, name))
+        totals[name] += _skill_weight(bool(is_core), bool(is_required))
     top = sorted(totals.items(), key=lambda kv: (-kv[1], kv[0]))[:TOP_ROLE_KEYWORDS]
     return {"kind": "role", "label": role, "keywords": [{"name": name, "weight": weight} for name, weight in top]}
 # ----------------------------------------------------------------- checks
@@ -153,6 +156,7 @@ def _dates_check(structure: dict[str, Any]) -> dict[str, Any]:
         credit -= 0.2
         fixes.append("List roles in reverse chronological order, newest first.")
     return _check("date_consistency", credit, f"{complete} of {len(entries)} roles have complete dates.", fixes)
+@lru_cache(maxsize=1024)  # pure in (name, text); the sentence scan in match_skill costs about 2 ms per keyword on a long CV
 def _keyword_present(name: str, text: str) -> bool:
     if name in SKILL_CATALOG:
         return match_skill(name, text) is not None

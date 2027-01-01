@@ -70,4 +70,21 @@ describe("ResumesPanel", () => {
     expect(await screen.findByText(/reached the limit of 2 resumes/)).toBeTruthy();
     expect((screen.getByRole("button", { name: "Upload a resume" }) as HTMLButtonElement).disabled).toBe(true);
   });
+  it("shows an error with Retry when the list cannot be loaded, never an endless spinner", async () => {
+    vi.mocked(api.listResumes).mockRejectedValueOnce(new Error("API request timed out")).mockResolvedValueOnce(list([resume({ id: 3, is_primary: true })]));
+    render(<ResumesPanel />);
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toMatch(/could not be loaded/);
+    expect(screen.queryByText(/Loading your resumes/)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    expect(await screen.findByText("Sample resume")).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(api.listResumes).toHaveBeenCalledTimes(2);
+  });
+  it("shows the empty state when the list loads with no resumes", async () => {
+    vi.mocked(api.listResumes).mockResolvedValue(list([]));
+    render(<ResumesPanel />);
+    expect(await screen.findByText(/No resumes yet/)).toBeTruthy();
+    expect(screen.queryByText(/Loading your resumes/)).toBeNull();
+  });
 });

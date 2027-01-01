@@ -399,4 +399,31 @@ describe("createApiClient", () => {
     expect(calls[7][1].method).toBe("DELETE");
     expect(new Headers(calls[4][1].headers).get("Authorization")).toBe("Bearer tok");
   });
+
+  it("gives up on a GET that never answers, so callers can show an error instead of a spinner", async () => {
+    vi.useFakeTimers();
+    try {
+      const hang = vi.fn((_url: string, init?: RequestInit) => new Promise<Response>((_resolve, reject) => {
+        init?.signal?.addEventListener("abort", () => reject(new DOMException("aborted", "AbortError")));
+      }));
+      const client = createApiClient({ baseUrl: "http://api", fetch: hang, timeoutMs: 5000 });
+      const pending = client.listResumes().catch((e: unknown) => e);
+      await vi.advanceTimersByTimeAsync(5001);
+      const error = await pending;
+      expect(error).toBeInstanceOf(ApiError);
+      expect((error as ApiError).message).toBe("API request timed out");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("does not time out uploads or when the timeout is 0", async () => {
+    const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) => jsonResponse({ id: 1 }, 201));
+    const client = createApiClient({ baseUrl: "http://api", fetch: fetchMock, timeoutMs: 5000 });
+    await client.uploadResume(new File(["x"], "cv.txt"));
+    expect(fetchMock.mock.calls[0][1]?.signal).toBeUndefined();
+    const off = createApiClient({ baseUrl: "http://api", fetch: fetchMock, timeoutMs: 0 });
+    await off.listResumes();
+    expect(fetchMock.mock.calls[1][1]?.signal).toBeUndefined();
+  });
 });

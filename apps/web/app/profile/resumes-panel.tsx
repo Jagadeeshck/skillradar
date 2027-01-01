@@ -169,19 +169,21 @@ export function ResumesPanel({ onChanged, onLoaded }: { onChanged?: () => void; 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let alive = true;
     listResumes().then((result) => {
       if (!alive) return;
       setData(result);
+      setError(null);
       onLoaded?.(result);
-    }).catch(() => alive && setError("Your resumes could not be loaded."));
+    }).catch(() => alive && setError("Your resumes could not be loaded. Check your connection and try again."));
     return () => {
       alive = false;
     };
-    // Load once on mount; later loads happen after each action.
+    // Load on mount and on Retry; later loads happen after each action.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [attempt]);
   const run = useCallback(async (action: () => Promise<unknown>, fallback: string, done: string) => {
     setBusy(true);
     setError(null);
@@ -199,7 +201,18 @@ export function ResumesPanel({ onChanged, onLoaded }: { onChanged?: () => void; 
       setBusy(false);
     }
   }, [onChanged, onLoaded]);
-  if (!data) return error ? <Card role="alert"><p className="text-sm text-danger">{error}</p></Card> : <Card aria-busy="true"><p className="text-sm text-muted-foreground">Loading your resumes…</p></Card>;
+  if (!data) {
+    return error ? (
+      <Card role="alert">
+        <CardTitle>Your resumes</CardTitle>
+        <p className="mt-3 text-sm text-danger">{error}</p>
+        <Button className="mt-3" onClick={() => {
+          setError(null);
+          setAttempt((n) => n + 1);
+        }}>Retry</Button>
+      </Card>
+    ) : <Card aria-busy="true"><p className="text-sm text-muted-foreground">Loading your resumes…</p></Card>;
+  }
   return (
     <ResumesPanelView
       data={data}

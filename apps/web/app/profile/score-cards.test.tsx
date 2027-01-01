@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ResumeScores } from "@/lib/api";
-import { ScoreCardsView } from "./score-cards";
+import * as api from "@/lib/api";
+import { ScoreCards, ScoreCardsView } from "./score-cards";
 
 vi.mock("@/lib/api", () => ({ getResumeScores: vi.fn() }));
 afterEach(cleanup);
@@ -27,5 +28,13 @@ describe("ScoreCardsView", () => {
   it("explains when a resume cannot be scored", () => {
     render(<ScoreCardsView scores={{ resume_id: 1, disclaimer: "", resume_score: null, ats_score: null } as ResumeScores} />);
     expect(screen.getByText(/no readable text yet/)).toBeTruthy();
+  });
+  it("shows an error with Retry when the scores cannot be loaded", async () => {
+    const ok = { resume_id: 1, disclaimer: "Estimates only.", resume_score: report(60), ats_score: report(70), bands: null } as unknown as ResumeScores;
+    vi.mocked(api.getResumeScores).mockRejectedValueOnce(new Error("timed out")).mockResolvedValueOnce(ok);
+    render(<ScoreCards resumeId={1} />);
+    expect((await screen.findByRole("alert")).textContent).toMatch(/could not be loaded/);
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    expect(await screen.findByRole("img", { name: "Resume score: 60%" })).toBeTruthy();
   });
 });

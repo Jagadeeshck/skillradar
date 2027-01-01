@@ -74,6 +74,9 @@ async def read_resume_upload(file: UploadFile) -> tuple[str, dict[str, Any] | No
     if not text.strip():
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Resume file did not contain extractable text.")
     return text, checks
+async def _warm_scores(db: Session, profile: ResumeProfile) -> None:
+    """Score the new text off the event loop so the first list after an upload is a cache hit."""
+    await run_in_threadpool(resume_scoring.warm, db, profile)
 def limit_detail() -> str:
     return f"You can keep up to {library.MAX_RESUMES} resumes. Delete one before uploading another."
 @router.get("", response_model=ResumeList)
@@ -81,7 +84,9 @@ def list_resumes(db: Session = Depends(get_db), user: User = Depends(require_rol
     set_transaction_name("skillradar.resumes.list")
     rows = library.list_resumes(db, user)
     active_id = rows[0].id if rows else None
-    items = [{**_summary(row, active_id), "scores": resume_scoring.score_pair(db, user, row)} for row in rows]
+    analyses = resume_scoring.analyse_many(db, rows)  # releases the DB transaction before the CPU-bound work
+    memo: dict[str, Any] = {}  # per-request: the user's agent preferences, chosen jobs and role targets are loaded once, not per resume
+    items = [{**_summary(row, active_id), "scores": resume_scoring.score_pair(db, user, row, analyses[row.id], memo) if row.id in analyses else None} for row in rows]
     return {"items": items, "max_resumes": library.MAX_RESUMES}
 @router.post("", response_model=ResumeDetail, status_code=status.HTTP_201_CREATED)
 async def upload_resume(file: UploadFile = File(...), db: Session = Depends(get_db), user: User = Depends(require_role("job_seeker"))) -> dict[str, Any]:
@@ -94,6 +99,7 @@ async def upload_resume(file: UploadFile = File(...), db: Session = Depends(get_
         profile = library.create_from_upload(db, user, analysis, checks)
     except library.ResumeLimitError as exc:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=limit_detail()) from exc
+    await _warm_scores(db, profile)
     return _detail(db, user, profile)
 @router.get("/{resume_id}/scores", response_model=ResumeScores)
 def get_resume_scores(resume_id: int, db: Session = Depends(get_db), user: User = Depends(require_role("job_seeker"))) -> dict[str, Any]:
@@ -123,6 +129,7 @@ async def replace_resume_file(resume_id: int, file: UploadFile = File(...), db: 
     text, checks = await read_resume_upload(file)
     analysis: ResumeAnalysis = await run_in_threadpool(get_resume_parser().analyse, text, file.filename)
     library.replace(db, user, profile, analysis, checks)
+    await _warm_scores(db, profile)
     return _detail(db, user, profile)
 @router.post("/{resume_id}/reparse", response_model=ResumeDetail)
 async def reparse_resume(resume_id: int, db: Session = Depends(get_db), user: User = Depends(require_role("job_seeker"))) -> dict[str, Any]:

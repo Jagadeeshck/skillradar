@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { clampPercent } from "@skillradar/shared";
+import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getCareerRoles, setCareerRolePreference, type CareerPreferenceState, type CareerRoleItem, type CareerRolesResponse } from "@/lib/api";
@@ -120,13 +121,14 @@ export function CareerRoles() {
   const [data, setData] = useState<CareerRolesResponse | null>(null);
   const [error, setError] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let alive = true;
     getCareerRoles().then((result) => alive && setData(result)).catch(() => alive && setError(true));
     return () => {
       alive = false;
     };
-  }, []);
+  }, [attempt]);
   const change = useCallback(async (id: string, state: CareerPreferenceState) => {
     setBusy(true);
     setError(false);
@@ -139,7 +141,10 @@ export function CareerRoles() {
       setBusy(false);
     }
   }, []);
-  if (error) return <Card role="alert"><CardTitle>Career roles</CardTitle><p className="mt-3 text-sm text-muted-foreground">Career roles could not be loaded or saved. Try again in a moment.</p></Card>;
+  if (error) return <Card role="alert"><CardTitle>Career roles</CardTitle><p className="mt-3 text-sm text-muted-foreground">Career roles could not be loaded or saved. Try again in a moment.</p><Button className="mt-3" onClick={() => {
+    setError(false);
+    setAttempt((n) => n + 1);
+  }}>Retry</Button></Card>;
   if (!data) return <div aria-busy="true" aria-label="Loading career roles"><Skeleton className="h-32 rounded-xl" /></div>;
   return <CareerRolesView data={data} busy={busy} onChange={change} />;
 }

@@ -38,6 +38,16 @@ The ATS score runs the same `run_ats_check` rules as `POST /resume/ats-check`, w
 File checks use booleans and counts stored at upload (`file_checks`). A resume without them reports the file checks as not assessed ("upload the file again"), and the weights of the remaining checks are renormalised, so a missing file never counts as a failure. The same applies to keyword coverage when you have no saved, tracked or shortlisted jobs, and to skills coverage when no target family has open jobs with skills.
 
 The two scores are our own estimate and never come from a real applicant tracking system, and the response says so. File checks come from facts saved at upload (file type, page count, tables, columns, images, text boxes, header or footer text, unusual fonts). The file itself is not kept. Delete removes the resume text, parsed fields and every CV version made from it. Replace swaps the file, re-parses the text and drops the versions made from the old file.
+### How scores stay fast
+
+`GET /resumes` once hung for minutes. Cause: the spelling check computed a correction for every unknown word (names, jargon), and pyspellchecker takes 2 to 8 seconds per such word. A one-page CV took about 112 seconds, and the list repeated that for every resume while its request thread held a database transaction. Now:
+
+- Scoring never asks for spelling suggestions (`check_text(..., suggest=False)`), because the score only counts issues. The spelling endpoints still return suggestions, but at most 15 per call and for at most 1.5 seconds, after which issues come back without suggestions.
+- The text-only part of scoring (structure, spelling, ATS rules) is cached in memory under a hash of the resume text, the stored file facts and the skills catalogue size, at most 64 entries. Editing or replacing the file changes the text, so the key changes and nothing needs invalidating. Upload and replace fill the cache before they respond. `services/api/app/services/resume_scoring.py` has `analyse_text`, `analyse_many` and `warm`.
+- The parts that depend on you (agent preferences, saved or shortlisted jobs, role keywords) are loaded once per request, not once per resume. The skills catalogue is loaded once and refreshed every 5 minutes. Role keywords are read as plain columns, not as job entities.
+- The list releases its database transaction before the CPU-bound work and stops scoring after 2 seconds. A resume that did not fit gets `scores: null` and is scored on the next call, because finished work stays cached. After an API restart the first list can take a few seconds for several long CVs; later lists are cache hits (about 0.15 to 0.3 seconds for 10 three-page CVs on a laptop).
+- The web client gives up on a GET after 20 seconds, and the Profile page shows an error with a Retry button for the resume list, career roles and score cards.
+
 ## Spelling and grammar
 `POST /resume/spellcheck` with `variant` `en-GB` (default) or `en-US`. `GET /resume/completeness` reports which CV sections are missing.
 - Engine: `pyspellchecker` 0.9.1 (MIT, pure Python, bundled word list, no network, no Java).

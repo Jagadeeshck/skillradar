@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { clampPercent } from "@skillradar/shared";
 import { RadialGauge } from "@/components/charts/radial-gauge";
+import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Pill } from "@/components/ui/pill";
 import { getResumeScores, type ResumeScores, type ScoreReport } from "@/lib/api";
@@ -76,14 +77,18 @@ export function ScoreCardsView({ scores }: { scores: ResumeScores }) {
 export function ScoreCards({ resumeId }: { resumeId: number }) {
   const [scores, setScores] = useState<ResumeScores | null>(null);
   const [error, setError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let alive = true;
     getResumeScores(resumeId).then((result) => alive && setScores(result)).catch(() => alive && setError(true));
     return () => {
       alive = false;
     };
-  }, [resumeId]);
-  if (error) return <Card role="alert"><CardTitle>Resume scores</CardTitle><p className="mt-3 text-sm text-muted-foreground">Your scores could not be loaded. Try again shortly.</p></Card>;
+  }, [resumeId, attempt]);
+  if (error) return <Card role="alert"><CardTitle>Resume scores</CardTitle><p className="mt-3 text-sm text-muted-foreground">Your scores could not be loaded. Try again shortly.</p><Button className="mt-3" onClick={() => {
+    setError(false);
+    setAttempt((n) => n + 1);
+  }}>Retry</Button></Card>;
   if (!scores) return <Card aria-busy="true"><CardTitle>Resume scores</CardTitle><p className="mt-3 text-sm text-muted-foreground">Working out your scores…</p></Card>;
   return <ScoreCardsView scores={scores} />;
 }

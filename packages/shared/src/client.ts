@@ -120,7 +120,10 @@ export type ApiClientOptions = {
   baseUrl: string;
   getAccessToken?: () => Promise<string | null | undefined> | string | null | undefined;
   fetch?: FetchLike;
+  /** Give up on a GET that has not answered after this many ms, so a stuck server shows an error instead of a spinner. Default 20000; 0 turns it off. */
+  timeoutMs?: number;
 };
+export const DEFAULT_GET_TIMEOUT_MS = 20_000;
 
 export type JobFilters = {
   keyword?: string;
@@ -203,11 +206,26 @@ export function createApiClient(options: ApiClientOptions) {
   const baseUrl = options.baseUrl.replace(/\/+$/, "");
   const doFetch: FetchLike = options.fetch ?? ((input, init) => fetch(input, init));
 
+  const timeoutMs = options.timeoutMs ?? DEFAULT_GET_TIMEOUT_MS;
+  async function fetchWithTimeout(url: string, init: RequestInit): Promise<Response> {
+    const isGet = (init.method ?? "GET").toUpperCase() === "GET";
+    if (!isGet || timeoutMs <= 0 || init.signal || typeof AbortController === "undefined") return doFetch(url, init);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      return await doFetch(url, { ...init, signal: controller.signal });
+    } catch (error) {
+      if (controller.signal.aborted) throw new ApiError(0, "API request timed out", undefined);
+      throw error;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
   async function send(path: string, init: RequestInit = {}): Promise<Response> {
     const headers = new Headers(init.headers);
     const token = options.getAccessToken ? await options.getAccessToken() : null;
     if (token) headers.set("Authorization", `Bearer ${token}`);
-    const response = await doFetch(`${baseUrl}${path}`, { ...init, headers });
+    const response = await fetchWithTimeout(`${baseUrl}${path}`, { ...init, headers });
     if (!response.ok) {
       let body: unknown;
       try {
