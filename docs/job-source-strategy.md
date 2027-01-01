@@ -202,3 +202,11 @@ Checked December 2026 from each provider's own page. Each would be a separate so
 | EURES (EU) | Not verified (HTTP 429 to our fetch) | Not verified | Not verified | Not verified | https://eures.europa.eu |
 
 Note that our UI's outbound links use `nofollow`, which RemoteOK's terms forbid; an adapter for RemoteOK would need followed links for its jobs.
+## Recent changes
+These changes landed after the first version of this document. None added a migration: the schema head is still `0022_resume_management`.
+| Change | What it means | Where to read more |
+|---|---|---|
+| Web discovery providers | `own` is the default provider: free, no key, and a user's search reads only our database of validated boards. `brave` is optional and transient. `searxng` is dev only. Per-user opt-in stays off by default. | [Web discovery](#web-discovery), [`architecture.md`](architecture.md) section 14 |
+| Worker catch-up waits for the schema | On start the worker waits (bounded) for the API to reach the Alembic head before it checks whether an ingestion pass is overdue. An hourly beat check retries when the schema was not ready. | [`architecture.md`](architecture.md) section 5.5 |
+| Resume list performance | Resume list scoring no longer runs spelling suggestions. Scores are cached by a hash of the resume content and warmed on upload and replace. The list has a 2 second scoring budget, and the web shows a Retry state when a list or score request fails. | [`architecture.md`](architecture.md) section 8, [`resume-tools.md`](resume-tools.md) |
+The free feeds above remain researched only. No feed adapter is implemented.
