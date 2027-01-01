@@ -797,3 +797,95 @@ The hourly entry exists because the start-up check can miss: Redis or PostgreSQL
 - `GET /jobs/freshness` (public, rate limited) returns the last successful ingestion time, the open job count and a state per provider: `fresh` (a complete board fetch within 36 hours), `stale` or `failing` (every enabled board of that provider failed). Only approved boards count.
 - `GET /admin/ingestion/health` (admin) adds the latest 20 batches, each board's status, consecutive failures and last skip reason, closed-job counts, the Elasticsearch open count, and whether a catch-up is due.
 - The web app renders these through `apps/web/components/freshness` and `apps/web/components/ingestion`.
+
+## 6. Search and matching
+
+### 6.1 Job search: `GET /jobs/search` (public, rate limited)
+
+Keyword (BM25) and semantic (kNN) retrieval are two separate Elasticsearch requests. Their ranked id lists are fused in Python with weighted reciprocal rank fusion, then hydrated from PostgreSQL. The server-side RRF retriever is not used.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant U as Client
+    participant A as API job_search.search_jobs
+    participant Q as parse_query
+    participant M as Embedder (bge-small, optional)
+    participant E as Elasticsearch (alias jobs)
+    participant P as PostgreSQL
+
+    U->>A: GET /jobs/search?q=...&country=...&work_mode=...
+    A->>Q: natural-language parse
+    Q-->>A: filters (country, city, work mode, employment type,<br/>min salary, skills, role family) + residual text
+    A->>E: BM25 request (bool: must text, should skill and role boosts, filter clauses)
+    E-->>A: ranked job ids (keyword leg)
+    alt embedder available and residual text not empty
+        A->>M: embed(text)
+        M-->>A: 384-dimension vector
+        A->>E: kNN request on field embedding (same filters)
+        E-->>A: ranked job ids (semantic leg)
+    else no embedder, no text, or kNN failed
+        Note over A: keyword only, reason = semantic_unavailable,<br/>filters_only, semantic_failed or index_has_no_vectors
+    end
+    A->>A: rrf_fuse: sum of weight / (k + rank), k = 20, window 100
+    A->>P: hydrate ids (open jobs only, live sources only unless include_demo)
+    A->>A: soft salary boost x1.3, group duplicate postings
+    opt fewer than 5 results (SEARCH_MIN_RESULTS)
+        A->>E: repeat with relaxed filters: work mode, then city to country, then employment type
+    end
+    A-->>U: items with match_type, matched_filters, salary_status, relaxation_note
+```
+
+Details that matter:
+
+- Hard filters are country, city, work mode and employment type. Salary, role family and skills are soft: they boost but never exclude. `require_salary=true` makes the salary a hard filter.
+- The semantic leg weighs more (by `SEARCH_CONCEPT_SEMANTIC_BOOST`, 2.0) for concept-like queries: no skill, no role family and at least three words.
+- `match_type` says which legs found a job: `keyword`, `semantic` or `both`. The response also states `mode` (`hybrid` or `keyword`), the reason for any degradation, and which filters were relaxed.
+- If the keyword request fails (Elasticsearch unreachable), `keyword_fallback` answers from PostgreSQL only, with the same filters and relaxation and `reason = search_unavailable`.
+- Real, live-source jobs only by default. Demo, mock and imported jobs need `include_demo=true`.
+- The query text is never logged, only its length and counts.
+
+### 6.2 Resume-aware fit: `GET /jobs/fit` (job seeker)
+
+```mermaid
+flowchart TB
+    REQ["GET /jobs/fit"] --> RES{"Active resume?<br/>primary resume of the caller"}
+    RES -->|"none"| NR["needs_resume = true"]
+    RES -->|"yes"| PROF["build_semantic_profile<br/>(skills, titles, seniority, domains only)<br/>build_experience_profile<br/>(in memory, never stored or logged)"]
+    PROF --> ES{"Elasticsearch and embedder available?"}
+    ES -->|"yes"| KNN["kNN on embedding<br/>pool 200"]
+    ES -->|"yes"| LEX["lexical request<br/>core terms of main role family<br/>and family job titles"]
+    ES -->|"no"| SQL["PostgreSQL fallback<br/>family title matches +<br/>jobs sharing at least 2 skills"]
+    KNN --> FUSE["rrf_fuse"]
+    LEX --> FUSE
+    SQL --> FUSE
+    FUSE --> HYD["hydrate open jobs from PostgreSQL"]
+    HYD --> SCORE["context ranker score_job_for_resume<br/>family 0.30, must-haves 0.30, seniority 0.20,<br/>depth 0.08, domain 0.07, preferences 0.05<br/>caps for tangential, seniority gap, low confidence,<br/>manager vs individual contributor"]
+    FB[("job_fit_feedback<br/>good or not a fit")] --> SCORE
+    PREF[("career_role_preferences<br/>pinned or hidden families")] --> SCORE
+    SCORE --> DROP{"excluded or under 50 percent?"}
+    DROP -->|"yes"| GONE["dropped, never padded in"]
+    DROP -->|"no"| RR{"RERANKER_ENABLED?"}
+    RR -->|"yes"| CE["local cross-encoder on top 30,<br/>3 s timeout, blended at weight 0.2,<br/>never lifts a capped job"]
+    RR -->|"no"| GRP
+    CE --> GRP["group duplicate postings"]
+    GRP --> OUT["items: fit, why, why_not, components,<br/>level, missing skills, strong_count"]
+```
+
+- `score_job_for_resume` (`services/context_ranker.py`) is the one scorer behind `/jobs/fit`, recommended companies, the career graph, the agent shortlist and `POST /recommendations/jobs`. It uses rules, the career taxonomy and, optionally, local embeddings of individual skill names to credit closely related skills (cosine 0.85 or more). Those skill-name vectors are computed in memory for the request and are never stored, so they do not make PostgreSQL a vector store.
+- A job the user marked "Not a fit" is removed for that user. Two or more votes with the same reason lower similar jobs. These votes live in `job_fit_feedback` and hold job attributes only.
+- A "few strong matches" message appears when fewer than 5 results reach 70 percent.
+- `services/matching.py` (`explain_match`, weights skills 0.55, role 0.20, seniority 0.15, location 0.10) produces the explanation used by `GET /jobs/{id}/match` and feeds the calibrated score in `services/semantic_profile.py`.
+
+### 6.3 Where vectors come from and where they live
+
+```mermaid
+flowchart LR
+    TXT["Job text: title, role family,<br/>top skills, start of description<br/>(no personal data)"] --> EMB["bge-small-en-v1.5<br/>sentence-transformers<br/>local, model cached in volume hf_models"]
+    EMB -->|"384-dimension vector"| ESI[("Elasticsearch jobs-v2<br/>field embedding")]
+    QTXT["Search text or resume profile text<br/>(skills, titles, seniority only)"] --> EMB2["same model"]
+    EMB2 -->|"query vector, not stored"| ESI
+    PGN[("PostgreSQL<br/>no vector column, no pgvector")]
+```
+
+`sentence-transformers` is an optional extra (`requirements-ai.txt`). Without it, `get_search_embedder()` returns `None`, jobs are indexed without vectors and search runs on keywords only.
