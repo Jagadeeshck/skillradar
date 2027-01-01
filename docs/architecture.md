@@ -1139,3 +1139,143 @@ sequenceDiagram
     W->>P: receipt_checked_at, or requeue, or dead
     X->>M: push message
 ```
+
+## 11. Elasticsearch indexes and aliases
+
+Elasticsearch 9.6 (single node, local) holds two search projections. Both are rebuildable from elsewhere (PostgreSQL for jobs, a synthetic loader for the recruiter proof of concept). Elasticsearch is the only place vectors are stored.
+
+```mermaid
+flowchart LR
+    subgraph Jobs["Job search"]
+        J1[("jobs-v1<br/>legacy, no vectors<br/>never deleted by reindex")]
+        J2[("jobs-v2<br/>text, keyword, numeric fields<br/>+ embedding dense_vector 384, cosine")]
+        JA{{"alias jobs<br/>read alias"}}
+    end
+    subgraph People["Recruiter people search (proof of concept)"]
+        C1[("candidate-profiles-v1<br/>nested history, skills, geo_point<br/>+ profile_embedding dense_vector 1024, cosine")]
+        CA{{"alias candidate-profiles"}}
+    end
+    JA -->|"after make reindex-jobs<br/>swaps the alias"| J2
+    JA -.->|"before the swap, on installs that had jobs-v1"| J1
+    CA --> C1
+    ING["Ingestion and reindex<br/>write to jobs-v2"] --> J2
+    SRCH["hybrid_search, fit_jobs<br/>read through alias jobs"] --> JA
+    PS["/people-search/query<br/>read through the alias"] --> CA
+```
+
+| Index or alias | Written by | Read by | Notes |
+|---|---|---|---|
+| `jobs-v2` | Ingestion (`index_job`, single and batch), `make reindex-jobs` (`bulk_index`) | Through the `jobs` alias | Mapping in `services/search.py`: `title` (text with keyword sub-field), `description`, `company`, `city`, `country`, `country_code`, `region`, `work_mode`, `remote_policy`, `employment_type`, `role_family`, `skills` (keyword), annual salary floats, `skillradar_score`, `posted_date`, and `embedding` (`dense_vector`, 384 dimensions, cosine). The vector is excluded from `_source`, because it is only needed for kNN. |
+| `jobs-v1` | Nothing new | Only while the alias `jobs` does not exist | Legacy index without vectors. It is never deleted by the reindex. Closed-job deletes are also sent to it when it exists. |
+| alias `jobs` | `ensure_index` on a fresh install (no `jobs-v1`), `reindex_jobs` swap | All job search reads (`read_index()`) | One `_aliases` call removes other indices from the alias and adds `jobs-v2`. |
+| `candidate-profiles-v1` | `scripts/load-people-search-poc.sh` (synthetic candidates) | Through the alias | Custom analyser for recruiter text, nested `employment_history`, `education` and `skills`, a `geo_point`, and `profile_embedding` (1024 dimensions, cosine). |
+| alias `candidate-profiles` | `ensure_index` at API start-up | `POST /people-search/query` | Recruiter role only. No real candidate data is loaded. |
+
+### 11.1 Reindex and alias swap
+
+`make reindex-jobs` (`python -m app.scripts.reindex_jobs`, flags `--dry-run`, `--no-swap`, `--batch N`):
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant O as Operator
+    participant R as reindex_jobs
+    participant P as PostgreSQL
+    participant M as Embedder
+    participant E as Elasticsearch
+
+    O->>R: make reindex-jobs
+    R->>P: count open jobs
+    R->>E: create jobs-v2 if missing
+    loop batches of 200 by id
+        R->>P: open jobs with company and skills
+        R->>M: embed title, role family, top skills, start of description
+        R->>E: _bulk index into jobs-v2 (vector omitted when the embedder fails)
+    end
+    R->>E: refresh and count jobs-v2
+    alt count equals PostgreSQL open count and no failures
+        R->>E: one _aliases call: remove other indices from jobs, add jobs-v2
+    else mismatch
+        R-->>O: exit 1, alias untouched, jobs-v1 untouched
+    end
+```
+
+PostgreSQL is the source of truth. Only open jobs are indexed. The command is safe to re-run.
+
+### 11.2 Query shapes
+
+| Purpose | Request | Where |
+|---|---|---|
+| Keyword leg | `bool` with `must` text match, `should` boosts for skills (2.0) and role family (1.5), `filter` for country, city, work mode, employment type and hard salary | `hybrid_search.bm25_request` |
+| Semantic leg | `knn` on `embedding` with `k` equal to the window (100) and `num_candidates` at least 200, same filters | `hybrid_search.knn_request` |
+| Fit retrieval | `knn` with `k` 200 and `num_candidates` 600, plus a lexical `should` on the main role family's core skills and job titles | `semantic_profile.fit_jobs` |
+| Fusion | Weighted RRF in Python, `k = 20`. Server-side RRF is not used | `hybrid_search.rrf_fuse` |
+
+## 12. Celery tasks and beat schedule
+
+One container (`worker`) runs `celery -A app.workers.celery_app worker --beat`. The broker and result backend are Redis (`REDIS_URL`).
+
+```mermaid
+flowchart TB
+    BEAT["Celery beat"]
+    subgraph Always["Always scheduled"]
+        T1["skillradar.run_job_alerts<br/>every JOB_ALERTS_INTERVAL_MINUTES, default 15"]
+        T2["skillradar.run_agent_shortlist<br/>every AGENT_SHORTLIST_INTERVAL_MINUTES, default 60"]
+        T3["skillradar.run_agent_nudges<br/>every AGENT_NUDGE_INTERVAL_MINUTES, default 60"]
+        T4["skillradar.backfill_company_logos<br/>every 86400 s (daily)"]
+        T5["skillradar.deliver_pushes<br/>every 60 s"]
+        T6["skillradar.check_push_receipts<br/>every 300 s"]
+    end
+    subgraph Ingest["Only when INGESTION_SCHEDULE_ENABLED is true (default)"]
+        T7["skillradar.run_scheduled_ingestion<br/>every INGESTION_INTERVAL_MINUTES, default 360, minimum 15"]
+        T8["skillradar.ingestion_catchup_check<br/>every 3600 s"]
+    end
+    SIG["worker_ready signal<br/>daemon thread: wait for schema head,<br/>then catch-up check"]
+    BEAT --> T1 & T2 & T3 & T4 & T5 & T6 & T7 & T8
+    SIG -->|"run_scheduled_ingestion trigger=catchup, countdown 90 s"| T7
+    T8 -->|"same trigger=catchup when due"| T7
+```
+
+| Task name | Schedule | What it does | Touches |
+|---|---|---|---|
+| `skillradar.run_job_alerts` | 15 min | `evaluate_alerts`: new in-app notifications for active alerts | PostgreSQL |
+| `skillradar.run_scheduled_ingestion` | 360 min, plus `catchup` on start | Ingest every approved, enabled board, reconcile, index (see [section 5](#5-ingestion-pipeline)) | PostgreSQL, Elasticsearch, Redis lock, public ATS APIs |
+| `skillradar.ingestion_catchup_check` | 60 min | One non-waiting schema check, then the catch-up check | PostgreSQL |
+| `skillradar.run_agent_shortlist` | 60 min | Daily shortlist for each due user | PostgreSQL |
+| `skillradar.run_agent_nudges` | 60 min | Follow-up, interview-prep and near-miss nudges, once a day per kind and user | PostgreSQL |
+| `skillradar.backfill_company_logos` | daily | Apply registry websites, then fetch up to 25 due logos (`limit=25`); failures back off | PostgreSQL, company websites |
+| `skillradar.deliver_pushes` | 60 s | Send due `push_outbox` rows to Expo | PostgreSQL, Expo |
+| `skillradar.check_push_receipts` | 300 s | Read Expo receipts for rows sent 15 minutes ago or more | PostgreSQL, Expo |
+
+Each task opens its own `SessionLocal`, rolls back and re-raises on error, and logs only the exception class. `run_scheduled_ingestion` takes a Redis lock (`skillradar:scheduled_ingestion:lock`) so two passes cannot overlap. Other periodic work is not Celery: the API starts daemon threads at boot to warm the spelling model and the reranker, and discovery (`discover_boards`) is a command run by hand.
+
+## 13. CI pipeline
+
+`.github/workflows/ci.yml` runs on every pull request and on pushes to `main`. `.github/workflows/link-check.yml` is separate and runs weekly (Monday 05:17 UTC) and on demand, because it uses the real network.
+
+```mermaid
+flowchart TB
+    EVT["push to main or pull request"] --> BE & FE & SM
+    subgraph BE["Job: Backend tests (ubuntu, PostgreSQL 19 service)"]
+        B1["install requirements.txt"] --> B2["import app.workers.tasks"]
+        B2 --> B3["import celery_app (beat schedule)"]
+        B3 --> B4["offline seed-file checks<br/>learning catalogue, company boards,<br/>interview and screening banks, spell-check taxonomy"]
+        B4 --> B5["alembic upgrade head,<br/>downgrade to 0003_users_and_roles,<br/>upgrade head"]
+        B5 --> B6["pytest"]
+    end
+    subgraph FE["Job: Frontend verification (Node 26, pnpm)"]
+        F1["pnpm install --frozen-lockfile"] --> F2["export OpenAPI, regenerate shared types,<br/>git diff --exit-code packages/shared"]
+        F2 --> F3["brand file check"] --> F4["pnpm -r typecheck"]
+        F4 --> F5["tests: shared, mobile, extension"]
+        F5 --> F6["extension build, manifest.json exists"]
+        F6 --> F7["web tests, lint, build"]
+    end
+    subgraph SM["Job: Smoke test documentation note"]
+        S1["smoke-test.sh is executable"] --> S2["Docker networking config check"]
+        S2 --> S3["bash -n on demo scripts,<br/>py_compile smoke_demo_users.py"]
+        S3 --> S4["documentation link and anchor check<br/>scripts/check-doc-links.sh"]
+    end
+    WK["Weekly and manual: link-check.yml"] --> L1["verify learning resource URLs"] --> L2["verify company boards"]
+```
+
+Things the pipeline does not do: it does not start Docker Compose, Elasticsearch or Redis, and the end-to-end smoke tests in `docs/testing.md` are run by hand. Backend tests therefore run against PostgreSQL only, and Elasticsearch and Redis behaviour is tested with fakes and stubs. Python 3.15 is used for the API.
