@@ -993,4 +993,149 @@ flowchart TB
 
 ### 8.3 Profile overview
 
-`GET /profile/overview` composes the caller's own rows into one read-only profile: the active resume's parsed facts, the fit list from `fit_jobs`, the application pipeline (`saved`, `applied`, `interviewing`, `offer`, `rejected`), skill gaps with learning resources, study plans, interview preparation and certifications (`app/data/certifications.json`). It returns no resume text or file name, does not use an LLM, and is cached in memory per user for 60 seconds. Every resume change above invalidates that cache.
+`GET /profile/overview` composes the caller's own rows into one read-only profile: account, onboarding state, the active resume's parsed facts, recommended jobs from `fit_jobs`, skills to build (with learning resources), a study-plan link, career paths, salary view, completeness and checklist, next actions, an agent summary and application activity (pipeline stages `saved`, `applied`, `interviewing`, `offer`, `rejected`). It returns no resume text or file name, does not use an LLM, and is cached in memory per user for 60 seconds. Every resume change above invalidates that cache.
+
+## 9. Apply assist (SkillRadar Agent and browser extension)
+
+SkillRadar never submits an application for the user. There is no submission route to employers. The agent prepares a pack, the user approves it, and the user submits on the employer's own page, with or without the extension filling the form.
+
+### 9.1 Daily shortlist and approval queue
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant B as Celery beat (every 60 min)
+    participant S as run_agent_shortlist
+    participant P as PostgreSQL
+    participant K as build_pack
+    participant N as create_notification
+    participant U as Job seeker (web or mobile)
+
+    B->>S: run_scheduled
+    S->>P: users with agent_preferences enabled and not paused
+    loop each user, own transaction
+        S->>S: due? after 07:00 in the user's timezone and not yet run today
+        S->>P: expire pending or approved items older than 30 days whose job is closed
+        S->>P: candidate jobs: open, live sources, last 21 days, not seen or applied before
+        S->>S: score = 0.70 match + 0.10 salary + 0.10 work mode + 0.05 freshness + 0.05 preferred company<br/>drop below 0.50 match, sponsorship blocked, avoided companies
+        S->>S: pick_diverse: up to shortlist_size, max 2 per company, spread over role families
+        loop each chosen job
+            S->>P: insert agent_shortlist_items status=pending
+            S->>K: build pack (savepoint, a failure keeps the item)
+            K->>P: tailored CV document, cover letter, recruiter email, screening answers
+        end
+        S->>N: one notification per day, dedupe key shortlist:date
+    end
+    U->>P: GET /agent/queue
+```
+
+- A shortlisted job becomes a tracked application only when the user approves it. `run_for_user` never writes `job_applications`. A manual run (`POST /agent/shortlist/run`) is also available and counted per day.
+- Every generated text passes a no-invention guardrail (`services/guardrail.py`): names, numbers, dates, companies and technical terms must come from the user's own CV content. A blocked part is left empty and flagged `needs_input`, and the pack's `guardrail` summary lists what is blocked.
+- Screening answers come from a fixed question bank (`app/data/screening_questions.json`). Sensitive questions are never answered automatically (`never_answer_keys`). Answers the user edited are kept when the pack is rebuilt.
+- AI phrasing is used only when the user's agent preference `use_ai` is on and a provider is configured. Otherwise templates are used (`mode = rules`).
+- When the active resume changes (set primary, replace, reparse, delete), open packs are redrafted and the CV-derived parts of affected packs are cleared so stale text cannot be used.
+
+### 9.2 Queue item state
+
+```mermaid
+stateDiagram-v2
+    [*] --> pending: shortlisted, pack built
+    pending --> approved: POST approve<br/>(tracker row created with status saved)
+    pending --> dismissed: POST dismiss (reason, note)
+    approved --> applied: mark-applied, after the user says they submitted<br/>(tracker moves saved to applied)
+    pending --> expired: older than 30 days and job closed
+    approved --> expired: older than 30 days and job closed
+    dismissed --> [*]
+    applied --> [*]
+    expired --> [*]
+```
+
+`approve` is idempotent and creates the tracker row as `saved`, never `applied`. `mark_applied` returns 409 unless the item is approved.
+
+### 9.3 Extension fill flow
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant U as User
+    participant X as Extension (Manifest V3)
+    participant A as API /extension (skx_ token)
+    participant F as Employer application page
+
+    U->>X: open popup on the application page
+    X->>A: GET /extension/packs (approved items only)
+    A-->>X: list with has_cv flag
+    U->>X: choose a pack, click Fill this page
+    X->>A: GET /extension/packs/id (profile, answers, cover letter, job)
+    X->>A: GET /extension/packs/id/cv?format=pdf or docx
+    X->>F: inject content script into this tab only (activeTab)
+    X->>F: set values and fire input and change events, never click or submit
+    X-->>U: report: filled, needs your input, skipped
+    U->>F: reads the form and presses Submit herself or himself
+    U->>X: I submitted this application (confirm)
+    X->>A: POST /extension/packs/id/applied
+    A->>A: agent_queue.mark_applied (409 unless approved)
+```
+
+Field mappings exist for Greenhouse, Lever, Ashby, SmartRecruiters, Workable, Workday, Oracle and a generic fallback (`apps/extension/src/mappings`). Sensitive fields (diversity, disability, veteran status, criminal record, date of birth, consent, signature and similar) are never filled, and mapping files that target them are rejected by the validator. An existing value in a field is never overwritten. See [`browser-extension.md`](browser-extension.md).
+
+## 10. Notifications and push
+
+```mermaid
+flowchart TB
+    subgraph Producers
+        AL["job_alerts.evaluate_alerts<br/>beat every 15 min<br/>kind job_alert_match"]
+        SH["agent shortlist run<br/>kind agent_shortlist_ready"]
+        NG["agent nudges, beat every 60 min<br/>kinds followup, interview_prep, near_miss"]
+    end
+    CN["notify.create_notification<br/>kind switched off: nothing created<br/>dedupe_key already used: nothing created<br/>in-app off: stored already read"]
+    NT[("notifications<br/>in-app source of truth")]
+    EQ["push.enqueue_push<br/>one outbox row per active device<br/>needs PUSH_ENABLED and user push on"]
+    OB[("push_outbox<br/>pending")]
+    DP["deliver_pushes<br/>beat every 60 s"]
+    EXPO["Expo push service<br/>batches of 100"]
+    RC["check_push_receipts<br/>beat every 300 s<br/>receipts read 15 min after sending"]
+    DEV["Phone"]
+
+    SH --> CN
+    NG --> CN
+    CN --> NT
+    CN --> EQ --> OB
+    AL -->|"inserts notification rows directly,<br/>one per alert and job"| NT
+    OB --> DP
+    DP -->|"quiet hours: deferred<br/>older than 24 h: expired<br/>device gone: dead"| OB
+    DP --> EXPO --> DEV
+    EXPO --> RC
+    RC --> OB
+```
+
+What the code does:
+
+- **In-app first.** `notifications` is the source of truth. Push is a best-effort copy. A notification with a `dedupe_key` is created at most once per user, and a unique constraint on `(user_id, alert_id, job_id)` keeps alert notifications idempotent.
+- **Job alerts** are evaluated against open jobs created since the alert's last check, capped at 50 notifications per alert per run, and optionally filtered by a minimum match score against the user's active resume. They insert `notifications` rows directly and do not go through `create_notification`, so they are in-app only and do not queue a push.
+- **Settings** (`notification_settings`, one row per user): `push_enabled`, `in_app_enabled`, quiet hours with a time zone, and a per-kind switch for `agent_shortlist_ready`, `followup`, `interview_prep`, `near_miss` and `job_alert_match`.
+- **Devices** (`push_devices`): registered through `POST /push/devices` with an Expo token (format checked, at most 10 active per user). A device is disabled on `DeviceNotRegistered`.
+- **Delivery and retry**: `deliver_pushes` sends due rows in batches of 100. Network errors, HTTP 429 and 5xx retry with backoff of 1 min, 5 min, 30 min, 2 h and 6 h plus jitter, up to 5 retries. Other 4xx responses are dead. Rows older than 24 hours expire. Receipts are checked 15 minutes after sending and a rate-limit receipt is re-queued once.
+- The outbox `status` moves `pending`, then `sent`, `dead` or `expired`.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant M as Mobile app (Expo)
+    participant A as API
+    participant P as PostgreSQL
+    participant W as Worker (beat)
+    participant X as Expo push service
+
+    M->>A: POST /push/devices (Expo token)
+    A->>P: insert push_devices
+    Note over W,P: later, a producer creates a notification
+    W->>P: notifications row + push_outbox row per active device (pending)
+    W->>X: deliver_pushes: POST batch (every 60 s)
+    X-->>W: tickets (ok with id, or error)
+    W->>P: outbox sent with ticket_id, or dead and device disabled
+    W->>X: check_push_receipts after 15 min (every 300 s)
+    X-->>W: receipts
+    W->>P: receipt_checked_at, or requeue, or dead
+    X->>M: push message
+```
