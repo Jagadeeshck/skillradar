@@ -7,7 +7,7 @@ This guide covers backend tests, frontend verification, Docker smoke checks, the
 From the repository root:
 
 ```bash
-# Prerequisites: Python 3.12+ (CI and Docker use 3.15), Node 26 LTS, pnpm 12.31.0, Docker for Postgres 19.
+# Prerequisites: Python 3.15 (as CI and the API image), Node 24 or later (CI uses 26), pnpm 12.31.0, Docker for Postgres 19.
 # Elasticsearch 9.6 and Redis 8 are only needed for the Docker stack.
 docker run -d --name skr-test-pg -p 5432:5432 -e POSTGRES_USER=skillradar -e POSTGRES_PASSWORD=skillradar -e POSTGRES_DB=skillradar_test postgres:19-alpine
 
@@ -46,9 +46,9 @@ Scratch database for Phase 6: `docker run -d --name skr-p6-pg -p 55436:5432 -e P
 Phase 6 profile tests: `test_profile_overview.py` (full resume user, onboarding user without a resume, hybrid and keyword modes, applications by status, two seekers with distinct resumes so nothing of user B appears for user A, no resume text or file name in the response, no PII in logs, 60-second cache and `?refresh=true`, 401 and 403 for recruiter and admin) plus rows in `test_route_protection.py` and `test_isolation.py`. The shared client has a `getProfileOverview` case and the mobile helpers are in `src/lib/__tests__/profile.test.ts`.
 Not verified in Phase 6 so far: the UK gender pay gap CSV column names and licence text and the Companies House terms (gov.uk pages could not be fetched from this environment), real job data (the user's stack was stopped), and any browser rendering.
 Schema baseline tests (`test_db_migrate.py`): each test creates a uniquely named scratch database on the `TEST_DATABASE_URL` server (`create database` over an AUTOCOMMIT connection, dropped in teardown). Scenarios: fresh database reaches head; a `Base.metadata.create_all` database is adopted, stamped and a second run is a no-op (a later `alembic upgrade head` also works); a create_all database missing `notifications.dedupe_key`, `link` and their index is repaired; a missing table is repaired; a changed column type or an extra NOT NULL column is refused and leaves the database unchanged; a database at an older revision is upgraded; `compare_metadata` after `upgrade head` is empty (models and migrations agree); up/down/up. The API runs `upgrade_or_adopt` at startup unless `DB_AUTO_MIGRATE=false`; `tests/conftest.py` sets it to `false` (the test fixtures build the schema with `create_all`). Run it by hand with `python -m app.scripts.db_migrate [--check]` (`make db-migrate` in Docker), against a scratch database when testing.
-Migration check (also run in CI): from `services/api`, `python -m alembic upgrade head`, `python -m alembic downgrade 0003_users_and_roles`, `python -m alembic upgrade head`, against a scratch database. Worker import check: `python -c 'import app.workers.tasks'`. Frontend: shared vitest covers the client, `people-search.ts` filter builder; mobile jest covers `src/lib/__tests__` (roles, config, secure storage, applications, alerts, people-search). Web has no unit test runner, so it is verified by typecheck, lint and `next build`.
+Migration check (also run in CI): from `services/api`, `python -m alembic upgrade head`, `python -m alembic downgrade 0003_users_and_roles`, `python -m alembic upgrade head`, against a scratch database. Worker import check: `python -c 'import app.workers.tasks'`. Frontend: shared vitest covers the client, `people-search.ts` filter builder; mobile jest covers `src/lib/__tests__` (roles, config, secure storage, applications, alerts, people-search). The web app has a Vitest suite (`pnpm --filter skillradar-web test`, run in CI) and is also verified by typecheck, lint and `next build`.
 Not verified locally: the Docker Compose stack including the `worker` with Celery beat, Supabase CLI, Ollama, Expo device or simulator runs, browser UI behavior, embeddings mode with a real sentence-transformers model, and Elasticsearch-backed people search.
-The full backend suite (225 tests at the start of Phase 3, 414 after the Phase 3 backend work) passes on a clean Postgres.
+The full backend suite passes on a clean Postgres. Counts grow with every phase: 225 tests at the start of Phase 3, 414 after the Phase 3 backend work, and 1302 in the Phase 7.1 final integration run (see the report below).
 After API changes run `make gen-api`; CI fails when `packages/shared` drifts.
 Not covered by automated checks: running `make supabase-up`, `docker compose up`, Ollama, and an Expo run on a device or simulator.
 The API tests use the configured `TEST_DATABASE_URL`/`DATABASE_URL` and recreate the schema between tests. TODO: replace this MVP-compatible approach with per-test transaction rollbacks once route handlers stop committing directly.
@@ -71,7 +71,7 @@ Optional endpoints can be overridden:
 API_URL=http://localhost:8000 HOST_ELASTICSEARCH_URL=http://localhost:9201 ./scripts/smoke-test.sh
 ```
 
-The standard smoke test checks API health, `x-request-id` propagation, sample job seeding, `/jobs`, `/dashboard/stats`, Elasticsearch reachability, the `jobs-v1` index, accepted frontend telemetry, and rejected invalid telemetry. It prints `PASS`/`FAIL` per check and exits non-zero on any failure.
+The standard smoke test checks API health, `x-request-id` propagation, sample job seeding, `/jobs`, `/dashboard/stats`, Elasticsearch reachability, the jobs index (`jobs-v2`, or `jobs-v1` before the first reindex), accepted frontend telemetry, and rejected invalid telemetry. It prints `PASS`/`FAIL` per check and exits non-zero on any failure.
 
 ## People-search POC validation
 
@@ -165,7 +165,7 @@ Use `page_size: 1`, capture `next_search_after`, and send the same query again w
 
 ### Hybrid-vector testing boundary
 
-The API accepts a 1,024-dimension semantic vector, and unit tests validate the Elasticsearch request shape. The synthetic POC data does not contain fake embeddings. A meaningful hybrid integration test requires a real versioned embedding model, deterministic profile text, indexed non-zero vectors, query vectors from the same model, and labelled relevance judgements.
+The recruiter people-search API accepts a 1,024-dimension semantic vector (this is the candidate index, separate from the 384-dimension `embedding` field of the `jobs-v2` job index), and unit tests validate the Elasticsearch request shape. The synthetic POC data does not contain fake embeddings. A meaningful hybrid integration test requires a real versioned embedding model, deterministic profile text, indexed non-zero vectors, query vectors from the same model, and labelled relevance judgements.
 
 ## Common failures
 
@@ -270,7 +270,7 @@ Not verified: a from-scratch run of `make up` with the real Supabase CLI stack a
 
 ## CI behavior
 
-GitHub Actions run backend tests (Postgres 19, with a beat schedule import check, an offline seed file check including the interview bank and tech terms, and migrations up/down/up), then in one job the pnpm install, OpenAPI drift check, typecheck, shared, mobile and extension tests, web lint and web build, and the extension build. `link-check.yml` runs weekly and on demand only (never on pull requests) because it uses the network. The Docker smoke and POC launchers are documented but are not run in CI until a job provisions the full Docker Compose stack with API, PostgreSQL, Redis, and Elasticsearch services.
+GitHub Actions run backend tests (Postgres 19, with a beat schedule import check, an offline seed file check including the interview bank and tech terms, and migrations up/down/up), then in one job the pnpm install, OpenAPI drift check, brand check, typecheck, shared, mobile, extension and web tests, web lint and web build, and the extension build. A small job also checks the Docker networking config, the script syntax and the documentation links (`scripts/check-doc-links.sh`). `link-check.yml` runs weekly and on demand only (never on pull requests) because it uses the network. The Docker smoke and POC launchers are documented but are not run in CI until a job provisions the full Docker Compose stack with API, PostgreSQL, Redis, and Elasticsearch services.
 
 Phase 6 skill graph: `packages/shared/src/graph-view.test.ts` (focus view size and choice, expand, show more, label policy under 20 labels, sector layout determinism and sectors, WCAG contrast of the palette) and the updated `apps/mobile/src/lib/__tests__/graph.test.ts` (30 node cap, labels). Rendering was checked with Playwright against a fixture API (120 jobs, 40 skills); there is no committed browser test.
 
