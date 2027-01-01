@@ -40,6 +40,10 @@ def run_scheduled_ingestion(trigger: str = "scheduled") -> dict:
         db.close()
 
 
+@celery_app.task(name="skillradar.ingestion_catchup_check")
+def ingestion_catchup_check() -> bool:
+    from app.workers.celery_app import catchup_if_schema_ready
+    return catchup_if_schema_ready()
 @celery_app.task(name="skillradar.run_agent_shortlist")
 def run_agent_shortlist() -> dict:
     db = SessionLocal()
