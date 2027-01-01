@@ -1337,7 +1337,7 @@ flowchart TB
     SX --> FILT
     FILT --> LOG
     FILT -->|"transient display"| PANEL
-    FILT -.->|"only if the provider terms allow storage<br/>(not own, not brave)"| REG[("company_boards<br/>pending, disabled")]
+    FILT -.->|"only when WEB_SEARCH_PROVIDER_ALLOWS_STORAGE=true<br/>(default false, must stay false for Brave)"| REG[("company_boards<br/>pending, disabled")]
     RUN --> CA
 ```
 
@@ -1433,7 +1433,7 @@ Approve and reject are `POST /admin/discovered-boards/{id}/approve` and `/reject
 
 | Item | Stored? | Detail |
 |---|---|---|
-| Brave results (titles, URLs, snippets) | **Never** | Shown transiently. Not cached, and no board identifier taken from a Brave URL is saved. |
+| Brave results (titles, URLs, snippets) | **Never** (default setting; Brave's terms forbid it) | Shown transiently. Not cached, and no board identifier taken from a Brave URL is saved while `WEB_SEARCH_PROVIDER_ALLOWS_STORAGE` is false. |
 | Brave queries | Yes, in `web_discovery_log` | Closed-vocabulary search words, so the user can see what was sent. |
 | `own` search results | No new rows | The list is read from boards we already hold. |
 | Boards found by `discover_boards` | Yes, after a probe | Saved disabled and pending. They become ingestible only after an admin approves. |
@@ -1443,3 +1443,70 @@ Approve and reject are `POST /admin/discovered-boards/{id}/approve` and `/reject
 ### 14.7 Source adapters researched but not built
 
 Himalayas, Remotive, Reed.co.uk, Arbeitnow, Jobicy, RemoteOK, The Muse, Working Nomads and EURES were researched as free feeds. **None is implemented.** The verified terms are in [`job-source-strategy.md`](job-source-strategy.md).
+
+## 15. PLANNED, NOT IMPLEMENTED: on-demand discovery
+
+> **Planned (not implemented).** Nothing in this section exists in the code. It records an idea from the product owner for a later phase, after the friends beta. The decision is postponed. The diagrams show intent only, and no route, task, table or setting named here has been built. What exists today is board discovery run by hand (section 14.4).
+
+**The idea.** When a search returns few strong matches, queue a background discovery for the user's role family and location. It uses non-identifying signals only, with a daily cap and a per-user cap. Boards found are validated, and boards on the five trusted platforms (Greenhouse, Lever, Ashby, SmartRecruiters, Workable) could be auto-approved when they pass a minimum-job threshold, with an admin "disable this board" undo. The jobs are ingested and indexed through the normal pipeline, and the user is told to refresh. The first search never waits on the web.
+
+**Limits that stay.** It cannot reach jobs that are posted only on LinkedIn or Indeed, because SkillRadar does not scrape them.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant U as Job seeker
+    participant A as API (existing search)
+    participant Q as PLANNED: discovery queue
+    participant D as PLANNED: background discovery worker
+    participant P as PostgreSQL company_boards
+    participant I as Existing ingestion and reconcile
+    participant E as Elasticsearch jobs-v2
+    participant N as Existing notifications
+
+    U->>A: search (today's flow, unchanged)
+    A-->>U: results now, never waits for the web
+    opt PLANNED: few strong matches
+        A->>Q: queue job (role family and location only, no identity)
+        Note over Q: PLANNED caps: daily global cap and per-user cap
+    end
+    Q->>D: PLANNED: run discovery for that role family and place
+    D->>D: PLANNED: find candidate boards (same sources as discover_boards)
+    D->>D: PLANNED: validate each with one public-API probe
+    alt PLANNED: one of the five trusted platforms and enough open jobs
+        D->>P: PLANNED: save as approved and enabled (auto-approval)
+        Note over D,P: PLANNED: an admin can press "disable this board" to undo
+    else any other candidate
+        D->>P: PLANNED: save pending for admin review (as today)
+    end
+    P->>I: existing scheduler ingests approved, enabled boards
+    I->>E: existing: classify, index with embeddings, reconcile
+    I->>N: PLANNED hook: notify the user that new jobs are ready
+    N-->>U: existing notification channels (in-app and push)
+    U->>A: refresh the search
+    A-->>U: includes the new jobs
+```
+
+Open decisions, none made yet:
+
+1. The auto-approval policy: which platforms, which minimum number of open jobs, and whether any board should skip admin review at all.
+2. How an admin reviews and undoes auto-approved boards, and how quickly.
+3. The caps: daily global, per user, and per role family and location.
+4. Which signals may be queued, and how to keep them non-identifying.
+
+## 16. Where each key sequence diagram is
+
+| Flow | Section |
+|---|---|
+| Extension pairing and token | [3](#3-authentication-and-roles) |
+| Scheduled ingestion run with reconcile | [5.2](#52-scheduled-ingestion-run-sequence-including-reconcile) |
+| Worker start-up catch-up | [5.5](#55-worker-start-up-catch-up) |
+| Job search (keyword, semantic, fusion, relaxation) | [6.1](#61-job-search-get-jobssearch-public-rate-limited) |
+| Career graph | [7](#7-career-graph) |
+| Resume upload and replace | [8.1](#81-resume-library-and-what-happens-on-upload) |
+| Daily shortlist | [9.1](#91-daily-shortlist-and-approval-queue) |
+| Extension fill | [9.3](#93-extension-fill-flow) |
+| Push delivery | [10](#10-notifications-and-push) |
+| Reindex and alias swap | [11.1](#111-reindex-and-alias-swap) |
+| Job seeker search with web discovery (own and Brave paths) | [14.3](#143-sequence-a-job-seekers-search-with-web-discovery-on) |
+| On-demand discovery (PLANNED, NOT IMPLEMENTED) | [15](#15-planned-not-implemented-on-demand-discovery) |
