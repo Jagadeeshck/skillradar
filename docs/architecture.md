@@ -849,7 +849,7 @@ Details that matter:
 
 ```mermaid
 flowchart TB
-    REQ["GET /jobs/fit"] --> RES{"Active resume?<br/>primary resume of the caller"}
+    REQ["GET /jobs/fit"] --> RES{"Active resume?<br/>primary, else newest"}
     RES -->|"none"| NR["needs_resume = true"]
     RES -->|"yes"| PROF["build_semantic_profile<br/>(skills, titles, seniority, domains only)<br/>build_experience_profile<br/>(in memory, never stored or logged)"]
     PROF --> ES{"Elasticsearch and embedder available?"}
@@ -889,3 +889,108 @@ flowchart LR
 ```
 
 `sentence-transformers` is an optional extra (`requirements-ai.txt`). Without it, `get_search_embedder()` returns `None`, jobs are indexed without vectors and search runs on keywords only.
+
+## 7. Career graph
+
+The career graph is a staged, stateless view: profile, then role family, then location, then company, then job. Nothing about it is stored. The caller passes the selection in the query string and the server rebuilds the chain from open live jobs and the user's active resume.
+
+```mermaid
+flowchart LR
+    P["Profile<br/>your resume"] --> R["Role family<br/>curated taxonomy<br/>app/data/career_roles.json"]
+    R --> L["Location<br/>remote, city or country<br/>groups under 3 open roles merge into Other"]
+    L --> C["Company<br/>with open roles here"]
+    C --> J["Job<br/>fit, why, missing skills"]
+```
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant W as Web or mobile
+    participant A as API /career
+    participant X as JobRoleIndex (in-memory, 300 s)
+    participant S as build_career_roles and build_graph
+    participant C as ResumeScorer (context ranker)
+    participant P as PostgreSQL
+
+    W->>A: GET /career/graph?role=...&location=...&company_id=...
+    A->>P: active resume, agent preferences, career_role_preferences
+    A->>X: get_index (rebuilt from open live jobs when older than 300 s)
+    X->>P: jobs, job_skills, skills (only when rebuilding)
+    A->>S: build_graph(resume, prefs, states, taxonomy, index, selection)
+    S->>S: assess each family: title signal, core and supporting term coverage,<br/>achievements, gaps, tier strong / stretch / none
+    opt location chosen
+        S->>C: score the jobs of that role and location (work history read in memory only)
+        C->>P: job_fit_feedback signal for this user
+    end
+    S-->>A: level, breadcrumb, nodes, edges, rows, open_jobs_basis, empty state
+    A-->>W: graph level plus a table of the same rows
+```
+
+- `GET /career/roles` returns the role assessment alone (tiers `strong`, `stretch`, `pick` for pinned roles, `explore` when there is no resume, and `hidden`). It is cached per user for 60 seconds (`career_cache`). `refresh=true` skips the cache, and setting a role preference invalidates it.
+- `PUT /career/roles/{role_id}/preference` stores `pinned` or `hidden` in `career_role_preferences`. A hidden role cannot be opened in the graph (422).
+- Selection rules: `location` needs a `role`, and `company_id` needs a `location`. Each level caps its nodes (6 roles, 6 locations, 8 companies, 10 jobs) and its table rows (50). Thin stages show an empty state, and an empty role offers a job alert instead of padding.
+- `GET /career/jobs/{job_id}/brief` builds a one-job brief from the same inputs. `GET /graph/skill-network` is a separate graph of the user's skills against candidate jobs (`services/skill_graph.py`), also computed per request.
+- The optional LLM only rephrases the "why" sentence of a role when the user's agent preference `use_ai` is on. Scores never come from an LLM.
+
+## 8. Resume and profile scoring
+
+### 8.1 Resume library and what happens on upload
+
+Each job seeker can keep up to 5 resumes (`MAX_RESUMES`). Exactly one is primary. The primary resume, or the newest when none is flagged, is the one every other feature reads (`get_active_resume`). Other users' resumes return 404.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant W as Web or mobile
+    participant A as API /resumes
+    participant T as Threadpool
+    participant L as resume_library
+    participant P as PostgreSQL
+    participant S as resume_scoring cache
+
+    W->>A: POST /resumes (file) or PUT /resumes/id/file (replace)
+    A->>A: size limit (RESUME_MAX_BYTES, 5 MB), type check: 413, 415 or 400
+    A->>T: extract text and inspect file facts (booleans and counts only)
+    A->>T: parse resume (rules parser, or LLM with fallback when configured)
+    A->>L: create_from_upload or replace
+    alt replace
+        L->>P: delete derived rows: resume_documents, rewrite_suggestions, job_recommendations
+        L->>P: blank the CV-derived parts of open agent packs
+    end
+    L->>P: write resume_profiles (first resume becomes primary)
+    L->>L: invalidate the profile overview cache for the user
+    L->>P: rebuild open agent packs from the active resume (a failure never undoes the change)
+    A->>T: warm the score cache for the new text
+    T->>S: analyse_text, keyed by SHA-256 of text, file facts and skill-catalogue size
+    A-->>W: resume detail
+```
+
+Other operations: `PATCH /resumes/{id}` renames or sets primary, `POST /resumes/{id}/reparse` refreshes parsed fields from stored text, and `DELETE /resumes/{id}` removes the resume and everything derived from it in one transaction, promoting the newest remaining resume to primary.
+
+### 8.2 Resume score and ATS score
+
+Both scores are deterministic, rule-based estimates from SkillRadar's own checks. They are not a result from a real ATS vendor, and the API response says so (`disclaimer`). No model is needed and nothing can be invented, because every fix is a fixed string tied to a check.
+
+```mermaid
+flowchart TB
+    TXT["Resume text + stored file facts + skill names"] --> HASH{"In analysis cache?<br/>key = SHA-256 of text, file facts,<br/>number of skill terms<br/>64 entries"}
+    HASH -->|"hit"| AN["analysis"]
+    HASH -->|"miss"| PARSE["parse_resume_structure<br/>+ spell check en-GB (no suggestions)<br/>+ shared ATS rules run_ats_check"]
+    PARSE --> AN
+    AN --> RS["Resume score, weights total 100<br/>sections 15, contact 10,<br/>quantified achievements 20,<br/>skills coverage 20, keyword coverage 15,<br/>length 5, date consistency 5,<br/>readable by software 10"]
+    AN --> ATS["ATS readiness score<br/>formatting, headings, contact, dates, length"]
+    TJ[("Target jobs: up to 10 from<br/>job_applications and agent shortlist")] --> RS
+    RF[("Target role families: up to 2<br/>from the semantic profile")] --> RS
+    FC[("resume_profiles.file_checks")] --> AN
+    RS --> OUT["Scores + bands + fixes"]
+    ATS --> OUT
+```
+
+- A check that cannot be assessed (for example a file-only check when the file facts were not stored, or keyword coverage without target jobs) is marked `not_assessed`, dropped from the score, and the remaining weights are renormalised.
+- The expensive part (`analyse_text`) depends only on text, file facts and the skill catalogue, so replacing or editing a resume changes the key and nothing needs invalidating.
+- **List performance** (`GET /resumes`): spelling suggestions are switched off in scoring, the cache is warmed on upload and replace, and `analyse_many` has a 2-second budget. The database transaction is released before CPU-bound work. Resumes that do not fit in the budget show no score for that call, and the ones already scored stay cached so the next call gets further. The web app shows a Retry state rather than a long wait.
+- Resume text is personal data and is never logged.
+
+### 8.3 Profile overview
+
+`GET /profile/overview` composes the caller's own rows into one read-only profile: the active resume's parsed facts, the fit list from `fit_jobs`, the application pipeline (`saved`, `applied`, `interviewing`, `offer`, `rejected`), skill gaps with learning resources, study plans, interview preparation and certifications (`app/data/certifications.json`). It returns no resume text or file name, does not use an LLM, and is cached in memory per user for 60 seconds. Every resume change above invalidates that cache.
