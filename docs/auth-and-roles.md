@@ -82,7 +82,7 @@ Copy the printed publishable key into `NEXT_PUBLIC_SUPABASE_ANON_KEY` and `EXPO_
 ## Known gaps
 - No tenant model: recruiters share one candidate index and one set of rules, and there is no organisation boundary.
 - No audit log of role grants, searches or data access.
-- No rate limiting on any route.
+- Rate limiting covers the public routes (per client IP) and extension pairing only. Authenticated routes are not limited.
 - No recruiter vetting, and no account or data deletion flow.
 - The demo scripts seed through `make seed` (the seed script inside the API container). Admin-only routes called by `scripts/generate-observability-demo-traffic.sh` and `scripts/check-apm-data.sh` need `ADMIN_TOKEN=<jwt>` (grant the role with `make grant-role`); `scripts/smoke-test.sh` runs the telemetry checks only when `API_TOKEN=<jwt>` is set.
 - The JWKS path is covered by code review only; tests exercise HS256.

@@ -32,7 +32,7 @@ This project makes no changes to the Supabase setup.
 
 ## Resumes
 
-- **Upload checks:** a size limit (`RESUME_MAX_BYTES`, 5 MB by default), a file type check (PDF, DOCX or TXT), a content signature check (`%PDF-` for PDF, a ZIP header for DOCX), a 20-page limit for PDFs, and a zip-bomb check for DOCX (at most 1,000 entries and 50 MB uncompressed). See `services/api/app/services/resume_parser.py`.
+- **Upload checks:** a size limit (`RESUME_MAX_BYTES`, 5 MB by default), a file type check (PDF, DOCX or TXT), a content signature check (`%PDF-` for PDF, a ZIP header for DOCX), only the first 20 PDF pages are read, and a zip-bomb check for DOCX (at most 1,000 entries and 50 MB uncompressed). See `services/api/app/services/resume_parser.py`.
 - **ATS check with a file:** `POST /resume/ats-check` reads an uploaded file in memory for that check only and does not store it ([`resume-tools.md`](resume-tools.md)).
 - **Derived facts:** file inspection keeps booleans and counts only, never text.
 - **Delete:** `DELETE /resumes/{id}` removes the resume and everything derived from it in one transaction. Replacing a file deletes the derived rows first ([`architecture.md`](architecture.md) section 8.1).
