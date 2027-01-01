@@ -608,3 +608,192 @@ erDiagram
 | 0022 resume management | `resume_profiles` gains `label`, `is_primary`, `updated_at`, `file_checks`; the newest resume of each user becomes primary |
 
 The latest changes (resume list performance fix, worker catch-up waiting for the schema head, web discovery providers) added no migration. CI runs the chain up, down to `0003_users_and_roles` and up again.
+
+## 5. Ingestion pipeline
+
+### 5.1 High-level job data flow: sources to search
+
+What is built. SkillRadar reads only public ATS job-board APIs. It does not scrape LinkedIn, Indeed or Glassdoor, and Adzuna only runs when `ADZUNA_APP_ID` and `ADZUNA_APP_KEY` are set (they are not by default).
+
+```mermaid
+flowchart TB
+    subgraph Sources["Sources"]
+        REG["Board registry<br/>app/data/company_boards.json<br/>39 boards with verified websites<br/>greenhouse 22, ashby 10,<br/>smartrecruiters 4, lever 2, workable 1"]
+        DISC["Discovered boards<br/>origin=discovered<br/>only after admin approval"]
+    end
+    subgraph Discovery["Board discovery (run by hand)"]
+        SCRIPT["python -m app.scripts.discover_boards<br/>seeds, homepages, optional Wikidata,<br/>Common Crawl, slug guesses"]
+        PROBE["One public-API probe per candidate<br/>HTTP 200 and at least one job"]
+        PENDING["company_boards row<br/>review_status=pending, enabled=false"]
+        ADMIN{"Admin approves?<br/>POST /admin/discovered-boards/id/approve<br/>probes again"}
+    end
+    subgraph Ingest["Ingestion (Celery worker)"]
+        SCHED["Celery beat every 360 min<br/>+ catch-up on worker start<br/>+ hourly fallback"]
+        FETCH["fetch public ATS API<br/>per-host delay, retries, 10 s timeout"]
+        PARSE["parse and normalise"]
+        DEDUPE["dedupe<br/>source + external id, content hash,<br/>cross-source dedup_key"]
+        CLASS["classify skills and role family<br/>job_skills, evidence"]
+        COMP["companies and logos"]
+        UPSERT[("PostgreSQL<br/>jobs, job_skills, companies")]
+        INDEX[("Elasticsearch jobs-v2<br/>BM25 fields + bge-small embedding")]
+        REC["reconcile<br/>missed_runs, closed_at, closed_reason,<br/>grace period, mass-close guard"]
+    end
+    subgraph Serve["User-facing"]
+        SEARCH["GET /jobs/search and /jobs/fit<br/>closed jobs excluded"]
+        FRESH["Freshness in the UI<br/>GET /jobs/freshness<br/>admin GET /admin/ingestion/health"]
+    end
+
+    REG --> SCHED
+    SCRIPT --> PROBE
+    PROBE -->|"public"| PENDING
+    PROBE -->|"not public"| DROP["discarded"]
+    PENDING --> ADMIN
+    ADMIN -->|"yes"| DISC
+    ADMIN -->|"no"| REJ["review_status=rejected"]
+    DISC --> SCHED
+    SCHED --> FETCH --> PARSE --> DEDUPE --> CLASS --> COMP --> UPSERT
+    UPSERT --> REC
+    UPSERT --> INDEX
+    REC -->|"closed ids deleted"| INDEX
+    INDEX --> SEARCH
+    UPSERT --> FRESH
+```
+
+Reading the diagram:
+
+- The scheduler only ingests boards with `enabled = true` **and** `review_status = 'approved'`. The 39 registry boards are seeded by `seed_if_empty` on the first scheduled run when `company_boards` is empty. They are `origin=registry`, `review_status=approved`.
+- A discovered board never reaches ingestion without an admin decision. Approval probes the board again and returns 409 `probe_not_public` when the probe fails.
+- After a completed run the insights cache version is bumped (`bump_insights_version`), so market-insight pages refresh.
+
+### 5.2 Scheduled ingestion run (sequence, including reconcile)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant B as Celery beat
+    participant W as Worker task run_scheduled_ingestion
+    participant R as Redis
+    participant P as PostgreSQL
+    participant H as Public ATS API
+    participant E as Elasticsearch jobs-v2
+
+    B->>W: every INGESTION_INTERVAL_MINUTES (default 360, minimum 15)
+    W->>R: SET lock NX, TTL = interval
+    alt lock held by another run
+        W->>P: insert ingestion_batches status=locked
+        W-->>B: stop
+    end
+    W->>P: insert ingestion_batches status=running
+    W->>P: seed_if_empty, then load boards enabled and approved
+    loop each board (pause INGESTION_REQUEST_DELAY_SECONDS between boards)
+        W->>P: insert ingestion_runs (source, board_key)
+        W->>H: fetch jobs (per-host delay, retries on 429/5xx)
+        H-->>W: postings, plus a complete flag
+        W->>W: parse, normalise, dedupe, drop regions not allowed
+        W->>P: upsert job, company, classification (job_skills)
+        Note over W,P: a closed job that reappears is reopened:<br/>status=open, missed_runs=0, closed_at cleared
+        W->>P: reconcile_board (see 5.3)
+        W->>E: index created and updated jobs with embeddings
+        W->>E: delete jobs closed by reconcile
+        W->>P: board.last_status, last_job_count, consecutive_failures
+    end
+    opt Adzuna keys configured
+        W->>H: Adzuna run
+    end
+    opt at least one board answered
+        W->>P: expire_dead_boards (jobs of disabled or failing boards, unseen 30 days)
+        W->>E: delete expired and recently closed jobs (sync_closed_to_es, 7 days)
+    end
+    W->>P: update ingestion_batches status completed, partial or failed, counts
+```
+
+Failure handling, all from `services/ingestion/scheduler.py` and `service.py`:
+
+- A board that fails `MAX_CONSECUTIVE_FAILURES = 5` times in a row is set to `enabled = false` and counted as disabled in the batch. Re-enabling through `PATCH /admin/company-boards/{id}` resets the counter, and is refused with 409 `board_pending_review` unless the board is approved.
+- A batch is `failed` when every board failed, `partial` when some failed, otherwise `completed`.
+- Elasticsearch indexing and embedding failures never fail a run. Jobs are indexed without a vector when the embedder is unavailable.
+- If Redis is unreachable the lock check is skipped and the run goes ahead, so a Redis outage does not stop ingestion.
+- A per-board `IngestionRun` is `completed`, `failed` or `skipped` (`not_configured`), with `skipped_reason` set when reconcile declined to close anything.
+
+### 5.3 Reconcile: when a job closes
+
+`reconcile_board` decides which jobs of one board stopped appearing. Closing is slow and capped on purpose, so a bad fetch cannot wipe out a board.
+
+```mermaid
+flowchart TB
+    START["Fetch finished for board_key"] --> C1{"Fetch complete?<br/>complete flag from provider"}
+    C1 -->|"no"| S1["skipped_reason = incomplete_fetch<br/>nothing closes"]
+    C1 -->|"yes"| C2{"Any job ids seen?"}
+    C2 -->|"no"| S2["skipped_reason = empty_fetch"]
+    C2 -->|"yes"| C3{"seen count at least 50% of<br/>open jobs before the run?<br/>JOB_CLOSE_MIN_FETCH_FRACTION"}
+    C3 -->|"no"| S3["skipped_reason = small_fetch"]
+    C3 -->|"yes"| RESET["seen jobs: missed_runs = 0"]
+    RESET --> UNSEEN["each open job not seen:<br/>missed_runs + 1"]
+    UNSEEN --> C4{"missed_runs at least 2<br/>JOB_CLOSE_AFTER_MISSES<br/>and last_seen_at older than 20 h<br/>JOB_CLOSE_GRACE_HOURS?"}
+    C4 -->|"no"| KEEP["stays open"]
+    C4 -->|"yes"| C5{"closed so far this run below cap<br/>max(3, 40% of open jobs)<br/>JOB_CLOSE_MAX_FRACTION?"}
+    C5 -->|"no"| KEEP
+    C5 -->|"yes"| CLOSE["status = closed, closed_at, closed_date,<br/>closed_reason = removed"]
+```
+
+Other close paths:
+
+- `expire_dead_boards`: open jobs of boards that are disabled or last failed, and have not been seen for `JOB_EXPIRE_AFTER_DAYS` (30), close with `closed_reason = expired`. It runs only when at least one board answered in the batch.
+- A legacy sweep (`_close_stale_jobs`, `JOB_STALE_AFTER_DAYS` = 14) closes jobs that have no board key or external id, for example aggregator jobs.
+- Closed jobs are deleted from Elasticsearch right after the run commits, and `sync_closed_to_es` repeats the delete for jobs closed in the last 7 days in case an earlier delete failed. `make reindex-jobs` only indexes open jobs.
+- Closed jobs are excluded from `GET /jobs/search`, `GET /jobs/fit`, alerts and the public job list (admins can ask for them with `include_closed`). Owners still see them on their application tracker, where the job block carries `status`, `closed_at` and `closed_reason`.
+
+### 5.4 Job state
+
+```mermaid
+stateDiagram-v2
+    [*] --> open: first seen on a board<br/>(first_seen_at set, indexed in Elasticsearch)
+    open --> open: seen again (last_seen_at updated, missed_runs = 0)
+    open --> open: missed one complete fetch<br/>(missed_runs = 1)
+    open --> closed: missed 2 or more complete fetches,<br/>older than 20 h grace, under the cap<br/>(closed_reason = removed)
+    open --> closed: board disabled or failing,<br/>unseen 30 days (closed_reason = expired)
+    open --> closed: no board key, unseen 14 days<br/>(closed_reason = removed)
+    closed --> open: appears again in a later fetch<br/>(reopened: missed_runs = 0, closed_at cleared,<br/>indexed again)
+```
+
+Reopening is real: `_upsert_job` sets `status = open`, `missed_runs = 0`, `closed_at = null` and `closed_reason = null` whenever a posting reappears, counts it in `ingestion_runs.jobs_reopened`, and the job is indexed again in the same run.
+
+### 5.5 Worker start-up catch-up
+
+A worker that was off for a day should not wait six hours for the next beat tick. The same task runs once on start-up when the last finished batch is too old.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant W as Celery worker (worker_ready signal)
+    participant T as Catch-up thread (daemon)
+    participant P as PostgreSQL
+    participant Q as Celery queue
+    participant BT as Celery beat (hourly)
+
+    W->>T: start thread (does not block worker start-up)
+    T->>P: wait_for_schema (poll alembic_version, backoff 2 s to 15 s, up to 120 s)
+    Note over T,P: the worker never migrates, the API container does
+    alt schema never reached the code head
+        T-->>T: log warning and stop
+    else schema at head
+        T->>P: max(completed_at) of batches completed or partial
+        alt none, or older than INGESTION_CATCHUP_AFTER_HOURS (24)
+            T->>Q: run_scheduled_ingestion(trigger="catchup"), countdown 90 s
+        else recent enough
+            T-->>T: nothing to do
+        end
+    end
+    loop every 3600 s
+        BT->>Q: ingestion_catchup_check
+        Q->>P: one non-waiting schema check, then the same catch-up check
+    end
+```
+
+The hourly entry exists because the start-up check can miss: Redis or PostgreSQL may be down at boot, or the schema may not be ready. Both entries exist only while `INGESTION_SCHEDULE_ENABLED` is true (the default). The batch row records `trigger` as `scheduled`, `catchup` or `manual`.
+
+### 5.6 Freshness shown to people
+
+- `GET /jobs/freshness` (public, rate limited) returns the last successful ingestion time, the open job count and a state per provider: `fresh` (a complete board fetch within 36 hours), `stale` or `failing` (every enabled board of that provider failed). Only approved boards count.
+- `GET /admin/ingestion/health` (admin) adds the latest 20 batches, each board's status, consecutive failures and last skip reason, closed-job counts, the Elasticsearch open count, and whether a catch-up is due.
+- The web app renders these through `apps/web/components/freshness` and `apps/web/components/ingestion`.
